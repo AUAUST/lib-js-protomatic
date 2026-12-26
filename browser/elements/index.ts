@@ -6,5 +6,5 @@ export type { Direction } from "./types/Direction.ts";
 export type { ElementRecord } from "./types/ElementRecord.ts";
 export { boundsOf } from "./utils/boundsOf.ts";
 export { elementBeside } from "./utils/elementBeside.ts";
-export { isShown } from "./utils/isShown.ts";
+export { isReachable } from "./utils/isReachable.ts";
 export { readName } from "./utils/readName.ts";

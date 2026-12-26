@@ -54,11 +54,13 @@ export function findElement(
     return moved;
   }
 
-  const [only] = alike;
+  return (
+    placed.find((element) => {
+      const isDistinct = alike.every((candidate) => candidate === element);
 
-  if (only) {
-    return alike.length === 1 && hasSameContext(only, record) ? only : null;
-  }
-
-  return placed.find((element) => hasSameContext(element, record)) ?? null;
+      return (
+        (element === known || isDistinct) && hasSameContext(element, record)
+      );
+    }) ?? null
+  );
 }

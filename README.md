@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the foundation of its comment layer: a Vite plugin that loads a layer over the pages of a project in development, and saves comments in the project's own files. The layer shows how many comments there are, sends them, and picks an element of the page; writing a comment is not built yet.
+What it takes to design interfaces with agents. Today it holds its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read.
 
 ## Set it up
 
@@ -42,7 +42,15 @@ Without `data-address`, the layer saves beside the script's own address.
 | Touch                  | A tap selects, a second one picks; the arrows are buttons                |
 | `Escape`               | Leaves                                                                   |
 
-A picked element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone.
+Picking a commented element opens its comment again. An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone, and its comment stays in the list.
+
+## Writing a comment
+
+A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and not to forget. It saves as it is typed; `Escape` or Done closes it, and closing it empty removes it.
+
+- **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
+- **An open comment** opens again after a reload.
+- **`Send`** closes the open comment and saves everything first, and refuses when that fails.
 
 ## What is saved
 
@@ -52,6 +60,16 @@ An agent reads the folder without this package.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id` |
 | `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
+
+Each comment holds:
+
+| Key                               | Holds                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                   |
+| `draft`                           | `true` until its author closes it: it may stop short                                                      |
+| `page`                            | The path of the page it was left on                                                                       |
+| `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it |
+| `written`, `changed`              | When it was first written, and last changed                                                               |
 
 ## Saving to another server
 

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
@@ -76,11 +76,31 @@ function buttonNamed(name: string): string {
 
 const layer = "document.querySelector('protomatic-layer')";
 
-const status = `${layer}?.shadowRoot.querySelector('[role=status]')?.textContent`;
+const status = `${layer}?.shadowRoot.querySelector('.count')?.textContent`;
 
 const outline = `[...${layer}.shadowRoot.querySelectorAll('.outline')].find((box) => !box.hidden)`;
 
 const outlined = `${outline}?.textContent`;
+
+function field(name: string): string {
+  return `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].find((label) => label.textContent === '${name}')?.querySelector('textarea')`;
+}
+
+const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
+
+async function readComments() {
+  const file = await readFile(join(project.folder, "comments.json"), "utf-8");
+
+  return JSON.parse(file).comments;
+}
+
+async function comment(element: string, text: string): Promise<void> {
+  await page.click(buttonNamed("Comment"));
+
+  await page.click(element);
+
+  await page.call("Input.insertText", { text });
+}
 
 async function redraw(names: readonly string[]): Promise<void> {
   await page.evaluate(`draw(${JSON.stringify(names)})`);
@@ -171,7 +191,7 @@ test("an element is picked by pointer, whatever it is, without the page reacting
       "b “CHF 60”",
     ],
   ] as const) {
-    await page.click(buttonNamed("Pick an element"));
+    await page.click(buttonNamed("Comment"));
 
     await page.click(element);
 
@@ -213,15 +233,20 @@ test("keys pick, and Escape leaves the page's dialog open", async () => {
 test("a first tap selects and a second one picks", async () => {
   await open(project.address);
 
-  await page.click(buttonNamed("Pick an element"));
+  await page.click(buttonNamed("Comment"));
 
   await page.tap("document.querySelector('a')");
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")}.hidden`)).toBe(false);
+  expect(
+    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
+  ).toBe(true);
 
   await page.tap("document.querySelector('a')");
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")}.hidden`)).toBe(true);
+  expect(
+    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
+  ).toBe(false);
+
   expect(await page.evaluate(outlined)).toBe("a “Read more”");
 });
 
@@ -230,7 +255,7 @@ test("a picked element is found again after a redraw, and never mistaken for its
 
   await open(project.address);
 
-  await page.click(buttonNamed("Pick an element"));
+  await page.click(buttonNamed("Comment"));
 
   await page.click("document.querySelectorAll('li button')[1]");
 
@@ -245,4 +270,131 @@ test("a picked element is found again after a redraw, and never mistaken for its
   await vi.waitFor(async () => {
     expect(await page.evaluate(outlined)).toBeUndefined();
   });
+});
+
+test("a comment is kept as a draft until closed, then reopened, changed and removed", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('a')", "Too quiet");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        page: "/",
+        confident: "Too quiet",
+        draft: true,
+        element: {
+          tag: "a",
+          text: "Read more",
+          heading: "Families",
+        },
+      },
+    ]);
+  });
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([{ draft: false }]);
+  });
+
+  await page.click(buttonNamed("Comment"));
+
+  await page.click("document.querySelector('a')");
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Too quiet");
+
+  await page.evaluate(`${field("Unsure")}.focus()`);
+
+  await page.call("Input.insertText", { text: "Or a button?" });
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        confident: "Too quiet",
+        unsure: "Or a button?",
+        draft: false,
+      },
+    ]);
+  });
+
+  await page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+
+  await page.click(buttonNamed("Delete"));
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toEqual([]);
+  });
+});
+
+test("an open comment comes back after a reload, and one whose element is gone stays listed", async () => {
+  await open(project.address);
+
+  await comment("document.querySelectorAll('li button')[1]", "Which one?");
+
+  await page.call("Page.reload");
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(`${field("Confident")}?.value`)).toBe(
+      "Which one?",
+    );
+  });
+
+  await page.press("Escape");
+
+  await redraw(["Citadel"]);
+
+  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+
+  await vi.waitFor(async () => {
+    expect(
+      await page.evaluate(
+        `${layer}.shadowRoot.querySelector('.list').textContent`,
+      ),
+    ).toContain("Which one?element gone");
+  });
+});
+
+test("Send saves first, and refuses while the server does not", async () => {
+  const path = join(project.folder, "comments.json");
+
+  await open(project.address);
+
+  await mkdir(project.folder, { recursive: true });
+
+  await writeFile(path, "{ broken");
+
+  await comment("document.querySelector('h1')", "Good");
+
+  await page.click(buttonNamed("Send"));
+
+  await vi.waitFor(async () => {
+    expect(
+      await page.evaluate(
+        `${buttonNamed("Not sent, try again")} !== undefined`,
+      ),
+    ).toBe(true);
+  });
+
+  expect(await page.evaluate(`${editor} === null`)).toBe(true);
+
+  await expect(readFile(join(project.folder, "sent.json"))).rejects.toThrow(
+    "ENOENT",
+  );
+
+  await rm(path);
+
+  await page.click(buttonNamed("Not sent, try again"));
+
+  await vi.waitFor(async () => {
+    expect(
+      await readFile(join(project.folder, "sent.json"), "utf-8"),
+    ).toContain("at");
+  });
+
+  expect(await readComments()).toMatchObject([
+    { confident: "Good", draft: false },
+  ]);
 });

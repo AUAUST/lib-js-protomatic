@@ -1,19 +1,22 @@
-import { isPlainObject } from "@auaust/toolkit";
-
 import type { CommentClient } from "../apis/CommentClient.ts";
-
-function hasComments(value: unknown): value is { comments: unknown[] } {
-  return (
-    isPlainObject(value) && "comments" in value && Array.isArray(value.comments)
-  );
-}
+import type { Submission } from "../types/Submission.ts";
+import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
 
 export function createCommentClient(address: string): CommentClient {
   const base = address.endsWith("/") ? address : `${address}/`;
 
-  async function request(path: string, method: string): Promise<Response> {
+  async function request(
+    path: string,
+    method: string,
+    body?: unknown,
+  ): Promise<Response> {
     const response = await fetch(new URL(path, new URL(base, location.href)), {
       method,
+      keepalive: method !== "GET",
+      ...(body !== undefined && {
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
     });
 
     if (!response.ok) {
@@ -23,21 +26,34 @@ export function createCommentClient(address: string): CommentClient {
     return response;
   }
 
-  async function count(): Promise<number> {
+  async function read(): Promise<readonly Submission[]> {
     const response = await request("comments", "GET");
 
     const file: unknown = await response.json();
 
-    if (!hasComments(file)) {
+    if (!isCommentFile(file)) {
       throw new Error(`${response.url} holds no list of comments`);
     }
 
-    return file.comments.length;
+    return joinSubmissions(file);
+  }
+
+  async function save(submission: Submission): Promise<void> {
+    await request("comments", "POST", submission);
+  }
+
+  async function remove(id: string): Promise<void> {
+    await request(`comments/${encodeURIComponent(id)}`, "DELETE");
   }
 
   async function send(): Promise<void> {
     await request("send", "POST");
   }
 
-  return { count, send };
+  return {
+    read,
+    save,
+    remove,
+    send,
+  };
 }

@@ -1,0 +1,26 @@
+import type { Submission } from "../../client/index.ts";
+import { describeElement } from "../../elements/index.ts";
+import { createId, readVisit } from "../../visits/index.ts";
+
+export function startComment(element: Element): Submission {
+  const { visit, session } = readVisit();
+
+  const now = new Date().toISOString();
+
+  return {
+    visit,
+    session,
+    comment: {
+      id: createId(),
+      visit: visit.id,
+      page: location.pathname,
+      element: describeElement(element),
+      confident: "",
+      unsure: "",
+      remember: "",
+      draft: true,
+      written: now,
+      changed: now,
+    },
+  };
+}
