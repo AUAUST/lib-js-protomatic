@@ -1,0 +1,83 @@
+{
+  "name": "@auaust/protomatic",
+  "version": "0.0.0",
+  "description": "What it takes to design interfaces with agents: the method, the skill, and comments left on the page itself.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AUAUST/lib-js-protomatic.git"
+  },
+  "license": "UNLICENSED",
+  "author": {
+    "name": "Aurian Aubert",
+    "email": "aurian@auaust.ch",
+    "url": "https://auaust.ch"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "engrenage tsdown && engrenage typecheck:dist && engrenage vitest:dist",
+    "ci": "pnpm run ci:check && pnpm run ci:build",
+    "ci:build": "pnpm run build",
+    "ci:check": "engrenage gate --all",
+    "ci:publish": "changeset publish",
+    "coverage": "engrenage vitest:coverage",
+    "format": "engrenage prettier",
+    "lint": "engrenage eslint",
+    "lint:fix": "engrenage eslint:fix",
+    "lint:suppress": "engrenage eslint:suppress",
+    "prepare": "lefthook install && pnpm engrenage link --restore",
+    "ready": "pnpm install --frozen-lockfile && engrenage sync && pnpm run ci",
+    "test": "engrenage vitest && engrenage typecheck",
+    "typecheck": "engrenage typecheck"
+  },
+  "imports": {
+    "#package.json": "./package.json",
+    "#tests/*": "./tests/*",
+    "#tooling/*": "./tooling/*"
+  },
+  "exports": {
+    ".": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "src",
+    "CHANGELOG.md",
+    "!src/tsconfig.json"
+  ],
+  "devDependencies": {
+    "@auaust/engrenage": "^0.34.1",
+    "@auaust/metalbrain": "^0.2.0",
+    "@changesets/cli": "^3.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-istanbul": "^5.0.0",
+    "baseline-browser-mapping": "^2.11.0",
+    "eslint": "^10.0.0",
+    "jscpd": "^5.0.0",
+    "lefthook": "^2.0.0",
+    "node-releases": "^2.0.0",
+    "prettier": "^3.9.0",
+    "tsdown": "^0.23.5",
+    "tsx": "^4.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^5.0.0"
+  },
+  "sideEffects": false,
+  "prettier": "@auaust/engrenage/prettier/config",
+  "engines": {
+    "node": ">=23"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.31.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "24",
+      "onFail": "error"
+    }
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

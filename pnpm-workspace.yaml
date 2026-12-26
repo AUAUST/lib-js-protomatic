@@ -1,0 +1,7 @@
+minimumReleaseAgeExclude:
+  - "@auaust/*"
+allowBuilds:
+  esbuild: true
+  lefthook: false
+  unrs-resolver: true
+verifyDepsBeforeRun: error
