@@ -1,0 +1,16 @@
+entries:
+  - id: FR-a168ec
+    subject: engrenage init on a new library
+    tried: init --yes in an empty repository
+    stopped: asks for a .config/metalbrain.ts it does not create, and selects no coding agent silently; wrote the file, set preferred to claude, ran it again
+    created: 2026-12-26T19:28:37Z
+  - id: FR-f2dcfc
+    subject: publish workflow of an unreleased library
+    tried: engrenage init's GitHub workflows
+    stopped: "publish.yml publishes on each push to main and private: true is refused; left publish.yml out by hand"
+    created: 2026-12-26T19:28:38Z
+  - id: FR-3cfe10
+    subject: one runtime per engrenage build
+    tried: a browser entry beside a Node entry
+    stopped: the build fails with no single target; a second tsdown build outside engrenage's gets past
+    created: 2026-12-26T19:28:40Z
