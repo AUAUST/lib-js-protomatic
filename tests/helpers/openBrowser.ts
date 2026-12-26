@@ -77,18 +77,59 @@ async function connect(address: string) {
     return result.value;
   }
 
-  async function click(expression: string): Promise<void> {
-    const { x, y } = await evaluate<{ x: number; y: number }>(
+  function centerOf(expression: string): Promise<{ x: number; y: number }> {
+    return evaluate(
       `(async () => { await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); const r = (${expression}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
     );
+  }
+
+  async function point(expression: string): Promise<void> {
+    await call("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      ...(await centerOf(expression)),
+    });
+  }
+
+  async function click(expression: string): Promise<void> {
+    await point(expression);
+
+    const center = await centerOf(expression);
 
     for (const type of ["mousePressed", "mouseReleased"]) {
       await call("Input.dispatchMouseEvent", {
         type,
-        x,
-        y,
+        ...center,
         button: "left",
         clickCount: 1,
+      });
+    }
+  }
+
+  async function tap(expression: string): Promise<void> {
+    const center = await centerOf(expression);
+
+    await call("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [center],
+    });
+
+    await call("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+
+  async function press(
+    code: string,
+    { key = code, alt = false }: { key?: string; alt?: boolean } = {},
+  ): Promise<void> {
+    for (const type of ["rawKeyDown", "keyUp"]) {
+      await call("Input.dispatchKeyEvent", {
+        type,
+        code,
+        key,
+        windowsVirtualKeyCode: { Escape: 27, Enter: 13 }[code] ?? 0,
+        modifiers: alt ? 1 : 0,
       });
     }
   }
@@ -96,7 +137,10 @@ async function connect(address: string) {
   return {
     call,
     evaluate,
+    point,
     click,
+    tap,
+    press,
     async close() {
       await call("Page.close");
 

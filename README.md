@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the foundation of its comment layer: a Vite plugin that loads a layer over the pages of a project in development, and saves comments in the project's own files. The layer shows how many comments there are and sends them; picking an element and writing a comment are not built yet.
+What it takes to design interfaces with agents. Today it holds the foundation of its comment layer: a Vite plugin that loads a layer over the pages of a project in development, and saves comments in the project's own files. The layer shows how many comments there are, sends them, and picks an element of the page; writing a comment is not built yet.
 
 ## Set it up
 
@@ -29,6 +29,20 @@ export default defineConfig({
 ```
 
 Without `data-address`, the layer saves beside the script's own address.
+
+## Picking an element
+
+| Input                  | Does                                                                     |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `Alt+C`, or the button | Starts picking, or leaves it                                             |
+| Pointer                | Selects the element under it, disabled buttons and shadow roots included |
+| `↑` `↓`                | Selects the element around it, or goes back in                           |
+| `←` `→`                | Selects its neighbour                                                    |
+| Click, or `Enter`      | Picks the selected element; the page does not react                      |
+| Touch                  | A tap selects, a second one picks; the arrows are buttons                |
+| `Escape`               | Leaves                                                                   |
+
+A picked element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone.
 
 ## What is saved
 

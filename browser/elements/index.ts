@@ -1,0 +1,10 @@
+export { describeElement } from "./operations/describeElement.ts";
+export { elementAt } from "./operations/elementAt.ts";
+export { findElement } from "./operations/findElement.ts";
+export { watchPage } from "./operations/watchPage.ts";
+export type { Direction } from "./types/Direction.ts";
+export type { ElementRecord } from "./types/ElementRecord.ts";
+export { boundsOf } from "./utils/boundsOf.ts";
+export { elementBeside } from "./utils/elementBeside.ts";
+export { isShown } from "./utils/isShown.ts";
+export { readName } from "./utils/readName.ts";

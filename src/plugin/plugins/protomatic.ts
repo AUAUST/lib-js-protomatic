@@ -59,7 +59,7 @@ export function protomatic({ folder }: ProtomaticOptions): Plugin {
 
         readFile(path).then((script) => {
           response.setHeader("Cache-Control", "no-store");
-          response.setHeader("Content-Type", "text/javascript");
+          response.setHeader("Content-Type", "text/javascript; charset=utf-8");
           response.end(script);
         }, next);
       });

@@ -16,6 +16,31 @@ import {
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
+const shop = `<!doctype html>
+<title>Shop</title>
+<h1>Families</h1>
+<ul></ul>
+<p><a href="/away">Read more</a> <button disabled>Sold out</button></p>
+<price-tag></price-tag>
+<dialog><button>Close</button></dialog>
+<script>
+  window.reached = [];
+  function draw(names) {
+    document.querySelector("ul").innerHTML = names
+      .map((name) => "<li><span>" + name + "</span> <button>Buy</button></li>")
+      .join("");
+  }
+  draw(["Citadel", "Arzier", "Plasma"]);
+  customElements.define("price-tag", class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: "open" }).innerHTML = "<b>CHF 60</b>";
+    }
+  });
+  for (const type of ["click", "keydown", "keyup", "pointerdown"]) {
+    document.addEventListener(type, () => window.reached.push(type), type.startsWith("key"));
+  }
+</script>`;
+
 let browser: Awaited<ReturnType<typeof openBrowser>>;
 
 let page: Awaited<ReturnType<typeof browser.openPage>>;
@@ -30,6 +55,7 @@ afterAll(() => browser.close());
 
 beforeEach(async () => {
   project = await startProject({
+    page: shop,
     server: {
       cors: {},
     },
@@ -44,11 +70,21 @@ afterEach(async () => {
   await project.stop();
 });
 
+function buttonNamed(name: string): string {
+  return `[...document.querySelector('protomatic-layer').shadowRoot.querySelectorAll('button')].find((button) => button.textContent === '${name}')`;
+}
+
 const layer = "document.querySelector('protomatic-layer')";
 
 const status = `${layer}?.shadowRoot.querySelector('[role=status]')?.textContent`;
 
-const button = `${layer}.shadowRoot.querySelector('button')`;
+const outline = `[...${layer}.shadowRoot.querySelectorAll('.outline')].find((box) => !box.hidden)`;
+
+const outlined = `${outline}?.textContent`;
+
+async function redraw(names: readonly string[]): Promise<void> {
+  await page.evaluate(`draw(${JSON.stringify(names)})`);
+}
 
 async function open(address: string): Promise<void> {
   await page.call("Page.navigate", { url: address });
@@ -59,10 +95,12 @@ async function open(address: string): Promise<void> {
 }
 
 async function send(): Promise<void> {
-  await page.click(button);
+  await page.click(buttonNamed("Send"));
 
   await vi.waitFor(async () => {
-    expect(await page.evaluate(`${button}.textContent`)).toBe("Sent");
+    expect(await page.evaluate(`${buttonNamed("Sent")} !== undefined`)).toBe(
+      true,
+    );
   });
 
   expect(
@@ -85,14 +123,14 @@ test("the layer outlives a replaced body and works inside a modal dialog", async
 
   await page.evaluate(`(() => {
     const body = document.createElement("body");
-    body.innerHTML = "<dialog style='transform: scale(.5)' onclick='window.reached = true'>Open</dialog>";
+    body.innerHTML = "<dialog style='transform: scale(.5)'>Open</dialog>";
     document.body.replaceWith(body);
     body.querySelector("dialog").showModal();
   })()`);
 
   await send();
 
-  expect(await page.evaluate("window.reached")).toBeUndefined();
+  expect(await page.evaluate("window.reached")).toEqual([]);
 
   await page.evaluate(`document.querySelector("dialog").remove()`);
 
@@ -120,4 +158,91 @@ test("a page from another origin loads the layer with Vite's client", async () =
 
   pages.closeAllConnections();
   pages.close();
+});
+
+test("an element is picked by pointer, whatever it is, without the page reacting", async () => {
+  await open(project.address);
+
+  for (const [element, name] of [
+    ["document.querySelector('a')", "a “Read more”"],
+    ["document.querySelector('p button')", "button “Sold out”"],
+    [
+      "document.querySelector('price-tag').shadowRoot.querySelector('b')",
+      "b “CHF 60”",
+    ],
+  ] as const) {
+    await page.click(buttonNamed("Pick an element"));
+
+    await page.click(element);
+
+    expect(await page.evaluate(outlined)).toBe(name);
+  }
+
+  expect(await page.evaluate("location.pathname")).toBe("/");
+  expect(await page.evaluate("window.reached")).toEqual([]);
+});
+
+test("keys pick, and Escape leaves the page's dialog open", async () => {
+  await open(project.address);
+
+  await page.evaluate("document.querySelector('dialog').showModal()");
+
+  await page.press("KeyC", { key: "ç", alt: true });
+
+  await page.point("document.querySelector('dialog button')");
+
+  expect(await page.evaluate(outlined)).toBe("button “Close”");
+
+  await page.press("ArrowUp");
+
+  await page.press("Enter");
+
+  expect(await page.evaluate(outlined)).toBe("dialog “Close”");
+
+  await page.press("KeyC", { key: "ç", alt: true });
+
+  await page.press("Escape");
+
+  expect(await page.evaluate("document.querySelector('dialog').open")).toBe(
+    true,
+  );
+
+  expect(await page.evaluate("window.reached")).toEqual([]);
+});
+
+test("a first tap selects and a second one picks", async () => {
+  await open(project.address);
+
+  await page.click(buttonNamed("Pick an element"));
+
+  await page.tap("document.querySelector('a')");
+
+  expect(await page.evaluate(`${buttonNamed("Cancel")}.hidden`)).toBe(false);
+
+  await page.tap("document.querySelector('a')");
+
+  expect(await page.evaluate(`${buttonNamed("Cancel")}.hidden`)).toBe(true);
+  expect(await page.evaluate(outlined)).toBe("a “Read more”");
+});
+
+test("a picked element is found again after a redraw, and never mistaken for its likes", async () => {
+  const row = `(${outline}) && [...document.querySelectorAll("li")].find((row) => Math.abs(row.querySelector("button").getBoundingClientRect().top - ${outline}.getBoundingClientRect().top) < 1)?.textContent`;
+
+  await open(project.address);
+
+  await page.click(buttonNamed("Pick an element"));
+
+  await page.click("document.querySelectorAll('li button')[1]");
+
+  await redraw(["Plasma", "Citadel", "Arzier"]);
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(row)).toBe("Arzier Buy");
+  });
+
+  await redraw(["Plasma", "Citadel"]);
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(outlined)).toBeUndefined();
+  });
 });
