@@ -60,8 +60,8 @@
     "@auaust/toolkit": "^0.11.0"
   },
   "devDependencies": {
-    "@auaust/engrenage": "^0.34.1",
-    "@auaust/metalbrain": "^0.2.0",
+    "@auaust/engrenage": "^0.35.0",
+    "@auaust/metalbrain": "^0.3.0",
     "@changesets/cli": "^3.0.0",
     "@medv/finder": "^4.0.2",
     "@types/node": "^24.0.0",

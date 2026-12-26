@@ -24,3 +24,8 @@ entries:
     tried: a dev server started just after its page was written
     stopped: "late file events reload the page mid-test; watch: null in tests/helpers/startProject.ts"
     created: 2026-12-26T20:15:37Z
+  - id: FR-99049e
+    subject: metalbrain skill rename drops the skill
+    tried: metalbrain 0.3.0 migration notes, then sync
+    stopped: sync deleted merging and never wrote reviewing, dropping its word caps; ran metalbrain agents skills add reviewing, then set the caps again
+    created: 2026-12-26T21:13:00Z
