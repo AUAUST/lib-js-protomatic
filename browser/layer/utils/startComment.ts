@@ -1,6 +1,6 @@
 import type { Submission } from "../../client/index.ts";
 import { describeElement } from "../../elements/index.ts";
-import { createId, readVisit } from "../../visits/index.ts";
+import { createId, readMoment, readVisit } from "../../visits/index.ts";
 
 export function startComment(element: Element): Submission {
   const { visit, session } = readVisit();
@@ -21,6 +21,8 @@ export function startComment(element: Element): Submission {
       draft: true,
       written: now,
       changed: now,
+      ...readMoment(),
+      facts: null,
     },
   };
 }

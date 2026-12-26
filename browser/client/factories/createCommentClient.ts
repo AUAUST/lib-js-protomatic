@@ -1,5 +1,5 @@
 import type { CommentClient } from "../apis/CommentClient.ts";
-import type { Submission } from "../types/Submission.ts";
+import type { CodeVersion, Submission } from "../types/Submission.ts";
 import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
 
 export function createCommentClient(address: string): CommentClient {
@@ -46,6 +46,14 @@ export function createCommentClient(address: string): CommentClient {
     await request(`comments/${encodeURIComponent(id)}`, "DELETE");
   }
 
+  async function readVersion(): Promise<CodeVersion | null> {
+    const response = await request("version", "GET");
+
+    const version: CodeVersion | null = await response.json();
+
+    return version;
+  }
+
   async function send(): Promise<void> {
     await request("send", "POST");
   }
@@ -54,6 +62,7 @@ export function createCommentClient(address: string): CommentClient {
     read,
     save,
     remove,
+    readVersion,
     send,
   };
 }

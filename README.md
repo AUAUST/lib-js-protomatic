@@ -71,6 +71,36 @@ Each comment holds:
 | `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it |
 | `written`, `changed`              | When it was first written, and last changed                                                               |
 
+Beside them, each fact sits where it can change, read when the element is picked:
+
+| Kept once per | Facts                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Session       | `browser`, and the `density` of the screen                                                                                   |
+| Visit         | `address`, `title`, `language`, and `code`: the `commit`, and whether files `changed` since, `null` outside a git repository |
+| Comment       | `window` and `scroll` in pixels, `colorScheme`, and the `dialog` or popover open                                             |
+
+A new session or visit opens when one of its facts differs.
+
+## Adding a project's own facts
+
+Set `window.protomatic` in the pages, in development only: a build drops the branch.
+
+```ts
+import type { ProjectFacts } from "@auaust/protomatic";
+
+if (import.meta.env.DEV) {
+  Object.assign(window, {
+    protomatic: {
+      session: () => ({ persona: "Vera" }),
+      visit: () => ({ template: "product" }),
+      comment: async () => ({ step: 2, cart: await readCart() }),
+    } satisfies ProjectFacts,
+  });
+}
+```
+
+Each function is optional, and its answer is saved under `facts` in the entry it names. One that fails, or takes over 3 seconds, is logged in the console and saved as `null`; the comment is kept.
+
 ## Saving to another server
 
 | Request                | Does                                                                                       |

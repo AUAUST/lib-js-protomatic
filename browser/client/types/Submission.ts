@@ -1,7 +1,21 @@
 import type { PageComment } from "./PageComment.ts";
 
+export interface CodeVersion {
+  commit: string;
+  /**
+   * Whether files changed since that commit.
+   */
+  changed: boolean;
+}
+
 export interface Session {
   id: string;
+  browser: string;
+  density: number;
+  /**
+   * What the project adds, `null` when it adds nothing.
+   */
+  facts: unknown;
 }
 
 export interface Visit {
@@ -9,6 +23,12 @@ export interface Visit {
   session: string;
   address: string;
   title: string;
+  language: string;
+  /**
+   * `null` when the server knows none, or has not answered yet.
+   */
+  code: CodeVersion | null;
+  facts: unknown;
 }
 
 /**

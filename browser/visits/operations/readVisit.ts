@@ -1,12 +1,16 @@
 import type { Session, Visit } from "../../client/index.ts";
 import { createId } from "../utils/createId.ts";
 
-const key = "protomatic:session";
-
+/**
+ * What is known at once of the visit and the session, under ids of their own.
+ */
 export function readVisit(): { visit: Visit; session: Session } {
-  const session = { id: sessionStorage.getItem(key) ?? createId() };
-
-  sessionStorage.setItem(key, session.id);
+  const session = {
+    id: createId(),
+    browser: navigator.userAgent,
+    density: devicePixelRatio,
+    facts: null,
+  };
 
   return {
     session,
@@ -15,6 +19,9 @@ export function readVisit(): { visit: Visit; session: Session } {
       session: session.id,
       address: location.href,
       title: document.title,
+      language: document.documentElement.lang,
+      code: null,
+      facts: null,
     },
   };
 }

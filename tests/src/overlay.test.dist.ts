@@ -398,3 +398,76 @@ test("Send saves first, and refuses while the server does not", async () => {
     { confident: "Good", draft: false },
   ]);
 });
+
+test("a comment holds the state it was left in, with what the project adds to it", async () => {
+  await open(project.address);
+
+  await page.evaluate(`(() => {
+    window.step = 1;
+    window.protomatic = {
+      session: () => ({ persona: "Vera" }),
+      visit: async () => ({ template: "product" }),
+      comment: () => {
+        if (window.step === 3) throw new Error("No cart");
+        return { step: window.step };
+      },
+    };
+  })()`);
+
+  await comment("document.querySelector('h1')", "One");
+
+  await page.press("Escape");
+
+  await page.evaluate(
+    "window.step = 2; document.querySelector('dialog').show()",
+  );
+
+  await comment("document.querySelector('a')", "Two");
+
+  await page.press("Escape");
+
+  await page.evaluate("window.step = 3");
+
+  await comment("document.querySelector('ul')", "Three");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(
+      JSON.parse(
+        await readFile(join(project.folder, "comments.json"), "utf-8"),
+      ),
+    ).toMatchObject({
+      sessions: [
+        {
+          browser: expect.stringContaining("Chrome"),
+          facts: { persona: "Vera" },
+        },
+      ],
+      visits: [
+        {
+          address: project.address,
+          title: "Shop",
+          code: null,
+          facts: { template: "product" },
+        },
+      ],
+      comments: [
+        {
+          confident: "One",
+          dialog: null,
+          facts: { step: 1 },
+        },
+        {
+          confident: "Two",
+          dialog: "dialog “Close”",
+          facts: { step: 2 },
+        },
+        {
+          confident: "Three",
+          facts: null,
+        },
+      ],
+    });
+  });
+});

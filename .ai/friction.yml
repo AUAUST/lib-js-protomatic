@@ -19,3 +19,8 @@ entries:
     tried: browser/ as an environment left out of src.dirs, for its own runtime
     stopped: no aliases, map row or structure rules reach it; used relative imports
     created: 2026-12-26T19:42:01Z
+  - id: FR-d169b1
+    subject: Vite's watcher in tests
+    tried: a dev server started just after its page was written
+    stopped: "late file events reload the page mid-test; watch: null in tests/helpers/startProject.ts"
+    created: 2026-12-26T20:15:37Z

@@ -8,6 +8,7 @@ import { createCommentList } from "../../list/index.ts";
 import { createMarks } from "../../marks/index.ts";
 import { createPicker } from "../../picker/index.ts";
 import { createTracker } from "../../tracking/index.ts";
+import { completeSubmission } from "../../visits/index.ts";
 import { isBlank } from "../utils/isBlank.ts";
 import { startComment } from "../utils/startComment.ts";
 
@@ -18,7 +19,9 @@ export function startLayer(address: string): void {
 
   const tracker = createTracker();
 
-  const book = createCommentBook(createCommentClient(address), address, update);
+  const client = createCommentClient(address);
+
+  const book = createCommentBook(client, address, update);
 
   const marks = createMarks(host.root, open);
 
@@ -40,6 +43,7 @@ export function startLayer(address: string): void {
         started = startComment(element);
         tracker.place(started.comment.id, element);
         open(started.comment.id);
+        void complete(started);
       }
     },
   });
@@ -105,6 +109,38 @@ export function startLayer(address: string): void {
 
   function submissionOf(id: string): Submission | null {
     return book.submission(id) ?? (started?.comment.id === id ? started : null);
+  }
+
+  async function complete(submission: Submission): Promise<void> {
+    const {
+      visit,
+      session,
+      facts,
+    } = await completeSubmission(submission, client.readVersion);
+
+    const { id } = submission.comment;
+
+    const current = submissionOf(id);
+
+    if (!current) {
+      return;
+    }
+
+    const completed = {
+      visit,
+      session,
+      comment: {
+        ...current.comment,
+        visit: visit.id,
+        facts,
+      },
+    };
+
+    if (book.submission(id)) {
+      book.write(completed);
+    } else {
+      started = completed;
+    }
   }
 
   function forget(): void {

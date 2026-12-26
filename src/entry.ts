@@ -1,1 +1,1 @@
-export { protomatic, type ProtomaticOptions } from "#plugin";
+export { protomatic, type ProjectFacts, type ProtomaticOptions } from "#plugin";

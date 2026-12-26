@@ -12,7 +12,20 @@ export interface CommentTexts {
   remember: string;
 }
 
-export interface PageComment extends CommentTexts {
+/**
+ * What the page showed when the element was picked.
+ */
+export interface Moment {
+  window: { width: number; height: number };
+  scroll: { x: number; y: number };
+  colorScheme: "light" | "dark";
+  /**
+   * The dialog or popover open last, by name.
+   */
+  dialog: string | null;
+}
+
+export interface PageComment extends CommentTexts, Moment {
   id: string;
   visit: string;
   /**
@@ -29,4 +42,5 @@ export interface PageComment extends CommentTexts {
    */
   written: string;
   changed: string;
+  facts: unknown;
 }
