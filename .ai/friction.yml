@@ -14,3 +14,8 @@ entries:
     tried: a browser entry beside a Node entry
     stopped: the build fails with no single target; a second tsdown build outside engrenage's gets past
     created: 2026-12-26T19:28:40Z
+  - id: FR-8f2ed3
+    subject: browser environment outside the project map
+    tried: browser/ as an environment left out of src.dirs, for its own runtime
+    stopped: no aliases, map row or structure rules reach it; used relative imports
+    created: 2026-12-26T19:42:01Z

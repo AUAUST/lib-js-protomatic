@@ -17,6 +17,9 @@
     },
     {
       "path": "./tooling/tsconfig.json"
+    },
+    {
+      "path": "./browser/tsconfig.json"
     }
   ]
 }

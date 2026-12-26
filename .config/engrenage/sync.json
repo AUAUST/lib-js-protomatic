@@ -1,6 +1,18 @@
 {
   "package.json#imports": [
+    "#code",
+    "#code/*",
+    "#code/types",
+    "#comments",
+    "#comments/*",
+    "#comments/apis",
+    "#comments/types",
     "#package.json",
+    "#plugin",
+    "#plugin/*",
+    "#plugin/types",
+    "#requests",
+    "#requests/*",
     "#tests/*",
     "#tooling/*"
   ]

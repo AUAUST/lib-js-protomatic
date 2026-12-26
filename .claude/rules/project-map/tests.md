@@ -6,6 +6,6 @@ paths:
 # Project map: tests
 
 ```
-tests/  (global roles: constants.ts *.d.ts setup.ts tsconfig.json tsconfig.*.json)
+tests/  Behavior tests of the package, its layer run in a real browser.  (global roles: helpers constants.ts *.d.ts setup.ts tsconfig.json tsconfig.*.json)
 └─ src/  mirrors src
 ```

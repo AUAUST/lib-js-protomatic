@@ -30,9 +30,9 @@ Trees: `name*` public domain, `{…}` sub-domains, `<alias>…` import alias, `[
 
 | Namespace | Purpose |
 | --- | --- |
-| `src` |  |
-| `tests` |  |
-| `tooling` |  |
+| `src` | The package entry: the development plugin loading the layer in a project's pages and saving its comments. |
+| `tests` | Behavior tests of the package, its layer run in a real browser. |
+| `tooling` | The project's tool configuration. |
 
 The matrix states top-level namespace grants; domain and role boundaries still apply. No importer but its namespace's root `executable` file may import a root index or entry file of `src`, `tooling`. `tooling` import `src` only through a domain's index, entry and public roles.
 
@@ -86,6 +86,7 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | `evaluated` | A module whose evaluation is its behavior. | `*.config.ts`, `.config/*.ts` |  |  | effectful |  | `src`, `tooling` |
 | `apis` | Interfaces of the objects the domain creates and hands out, one per module. |  |  | `index`, values `none`, types `named-match` | pure | type-only, public | `src`, `tests`, `tooling` |
 | `tsconfig` | TypeScript configuration of the directory's files. | `tsconfig.json`, `tsconfig.*.json` |  |  |  |  | `src`, `tests`, `tooling` |
+| `plugins` | Plugins of the tools a project runs, one per module. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `src` |
 | `testfixtures` | Static test inputs. |  |  |  | pure |  | `tests` |
 | `testdoubles` | Stub, fake and spy factories, each building its double on call. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |
 | `testhelpers` | Reusable test helpers. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |

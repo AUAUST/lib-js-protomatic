@@ -1,0 +1,70 @@
+import { json } from "node:stream/consumers";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+import { isSubmission, type CommentStore } from "#comments";
+import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
+import type { CodeVersion } from "#code";
+
+interface RequestContext {
+  store: CommentStore;
+  readVersion(): Promise<CodeVersion | null>;
+}
+
+function reply(response: ServerResponse, status: number, body?: unknown): void {
+  response.statusCode = status;
+  response.setHeader("Cache-Control", "no-store");
+  response.setHeader("Content-Type", "application/json");
+  response.end(body === undefined ? undefined : JSON.stringify(body));
+}
+
+async function save(
+  request: IncomingMessage,
+  response: ServerResponse,
+  store: CommentStore,
+): Promise<void> {
+  if (request.headers["content-type"] !== "application/json") {
+    return void reply(response, 415);
+  }
+
+  const body = await json(request).catch(() => null);
+
+  if (!isSubmission(body)) {
+    return void reply(response, 400);
+  }
+
+  await store.save(body);
+
+  reply(response, 204);
+}
+
+export async function answerRequest(
+  request: IncomingMessage,
+  response: ServerResponse,
+  { store, readVersion }: RequestContext,
+): Promise<void> {
+  if (!isAllowedRequest(request, response)) {
+    return void reply(response, 403);
+  }
+
+  const { pathname } = new URL(request.url ?? "/", "http://localhost");
+
+  const route = `${request.method} ${pathname}`;
+
+  if (route === "GET /comments") {
+    reply(response, 200, await store.read());
+  } else if (route === "GET /version") {
+    reply(response, 200, await readVersion());
+  } else if (route === "POST /comments") {
+    await save(request, response, store);
+  } else if (route === "POST /send") {
+    await store.send();
+
+    reply(response, 204);
+  } else if (route.startsWith("DELETE /comments/")) {
+    await store.remove(decodeURIComponent(pathname.slice("/comments/".length)));
+
+    reply(response, 204);
+  } else {
+    reply(response, 404);
+  }
+}

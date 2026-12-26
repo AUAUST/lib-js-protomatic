@@ -30,12 +30,25 @@
     "typecheck": "engrenage typecheck"
   },
   "imports": {
+    "#code": "./src/code/index.ts",
+    "#code/*": "./src/code/*",
+    "#code/types": "./src/code/types/index.ts",
+    "#comments": "./src/comments/index.ts",
+    "#comments/*": "./src/comments/*",
+    "#comments/apis": "./src/comments/apis/index.ts",
+    "#comments/types": "./src/comments/types/index.ts",
     "#package.json": "./package.json",
+    "#plugin": "./src/plugin/index.ts",
+    "#plugin/*": "./src/plugin/*",
+    "#plugin/types": "./src/plugin/types/index.ts",
+    "#requests": "./src/requests/index.ts",
+    "#requests/*": "./src/requests/*",
     "#tests/*": "./tests/*",
     "#tooling/*": "./tooling/*"
   },
   "exports": {
-    ".": "./dist/index.mjs"
+    ".": "./dist/index.mjs",
+    "./overlay.js": "./dist/browser/overlay.iife.js"
   },
   "files": [
     "dist",
@@ -43,10 +56,14 @@
     "CHANGELOG.md",
     "!src/tsconfig.json"
   ],
+  "dependencies": {
+    "@auaust/toolkit": "^0.11.0"
+  },
   "devDependencies": {
     "@auaust/engrenage": "^0.34.1",
     "@auaust/metalbrain": "^0.2.0",
     "@changesets/cli": "^3.0.0",
+    "@medv/finder": "^4.0.2",
     "@types/node": "^24.0.0",
     "@vitest/coverage-istanbul": "^5.0.0",
     "baseline-browser-mapping": "^2.11.0",
@@ -58,12 +75,21 @@
     "tsdown": "^0.23.5",
     "tsx": "^4.0.0",
     "typescript": "^6.0.0",
+    "vite": "^8.4.6",
     "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "sideEffects": false,
   "prettier": "@auaust/engrenage/prettier/config",
   "engines": {
-    "node": ">=23"
+    "node": ">=24"
   },
   "devEngines": {
     "packageManager": {

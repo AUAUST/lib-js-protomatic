@@ -1,0 +1,66 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { build, createServer, type InlineConfig } from "vite";
+
+import { protomatic } from "@auaust/protomatic";
+
+import { allowedOrigin } from "#tests/constants.ts";
+
+const defaultPage = '<!doctype html><title>Page</title><h1>Page</h1><script type="module" src="/main.js"></script>';
+
+interface ProjectOptions {
+  page?: string;
+  server?: InlineConfig["server"];
+}
+
+export async function startProject({
+  page = defaultPage,
+  server = {},
+}: ProjectOptions = {}) {
+  const root = await mkdtemp(join(tmpdir(), "protomatic-"));
+
+  await writeFile(join(root, "index.html"), page);
+
+  await writeFile(join(root, "main.js"), "document.title = 'Ready';");
+
+  const config: InlineConfig = {
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [protomatic({ folder: "design/comments" })],
+    server: {
+      port: 0,
+      watch: null,
+      cors: { origin: allowedOrigin },
+      ...server,
+    },
+  };
+
+  const vite = await createServer(config);
+
+  await vite.listen();
+
+  const address = vite.resolvedUrls?.local[0];
+
+  if (address === undefined) {
+    throw new Error("Vite listens on no local address");
+  }
+
+  return {
+    address,
+    folder: join(root, "design/comments"),
+    build: () => {
+      return build({
+        ...config,
+        build: { outDir: "out" },
+      });
+    },
+    async stop() {
+      await vite.close();
+
+      await rm(root, { recursive: true });
+    },
+  };
+}

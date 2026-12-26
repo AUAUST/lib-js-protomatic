@@ -1,7 +1,137 @@
-import { expect, test } from "vitest";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
-import * as library from "@auaust/protomatic";
+import { afterEach, beforeEach, expect, test } from "vitest";
 
-test("the package entry loads", () => {
-  expect(library).toBeDefined();
+import { allowedOrigin, foreignOrigin } from "#tests/constants.ts";
+import { startProject } from "#tests/helpers/startProject.ts";
+
+let project: Awaited<ReturnType<typeof startProject>>;
+
+beforeEach(async () => {
+  project = await startProject();
+});
+
+afterEach(() => project.stop());
+
+function submission(id: string, now = "Good") {
+  return {
+    comment: {
+      id,
+      visit: `visit-${id}`,
+      now,
+      draft: true,
+    },
+    visit: {
+      id: `visit-${id}`,
+      session: "session",
+      title: "Page",
+    },
+    session: {
+      id: "session",
+      browser: "Chrome",
+    },
+  };
+}
+
+function send(
+  path: string,
+  method: string,
+  body?: unknown,
+  origin = allowedOrigin,
+) {
+  return fetch(new URL(`@protomatic/${path}`, project.address), {
+    method,
+    headers: { origin, "content-type": "application/json" },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  });
+}
+
+async function readComments() {
+  return JSON.parse(
+    await readFile(join(project.folder, "comments.json"), "utf-8"),
+  );
+}
+
+test("comments are saved once each, with the visits and session they need", async () => {
+  await Promise.all([
+    send("comments", "POST", submission("a")),
+    send("comments", "POST", submission("b")),
+  ]);
+
+  await send("comments", "POST", submission("a", "Better"));
+
+  const saved = await readComments();
+
+  expect(saved.sessions).toHaveLength(1);
+  expect(saved.visits).toHaveLength(2);
+
+  expect(saved.comments).toHaveLength(2);
+
+  expect(saved.comments).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: "a",
+        now: "Better",
+        draft: true,
+      }),
+      expect.objectContaining({ id: "b" }),
+    ]),
+  );
+
+  await send("comments/a", "DELETE");
+
+  expect(await readComments()).toMatchObject({
+    visits: [{ id: "visit-b" }],
+    comments: [{ id: "b" }],
+  });
+});
+
+test("sending tells the agent waiting on the folder", async () => {
+  await send("send", "POST");
+
+  expect(
+    JSON.parse(await readFile(join(project.folder, "sent.json"), "utf-8")),
+  ).toEqual({ at: expect.any(String) });
+});
+
+test("an origin the server does not allow changes and receives nothing", async () => {
+  const saving = await send("comments", "POST", submission("a"), foreignOrigin);
+
+  const reading = await send("comments", "GET", undefined, foreignOrigin);
+
+  expect([saving.status, reading.status]).toEqual([403, 403]);
+
+  await expect(readdir(project.folder)).rejects.toThrow("ENOENT");
+});
+
+test("a file that cannot be read is kept as it is", async () => {
+  await send("comments", "POST", submission("a"));
+
+  const path = join(project.folder, "comments.json");
+
+  await writeFile(path, "{ broken");
+
+  expect((await send("comments", "POST", submission("b"))).status).toBe(500);
+  expect(await readFile(path, "utf-8")).toBe("{ broken");
+});
+
+test("a page loads the layer from its HTML or from Vite's client", async () => {
+  const [page, client] = await Promise.all(
+    ["", "@vite/client"].map(async (path) => {
+      const response = await fetch(new URL(path, project.address));
+
+      return response.text();
+    }),
+  );
+
+  expect(page).toContain("/@protomatic/overlay.js");
+  expect(client).toContain("/@protomatic/overlay.js");
+});
+
+test("a production build holds nothing of it", async () => {
+  const result = await project.build();
+
+  expect(JSON.stringify(result)).not.toContain("protomatic/overlay");
+  expect(JSON.stringify(result)).toContain("Ready");
 });

@@ -1,0 +1,6 @@
+entries:
+  - id: MI-28219f
+    subject: driving a real browser in tests
+    need: clicks, page states and top-layer behavior of the comment layer
+    instead: a small DevTools protocol helper, tests/helpers/openBrowser.ts
+    created: 2026-12-26T19:42:20Z

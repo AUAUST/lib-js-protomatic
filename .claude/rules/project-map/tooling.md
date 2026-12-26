@@ -9,5 +9,5 @@ paths:
 # Project map: tooling
 
 ```
-tooling/  (global roles: constants.ts *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json)
+tooling/  The project's tool configuration.  (global roles: constants.ts *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json)
 ```
