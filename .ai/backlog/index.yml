@@ -1,2 +1,5 @@
 # Generated from the backlog files by every backlog write. Do not edit.
-{}
+tests:
+  purpose: The reliability of the package test suite, its browser runs included.
+  entries:
+    - BL-387016

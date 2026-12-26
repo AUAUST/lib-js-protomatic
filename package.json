@@ -30,6 +30,8 @@
     "typecheck": "engrenage typecheck"
   },
   "imports": {
+    "#agents/*": "./src/agents/*",
+    "#agents/constants": "./src/agents/constants.ts",
     "#code": "./src/code/index.ts",
     "#code/*": "./src/code/*",
     "#code/types": "./src/code/types/index.ts",
@@ -48,10 +50,14 @@
   },
   "exports": {
     ".": "./dist/index.mjs",
-    "./overlay.js": "./dist/browser/overlay.iife.js"
+    "./agents": "./dist/agents.mjs",
+    "./agents/constants": "./dist/agents/constants.mjs",
+    "./overlay.js": "./dist/browser/overlay.iife.js",
+    "./metalbrain/skills/*.md": "./data/metalbrain/skills/*.md"
   },
   "files": [
     "dist",
+    "data",
     "src",
     "CHANGELOG.md",
     "!src/tsconfig.json"

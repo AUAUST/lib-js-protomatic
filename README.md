@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read.
 
 ## Set it up
 
@@ -29,6 +29,23 @@ export default defineConfig({
 ```
 
 Without `data-address`, the layer saves beside the script's own address.
+
+## Adding the designer skill
+
+List the package in `extensions`: in `.config/engrenage.ts` where the project uses engrenage, otherwise in `.config/metalbrain.ts`.
+
+```ts
+extensions: ["@auaust/protomatic"],
+```
+
+Then install the skill, which each later sync keeps up to date:
+
+```sh
+pnpm metalbrain agents skills add designer
+pnpm metalbrain sync
+```
+
+The first sync asks you to approve the skill's word cap. Only you start the skill, with `/designer`.
 
 ## Picking an element
 

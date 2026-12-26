@@ -1,0 +1,193 @@
+# Recipe: the designer's log
+
+The evidence behind the way of working in [`/designer`](../../data/metalbrain/skills/designer.md): what each practice rests on, how it stands, what failed. Opened to weigh a change of the workflow, never needed to run a round. It names no project designed: a lesson is told in general terms, its case staying in that project.
+
+Status: `held` confirmed twice, decided, or no round can run without it, so the skill carries it · `trial` seen once or only believed, so it waits here · `failed` tried and dropped, kept so nobody retries it.
+
+After each round: add its log entry, then update the statuses it touches, and the skill with them.
+
+## Held
+
+| Practice                                               | Why                                                                                      | Evidence                                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| One session, one round, one subject                    | Waiting for the judge is the one moment nothing is lost by stopping                      | Decided after round 5; rounds 2 and 5 filled their session |
+| The session writes no code                             | Its context is for the judge, the decisions and the briefs                               | Round 2 filled up by building; dispatched since round 3    |
+| One question per round                                 | Judging flow, shape and finish together hides which one fails                            | Every round                                                |
+| A brief holds what one run finishes, looking included  | The looking comes last, so it is what a stopped run drops                                | Rounds 4 and 5, four workers                               |
+| Every screen looked at, not only checked               | A passing check says nothing of what a person sees or first clicks                       | Rounds 4 and 5                                             |
+| The session plays each walk by real clicks             | The same                                                                                 | Decided after round 5                                      |
+| Surfaces a persona crosses listed first                | A path can skip the hardest one                                                          | Decided after round 5                                      |
+| Personas told as a life, never as answers              | Facts beside a sketch tell the judge what to type                                        | Rounds 3, 4 and 5                                          |
+| Test cases fixed first, awkward ones included          | Options compare only on the same cases, and awkward ones find what the main one hides    | Rounds 1, 2 and 4                                          |
+| Options forced apart by principle, today's as control  | Asked for variants, an agent returns one idea several times                              | Rounds 1, 2 and 3; the control in 1 and 5                  |
+| Few options, each alone on its page                    | Producing options is cheap; judging them is the bottleneck                               | Rounds 1, 1b, 2 and 3                                      |
+| Breadth on one case, then depth on the survivor        | The judge reads one dimension at a time                                                  | Rounds 1 and 1b                                            |
+| Logic stated once, each option only drawing it         | Options then differ in form alone, and one check covers all                              | Rounds 2 and 5                                             |
+| Real data from the first sketch                        | Invented content hides the hard cases                                                    | Round 0, and every round since                             |
+| Every figure shown computed                            | Figures typed by hand drift                                                              | Rounds 1 and 1b                                            |
+| Settled decisions read before sketching                | Contradictions found late cost whole rounds                                              | Rounds 0 and 2                                             |
+| Comments left on the thing itself                      | A reaction is caught when felt, and points at exactly one thing                          | Rounds 2 to 5                                              |
+| Views on merits withheld until the judge has judged    | Agreement reached alone is evidence; agreement after reading is not                      | Round 1, decided after round 5                             |
+| The reason asked for behind each verdict               | A killed option's reason outlives it, as a rule                                          | Rounds 1 and 3                                             |
+| Comments sorted by what they are about, then by text   | One walk mixes the design, the tool and the business model, and faults with wishes       | Rounds 4 and 5                                             |
+| A comment names an intent, never a label               | The judge's words say what to understand, not what to print                              | Round 5, twice                                             |
+| A comment stopping mid-sentence asked about            | It looks finished, and its end can hold the finding                                      | Rounds 3 and 5                                             |
+| The verdict asked for, the kind of comments read first | Silence neither approves nor refuses; what is corrected tells what is seen               | Decided after round 5; pages left unjudged in 1, 1b and 5  |
+| The comment layer frozen while in use                  | It would change under the judge, and comments could be orphaned                          | Decided after round 5                                      |
+| A map of the whole, read before choosing a round       | The surface in front of the judge draws every comment, so the untouched ones never speak | Round 4; no round can be chosen without it                 |
+| A flow that holds shown in the product's own frame     | On a blank page the judge wonders how it will look, and no other question gets heard     | Asked for in round 4, confirmed in round 5                 |
+| Findings split: what is live, then a file per surface  | Read whole, they were a named part of what filled a session                              | Round 5; no round can start without them                   |
+| What to keep asked of a rejected page                  | A form fails as a whole and still holds the part the winner lacks                        | Rounds 2 and 3                                             |
+
+## Trial
+
+| Practice                                                                                           | Why                                                                                                   | From      |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| Find the missing object before the missing pages: what one thing do the bare pages all try to show | Pages designed apart give unrelated answers to one question                                           | Round 0   |
+| Treat reused components as a warning                                                               | Made for other content, they make a page look designed without being so                               | Belief    |
+| Question the questions before the screens: what could be derived, defaulted or asked later         | A removed step beats a polished one                                                                   | Belief    |
+| Answer a question at the cheapest fidelity that can                                                | Finish spent on an open question is thrown away                                                       | Belief    |
+| Search prior art by problem, never by product type                                                 | Similar products share the same blind spots; the problem is often solved in another trade             | Round 0   |
+| Look at interfaces, don't read about them                                                          | Text search finds rules and claims, rarely how a screen behaves                                       | Round 0   |
+| Ask people for screenshots of what they own or bought, before any search                           | Pages behind an account cannot be found by searching                                                  | Round 0   |
+| Try a form's metaphor on a real click before judging its look                                      | Taken literally, a metaphor promises its own behavior                                                 | Round 2   |
+| Check that a principle informs before building on it                                               | A picture must say what the number beside it does not                                                 | Round 3   |
+| Put a settled piece back in the whole at once                                                      | Alone, a piece says nothing of its weight in the run                                                  | Round 3   |
+| After two rounds on one part, return to the whole, unasked, and say what the detail changes in it  | Nothing in a detail says when to stop                                                                 | Round 4   |
+| Weigh a comment by the standing of what it sits on, keeping a detail on an open surface for later  | A judge comments on a draft as if it were final                                                       | Round 4   |
+| Vary the content as much as the person: the smallest, the largest, the oddest item                 | A form tuned on one item fits that item                                                               | Round 4   |
+| Read what the judge entered, ask why soon after, and what the persona would have clicked first     | An odd path is an honest reading, and a judge who knows the way takes it even in character            | Round 4   |
+| Give a persona a need that rules out the easy answer                                               | Taking everything ends a step before it is tried                                                      | Round 5   |
+| Undo what misled in a wording and stop there, reading its neighbours first                         | Correcting a wording overshoots                                                                       | Round 5   |
+| Judge a shared object by what each surface is used for                                             | A form that explains a purchase slows down a list                                                     | Round 5   |
+| Rivals compete in sketches; the survivor is finished in the product itself                         | The product's rules cost most on what is thrown away, and nothing on what stays, which must meet them | Round 5   |
+| Try a batch of screenshots on one page before running it on all                                    | Several dozen fill a session, and one wrong step repeats in all                                       | Round 5   |
+| Build a tool only when a round needs it                                                            | Building it first feels like progress and decides nothing                                             | Belief    |
+| Extract components from the winner, never before                                                   | Early components freeze guesses                                                                       | Belief    |
+| End on strangers: outsiders using it, each answering for their own case                            | Whoever knows the model cannot tell whether it is clear                                               | Never run |
+
+## Failed
+
+| Practice                                                    | What happened                                                                         | Round |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----- |
+| Every option in full on every case                          | The judge marked all on the first case and never opened the others                    | 1     |
+| Near-identical variants side by side, a switch changing all | The judge hunted for differences instead of reacting; half the cards came back marked | 1b    |
+| Facts of the case told beside the sketch                    | They handed the judge the answer                                                      | 3     |
+| Drawing a quantity already written beside it                | Dismissed at once, though it was that page's whole principle                          | 3     |
+| Fixes and a new page or persona in one brief                | Four runs stopped before the looking                                                  | 4, 5  |
+| The judge's own words set as labels                         | Both rejected                                                                         | 5     |
+| "Later" as the comment field beside sure and unsure         | The judge needed "not to forget", leaving when to the agent                           | 5     |
+| A lesson written in this log alone                          | Round 5 read round 4's lesson on briefs while preparing one, and repeated its fault   | 5     |
+| This log and the brief read whole at a session's start      | 48,000 characters, most of it settled long ago                                        | 5     |
+
+## Log
+
+### Round 0: ground
+
+- **Worked.**
+  - Describing the gap in the owner's words, then looking for what the bare pages share, turned three page designs into one object.
+  - Searching by problem gave usable parallels from other trades.
+  - Reading the business model closely settled what looked like taste: a proposed sales nudge turned out to have a functional reason behind it.
+- **Did not work.**
+  - The first searches came back as excerpts, no page opened, because the brief did not require opening pages, nor saying which claims were only leads.
+  - Many sites refused automated reading, and pages behind an account cannot be found by searching.
+
+### Round 1: flow
+
+- **Worked.**
+  - Dialogue shows where a question comes too early or uses the wrong word, with nothing to polish.
+  - Awkward cases found faults the main case hid: some made a whole group of users answer for nothing.
+  - Some ideas turned out to be additions to any flow, not rivals: say so on the option instead of counting it as a full one.
+- **Did not work.**
+  - Telling every option in full for every case would have buried the judge. One case in full and short stress lines for the others replaced it.
+  - Hand-written counts drifted from the dialogues. A script counting them found it.
+  - The number of answers barely separated the options: order, wording and when the reward shows did.
+- **What judging showed.**
+  - Read as a real conversation, the current flow sounded wrong at once to someone who knew it well. A screen had never shown that.
+  - Reasons for a kill were worth more than the marks: each became a rule for every later option.
+  - The judge marked everything on the first case and never opened the others. Eight options times seven cases was one dimension too many.
+  - Judging before reading the agent's view, the judge reached nearly the same picks, so the agreement means something.
+  - The material was partly taken for the proposal: dialogue read as a chat interface. Say on the page what the material is not.
+
+### Round 1b: the survivor through every case
+
+- **Worked.** Writing one option in full for each case was cheap, and showed at once where a rule taken from one case strains another.
+- **Did not work.** Figures typed by hand were wrong again, caught by recomputing them.
+- **What judging showed.**
+  - Half the cards came back marked. Eight near-identical flows, with a switch changing them all, made the judge hunt for differences instead of reacting to each.
+  - The marked cards gave exact, usable reasons: a case told alone, in full, works.
+
+### Round 2: form
+
+- **Changed because of round 1b.** Three separate, working pages instead of twelve sketches, with no comparison page.
+- **Worked.** Stating the logic once and letting each page only draw it made the pages truly different, and one check walks every case through all of them.
+- **Did not work.**
+  - A preview opening a local file blocked its linked scripts: serve the folder from the start.
+  - The first sketches had no way to answer them in place, so a reaction had to be described from memory in the chat. The judge asked for a comment button on every field.
+  - The designing session wrote the code too, and its context filled up.
+- **What judging showed.**
+  - Comments left in place name the exact words that failed and what the judge did before reading them: a button clicked with its question unread is a finding no summary would hold.
+  - The judge played a person outside the test cases and found a missing answer at once. Ask for that on purpose.
+  - Asked about form, the judge mostly corrected the flow: a flow is only tested once it can be used. Fix what all pages share before the next page is judged, or each repeats the same faults.
+  - Taken literally, a metaphor promises its own behavior: a drawn blank was clicked as an input, an empty clause read as a skipped step.
+  - A settled rule missing from a sketch came back as the judge's finding.
+  - Each form was praised for one part and failed on another, so the outcome is a division of roles, not a winner: ask what each form is good for, never which is best.
+  - One persona per page, a different one each time, was enough to find each form's faults.
+
+### Round 3: one hard part, settled
+
+- **Worked.**
+  - One hard piece alone, full screen, with a case to play, drew the judge into refining the idea instead of listing faults.
+  - An unannounced ability became the judge's own idea before they found it: what a judge asks for unprompted is worth more than praise.
+- **What judging showed.**
+  - Easy questions stop being easy in a row: each one was clear, and the third lost a judge who knew the subject. Count the steps before the piece begins, not only the effort of each.
+  - A rejected page still gave a part: the one whose principle failed outright gave the winner the one thing it lacked.
+- **Did not work.**
+  - Drawing a quantity already written was dismissed at once, though it was that page's whole principle.
+  - Facts told beside the sketch also handed the judge the answer, hiding whether anyone else would know what to type.
+  - Comments saved while being written came back cut short twice, looking finished. A comment has counted as done since only when its author closes it.
+- **What settled it.** One page survived, corrected twice, with a part taken from a rejected one; three principles and two readings were enough for one hard piece.
+
+### Round 4: the whole again, played as someone
+
+Three personas judged, each on the whole flow.
+
+- **Did not work.** One brief holding both the fixes and a whole new page spent the worker on reading before it built anything.
+- **Worked.** Having every screen of every persona looked at, not only checked by script, found ten faults the passing checks had missed, wording that suits a company but not a person among them.
+- **What judging showed.**
+  - A life told without figures caught what facts beside the sketch had hidden: the judge, who knew the model, typed a wrong value and the page did not show it.
+  - Asked about two odd entries, the judge told the second of thought behind each, which no comment had held: a control unseen, an error expected and worked around.
+  - Notes for later came mixed with structural faults, so the judge had to label each by hand. Sorting comments by intent worked at once: on one element, the judge named the fault to fix now and kept the wish it came from for later.
+  - An odd path was no test of the page but an honest reading: the judge knew the answer the model expects and, in character, sincerely gave another. A word the model defines may mean something else to its reader.
+  - A judge who knows the way takes it even in character, and says so.
+  - Comments sort by certainty, not by defect: praise is as sure as a fault.
+  - One persona's comments must never replace another's: keep them apart.
+- **What a night's distance showed**, from the judge, unprompted:
+  - Three personas in a row refined labels of one surface, while others had never been sketched. Every comment was sound and the sum was still off course.
+  - Unable to picture the real result, the judge felt they were nitpicking. Neutral pages helped find the flow, then became the obstacle.
+  - Coming back felt heavy although each step was light: the weight was having to guard the overview alone. That guard is mechanical, so the agent holds it.
+  - Ten different people all handled the same item. Varying the people hid that the content never varied, and real data made that one item look like enough.
+  - Specialised rounds were still worth it, the hard part's above all; what failed was that nothing led back out.
+
+### Round 5: the whole, in the product's frame
+
+The direction holds. Two personas judged, a third built.
+
+- **What filled the designing session**, measured on its transcript: it began at 104,000 tokens and reached 260,000 before the judge had left one comment.
+  - The start alone took two fifths: instructions, tools, the summary of the last session, the resume prompt, then the brief and this log read whole.
+  - Command output was the largest part of the growth: whole files and reports printed where a few lines decided.
+  - Then the screenshots, several dozen, each returned with the same lines about its tab. Five showed the same wrong page, the way to change page never tried on one first.
+  - Three subjects shared the session: judging designs, starting a tool, setting up its repository. Each brought its own rules, reports and files.
+- **Did not work.**
+  - Six small fixes and a persona outgrew one worker, twice more after a first cut: each run ended with about a third done. The last had coded everything left and looked at nothing.
+  - Round 4 had already logged that fault. The session read it here only while preparing its brief, and briefed both together all the same.
+- **What playing it showed.** Clicking through as the persona, on what each click showed, found the entry button missing on most page loads, a fault older than the round and never commented on; the scripted check pressed it only once the page had redrawn.
+- **What judging showed.**
+  - Two labels set almost verbatim from the judge's earlier comments were both rejected. Write down what the reader should understand, then find the words anyone would use in that place.
+  - Told that a label misled, the next one said the opposite too loudly, then a detail no neighbouring choice carries was proposed beside it.
+  - One walk's 16 comments were about three things: the design, the tool and the business model. One on the model changed the project's own reference.
+  - Asking about a comment cut short brought the walk's best structural finding.
+  - A form that wins on one surface failed on another: a sentence explains a purchase and slows down a list.
+  - Of three rival pages, one received every comment; the other two had to be asked about.
+  - No comment gave a verdict. Those on layout and tokens, none on the concept, meant the frame had been accepted; asked, the judge gave exactly that reason.
+  - A persona's path skipped the hardest surface, its case granting everything that step asks to choose. The judge noticed, not the session.

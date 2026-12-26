@@ -24,7 +24,7 @@ export default defineConfig({
   src: {
     roles: [plugins],
     structure: {
-      purpose: "The package entry: the development plugin loading the layer in a project's pages and saving its comments.",
+      purpose: "The package's entries: the plugin loading the layer in a project's pages and saving its comments, and the instructions contributed to its agents.",
     },
   },
   tests: {
@@ -41,6 +41,7 @@ export default defineConfig({
   data: {
     exports: {
       "./overlay.js": "dist/browser/overlay.iife.js",
+      "./metalbrain/skills/*.md": "data/metalbrain/skills/*.md",
     },
   },
   agents: {

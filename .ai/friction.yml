@@ -29,3 +29,28 @@ entries:
     tried: metalbrain 0.3.0 migration notes, then sync
     stopped: sync deleted merging and never wrote reviewing, dropping its word caps; ran metalbrain agents skills add reviewing, then set the caps again
     created: 2026-12-26T21:13:00Z
+  - id: FR-129140
+    subject: zsh glob in unquoted grep option
+    tried: grep -rn --include=*.ts
+    stopped: "no matches found: quoted the pattern"
+    created: 2026-12-26T23:16:41Z
+  - id: FR-a2d1fb
+    subject: metalbrain sync never installs a listed skill
+    tried: listing a package in extensions, then metalbrain sync
+    stopped: sync only updates installed skills; ran metalbrain agents skills add <name>
+    created: 2026-12-26T23:29:07Z
+  - id: FR-180037
+    subject: extensions in .config/metalbrain.ts of an engrenage project
+    tried: listing the package there
+    stopped: ignored without an error at run time; listed it in .config/engrenage.ts
+    created: 2026-12-26T23:29:08Z
+  - id: FR-1f8500
+    subject: metalbrain sync without a preferred agent
+    tried: sync in a new project with only compass and extensions
+    stopped: exit 0 with no output and no file; set preferred to claude
+    created: 2026-12-26T23:29:10Z
+  - id: FR-fe3600
+    subject: overlay browser tests fail at random
+    tried: pnpm build, and overlay.test.dist.ts alone
+    stopped: browser.close hook times out, once draw is not defined; ran again
+    created: 2026-12-26T23:29:11Z

@@ -4,7 +4,9 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "@auaust/protomatic": ["./src/entry.ts"]
+      "@auaust/protomatic": ["./src/entry.ts"],
+      "@auaust/protomatic/agents": ["./src/agents/entry.ts"],
+      "@auaust/protomatic/agents/constants": ["./src/agents/constants.ts"]
     }
   },
   "files": [],

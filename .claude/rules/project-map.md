@@ -30,9 +30,10 @@ Trees: `name*` public domain, `{…}` sub-domains, `<alias>…` import alias, `[
 
 | Namespace | Purpose |
 | --- | --- |
-| `src` | The package entry: the development plugin loading the layer in a project's pages and saving its comments. |
+| `src` | The package's entries: the plugin loading the layer in a project's pages and saving its comments, and the instructions contributed to its agents. |
 | `tests` | Behavior tests of the package, its layer run in a real browser. |
 | `tooling` | The project's tool configuration. |
+| `data` | Static files published with the package for its users' projects to read: the texts of the instructions it contributes. |
 
 The matrix states top-level namespace grants; domain and role boundaries still apply. No importer but its namespace's root `executable` file may import a root index or entry file of `src`, `tooling`. `tooling` import `src` only through a domain's index, entry and public roles.
 
@@ -42,21 +43,22 @@ The matrix states top-level namespace grants; domain and role boundaries still a
 | `internal-aliases` | import aliases into `src` |
 | `tests` | the tests namespace's files |
 | `tooling` | the tooling namespace's files |
+| `data` | the data namespace's files |
 | `dist-artefacts` | the build output |
 
-| from / to | public-entries | internal-aliases | tests | tooling | dist-artefacts | map |
-| --- | --- | --- | --- | --- | --- | --- |
-| `src` | yes | yes | never | never | yes | `.claude/rules/project-map/src.md` |
-| `tests` | per variant | per variant | yes | per variant | yes | `.claude/rules/project-map/tests.md` |
-| `tooling` | yes | yes | never | yes | yes | `.claude/rules/project-map/tooling.md` |
+| from / to | public-entries | internal-aliases | tests | tooling | data | dist-artefacts | map |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `src` | yes | yes | never | never | never | yes | `.claude/rules/project-map/src.md` |
+| `tests` | per variant | per variant | yes | per variant | never | yes | `.claude/rules/project-map/tests.md` |
+| `tooling` | yes | yes | never | yes | never | yes | `.claude/rules/project-map/tooling.md` |
 
 ## Test files
 
 | Files | Runs against | May import | Never |
 | --- | --- | --- | --- |
-| `**/*.test.ts` | source and dist | `public-entries`, `tests`, `dist-artefacts` | `internal-aliases`, `tooling` |
-| `**/*.test.src.ts` | source | `internal-aliases`, `tests`, `tooling`, `dist-artefacts` | `public-entries` |
-| `**/*.test.dist.ts` | dist | `public-entries`, `tests`, `dist-artefacts` | `internal-aliases`, `tooling` |
+| `**/*.test.ts` | source and dist | `public-entries`, `tests`, `dist-artefacts` | `internal-aliases`, `tooling`, `data` |
+| `**/*.test.src.ts` | source | `internal-aliases`, `tests`, `tooling`, `dist-artefacts` | `public-entries`, `data` |
+| `**/*.test.dist.ts` | dist | `public-entries`, `tests`, `dist-artefacts` | `internal-aliases`, `tooling`, `data` |
 
 ## Roles
 

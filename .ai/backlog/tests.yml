@@ -1,0 +1,13 @@
+purpose: The reliability of the package test suite, its browser runs included.
+entries:
+  - id: BL-387016
+    title: Browser tests of the layer fail at random
+    sites:
+      - tests/src/overlay.test.dist.ts:54
+      - tests/src/overlay.test.dist.ts:106
+      - tests/helpers/openBrowser.ts
+    done: Repeated runs of the file pass on a loaded machine
+    leads:
+      - 3 of 6 runs of the file alone timed out closing the browser, 2026-12-27, load average above 100
+      - 'One build failed on "draw is not defined" after a reload, 2026-12-27: redraw may run before the page has loaded'
+    created: 2026-12-26T23:29:14Z

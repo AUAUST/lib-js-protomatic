@@ -14,7 +14,7 @@ Decided by the user: "we likely want that design layer in a domain of its own. I
 
 | Part                | Protomatic                                                                                            | Interscript                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Method              | The recipe, its log and the `/designer` skill carrying the current framework                          | What a round taught about the license, in the brief                     |
+| Method              | The `/designer` skill, carrying the current way of working, and its log, the [recipe](recipe.md)      | What a round taught about the license, in the brief                     |
 | Early flow          | The form a flow takes before any interface: questions in order, one case in full, others as stress    | The license's questions                                                 |
 | Map of the whole    | Its columns: surface, question to answer, depth, largest thing open                                   | The license's surfaces                                                  |
 | Test cases          | How a persona is told, as a life and never as answers, and that content varies as much as people      | Vera, Lou, Mira and the others; Citadel, Arzier, Plasma, Plasma Display |
@@ -43,7 +43,5 @@ Decided by the user: "we likely want that design layer in a domain of its own. I
   - Premise: the project then tracks the skill and sync keeps it current, under the name `/designer`; pnpm's own route renames it.
 - **One package holds the layer and the plugin**: the plugin is the entry, the layer a script of its own, built apart for the browser.
   - Premise: engrenage gives a build one runtime, and this shape was built and tested in a throwaway copy.
-
-## Open
-
-- Where the recipe lives: the store holds it until the skill is written, both being one work.
+- **The recipe lives here**, in `.ai/design/recipe.md`, as the skill's log: evidence, statuses and failures, never needed to run a round.
+  - Premise: the approach serves other projects, and a lesson read only in the log came too late to the round it applied to.
