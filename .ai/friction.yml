@@ -54,3 +54,8 @@ entries:
     tried: pnpm build, and overlay.test.dist.ts alone
     stopped: browser.close hook times out, once draw is not defined; ran again
     created: 2026-12-26T23:29:11Z
+  - id: FR-359c3b
+    subject: zsh expansion of words starting with =
+    tried: echo with an unquoted separator of equal signs
+    stopped: hook refusal; quoted another separator
+    created: 2026-12-26T23:33:02Z

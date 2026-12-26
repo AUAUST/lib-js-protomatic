@@ -17,7 +17,7 @@ What the design work finds is the project's. It lives in `.ai/design/<subject>/`
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `brief.md`             | Only what is live: the direction in one paragraph, the map, the round under way, the open points, the sketches' folder, links to the rest |
 | `settled/<surface>.md` | What is decided on that surface, each reason the user gave turned into a rule; `everywhere.md` for all surfaces                           |
-| `rounds.md`            | Each judged round's outcome and material                                                                                                  |
+| `rounds.md`            | Each round's material, the views withheld on it and, once judged, its outcome                                                             |
 | `personas.md`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page                |
 
 The **map** lists every surface with the question it answers, its depth (`none`, `rough` seen once, `played` used as a persona, `settled`) and the largest thing still open.
@@ -28,8 +28,8 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 2. **Take in the judgement** of the last round (§Judgement) and write what it settles into the findings.
 3. **Choose the question** from the whole map, whichever surface drew the last comments.
 4. **Build** (§Building).
-5. **Play it yourself**, as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, opening only the screens you judge by. Have what fails fixed before going on.
-6. **List the surfaces the persona's path crosses.** When it misses the hardest one of the round, change the persona or its path.
+5. **List the surfaces the persona's path crosses.** When it misses the hardest one of the round, change the persona or its path.
+6. **Play it yourself**, as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, opening only the screens you judge by. Have what fails fixed before going on.
 7. **Hand it over**: the address, the persona, the question. From then until you have read the comments, nobody rebuilds the comment layer or changes the format it saves in.
 8. **Improve** (§Improving), without waiting for the judgement.
 9. **Stop**: commit the findings, then end on a resume prompt for the next round, by `.claude/shared/handoffs.md`. Comments arriving now are the next session's.
@@ -68,11 +68,13 @@ Judge a sketch in the browser, never by its diff. Review a diff of the product's
 <!-- @shared-file review.md -->
 <!-- @end -->
 
+Resume the agent with every work finding in one message; add each plan finding to the open points.
+
 Commit each build before handing it over, its judgement pending or not.
 
 ## Judgement
 
-**Until the user has judged a design, say that views on its merits exist, yours and the builders', and give none**, no recommendation either: agreement after reading them is no evidence. Give them after.
+**Until the user has judged a design, keep every view on its merits, yours and the builders', in `rounds.md`, telling the user only that it is there**, no recommendation either: agreement after reading them is no evidence. Give them after.
 
 The comment layer saves comments as `node_modules/@auaust/protomatic/README.md` › What is saved states, in the folder the project set. Read them all, then sort each by what it is about before acting on any:
 
@@ -90,19 +92,19 @@ Then ask in one message what the comments leave open:
 
 ## Improving
 
-**Notice** what the round cost, repeated or left undone, in your work as in the agents': at each return, correction and question from the user, and once more after handing over. Log each as a `pending` lesson at once, and work by it from then on.
+**Notice** what the round cost, repeated or left undone, in your work as in the agents': at each return, correction and question from the user, and once more after handing over. Log each as a `pending` lesson at once, and work by it.
 
 **Route** each by one test: would it hold in a project selling something else, on another stack?
 
-- **Yes, a workflow lesson.** It goes to protomatic, told without the project: into this skill when it showed in two separate runs or rounds, or no round can run without it; otherwise into its log alone, as `trial`.
+- **Yes, a workflow lesson.** It goes to protomatic, told without the project.
 - **No, a finding.** It goes to §Findings.
 - **Both.** Split it: the rule to protomatic, the case to the findings.
 
-The log, `.ai/design/recipe.md` in protomatic's checkout, holds each practice's evidence, status and failures. It is opened only to weigh a change of the workflow.
+The log, `recipe.md` under `.ai/design/` in protomatic's checkout, is opened only to weigh a change of the workflow.
 
 **At step 8**, dispatch one `writer` in protomatic's checkout with every workflow lesson and its evidence, to log each there and bring this skill to what the log then supports: a `trial` confirmed moves in, a rule the round disproved moves out. Changes to this skill and its log toward a better way of working need no further consent; a change to any other instruction does. Follow this file; when protomatic's checkout is on its default branch, ask which one to work on with the session's first questions:
 
 <!-- @shared-file foreign-checkouts.md -->
 <!-- @end -->
 
-Review and commit its work, then run `pnpm engrenage sync` in the project. Where protomatic is not linked there, the resume prompt carries what the next session must do differently, until a release does.
+Review and commit its work, then run `pnpm metalbrain sync` in the project. The resume prompt carries each lesson the next round will meet that the skill installed there lacks, for want of evidence or of a release.
