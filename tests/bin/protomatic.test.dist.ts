@@ -14,6 +14,8 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const command = resolve("dist/bin/protomatic.mjs");
 
+const tool = resolve("node_modules/@playwright/cli/playwright-cli.js");
+
 const page = `<!doctype html>
 <title>Shop</title>
 <button style="position: fixed; inset: 0" onclick="document.title = 'Pressed'">Buy</button>`;
@@ -26,8 +28,12 @@ function protomatic(...parameters: string[]) {
   return run(process.execPath, [command, ...parameters], { cwd: folder });
 }
 
+function browser(...parameters: string[]) {
+  return protomatic("browser", ...parameters);
+}
+
 async function evaluate(expression: string): Promise<unknown> {
-  const { stdout } = await protomatic("--raw", "eval", `() => ${expression}`);
+  const { stdout } = await browser("--raw", "eval", `() => ${expression}`);
 
   return JSON.parse(stdout);
 }
@@ -50,7 +56,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await protomatic("close");
+  await browser("close");
 
   await project.stop();
 
@@ -58,9 +64,9 @@ afterAll(async () => {
 });
 
 test("a page an agent drives holds no layer, and keeps the project's own scripts", async () => {
-  await protomatic("open", project.address);
+  await browser("open", project.address);
 
-  await protomatic("reload");
+  await browser("reload");
 
   expect(
     await evaluate(
@@ -68,17 +74,41 @@ test("a page an agent drives holds no layer, and keeps the project's own scripts
     ),
   ).toEqual([true, true, true]);
 
-  await protomatic("click", "getByRole('button', { name: 'Buy' })");
+  await browser("click", "getByRole('button', { name: 'Buy' })");
 
   expect(await evaluate("document.title")).toBe("Pressed");
 
   await expect(readdir(project.folder)).rejects.toThrow("ENOENT");
 });
 
-test("help begins with how to start, and a refused command fails", async () => {
+test("help leads to the browser", async () => {
   const { stdout } = await protomatic("--help");
 
-  expect(stdout).toMatch(/^protomatic - .*protomatic open <url>.*Usage:/su);
+  expect(stdout).toContain("protomatic browser open <url>");
+});
 
-  await expect(protomatic("nope")).rejects.toMatchObject({ code: 1 });
+test.for([
+  ["--help"],
+  ["open", "--help"],
+  ["--version"],
+  ["list", "--json"],
+  ["list", "--verbose", "--next"],
+  ["open", "--headed=yes"],
+  ["nope"],
+])("the browser tool answers %j as it does alone", async (parameters) => {
+  const [through, alone] = await Promise.all(
+    [[command, "browser"], [tool]].map((program) => {
+      return run(process.execPath, [...program, ...parameters], {
+        cwd: folder,
+      }).catch(({ code, stdout, stderr }) => {
+        return {
+          code,
+          stdout,
+          stderr,
+        };
+      });
+    }),
+  );
+
+  expect(through).toEqual(alone);
 });

@@ -14,6 +14,10 @@ export function loadBrowserTool(): BrowserTool {
   return {
     parseArgs,
     resolveCLIConfigForCLI: tools.resolveCLIConfigForCLI,
-    run: () => load("./playwright-cli.js"),
+    run(parameters) {
+      process.argv = [...process.argv.slice(0, 2), ...parameters];
+
+      load("./playwright-cli.js");
+    },
   };
 }

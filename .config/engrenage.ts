@@ -29,7 +29,7 @@ export default defineConfig({
   },
   bin: {
     structure: {
-      purpose: "The command a project runs.",
+      purpose: "The `protomatic` program a project runs.",
     },
   },
   tests: {

@@ -33,7 +33,7 @@ Trees: `name*` public domain, `{…}` sub-domains, `<alias>…` import alias, `[
 | --- | --- |
 | `src` | The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents. |
 | `tests` | Behavior tests of the package, its layer run in a real browser. |
-| `bin` | The command a project runs. |
+| `bin` | The `protomatic` program a project runs. |
 | `tooling` | The project's tool configuration. |
 | `data` | Static files published with the package for its users' projects to read: the texts of the instructions it contributes. |
 

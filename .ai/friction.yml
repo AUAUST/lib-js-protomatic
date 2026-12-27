@@ -81,3 +81,13 @@ entries:
     tried: npm view
     stopped: the hook refuses npm; pnpm view answers
     created: 2026-12-27T18:47:31Z
+  - id: FR-d3e868
+    subject: extendo chain takes --next from a forwarding command
+    tried: forwardingCommand with the default extensions, given --next after its name
+    stopped: fails as an invocation that cannot chain; left the chain extension out
+    created: 2026-12-27T18:56:54Z
+  - id: FR-d1b84e
+    subject: extendo help notes lose line breaks
+    tried: a guide of several lines in helpNotes after
+    stopped: printed as one paragraph; wrote it as prose
+    created: 2026-12-27T18:56:57Z

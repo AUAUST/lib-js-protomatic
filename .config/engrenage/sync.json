@@ -3,6 +3,8 @@
     "#agents/*",
     "#agents/constants",
     "#bin/*",
+    "#bin/protomatic",
+    "#bin/protomatic/executable",
     "#code",
     "#code/*",
     "#code/types",

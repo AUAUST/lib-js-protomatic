@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic` command is the browser that agent looks at the pages with.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with.
 
 ## Set it up
 
@@ -49,17 +49,17 @@ The first sync asks you to approve the skill's word cap. Only you start the skil
 
 ## Giving the agent a browser
 
-`protomatic` opens a page in the installed Chrome, reads it, presses it and photographs it, one command at a time. It downloads no browser.
+`protomatic browser` opens a page in the installed Chrome, reads it, presses it and photographs it, one command at a time. It downloads no browser.
 
 ```sh
-pnpm exec protomatic open http://localhost:5173/
-pnpm exec protomatic snapshot
-pnpm exec protomatic click "getByRole('button', { name: 'Buy' })"
-pnpm exec protomatic screenshot
-pnpm exec protomatic close
+pnpm exec protomatic browser open http://localhost:5173/
+pnpm exec protomatic browser snapshot
+pnpm exec protomatic browser click "getByRole('button', { name: 'Buy' })"
+pnpm exec protomatic browser screenshot
+pnpm exec protomatic browser close
 ```
 
-It runs each command of [`playwright-cli`](https://github.com/microsoft/playwright-cli), its configuration in `.playwright/cli.config.json` included; `--help` lists them.
+Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin, `protomatic browser --help` lists every command.
 
 - **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`.
 - **Several agents at once** each pass a name of their own, `-s=<session>`, to every command.

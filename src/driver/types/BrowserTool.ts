@@ -14,7 +14,7 @@ export interface BrowserTool {
     parameters: object,
   ): Promise<{ browser: { initScript?: readonly string[] } }>;
   /**
-   * Runs the command `process.argv` holds.
+   * Runs a command, ending the process where it fails.
    */
-  run(): void;
+  run(parameters: readonly string[]): void;
 }

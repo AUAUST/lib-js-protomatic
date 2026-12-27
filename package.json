@@ -14,7 +14,7 @@
   },
   "type": "module",
   "bin": {
-    "protomatic": "./bin/protomatic.ts"
+    "protomatic": "./bin/protomatic/executable.ts"
   },
   "scripts": {
     "build": "engrenage tsdown && engrenage typecheck:dist && engrenage vitest:dist",
@@ -36,6 +36,8 @@
     "#agents/*": "./src/agents/*",
     "#agents/constants": "./src/agents/constants.ts",
     "#bin/*": "./bin/*",
+    "#bin/protomatic": "./bin/protomatic/index.ts",
+    "#bin/protomatic/executable": "./bin/protomatic/executable.ts",
     "#code": "./src/code/index.ts",
     "#code/*": "./src/code/*",
     "#code/types": "./src/code/types/index.ts",
@@ -71,6 +73,7 @@
     "!src/tsconfig.json"
   ],
   "dependencies": {
+    "@auaust/extendo": "^0.2.2",
     "@auaust/toolkit": "^0.11.0",
     "@playwright/cli": "0.1.27"
   },
