@@ -26,7 +26,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again after each Send or deadline. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, the walk's last step, that they may Send at any step, which is enough or, where no command's exit wakes your session, needs a message to you too, and that the walk ends with a Send holding a comment on its last step, or with their word. Before ending your turn, dispatch the ready work that cannot change or reload the walked pages, the comment layer or the format it saves in: changes to those wait, whatever an earlier Send holds, until the walk has ended and you have read its comments.
    With no walk ready, answer where the subject stands and what comes next, go on from step 4, then hand over here. With no brief, the round is the ground (§Kinds of round).
 3. **Settle the findings** with the user (§Judgement).
-4. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
+4. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface. On trial: after two rounds on one step of a flow, the next walk starts a step before it and ends a step after, asking how it weighs beside them.
 5. **Have the next walk built** (§Building), committing the findings meanwhile.
 6. **Improve** (§Improving), while those agents work.
 7. **Go on from step 2** with that walk. Only when your context would not hold another round, stop instead, once no agent runs: end on the session's only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
@@ -41,7 +41,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 | **Hard part.** How does one difficult piece work? | That piece alone, full screen, a page per idea                                                                       |
 | **Whole.** Does it hold together?                 | Every page from the first to the last, in the product's own header, type, colors and grid, played as one persona     |
 
-- Each option stands on a page of its own: never variants side by side, nor a switch between them.
+- Each option stands on a page of its own, never side by side nor behind a switch.
 - Real data from the first sketch; every figure shown computed, never typed.
 
 ## Building
@@ -54,10 +54,12 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 <!-- @shared-file worktree-dispatch.md -->
 <!-- @end -->
 
-- **Every agent works in the main checkout, whatever K**, since a worktree lacks the ignored generated files. The files its brief gives it alone are its work, held or dropped by path, every other commit kept, and only once no other agent runs.
+- **Every agent works in the main checkout**, since a worktree lacks the ignored generated files. The files its brief gives it alone are its work, held or dropped by path, every other commit kept, and only once no other agent runs.
 - **Rival pages are built at the same time**, one agent each, once an agent has written the logic they share, each page only drawing it.
-- **They are rough**, built and checked only to work on the round's hardest case, at the window size the user's comments record, by pointer, with no gate but the commit's.
-- **The idea that survives is finished**, no walk waiting for it: the other cases, the keyboard, and every screen seen at each width and color scheme the project serves, reported as one contact sheet and what was not seen. Another agent then plays it as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, and fixes what fails.
+- **A page goes to its walk rough**, on trial for any but a rival: built and checked only to work on the round's hardest case, at the window size the user's comments record, by pointer, with no gate but the commit's.
+- **No build rests on the verdict of a walk not yet ended.** Ideas are joined once every rival is walked, on the page the user chose, the others' parts added to it.
+- **The idea that survives is finished**, no walk waiting for it: the other cases, the keyboard, and every screen seen at each width and color scheme the project serves, reported as one contact sheet and what was not seen. Another agent then plays it as the persona, by real clicks from the first page as it loads to the last, and fixes what fails.
+- **Whoever tries a page times each response and presses near the edges of what looks pressable**: a click at the centre misses dead areas.
 - **A building brief holds one batch of fixes, one new page or persona, or the shared logic, never two of these**, whatever `dispatching.md` › Funnelling says of a brief's size, and the clock time at which the agent stops and shows what it has: for a rough page, what the 20 minutes leave, a first version taking about 5.
 - **State what the reader should understand or manage**, never the user's words as a label: the builder finds the words anyone would use there.
 - Name the settled files the work must respect, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
@@ -103,11 +105,11 @@ The findings are settled once the comments, and each answer or the default stand
 
 - **Yes, a workflow lesson.** It goes to protomatic, told without the project.
 - **No, a finding.** It goes to §Findings.
-- **Both.** Split it: the rule to protomatic, the case to the findings.
+- **Both.** Split it.
 
 The log, `recipe.md` under `.ai/design/` in protomatic's checkout, is opened only to weigh a change of the workflow.
 
-**At step 6**, dispatch one `writer` in protomatic's checkout with every workflow lesson and its evidence, to log each there and bring this skill to what the log then supports: a `trial` confirmed moves in, a rule the round disproved moves out. Changes to this skill and its log toward a better way of working need no further consent; a change to any other instruction does. Follow this file; when protomatic's checkout is on its default branch, ask which one to work on beside the judgement's three questions:
+**At step 6**, dispatch one `writer` in protomatic's checkout with every workflow lesson and its evidence, to log each there and bring this skill to what the log then supports: a `trial` confirmed moves in, a rule the round disproved moves out. Changes to this skill and its log toward a better way of working need no further consent. Follow this file; when protomatic's checkout is on its default branch, ask which one to work on beside the judgement's three questions:
 
 <!-- @shared-file foreign-checkouts.md -->
 <!-- @end -->
