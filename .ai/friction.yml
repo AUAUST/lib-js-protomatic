@@ -96,3 +96,8 @@ entries:
     tried: Building and testing under node@24 while Homebrew upgraded simdjson
     stopped: node failed at dyld until node@24 was upgraded too; waited for it
     created: 2026-12-27T20:56:15Z
+  - id: FR-c94a6f
+    subject: skill text naming a file of its own repository
+    tried: writing .ai/design/recipe.md as one path in the designer skill
+    stopped: sync --check in a project fails fragment-files, seen only there; named file and folder apart
+    created: 2026-12-27T21:44:10Z

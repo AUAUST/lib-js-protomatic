@@ -4,3 +4,8 @@ entries:
     happened: a brief named the designer skill without its data/ folder; one failed read
     expected: paths in a brief resolve from the repository root
     created: 2026-12-27T14:32:20Z
+  - id: IL-adb1b1
+    subject: unbounded command output
+    happened: "writer printed skills, help texts, README and settings whole: five outputs past 10k characters"
+    expected: output bounded to the relevant excerpts
+    created: 2026-12-27T21:44:07Z
