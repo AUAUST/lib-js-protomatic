@@ -126,3 +126,8 @@ entries:
     tried: reading passing-state rules on the real walk, the fixture passing
     stopped: "`> ::after` became `>` and the page answered nothing; put `:is(*)` in its place"
     created: 2026-12-27T22:46:34Z
+  - id: FR-b14166
+    subject: Chrome keeps focus in a panel just hidden
+    tried: Alt+C pressed right after Escape closed the editor, in overlay.test.dist.ts
+    stopped: the key still reached the hidden textarea; the editor now blurs it on closing
+    created: 2026-12-27T23:04:46Z

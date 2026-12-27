@@ -2,7 +2,13 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { CommentStore } from "#comments/apis";
-import type { CommentFile, SavedEntry, Submission } from "#comments/types";
+import type {
+  CommentFile,
+  Handled,
+  Reported,
+  SavedEntry,
+  Submission,
+} from "#comments/types";
 import type { SourceScope } from "#sources";
 
 function replace<Entry extends SavedEntry>(
@@ -75,6 +81,45 @@ export function createCommentStore(folder: string): CommentStore {
     );
   }
 
+  function readReported(): Promise<Reported | null> {
+    return readEntry("reported.json");
+  }
+
+  async function readHandled(): Promise<Handled> {
+    return (
+      (await readEntry<Handled>("handled.json")) ?? {
+        comments: {},
+      }
+    );
+  }
+
+  // @debt two commands marking comments at the same instant may lose one's marks, no lock being held across processes
+  async function handle(ids: readonly string[]): Promise<readonly string[]> {
+    const [
+      { comments },
+      reported,
+      handled,
+    ] = await Promise.all([read(), readReported(), readHandled()]);
+
+    const unknown = ids.filter((id) => {
+      return !comments.some((comment) => comment.id === id);
+    });
+
+    if (unknown.length === 0) {
+      const marks = comments.flatMap(({ id, changed = "" }) => {
+        const mark = ids.includes(id)
+          ? (reported?.comments[id] ?? changed)
+          : handled.comments[id];
+
+        return mark === undefined ? [] : [[id, mark] as const];
+      });
+
+      await write("handled.json", { comments: Object.fromEntries(marks) });
+    }
+
+    return unknown;
+  }
+
   function enqueue(run: () => Promise<void>): Promise<void> {
     const done = queue.then(run);
 
@@ -123,7 +168,9 @@ export function createCommentStore(folder: string): CommentStore {
     send,
     readSent: () => readEntry("sent.json"),
     readScope: () => readEntry("sources.json"),
-    readReported: () => readEntry("reported.json"),
+    readReported,
+    readHandled,
+    handle,
     saveReported: (reported) => write("reported.json", reported),
   };
 }

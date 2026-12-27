@@ -6,6 +6,7 @@ export type {
   PageComment,
   Reaction,
 } from "./types/PageComment.ts";
+export type { Saved } from "./types/Saved.ts";
 export type {
   CodeVersion,
   Session,

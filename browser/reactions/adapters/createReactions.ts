@@ -1,6 +1,7 @@
 import type { Attachment } from "../../attachments/index.ts";
 import type { Reaction } from "../../client/index.ts";
 import { build, buildButton, buildShortcut } from "../../dom/index.ts";
+import { readShortcut } from "../../host/index.ts";
 import { presets } from "../constants.ts";
 
 const style = `
@@ -185,15 +186,11 @@ export function createReactions(): Attachment {
   }
 
   function takeKey(event: KeyboardEvent): boolean {
-    const digit = /^Digit(?<digit>[1-9])$/u.exec(event.code)?.groups?.digit;
+    const shortcut = readShortcut(event) ?? "";
 
-    if (
-      digit === undefined ||
-      !event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
-    ) {
+    const digit = /^Digit(?<digit>[1-9])$/u.exec(shortcut)?.groups?.digit;
+
+    if (digit === undefined) {
       return false;
     }
 

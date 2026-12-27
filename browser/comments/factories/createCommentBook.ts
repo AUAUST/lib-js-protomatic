@@ -1,6 +1,7 @@
 import type {
   CommentClient,
   PageComment,
+  Saved,
   Submission,
 } from "../../client/index.ts";
 import type { CommentBook } from "../apis/CommentBook.ts";
@@ -16,6 +17,8 @@ export function createCommentBook(
   const unsaved = createUnsaved(address);
 
   let saved: readonly Submission[] = [];
+
+  let handled: Saved["handled"] = {};
 
   let queue: Promise<void> = Promise.resolve();
 
@@ -34,6 +37,10 @@ export function createCommentBook(
 
   function all(): readonly PageComment[] {
     return submissions().map(({ comment }) => comment);
+  }
+
+  function isHandled({ id, changed }: PageComment): boolean {
+    return handled[id] === changed;
   }
 
   function submission(id: string): Submission | null {
@@ -100,7 +107,10 @@ export function createCommentBook(
     return enqueue(async () => {
       await saveAll();
 
-      saved = await client.read();
+      const read = await client.read();
+
+      saved = read.submissions;
+      handled = read.handled;
     });
   }
 
@@ -118,6 +128,7 @@ export function createCommentBook(
 
   return {
     all,
+    isHandled,
     submission,
     isBehind: () => unsaved.all().size > 0,
     hasFailed: () => failed,

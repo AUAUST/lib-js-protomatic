@@ -57,7 +57,12 @@ export async function answerRequest(
   const route = `${request.method} ${pathname}`;
 
   if (route === "GET /comments") {
-    reply(response, 200, await store.read());
+    const [
+      file,
+      { comments: handled },
+    ] = await Promise.all([store.read(), store.readHandled()]);
+
+    reply(response, 200, { ...file, handled });
   } else if (route === "GET /version") {
     reply(response, 200, await readVersion());
   } else if (route === "POST /comments") {

@@ -6,6 +6,10 @@ export interface CommentBook {
    * they were written.
    */
   all: () => readonly PageComment[];
+  /**
+   * Whether the agent acted on a comment as it stands now.
+   */
+  isHandled: (comment: PageComment) => boolean;
   submission: (id: string) => Submission | null;
   /**
    * Whether the server lacks what is written here.

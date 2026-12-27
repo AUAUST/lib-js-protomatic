@@ -5,6 +5,10 @@ export interface CommentListOptions {
    * Whether a comment's element does not show in this page, where it was left.
    */
   isAway: (comment: PageComment) => boolean;
+  /**
+   * Whether the agent acted on it, which lists it apart.
+   */
+  isHandled: (comment: PageComment) => boolean;
   summarize: (comment: PageComment) => string;
   /**
    * What the list opens beside, unless its author moved it.

@@ -1,15 +1,5 @@
 purpose: What the designer skill makes its session do, and its log.
-taps:
-  - {id: BL-b739a6, at: 2026-12-27T01:59:55Z, note: Sends allowed at each step of a walk now leave handled comments among new ones within one round}
 entries:
-  - id: BL-b739a6
-    title: Comments of handled rounds stay among the new ones
-    sites:
-      - data/metalbrain/skills/designer.md
-    want: A session knows which comments the last walk left
-    leads:
-      - A visit's address and commit may tell rounds apart, seen in README.md › What is saved, 2026-12-27; no round has needed it
-    created: 2026-12-26T23:36:11Z
   - id: BL-083113
     title: Send does not record where the walk stopped
     sites:
@@ -17,6 +7,4 @@ entries:
     want: A session knows from Send alone that a walk reached its last step
     facts:
       - sent.json holds only its time, and visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
-    related:
-      - BL-b739a6
     created: 2026-12-27T02:03:53Z

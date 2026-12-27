@@ -52,6 +52,7 @@ export function readCommentEntry(
   const element = fieldsOf(fields.element);
 
   return {
+    id: comment.id,
     confident: textOf(fields.confident),
     unsure: textOf(fields.unsure),
     remember: textOf(fields.remember),

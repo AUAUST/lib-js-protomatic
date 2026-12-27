@@ -134,6 +134,12 @@ export function createEditor(
   function hide(): string | null {
     const closed = id;
 
+    const focused = root.activeElement;
+
+    if (focused instanceof HTMLElement && box.contains(focused)) {
+      focused.blur();
+    }
+
     id = null;
     box.hidden = true;
     outline.show(null);

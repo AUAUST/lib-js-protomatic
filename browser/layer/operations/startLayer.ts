@@ -42,12 +42,15 @@ export function startLayer(address: string): void {
         editor.close();
         list.toggle(false);
         control.forgetOutcome();
+        void refresh();
       }
 
       control.showPicking(picking);
     },
     onPick(element) {
-      const existing = tracker.commentOn(element);
+      const existing = tracker
+        .commentsOn(element)
+        .find((comment) => !book.isHandled(comment));
 
       if (existing) {
         open(existing.id);
@@ -105,6 +108,7 @@ export function startLayer(address: string): void {
 
   const list = createCommentList(host.root, {
     isAway,
+    isHandled: book.isHandled,
     summarize,
     anchor: () => control.bounds(),
     onOpen: open,
@@ -139,6 +143,10 @@ export function startLayer(address: string): void {
       .join(" — ");
   }
 
+  function openComments(): readonly PageComment[] {
+    return book.all().filter((comment) => !book.isHandled(comment));
+  }
+
   function count(comments: readonly PageComment[]): string {
     return comments.length === 1 ? "1 comment" : `${comments.length} comments`;
   }
@@ -156,7 +164,7 @@ export function startLayer(address: string): void {
 
       return {
         isSent: true,
-        text: `✓ Sent at ${at}, ${count(book.all())} saved`,
+        text: `✓ Sent at ${at}, ${count(openComments())} saved`,
       };
     } catch (error) {
       console.error(error);
@@ -252,8 +260,10 @@ export function startLayer(address: string): void {
       started && isStarted ? [...comments, started.comment] : comments,
     );
 
+    const open = openComments();
+
     marks.show(
-      comments.flatMap((comment) => {
+      open.flatMap((comment) => {
         const element = tracker.elementOf(comment.id);
 
         return element ? [{ comment, element }] : [];
@@ -262,11 +272,11 @@ export function startLayer(address: string): void {
 
     list.show(comments);
 
-    const away = comments.filter(isAway).length;
+    const away = open.filter(isAway).length;
 
     control.showCount(
       [
-        count(comments),
+        count(open),
         away > 0 && `${away} not showing`,
         book.hasFailed() && "server unreachable",
       ]

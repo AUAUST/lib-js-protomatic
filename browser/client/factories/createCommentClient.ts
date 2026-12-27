@@ -1,5 +1,6 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { CommentClient } from "../apis/CommentClient.ts";
+import type { Saved } from "../types/Saved.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
 import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
 
@@ -34,7 +35,7 @@ export function createCommentClient(address: string): CommentClient {
     return response;
   }
 
-  async function read(): Promise<readonly Submission[]> {
+  async function read(): Promise<Saved> {
     const response = await request("comments", "GET");
 
     const file: unknown = await response.json();
@@ -43,7 +44,7 @@ export function createCommentClient(address: string): CommentClient {
       throw new Error(`${response.url} holds no list of comments`);
     }
 
-    return joinSubmissions(file);
+    return { submissions: joinSubmissions(file), handled: file.handled ?? {} };
   }
 
   async function save(submission: Submission): Promise<void> {

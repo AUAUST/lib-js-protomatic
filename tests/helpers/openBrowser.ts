@@ -14,6 +14,15 @@ interface Answer {
   error?: { message: string };
 }
 
+interface PressOptions {
+  key?: string;
+  alt?: boolean;
+  /**
+   * What the key types, nothing when empty.
+   */
+  text?: string;
+}
+
 interface Evaluation<Result> {
   result: { value: Result };
   exceptionDetails?: { exception?: { description?: string } };
@@ -143,13 +152,14 @@ async function connect(address: string) {
 
   async function press(
     code: string,
-    { key = code, alt = false }: { key?: string; alt?: boolean } = {},
+    { key = code, alt = false, text = "" }: PressOptions = {},
   ): Promise<void> {
-    for (const type of ["rawKeyDown", "keyUp"]) {
+    for (const type of [text ? "keyDown" : "rawKeyDown", "keyUp"]) {
       await call("Input.dispatchKeyEvent", {
         type,
         code,
         key,
+        ...(type === "keyDown" && { text }),
         windowsVirtualKeyCode: { Escape: 27, Enter: 13 }[code] ?? 0,
         modifiers: alt ? 1 : 0,
       });

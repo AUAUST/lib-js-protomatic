@@ -2,6 +2,7 @@ import { basename } from "node:path";
 
 import { isString } from "@auaust/toolkit";
 
+import { quote } from "#reports/utils/quote.ts";
 import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
 import type { LocatedComment, Reaction } from "#reports/types";
@@ -20,6 +21,10 @@ interface ReportOptions {
    * When it was sent.
    */
   at: string;
+  /**
+   * The folder of the comments, as the agent named it.
+   */
+  savedIn: string;
   /**
    * How many saved comments it leaves out.
    */
@@ -118,12 +123,48 @@ function writeGaps({ source, markup }: LocatedComment): readonly string[] {
   return gaps.filter(isString);
 }
 
+function writeTexts(comment: LocatedComment): readonly string[] {
+  return (["confident", "unsure", "remember"] as const)
+    .filter((name) => comment[name] !== "")
+    .map((name) => `${name}: ${comment[name]}`);
+}
+
+function writeHeading(
+  { id, name, customElement, isDraft }: LocatedComment,
+  index: number,
+): readonly string[] {
+  return [
+    `## ${index + 1}. ${name}${customElement ? ` in ${customElement}` : ""}${isDraft ? " (draft, may stop short)" : ""}`,
+    `Id: ${id}`,
+  ];
+}
+
+/**
+ * The command to run once the edits are in.
+ */
+function writeHandling(
+  savedIn: string,
+  comments: readonly LocatedComment[],
+): readonly string[] {
+  if (comments.length === 0) {
+    return [];
+  }
+
+  const words = [savedIn, ...comments.map(({ id }) => id)].map(quote);
+
+  return [
+    "",
+    "Once the edits are in, mark as handled the comments acted on, leaving out any answered by a question:",
+    `pnpm exec protomatic handle ${words.join(" ")}`,
+  ];
+}
+
 /**
  * Writes the report of a Send for an agent, each rule in full once.
  */
 export function writeReport(
   comments: readonly LocatedComment[],
-  { at, others, from, folders, scales }: ReportOptions,
+  { at, savedIn, others, from, folders, scales }: ReportOptions,
 ): string {
   const told = new Set<string>();
 
@@ -256,15 +297,11 @@ export function writeReport(
 
     const where = writeWhere(comment);
 
-    const texts = (["confident", "unsure", "remember"] as const)
-      .filter((name) => comment[name] !== "")
-      .map((name) => `${name}: ${comment[name]}`);
-
     return [
       "",
-      `## ${index + 1}. ${comment.name}${comment.customElement ? ` in ${comment.customElement}` : ""}${comment.isDraft ? " (draft, may stop short)" : ""}`,
+      ...writeHeading(comment, index),
       ...comment.reactions.map(writeReaction),
-      ...texts,
+      ...writeTexts(comment),
       previous && writeWhere(previous) === where
         ? "Same page and window as above"
         : where,
@@ -283,6 +320,7 @@ export function writeReport(
     `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
     ...[...named].map((folder) => `${basename(folder)}/ is ${folder}/`),
     ...written,
+    ...writeHandling(savedIn, comments),
     "",
   ].join("\n");
 }

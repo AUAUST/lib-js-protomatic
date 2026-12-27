@@ -3,7 +3,7 @@ import { isPlainObject, isString } from "@auaust/toolkit";
 import type { PageComment } from "../types/PageComment.ts";
 import type { Session, Submission, Visit } from "../types/Submission.ts";
 
-type LaterKey = "reactions" | "source";
+type LaterKey = "changed" | "reactions" | "source";
 
 /**
  * Without the keys that did not exist when it was saved.
@@ -15,12 +15,17 @@ interface CommentFile {
   sessions: readonly Session[];
   visits: readonly Visit[];
   comments: readonly SavedComment[];
+  /**
+   * Missing where the server knows of none.
+   */
+  handled?: Readonly<Record<string, string>>;
 }
 
 export function isCommentFile(value: unknown): value is CommentFile {
   return (
     isPlainObject(value) &&
-    [value.sessions, value.visits, value.comments].every(Array.isArray)
+    [value.sessions, value.visits, value.comments].every(Array.isArray) &&
+    (value.handled === undefined || isPlainObject(value.handled))
   );
 }
 
@@ -47,6 +52,7 @@ export function joinSubmissions({
           {
             comment: {
               ...comment,
+              changed: comment.changed ?? "",
               reactions: comment.reactions ?? [],
               source: comment.source ?? null,
             },

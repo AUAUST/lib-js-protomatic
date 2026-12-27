@@ -6,9 +6,9 @@ export interface Tracker {
    */
   elementOf: (id: string) => Element | null;
   /**
-   * The comment left on an element, if any.
+   * The comments left on an element, in the order they were written.
    */
-  commentOn: (element: Element) => PageComment | null;
+  commentsOn: (element: Element) => readonly PageComment[];
   /**
    * Tells where a comment stands before the page changes.
    */

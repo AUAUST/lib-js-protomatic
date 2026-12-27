@@ -129,6 +129,15 @@ function checkEdit() {
   ]);
 }
 
+function handle(...ids: readonly string[]) {
+  return run(process.execPath, [
+    resolve("dist/bin/protomatic.mjs"),
+    "handle",
+    project.folder,
+    ...ids,
+  ]);
+}
+
 function waitForSend(signal?: AbortSignal) {
   return run(
     process.execPath,
@@ -275,6 +284,8 @@ test("keys pick, and Escape leaves the page's dialog open", async () => {
   await page.press("Enter");
 
   expect(await page.evaluate(outlined)).toBe("dialog “Close”");
+
+  await page.press("Escape");
 
   await page.press("KeyC", { key: "ç", alt: true });
 
@@ -1037,4 +1048,197 @@ test("a page's panel is dragged by the grip it holds now, after each redraw", as
   }
 
   expect(await page.evaluate(`${persona}.style.cursor`)).toBe("");
+});
+
+test("a handled comment frees its element, and comes back as new only once amended", async () => {
+  const title = "document.querySelector('h1')";
+
+  await open(project.address);
+
+  await comment(title, "Larger");
+
+  await send();
+
+  const first = await waitForSend();
+
+  const [{ id }] = await readComments();
+
+  expect(first.stdout).toContain(`Id: ${id}\n`);
+
+  expect(first.stdout).toContain(
+    `pnpm exec protomatic handle ${project.folder} ${id}\n`,
+  );
+
+  await expect(handle(id, "nowhere")).rejects.toMatchObject({
+    stderr: expect.stringContaining("nowhere"),
+  });
+
+  await handle(id);
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("0 comments");
+  });
+
+  expect(
+    await page.evaluate(`${layer}.shadowRoot.querySelector('.mark')`),
+  ).toBeNull();
+
+  await comment(title, "Now bolder");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("1 written or changed, 1 other unchanged");
+
+  expect(stdout).toContain("confident: Now bolder");
+
+  expect(await readComments()).toMatchObject([
+    { confident: "Larger" },
+    { confident: "Now bolder" },
+  ]);
+
+  await rm(join(project.folder, "reported.json"));
+
+  expect((await waitForSend()).stdout).not.toContain("Larger");
+
+  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Handled')).nextElementSibling`;
+
+  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+
+  await page.click(listed);
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Larger");
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(status)).toBe("1 comment");
+
+  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+
+  await page.click(listed);
+
+  await page.call("Input.insertText", { text: "Still " });
+
+  expect(await page.evaluate(status)).toBe("2 comments");
+
+  await send();
+
+  const amended = (await waitForSend()).stdout;
+
+  expect(amended).toContain("Still");
+
+  expect(amended).not.toContain("Now bolder");
+});
+
+test("a comment amended while the agent acts on it stays open", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  await waitForSend();
+
+  const [{ id }] = await readComments();
+
+  await comment("document.querySelector('h1')", "Much ");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect((await readComments())[0].confident).toContain("Much");
+  });
+
+  await handle(id);
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment");
+  });
+
+  await send();
+
+  expect((await waitForSend()).stdout).toContain("Much");
+});
+
+test("typing with Alt held in a text field presses no shortcut", async () => {
+  await open(project.address);
+
+  await page.evaluate(`(() => {
+    const root = document.querySelector("price-tag").shadowRoot;
+    root.innerHTML = "<input>";
+    root.querySelector("input").focus();
+  })()`);
+
+  await page.press("KeyC", {
+    key: "ç",
+    alt: true,
+    text: "ç",
+  });
+
+  expect(
+    await page.evaluate(
+      "document.querySelector('price-tag').shadowRoot.querySelector('input').value",
+    ),
+  ).toBe("ç");
+
+  expect(
+    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
+  ).toBe(false);
+
+  await comment("document.querySelector('h1')", "a");
+
+  await page.press("Digit1", {
+    key: "{",
+    alt: true,
+    text: "{",
+  });
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("a{");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        confident: "a{",
+        reactions: [],
+        draft: false,
+      },
+    ]);
+  });
+});
+
+test("a reload right after typing loses nothing, even while the server saves nothing", async () => {
+  await open(project.address);
+
+  await mkdir(project.folder, { recursive: true });
+
+  await writeFile(join(project.folder, "comments.json"), "{ broken");
+
+  await comment("document.querySelector('h1')", "First");
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(`${field("Confident")}?.value`)).toBe("First");
+  });
+
+  await page.evaluate(`${field("Unsure")}.focus()`);
+
+  await page.call("Input.insertText", { text: "Second" });
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(
+      await page.evaluate(
+        `[${field("Confident")}?.value, ${field("Unsure")}?.value]`,
+      ),
+    ).toEqual(["First", "Second"]);
+  });
 });

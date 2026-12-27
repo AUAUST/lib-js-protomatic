@@ -12,7 +12,12 @@ export interface BrowserTool {
     profiles: string,
     session: string,
     parameters: object,
-  ): Promise<{ browser: { initScript?: readonly string[] } }>;
+  ): Promise<{
+    browser: {
+      initScript?: readonly string[];
+      initPage?: readonly string[];
+    };
+  }>;
   /**
    * Runs a command, ending the process where it fails.
    */

@@ -5,6 +5,7 @@ import type { ElementSource } from "#sources";
  * A comment as a report reads it, whatever version of the layer saved it.
  */
 export interface CommentEntry {
+  id: string;
   confident: string;
   unsure: string;
   remember: string;

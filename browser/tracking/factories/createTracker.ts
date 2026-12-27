@@ -11,8 +11,8 @@ export function createTracker(): Tracker {
     return elements.get(id) ?? null;
   }
 
-  function commentOn(element: Element): PageComment | null {
-    return here.find(({ id }) => elements.get(id) === element) ?? null;
+  function commentsOn(element: Element): readonly PageComment[] {
+    return here.filter(({ id }) => elements.get(id) === element);
   }
 
   function refresh(comments: readonly PageComment[]): void {
@@ -33,7 +33,7 @@ export function createTracker(): Tracker {
 
   return {
     elementOf,
-    commentOn,
+    commentsOn,
     place: (id, element) => void elements.set(id, element),
     refresh,
   };

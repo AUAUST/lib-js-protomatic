@@ -64,7 +64,7 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  { isAway, summarize, anchor, onOpen }: CommentListOptions,
+  { isAway, isHandled, summarize, anchor, onOpen }: CommentListOptions,
 ): CommentList {
   const box = build("section", {
     className: "list",
@@ -119,18 +119,24 @@ export function createCommentList(
   }
 
   function draw(): void {
+    const open = listed.filter((comment) => !isHandled(comment));
+
     const pages = [
-      ...new Set([location.pathname, ...listed.map(({ page }) => page)]),
+      ...new Set([location.pathname, ...open.map(({ page }) => page)]),
     ];
 
     const groups = [
-      buildGroup("Saved, their element not showing now", listed.filter(isAway)),
+      buildGroup("Saved, their element not showing now", open.filter(isAway)),
       ...pages.map((page) => {
         return buildGroup(
           page === location.pathname ? "This page" : page,
-          listed.filter((comment) => comment.page === page && !isAway(comment)),
+          open.filter((comment) => comment.page === page && !isAway(comment)),
         );
       }),
+      buildGroup(
+        "Handled, reopened by writing in them",
+        listed.filter(isHandled),
+      ),
     ].flat();
 
     entries.replaceChildren(

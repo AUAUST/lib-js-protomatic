@@ -1,16 +1,16 @@
-import type { BrowserTool } from "#driver/types";
+import type { BrowserTool, InitFiles } from "#driver/types";
 
 const starting = new Set(["open", "attach"]);
 
 /**
- * Reads the project's own scripts for the pages of the session the parameters
+ * Reads the project's own files for the pages of the session the parameters
  * start, `null` when they start none. Those the browser tool refuses start no
  * session, and it reports them itself once run.
  */
-export async function readInitScripts(
+export async function readInitFiles(
   tool: BrowserTool,
   parameters: readonly string[],
-): Promise<readonly string[] | null> {
+): Promise<InitFiles | null> {
   try {
     const parsed = tool.parseArgs(parameters);
 
@@ -33,7 +33,7 @@ export async function readInitScripts(
       ...parsed,
     });
 
-    return browser.initScript ?? [];
+    return { scripts: browser.initScript ?? [], pages: browser.initPage ?? [] };
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 import { keepLayerOut } from "#driver/operations/keepLayerOut.ts";
 import { loadBrowserTool } from "#driver/operations/loadBrowserTool.ts";
-import { readInitScripts } from "#driver/operations/readInitScripts.ts";
+import { readInitFiles } from "#driver/operations/readInitFiles.ts";
 
 /**
  * Hands the process to the browser tool, which outlives the call: its output,
@@ -11,10 +11,10 @@ export async function driveBrowser(
 ): Promise<void> {
   const tool = loadBrowserTool();
 
-  const initScripts = await readInitScripts(tool, parameters);
+  const initFiles = await readInitFiles(tool, parameters);
 
-  if (initScripts) {
-    await keepLayerOut(initScripts);
+  if (initFiles) {
+    await keepLayerOut(initFiles);
   }
 
   tool.run(parameters);

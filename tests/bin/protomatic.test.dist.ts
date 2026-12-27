@@ -46,11 +46,16 @@ beforeAll(async () => {
   await writeFile(
     join(folder, ".playwright/cli.config.json"),
     JSON.stringify({
-      browser: { initScript: ["own.js"] },
+      browser: { initScript: ["own.js"], initPage: ["own.cjs"] },
     }),
   );
 
   await writeFile(join(folder, ".playwright/own.js"), "window.own = true;");
+
+  await writeFile(
+    join(folder, ".playwright/own.cjs"),
+    "exports.default = ({ page }) => page.addInitScript('window.ownPage = true;');",
+  );
 
   project = await startProject({ page });
 });
@@ -70,9 +75,24 @@ test("a page an agent drives holds no layer, and keeps the project's own scripts
 
   expect(
     await evaluate(
-      "[document.querySelector('script[src*=\"overlay.js\"]') !== null, document.querySelector('protomatic-layer') === null, window.own]",
+      "[document.querySelector('script[src*=\"overlay.js\"]') !== null, document.querySelector('protomatic-layer') === null, window.own, window.ownPage]",
     ),
-  ).toEqual([true, true, true]);
+  ).toEqual([true, true, true, true]);
+
+  const { stdout } = await browser(
+    "--raw",
+    "run-code",
+    `async (page) => {
+      const context = await page.context().browser().newContext();
+      const other = await context.newPage();
+      await other.goto(${JSON.stringify(project.address)});
+      const layers = await other.locator("protomatic-layer").count();
+      await context.close();
+      return { layers };
+    }`,
+  );
+
+  expect(JSON.parse(stdout)).toEqual({ layers: 0 });
 
   await browser("click", "getByRole('button', { name: 'Buy' })");
 

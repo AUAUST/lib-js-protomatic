@@ -1,8 +1,9 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
+import type { Saved } from "../types/Saved.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
 
 export interface CommentClient {
-  read: () => Promise<readonly Submission[]>;
+  read: () => Promise<Saved>;
   save: (submission: Submission) => Promise<void>;
   remove: (id: string) => Promise<void>;
   readVersion: () => Promise<CodeVersion | null>;

@@ -2,25 +2,33 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { composeInitPage } from "#driver/utils/composeInitPage.ts";
 import { composeInitScript } from "#driver/utils/composeInitScript.ts";
+import type { InitFiles } from "#driver/types";
 
 /**
- * Has the session about to start mark its pages as driven. The scripts the
- * environment names replace the project's own, so these join the mark in one
- * file, which outlives the call: the session reads it for each new context.
+ * Has the session about to start mark its pages as driven, in every context. The
+ * files the environment names replace the project's own, so these join the mark,
+ * in files outliving the call: the session reads them later.
  */
-export async function keepLayerOut(
-  initScripts: readonly string[],
-): Promise<void> {
-  const scripts = await Promise.all(
-    initScripts.map((path) => readFile(path, "utf-8")),
+export async function keepLayerOut({
+  scripts,
+  pages,
+}: InitFiles): Promise<void> {
+  const texts = await Promise.all(
+    scripts.map((path) => readFile(path, "utf-8")),
   );
 
   const folder = await mkdtemp(join(tmpdir(), "protomatic-driver-"));
 
-  const path = join(folder, "init.js");
+  const script = join(folder, "init.js");
 
-  await writeFile(path, composeInitScript(scripts));
+  const page = join(folder, "page.cjs");
 
-  process.env.PLAYWRIGHT_MCP_INIT_SCRIPT = path;
+  await writeFile(script, composeInitScript(texts));
+
+  await writeFile(page, composeInitPage(script, pages));
+
+  process.env.PLAYWRIGHT_MCP_INIT_SCRIPT = script;
+  process.env.PLAYWRIGHT_MCP_INIT_PAGE = page;
 }

@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, and `protomatic wait` and `protomatic check` tell it what the author sends and what its edits did.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, `protomatic wait` and `protomatic check` tell it what the author sends and what its edits did, and `protomatic handle` marks the comments it acted on.
 
 ## Set it up
 
@@ -74,7 +74,7 @@ pnpm exec protomatic wait design/comments
 It ends at the author's next `Send`, printing a report an agent can act on without searching: the comments written or changed since the last one reported, in the order they were written, and how many others there are.
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
-- **Each comment** comes with its texts, reactions, page, window and facts.
+- **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
 - **`Written`** is where the text of the element is in the code, or else its id, class or tag. Several places are said to be several.
 - **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
@@ -83,6 +83,18 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 - **`On a scale`** names the steps next to each one in use, on the scales the project declares.
 
 Rules are read when the element is picked, files when the report is printed. Rules on pseudo-elements are not reported.
+
+## Marking comments as handled
+
+```sh
+pnpm exec protomatic handle design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt
+```
+
+Run once the edits are in, with the ids of the comments acted on; the report of `protomatic wait` ends with the command for all of its comments, to run without those answered by a question. An id the folder does not hold fails the command, which then marks none.
+
+- **Their elements** take new comments, once the page of the author loads, gains focus or starts picking.
+- **They stay saved,** listed apart, and no later report gives them as new.
+- **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in a handled comment reopens it the same way.
 
 ## Declaring the scales
 
@@ -136,13 +148,13 @@ The page the author has open measures itself, when the command asks and never ot
 | Touch                  | A tap selects, a second one picks; the arrows are buttons                |
 | `Escape`               | Leaves                                                                   |
 
-A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel.
+A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel, until the agent marks the comment as handled: picking then starts a new one.
 
-An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the bar counts it as `not showing`, and the list, opened from that count, holds it first.
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the bar counts it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
 
 ## Leaving a reaction
 
-Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, while writing too.
+Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, except while the focus is in a text field, where they type what the keyboard has there. `Alt+C` follows the same rule, in the fields of the page too.
 
 - **Each press saves**, so a reaction may stop at any of them.
 - **Until its last press**, pressing another verdict or subject replaces the one chosen.
@@ -160,7 +172,7 @@ The panel saves as it is filled in; `Escape` or Done closes it, and closing it e
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
 - **An open panel** opens again after a reload.
-- **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many comments are saved, or what failed, until the author picks or writes again. A server silent for 10 seconds counts as failing.
+- **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until the author picks or writes again. A server silent for 10 seconds counts as failing.
 
 ## Moving what hides the page
 
@@ -187,6 +199,7 @@ An agent reads the folder without this package.
 | `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
 | `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, the files `loaded` and the `scales`     |
 | `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place              |
+| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again |
 
 Each comment holds all that was left on one element, its reactions included:
 
@@ -238,13 +251,13 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 
 ## Saving to another server
 
-| Request                | Does                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `GET comments`         | Answers what `comments.json` holds                                                         |
-| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                    |
-| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                   |
-| `POST send`            | Tells the agent the author is done                                                         |
-| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository |
+| Request                | Does                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled |
+| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                     |
+| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                    |
+| `POST send`            | Tells the agent the author is done                                                                                          |
+| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                  |
 
 ## Tests
 

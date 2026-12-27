@@ -37,10 +37,18 @@ export async function reportNextSend(folder: string): Promise<void> {
 
   const at = await nextSend(store, reported?.at);
 
-  const [file, scope] = await Promise.all([store.read(), store.readScope()]);
+  const [
+    file,
+    scope,
+    handled,
+  ] = await Promise.all([store.read(), store.readScope(), store.readHandled()]);
 
   const fresh = file.comments
-    .filter(({ id, changed = "" }) => reported?.comments[id] !== changed)
+    .filter(({ id, changed = "" }) => {
+      return (
+        reported?.comments[id] !== changed && handled.comments[id] !== changed
+      );
+    })
     .toSorted((one, other) => {
       return (one.written ?? "").localeCompare(other.written ?? "");
     });
@@ -56,6 +64,7 @@ export async function reportNextSend(folder: string): Promise<void> {
   await print(
     writeReport(comments, {
       at,
+      savedIn: folder,
       others: file.comments.length - fresh.length,
       from: process.cwd(),
       folders: scope?.folders ?? [],

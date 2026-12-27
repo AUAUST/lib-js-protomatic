@@ -5,7 +5,7 @@ import {
   type Direction,
 } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
-import type { LayerHost } from "../../host/index.ts";
+import { readShortcut, type LayerHost } from "../../host/index.ts";
 import type { Picker, PickerEvents } from "../apis/Picker.ts";
 
 const style = `
@@ -29,16 +29,6 @@ const directions: Partial<Record<string, Direction>> = {
 };
 
 const buttonKeys = ["Enter", "Space", "Tab"];
-
-function isShortcut(event: KeyboardEvent): boolean {
-  return (
-    event.code === "KeyC" &&
-    event.altKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey
-  );
-}
 
 export function createPicker(
   { element: host, root, onKey }: LayerHost,
@@ -113,7 +103,7 @@ export function createPicker(
   }
 
   function takeKey(event: KeyboardEvent): boolean {
-    if (isShortcut(event)) {
+    if (readShortcut(event) === "KeyC") {
       if (shield.hidden) {
         start();
       } else {
