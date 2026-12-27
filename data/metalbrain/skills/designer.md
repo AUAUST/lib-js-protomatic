@@ -27,12 +27,12 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 ## Round
 
 1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, comments since the last round. Settle now only what the walk cannot go out without; comments already left on it count as its first Send.
-2. **Hand the walk over**, in your first answer when opening a session, checking only that its address answers. Start the wait (§Sends), then give briefly where the subject stands, what is new, anything asked for but untried as not ready, the address, persona, question and last step, and that a Send at any step updates the page, with a message to you where no command's exit wakes your session. In the same turn, dispatch the check of the walked pages (§Building) and all ready work.
+2. **Hand the walk over**, in your first answer when opening a session, checking only that its address answers. Start the wait (§Sends), then give briefly where the subject stands, what is new, anything asked for but untried as not ready, the address, persona, question, last step, what ends the round, and that a Send at any step updates the page, with a message to you where no command's exit wakes your session. In the same turn, dispatch the check of the walked pages (§Building) and all ready work.
    With no walk ready, say where the subject stands and go on from step 5. With no brief, the round is the ground (§Kinds of round).
 3. **Act on each Send** (§Sends). Its tweaks in and larger points open, propose ending the round and reviewing them together. The round ends on the user's word, or on a Send holding a comment on the walk's last step or a verdict on the whole walk.
 4. **Settle the findings** with the user (§Judgement), writing each, answers or their defaults included, where it goes, without holding the next steps.
 5. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
-6. **Have the next walk built** (§Building), improving meanwhile (§Improving), then go on from step 2. When another round would take your context past about half its window, or the session must end, stop instead once no agent runs: write unasked its only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
+6. **Have the next walk built** (§Building), improving meanwhile (§Improving), then go on from step 2. When another round would take your context past about half its window, or the session must end, stop instead once no agent runs: write its only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
 
 ## Kinds of round
 
@@ -49,14 +49,14 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 
 ## Sends
 
-**Wait** in the background, restarting after each Send or deadline: by the command `pnpm exec protomatic --help` lists for it, whose report you act on; if none, by one exiting when Send next writes its file, then reading the comments left since the last (`node_modules/@auaust/protomatic/README.md` › What is saved).
+**Wait** in the background, restarting at each deadline: by the command `pnpm exec protomatic --help` lists for it, whose report you act on; if none, by one exiting when Send next writes its file, then reading the comments left since the last (`node_modules/@auaust/protomatic/README.md` › What is saved).
 
 **A Send, at any moment, means "update".** The walked pages change then, never between two. At once:
 
 1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. One about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk, or comments are lost. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
 2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. Aim for seconds.
 3. Have everything larger that misses no answer or verdict built (§Building), on files apart from the walked ones, or copies of them.
-4. Answer each comment in the chat in one line: changed and how, being built and for which walk, or a question.
+4. Answer each comment in the chat in one line: changed and how, being built and for which walk, kept and where, or a question.
 
 ## Building
 
@@ -81,7 +81,7 @@ Review by this file a diff of instructions; have an agent review by it one of th
 <!-- @shared-file review.md -->
 <!-- @end -->
 
-A plan finding joins the open points. Commit builds and tweaks while the user walks, judgement pending: no walk waits for a commit.
+A plan finding joins the open points. Commit builds and tweaks while the user walks: no walk waits for a commit.
 
 ## Judgement
 
@@ -101,7 +101,7 @@ On trial:
 
 ## Improving
 
-**Log at once**, unasked, and work by it:
+**Log at once**, and work by it:
 
 - as `friction`, as you brief agents to, each lookup, screenshot or second try an edit needed: the layer causing it (comment, report, token, markup, style, tool), and whether it is a flaw, a limitation with its reason, or fixable;
 - as a `pending` lesson, what else the round cost, repeated or left undone.
