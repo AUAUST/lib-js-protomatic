@@ -7,8 +7,6 @@ description: Work in progress. Design an interface with the user in rounds, each
 
 Design an interface with the user, its judge. Your session, on one subject, takes one **walk**, what a round gives the user to try on its one question, from handover to settled findings, then leaves the next one ready. Keep it to the judging, the decisions and the briefs: agents write all code, sketches included.
 
-This way of working is unfinished: improving it, by §Improving, is as much your work as the design.
-
 ## Findings
 
 What the design work finds is the project's. It lives in `.ai/design/<subject>/`, your own edits:
@@ -25,7 +23,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 ## Round
 
 1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, comments since the last round. Settle now only what the walk cannot go out without; comments already left on it go to step 3.
-2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, then give in a few lines where the subject stands, what is new, the address, the persona and the question. End your turn, starting nothing else until the comments arrive; until you have read them, nobody rebuilds the comment layer or changes the format it saves in.
+2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again if a deadline ends it. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, and that Send is enough or, where no command's exit wakes your session, that they must also write to you. End your turn, starting nothing else until the comments arrive; until you have read them, nobody rebuilds the comment layer or changes the format it saves in.
    With no walk ready, answer where the subject stands and what comes next, go on from step 4, then hand over here. With no brief, the round is the ground (§Kinds of round).
 3. **Settle the findings** with the user (§Judgement).
 4. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
@@ -75,7 +73,7 @@ Commit each build once played, its judgement pending.
 
 **Until the user has judged a design, keep every view on its merits, yours and the builders', in `rounds.md`, telling the user only that it is there**, no recommendation either: agreement after reading them is no evidence. Give them after.
 
-The comment layer saves comments as `node_modules/@auaust/protomatic/README.md` › What is saved states, in the folder the project set. Read them all, then sort each by what it is about before acting on any:
+The comment layer saves comments, and Send its file, as `node_modules/@auaust/protomatic/README.md` › What is saved states, in the folder the project set. Read them all, then sort each by what it is about before acting on any:
 
 | About              | Goes to                                                                                                                                   |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,8 +84,11 @@ The comment layer saves comments as `node_modules/@auaust/protomatic/README.md` 
 Then ask in one message what the comments leave open:
 
 - the end of any that stops mid-sentence;
-- the verdict on each page no comment judges, silence being neither approval nor refusal. Read the kind of comments first: corrections of layout and wording alone suggest the idea is accepted, for the user to confirm;
+- how far the walk went and how closely, where the comments leave it in doubt;
+- the verdict on each page looked at closely that no comment judges, silence being neither approval nor refusal. Read the kind of comments first: corrections of layout and wording alone suggest the idea is accepted, for the user to confirm;
 - the reason of any verdict given without one, and what a rejected page leaves to keep.
+
+On trial: ask no verdict on a page only passed through. Keep it in the open points as neither approved nor refused, until a walk following the changes before it brings it back; log whether it is judged then.
 
 The findings are settled once the comments and answers are written where they go.
 
