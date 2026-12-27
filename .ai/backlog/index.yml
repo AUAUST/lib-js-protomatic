@@ -1,4 +1,8 @@
 # Generated from the backlog files by every backlog write. Do not edit.
+comment-layer:
+  purpose: The layer a person comments with, laid over the pages.
+  entries:
+    - BL-19cb3d
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:

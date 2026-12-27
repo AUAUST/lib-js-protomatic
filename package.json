@@ -90,7 +90,7 @@
     "!src/tsconfig.json"
   ],
   "dependencies": {
-    "@auaust/extendo": "^0.2.2",
+    "@auaust/extendo": "^0.3.0",
     "@auaust/toolkit": "^0.11.0",
     "@playwright/cli": "0.1.27",
     "postcss": "^8.5.35"

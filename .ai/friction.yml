@@ -1,5 +1,6 @@
 taps:
   - {id: FR-359c3b, at: 2026-12-27T12:52:12Z}
+  - {id: FR-9d8b6a, at: 2026-12-27T23:49:55Z}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -81,16 +82,6 @@ entries:
     tried: npm view
     stopped: the hook refuses npm; pnpm view answers
     created: 2026-12-27T18:47:31Z
-  - id: FR-d3e868
-    subject: extendo chain takes --next from a forwarding command
-    tried: forwardingCommand with the default extensions, given --next after its name
-    stopped: fails as an invocation that cannot chain; left the chain extension out
-    created: 2026-12-27T18:56:54Z
-  - id: FR-d1b84e
-    subject: extendo help notes lose line breaks
-    tried: a guide of several lines in helpNotes after
-    stopped: printed as one paragraph; wrote it as prose
-    created: 2026-12-27T18:56:57Z
   - id: FR-e9c5f8
     subject: Homebrew Node losing its simdjson library
     tried: Building and testing under node@24 while Homebrew upgraded simdjson
@@ -131,3 +122,13 @@ entries:
     tried: Alt+C pressed right after Escape closed the editor, in overlay.test.dist.ts
     stopped: the key still reached the hidden textarea; the editor now blurs it on closing
     created: 2026-12-27T23:04:46Z
+  - id: FR-4f847c
+    subject: no quick path to a given step of a sketch walk
+    tried: reaching the address fields of a copied round 23 by its bar and personas
+    stopped: no persona led there by its choices; left address texts untested
+    created: 2026-12-27T23:12:29Z
+  - id: FR-f67f59
+    subject: browser dist test timing out under load
+    tried: vitest:dist beside the worktree gate
+    stopped: the page test passed its 30s limit; alone it takes 5s
+    created: 2026-12-27T23:51:15Z
