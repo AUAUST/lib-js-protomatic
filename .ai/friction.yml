@@ -59,3 +59,8 @@ entries:
     tried: echo with an unquoted separator of equal signs
     stopped: hook refusal; quoted another separator
     created: 2026-12-26T23:33:02Z
+  - id: FR-965b56
+    subject: zsh equals expansion in shell separators
+    tried: echo ===== between two files
+    stopped: hook refused it; ran the commands without separators
+    created: 2026-12-27T02:00:36Z

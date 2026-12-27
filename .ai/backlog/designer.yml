@@ -1,4 +1,6 @@
 purpose: What the designer skill makes its session do, and its log.
+taps:
+  - {id: BL-b739a6, at: 2026-12-27T01:59:55Z, note: Sends allowed at each step of a walk now leave handled comments among new ones within one round}
 entries:
   - id: BL-b739a6
     title: Comments of handled rounds stay among the new ones

@@ -5,7 +5,7 @@ description: Work in progress. Design an interface with the user in rounds, each
 
 # Designer
 
-Design an interface with the user, its judge. Your session, on one subject, takes one **walk**, what a round gives the user to try on its one question, from handover to settled findings, then leaves the next one ready. Keep it to the judging, the decisions and the briefs: agents write all code, sketches included.
+Design an interface with the user, its judge. Your session, on one subject, runs short rounds, each on one **walk**: what the user tries on the round's one question, stopping at the step that holds it. Aim for 20 minutes from one handover to the next, the walk included: nobody waits on what does not decide between ideas. Agents write all code, sketches included.
 
 ## Findings
 
@@ -23,13 +23,13 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 ## Round
 
 1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, comments since the last round. Settle now only what the walk cannot go out without; comments already left on it go to step 3.
-2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again if a deadline ends it. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, and that Send is enough or, where no command's exit wakes your session, that they must also write to you. End your turn, starting nothing else until the comments arrive; until you have read them, nobody rebuilds the comment layer or changes the format it saves in.
+2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again after each Send or deadline. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, the walk's last step, and that they may Send at any step, which is enough or, where no command's exit wakes your session, needs a message to you too. Before ending your turn, dispatch the ready work that cannot change or reload the walked pages, the comment layer or the format it saves in: changes to those wait, whatever an earlier Send holds, until you have read the comments sent from the last step or the user ends the walk.
    With no walk ready, answer where the subject stands and what comes next, go on from step 4, then hand over here. With no brief, the round is the ground (§Kinds of round).
 3. **Settle the findings** with the user (§Judgement).
 4. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
-5. **Have the next walk built** (§Building), then another agent play it as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, and fix what fails. On trial: log how long the user waited for it, and each fault that still reached them.
+5. **Have the next walk built** (§Building), committing the findings meanwhile.
 6. **Improve** (§Improving), while those agents work.
-7. **Stop**: commit the findings, then end on the session's only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
+7. **Go on from step 2** with that walk. Only when your context would not hold another round, stop instead, once no agent runs: end on the session's only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
 
 ## Kinds of round
 
@@ -46,7 +46,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 
 ## Building
 
-Dispatch by these files, K being 1 and the hold branch `<agent>/designer-<topic>`:
+Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K, in place of the cap of two agents in flight, as many as have files of their own:
 
 <!-- @shared-file dispatching.md -->
 <!-- @end -->
@@ -54,20 +54,23 @@ Dispatch by these files, K being 1 and the hold branch `<agent>/designer-<topic>
 <!-- @shared-file worktree-dispatch.md -->
 <!-- @end -->
 
-- **A building brief holds what one run finishes, its looking included**, whatever `dispatching.md` › Funnelling says of a brief's size: one batch of fixes, or one new page or persona, never both.
-- **Looking** is seeing every screen the run changes, at each width and color scheme the project serves. Ask for one contact sheet per design, and for what was not seen.
+- **Every agent works in the main checkout, whatever K**, since a worktree lacks the ignored generated files. The files its brief gives it alone are its work, held or dropped only once no other agent runs.
+- **Rival pages are built at the same time**, one agent each, once an agent has written the logic they share, each page only drawing it.
+- **They are rough**, built and checked only to work on the round's hardest case, at the window size the user's comments record, by pointer, with no gate but the commit's.
+- **The idea that survives is finished**, no walk waiting for it: the other cases, the keyboard, and every screen seen at each width and color scheme the project serves, reported as one contact sheet and what was not seen. Another agent then plays it as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, and fixes what fails.
+- **A building brief holds one batch of fixes, one new page or persona, or the shared logic, never two of these**, whatever `dispatching.md` › Funnelling says of a brief's size, and the clock time at which the agent stops and shows what it has: for a rough page, what the 20 minutes leave, a first version taking about 5.
 - **State what the reader should understand or manage**, never the user's words as a label: the builder finds the words anyone would use there.
-- Name the settled files the work must respect, and the sketches' folder, apart from the product's code. Pages of one round share one statement of their logic, each only drawing it, and carry the comment layer.
+- Name the settled files the work must respect, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
 - Ask for observations on the design's merits under a heading of their own, last.
 
-Judge a sketch by its contact sheet and the report on its play, never by its diff, opening only screens they leave in doubt. Review a diff of the product's code or of instructions by this file:
+Judge a rough page by one screenshot and a finished one by its contact sheet and the report on its play, never by its diff, opening only screens they leave in doubt. Review a diff of the product's code or of instructions by this file:
 
 <!-- @shared-file review.md -->
 <!-- @end -->
 
 Resume the agent with every work finding in one message; add each plan finding to the open points.
 
-Commit each build once played, its judgement pending.
+Commit each build once its agent is done, its judgement pending.
 
 ## Judgement
 
@@ -79,22 +82,22 @@ The comment layer saves comments, and Send its file, as `node_modules/@auaust/pr
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | The design         | This round or the open points: `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round |
 | The tool           | A prompt for a session in protomatic, given at step 7, holding step 2's limit while a walk is with the user                               |
-| The business model | The project's own reference on it, settled with the user before a design rests on it                                                      |
+| The business model | The project's own reference on it, settled with the user before a design is finished on it                                                |
 
-Then ask in one message what the comments leave open:
+Have what the comments leave certain built at once. Then ask, in one message, at most three questions, those the next build rests on most, each with the default, read from the comments, that the work proceeds on; any other goes to the open points with its default. Candidates:
 
 - the end of any that stops mid-sentence;
-- how far the walk went and how closely, where the comments leave it in doubt;
-- the verdict on each page looked at closely that no comment judges, silence being neither approval nor refusal. Read the kind of comments first: corrections of layout and wording alone suggest the idea is accepted, for the user to confirm;
+- how far and how closely they walked, where in doubt;
+- the verdict on each page looked at closely that no comment judges, silence being neither approval nor refusal, though corrections of layout and wording alone suggest the idea is accepted;
 - the reason of any verdict given without one, and what a rejected page leaves to keep.
 
-On trial: ask no verdict on a page only passed through. Keep it in the open points as neither approved nor refused, until a walk following the changes before it brings it back; log whether it is judged then.
+On trial: ask no verdict on a page only passed through. Keep it in the open points as unjudged until a walk following the changes before it brings it back; log whether it is judged then.
 
-The findings are settled once the comments and answers are written where they go.
+The findings are settled once the comments, and each answer or the default standing in for it, are written where they go.
 
 ## Improving
 
-**Notice** what the round cost, repeated or left undone, in your work as in the agents': at each return, correction and question from the user, and once more when the findings are settled. Log each as a `pending` lesson at once, and work by it.
+**Notice** what the round cost, repeated or left undone, in your work as in the agents': at each return, correction and question from the user, and once more when the findings are settled. Log each as a `pending` lesson at once, and work by it. On trial, this pace: log how long each stretch took, from one handover to the next, and each fault that reached the user.
 
 **Route** each by one test: would it hold in a project selling something else, on another stack?
 
