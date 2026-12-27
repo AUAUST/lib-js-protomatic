@@ -1,21 +1,20 @@
 import { build, buildButton } from "../../dom/index.ts";
+import type { Attachment } from "../../attachments/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
-import type { CommentTexts } from "../../client/index.ts";
+import { createMovable, keepInView, placeBeside } from "../../placing/index.ts";
 import type { LayerHost } from "../../host/index.ts";
 import type { Editor, EditorEvents } from "../apis/Editor.ts";
-import { placeBeside } from "../utils/placeBeside.ts";
 
 const style = `
 .editor {
   position: fixed;
-  top: 0;
-  left: 0;
+  z-index: 1;
   box-sizing: border-box;
   width: min(320px, 100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow: auto;
-  padding: 12px;
+  padding: 0 12px 12px;
   border: 1px solid light-dark(#0003, #fff4);
   border-radius: 8px;
   background: light-dark(#fff, #1c1c1c);
@@ -28,34 +27,15 @@ const style = `
   display: none;
 }
 .editor h2 {
-  margin: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -12px;
+  padding: 10px 12px 6px;
+  background: inherit;
   font: inherit;
   font-weight: 650;
   overflow-wrap: anywhere;
-}
-.editor label {
-  display: block;
-  margin-top: 10px;
-}
-.editor textarea {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 54px;
-  max-height: 24vh;
-  margin-top: 3px;
-  padding: 7px;
-  border: 1px solid light-dark(#8a8a8a, #777);
-  border-radius: 5px;
-  background: light-dark(#fff, #111);
-  color: inherit;
-  font: 400 16px/1.4 system-ui, sans-serif;
-  field-sizing: content;
-  resize: vertical;
-}
-.editor textarea:focus-visible {
-  outline: 2px solid light-dark(#c43d0a, #ff7a47);
-  outline-offset: 1px;
 }
 .editor footer {
   display: flex;
@@ -70,15 +50,15 @@ const style = `
 }
 `;
 
-const labels: Readonly<Record<keyof CommentTexts, string>> = {
-  confident: "Confident",
-  unsure: "Unsure",
-  remember: "Not to forget",
-};
+/**
+ * The height a reaction takes while it is being chosen.
+ */
+const reserve = 160;
 
 export function createEditor(
   { root, onKey }: LayerHost,
   elementOf: (id: string) => Element | null,
+  attachments: readonly Attachment[],
   { onWrite, onClose, onRemove }: EditorEvents,
 ): Editor {
   const outline = createOutline(root);
@@ -87,19 +67,11 @@ export function createEditor(
 
   const status = build("p", { role: "status" });
 
-  const areas = {
-    confident: build("textarea", { rows: 2 }),
-    unsure: build("textarea", { rows: 2 }),
-    remember: build("textarea", { rows: 2 }),
-  };
-
   const box = build(
     "section",
     { className: "editor", hidden: true },
     title,
-    build("label", {}, labels.confident, areas.confident),
-    build("label", {}, labels.unsure, areas.unsure),
-    build("label", {}, labels.remember, areas.remember),
+    ...attachments.map(({ element }) => element),
     build(
       "footer",
       {},
@@ -109,7 +81,38 @@ export function createEditor(
     ),
   );
 
+  const movable = createMovable(box, { grip: title, name: null });
+
   let id: string | null = null;
+
+  let offset: { x: number; y: number } | null = null;
+
+  function put(place: { x: number; y: number }): void {
+    const { x, y } = keepInView(place, {
+      width: box.offsetWidth,
+      height: box.offsetHeight,
+    });
+
+    box.style.left = `${x}px`;
+    box.style.top = `${y}px`;
+  }
+
+  /**
+   * Chooses the side once, so that nothing moves under the pointer as
+   * the box grows.
+   */
+  function settle(element: Element | null): void {
+    const bounds = element && boundsOf(element);
+
+    const place = placeBeside(
+      bounds,
+      { width: box.offsetWidth, height: box.offsetHeight },
+      reserve,
+    );
+
+    offset = bounds && { x: place.x - bounds.left, y: place.y - bounds.top };
+    put(place);
+  }
 
   function follow(): void {
     if (id === null) {
@@ -118,12 +121,12 @@ export function createEditor(
 
     const element = elementOf(id);
 
-    const { x, y } = placeBeside(element && boundsOf(element), {
-      width: box.offsetWidth,
-      height: box.offsetHeight,
-    });
+    if (element && offset && !movable.isMoved()) {
+      const { left, top } = boundsOf(element);
 
-    box.style.translate = `${x}px ${y}px`;
+      put({ x: left + offset.x, y: top + offset.y });
+    }
+
     outline.show(element);
     requestAnimationFrame(follow);
   }
@@ -158,38 +161,42 @@ export function createEditor(
     close();
 
     id = comment.id;
-    title.textContent = comment.element.name;
+    title.textContent = `⠿ ${comment.element.name}`;
     box.ariaLabel = `Comment on ${comment.element.name}`;
     status.textContent = "Saves as you type";
-    areas.confident.value = comment.confident;
-    areas.unsure.value = comment.unsure;
-    areas.remember.value = comment.remember;
+
+    for (const { fill } of attachments) {
+      fill(comment);
+    }
+
+    movable.reset();
     box.hidden = false;
+    settle(elementOf(comment.id));
     follow();
 
-    const written = Object.values(areas).find(({ value }) => value !== "");
-
-    (written ?? areas.confident).focus({ preventScroll: true });
+    for (const { focus } of attachments) {
+      focus?.();
+    }
   }
 
   box.addEventListener("input", () => {
     if (id !== null) {
-      onWrite(id, {
-        confident: areas.confident.value,
-        unsure: areas.unsure.value,
-        remember: areas.remember.value,
-      });
+      onWrite(id, Object.assign({}, ...attachments.map(({ read }) => read())));
     }
   });
 
   onKey((event) => {
+    if (id === null || event.isComposing) {
+      return false;
+    }
+
     const isLeaving = (
       event.key === "Escape" ||
       (event.key === "Enter" && (event.metaKey || event.ctrlKey))
     );
 
-    if (id === null || event.isComposing || !isLeaving) {
-      return false;
+    if (!isLeaving) {
+      return attachments.some(({ takeKey }) => takeKey?.(event));
     }
 
     close();
@@ -197,7 +204,12 @@ export function createEditor(
     return true;
   });
 
-  root.append(build("style", { textContent: style }), box);
+  root.append(
+    build("style", {
+      textContent: [style, ...attachments.map((each) => each.style)].join(""),
+    }),
+    box,
+  );
 
   return {
     opened: () => id,

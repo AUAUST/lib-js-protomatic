@@ -13,6 +13,16 @@ export interface CommentTexts {
 }
 
 /**
+ * A judgement left in a few presses, each part more precise than the one before,
+ * `null` where its author stopped.
+ */
+export interface Reaction {
+  verdict: "good" | "bad";
+  subject: string | null;
+  point: string | null;
+}
+
+/**
  * What the page showed when the element was picked.
  */
 export interface Moment {
@@ -33,6 +43,7 @@ export interface PageComment extends CommentTexts, Moment {
    */
   page: string;
   element: ElementRecord;
+  reactions: readonly Reaction[];
   /**
    * Its author has not closed it yet, so it may stop short.
    */

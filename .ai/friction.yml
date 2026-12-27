@@ -91,3 +91,8 @@ entries:
     tried: a guide of several lines in helpNotes after
     stopped: printed as one paragraph; wrote it as prose
     created: 2026-12-27T18:56:57Z
+  - id: FR-e9c5f8
+    subject: Homebrew Node losing its simdjson library
+    tried: Building and testing under node@24 while Homebrew upgraded simdjson
+    stopped: node failed at dyld until node@24 was upgraded too; waited for it
+    created: 2026-12-27T20:56:15Z

@@ -1,6 +1,6 @@
 import { build, buildButton } from "../../dom/index.ts";
-import { boundsOf, isReachable } from "../../elements/index.ts";
-import type { Mark, Marks } from "../apis/Marks.ts";
+import { boundsOf, isReachable, isShown } from "../../elements/index.ts";
+import type { Mark, Marks, MarksEvents } from "../apis/Marks.ts";
 
 const size = 22;
 
@@ -63,13 +63,15 @@ function placeOf(element: Element, taken: readonly Point[]): Point | null {
 
 export function createMarks(
   root: ShadowRoot,
-  onOpen: (id: string) => void,
+  { onOpen, onChange }: MarksEvents,
 ): Marks {
   const box = build("div");
 
   let shown: readonly (Mark & { button: HTMLButtonElement })[] = [];
 
   let frame = 0;
+
+  let showing = "";
 
   function follow(): void {
     const taken: Point[] = [];
@@ -83,6 +85,16 @@ export function createMarks(
         taken.push(place);
         button.style.translate = `${place.x}px ${place.y}px`;
       }
+    }
+
+    const now = shown
+      .filter(({ element }) => isShown(element))
+      .map(({ comment }) => comment.id)
+      .join(" ");
+
+    if (now !== showing) {
+      showing = now;
+      queueMicrotask(onChange);
     }
 
     if (shown.length > 0) {

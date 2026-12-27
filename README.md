@@ -69,7 +69,7 @@ Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microso
 
 | Input                  | Does                                                                     |
 | ---------------------- | ------------------------------------------------------------------------ |
-| `Alt+C`, or the button | Starts picking, or leaves it                                             |
+| `Alt+C`, or the button | Starts picking, or leaves it; the button shows the shortcut              |
 | Pointer                | Selects the element under it, disabled buttons and shadow roots included |
 | `↑` `↓`                | Selects the element around it, or goes back in                           |
 | `←` `→`                | Selects its neighbour                                                    |
@@ -77,15 +77,46 @@ Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microso
 | Touch                  | A tap selects, a second one picks; the arrows are buttons                |
 | `Escape`               | Leaves                                                                   |
 
-Picking a commented element opens its comment again. An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone, and its comment stays in the list.
+A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel.
+
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the bar counts it as `not showing`, and the list, opened from that count, holds it first.
+
+## Leaving a reaction
+
+Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, while writing too.
+
+- **Each press saves**, so a reaction may stop at any of them.
+- **Until its last press**, pressing another verdict or subject replaces the one chosen.
+- **Once finished**, it can be followed by others on the same element; pressing it removes it.
+
+The choices offered are one declaration, `presets` in `browser/reactions/constants.ts`.
 
 ## Writing a comment
 
-A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and not to forget. It saves as it is typed; `Escape` or Done closes it, and closing it empty removes it.
+A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and not to forget.
+
+## Saving and sending
+
+The panel saves as it is filled in; `Escape` or Done closes it, and closing it empty removes it.
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
-- **An open comment** opens again after a reload.
-- **`Send`** closes the open comment and saves everything first, and refuses when that fails.
+- **An open panel** opens again after a reload.
+- **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many comments are saved, or what failed, until the author picks or writes again. A server silent for 10 seconds counts as failing.
+
+## Moving what hides the page
+
+The bar is dragged from anywhere on it, the list and the panel by their title. The bar and the list stay where they were put, across pages and reloads; the panel opens beside its element each time.
+
+A page's own panel, such as a card telling who the author plays, moves the same way once marked, under a name its place is kept by:
+
+```html
+<aside data-protomatic-movable="persona">
+  <h2 data-protomatic-grip>Vera</h2>
+  …
+</aside>
+```
+
+It is dragged by the element marked `data-protomatic-grip`, or without one from anywhere on it, its text then no longer selectable.
 
 ## What is saved
 
@@ -96,15 +127,22 @@ An agent reads the folder without this package.
 | `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id` |
 | `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
 
-Each comment holds:
+Each comment holds all that was left on one element, its reactions included:
 
 | Key                               | Holds                                                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                   |
+| `reactions`                       | A list of `{ verdict, subject, point }`, empty when there is none                                         |
 | `draft`                           | `true` until its author closes it: it may stop short                                                      |
 | `page`                            | The path of the page it was left on                                                                       |
 | `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it |
 | `written`, `changed`              | When it was first written, and last changed                                                               |
+
+In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped. Comments saved before reactions existed lack `reactions`.
+
+```json
+{ "verdict": "bad", "subject": "Spacing", "point": "Too close" }
+```
 
 Beside them, each fact sits where it can change, read when the element is picked:
 

@@ -18,6 +18,7 @@ export function startComment(element: Element): Submission {
       confident: "",
       unsure: "",
       remember: "",
+      reactions: [],
       draft: true,
       written: now,
       changed: now,

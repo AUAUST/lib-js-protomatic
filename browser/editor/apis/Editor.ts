@@ -1,7 +1,7 @@
-import type { CommentTexts, PageComment } from "../../client/index.ts";
+import type { PageComment } from "../../client/index.ts";
 
 export interface EditorEvents {
-  onWrite: (id: string, texts: CommentTexts) => void;
+  onWrite: (id: string, attached: Partial<PageComment>) => void;
   onClose: (id: string) => void;
   onRemove: (id: string) => void;
 }

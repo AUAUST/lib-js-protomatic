@@ -90,19 +90,41 @@ async function connect(address: string) {
     });
   }
 
+  async function mouse(
+    type: string,
+    place: { x: number; y: number },
+  ): Promise<void> {
+    await call("Input.dispatchMouseEvent", {
+      type,
+      ...place,
+      button: "left",
+      clickCount: 1,
+    });
+  }
+
   async function click(expression: string): Promise<void> {
     await point(expression);
 
     const center = await centerOf(expression);
 
-    for (const type of ["mousePressed", "mouseReleased"]) {
-      await call("Input.dispatchMouseEvent", {
-        type,
-        ...center,
-        button: "left",
-        clickCount: 1,
-      });
-    }
+    await mouse("mousePressed", center);
+
+    await mouse("mouseReleased", center);
+  }
+
+  async function drag(
+    expression: string,
+    by: { x: number; y: number },
+  ): Promise<void> {
+    const { x, y } = await centerOf(expression);
+
+    const end = { x: x + by.x, y: y + by.y };
+
+    await mouse("mousePressed", { x, y });
+
+    await mouse("mouseMoved", end);
+
+    await mouse("mouseReleased", end);
   }
 
   async function tap(expression: string): Promise<void> {
@@ -139,6 +161,7 @@ async function connect(address: string) {
     evaluate,
     point,
     click,
+    drag,
     tap,
     press,
     async close() {

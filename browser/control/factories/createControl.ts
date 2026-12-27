@@ -1,5 +1,6 @@
-import { build, buildButton } from "../../dom/index.ts";
+import { build, buildButton, buildShortcut } from "../../dom/index.ts";
 import type { Direction } from "../../elements/index.ts";
+import { createMovable } from "../../placing/index.ts";
 import type { Control, ControlEvents } from "../apis/Control.ts";
 
 const style = `
@@ -32,6 +33,30 @@ button:focus-visible {
 .control div {
   display: flex;
   gap: 6px;
+  align-items: center;
+}
+.control span {
+  padding: 0 4px;
+  color: light-dark(#777, #999);
+  font-size: 18px;
+}
+.control p {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 4px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: light-dark(#fbdcd2, #5e2410);
+}
+.control p.sent {
+  background: light-dark(#d9f0dc, #1d4726);
+}
+kbd {
+  margin-inline-start: 6px;
+  color: inherit;
+  font: 400 11px/1 system-ui, sans-serif;
+  opacity: .7;
 }
 .control .touch,
 .control [hidden] {
@@ -59,41 +84,38 @@ export function createControl(
   root: ShadowRoot,
   { picker, onList, onSend }: ControlEvents,
 ): Control {
-  let shown = 0;
-
   const count = buildButton("Comments", onList, {
     className: "count",
     ariaLive: "polite",
   });
 
-  const send = buildButton("Send", () => void sendComments(), {
-    ariaLive: "polite",
-  });
+  const send = buildButton("Send", () => void sendComments());
 
-  async function sendComments(): Promise<void> {
-    clearTimeout(shown);
+  const outcome = build("p", { role: "status", hidden: true });
 
-    try {
-      await onSend();
-
-      send.textContent = "Sent";
-    } catch (error) {
-      send.textContent = "Not sent, try again";
-      console.error(error);
-    }
-
-    shown = window.setTimeout(() => {
-      send.textContent = "Send";
-    }, 2500);
+  function showOutcome(text: string | null, className = ""): void {
+    outcome.textContent = text;
+    outcome.className = className;
+    outcome.hidden = text === null;
   }
 
-  const idle = build(
-    "div",
-    {},
-    count,
-    buildButton("Comment", () => picker().start(), { title: "Alt+C" }),
-    send,
-  );
+  async function sendComments(): Promise<void> {
+    showOutcome(null);
+    send.disabled = true;
+    send.textContent = "Sending…";
+
+    const { isSent, text } = await onSend();
+
+    send.disabled = false;
+    send.textContent = isSent ? "Send" : "Send again";
+    showOutcome(text, isSent ? "sent" : "");
+  }
+
+  const start = buildButton("Pick element", () => picker().start());
+
+  start.append(buildShortcut("C"));
+
+  const idle = build("div", {}, count, start, send);
 
   const picking = build(
     "div",
@@ -117,18 +139,27 @@ export function createControl(
     count.textContent = text;
   }
 
-  root.append(
-    build("style", { textContent: style }),
+  const box = build(
+    "section",
+    { className: "control", ariaLabel: "Comments" },
+    outcome,
     build(
-      "section",
-      { className: "control", ariaLabel: "Comments" },
+      "div",
+      {},
+      build("span", { ariaHidden: "true", title: "Drag to move" }, "⠿"),
       idle,
       picking,
     ),
   );
 
+  createMovable(box, { grip: box, name: "bar" });
+
+  root.append(build("style", { textContent: style }), box);
+
   return {
+    bounds: () => box.getBoundingClientRect(),
     showCount,
     showPicking,
+    forgetOutcome: () => showOutcome(null),
   };
 }

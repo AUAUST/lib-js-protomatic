@@ -71,7 +71,7 @@ afterEach(async () => {
 });
 
 function buttonNamed(name: string): string {
-  return `[...document.querySelector('protomatic-layer').shadowRoot.querySelectorAll('button')].find((button) => button.textContent === '${name}')`;
+  return `[...document.querySelector('protomatic-layer').shadowRoot.querySelectorAll('button')].find((button) => (button.ariaLabel ?? button.firstChild.data) === '${name}')`;
 }
 
 const layer = "document.querySelector('protomatic-layer')";
@@ -86,6 +86,8 @@ function field(name: string): string {
   return `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].find((label) => label.textContent === '${name}')?.querySelector('textarea')`;
 }
 
+const outcome = `${layer}.shadowRoot.querySelector('.control p:not([hidden])')?.textContent`;
+
 const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
 
 async function readComments() {
@@ -95,7 +97,7 @@ async function readComments() {
 }
 
 async function comment(element: string, text: string): Promise<void> {
-  await page.click(buttonNamed("Comment"));
+  await page.click(buttonNamed("Pick element"));
 
   await page.click(element);
 
@@ -118,9 +120,7 @@ async function send(): Promise<void> {
   await page.click(buttonNamed("Send"));
 
   await vi.waitFor(async () => {
-    expect(await page.evaluate(`${buttonNamed("Sent")} !== undefined`)).toBe(
-      true,
-    );
+    expect(await page.evaluate(outcome)).toMatch(/^✓ Sent at .+ saved$/u);
   });
 
   expect(
@@ -191,7 +191,7 @@ test("an element is picked by pointer, whatever it is, without the page reacting
       "b “CHF 60”",
     ],
   ] as const) {
-    await page.click(buttonNamed("Comment"));
+    await page.click(buttonNamed("Pick element"));
 
     await page.click(element);
 
@@ -233,7 +233,7 @@ test("keys pick, and Escape leaves the page's dialog open", async () => {
 test("a first tap selects and a second one picks", async () => {
   await open(project.address);
 
-  await page.click(buttonNamed("Comment"));
+  await page.click(buttonNamed("Pick element"));
 
   await page.tap("document.querySelector('a')");
 
@@ -255,7 +255,7 @@ test("a picked element is found again after a redraw, and never mistaken for its
 
   await open(project.address);
 
-  await page.click(buttonNamed("Comment"));
+  await page.click(buttonNamed("Pick element"));
 
   await page.click("document.querySelectorAll('li button')[1]");
 
@@ -298,7 +298,7 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
     expect(await readComments()).toMatchObject([{ draft: false }]);
   });
 
-  await page.click(buttonNamed("Comment"));
+  await page.click(buttonNamed("Pick element"));
 
   await page.click("document.querySelector('a')");
 
@@ -329,7 +329,7 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
   });
 });
 
-test("an open comment comes back after a reload, and one whose element is gone stays listed", async () => {
+test("an open comment comes back after a reload, and one whose element is gone is counted and listed", async () => {
   await open(project.address);
 
   await comment("document.querySelectorAll('li button')[1]", "Which one?");
@@ -346,6 +346,10 @@ test("an open comment comes back after a reload, and one whose element is gone s
 
   await redraw(["Citadel"]);
 
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment, 1 not showing");
+  });
+
   await page.click(`${layer}.shadowRoot.querySelector('.count')`);
 
   await vi.waitFor(async () => {
@@ -353,7 +357,7 @@ test("an open comment comes back after a reload, and one whose element is gone s
       await page.evaluate(
         `${layer}.shadowRoot.querySelector('.list').textContent`,
       ),
-    ).toContain("Which one?element gone");
+    ).toMatch(/their element not showing now.*Which one\?/u);
   });
 });
 
@@ -371,11 +375,7 @@ test("Send saves first, and refuses while the server does not", async () => {
   await page.click(buttonNamed("Send"));
 
   await vi.waitFor(async () => {
-    expect(
-      await page.evaluate(
-        `${buttonNamed("Not sent, try again")} !== undefined`,
-      ),
-    ).toBe(true);
+    expect(await page.evaluate(outcome)).toContain("Not saved, not sent");
   });
 
   expect(await page.evaluate(`${editor} === null`)).toBe(true);
@@ -386,7 +386,7 @@ test("Send saves first, and refuses while the server does not", async () => {
 
   await rm(path);
 
-  await page.click(buttonNamed("Not sent, try again"));
+  await page.click(buttonNamed("Send again"));
 
   await vi.waitFor(async () => {
     expect(
@@ -470,4 +470,196 @@ test("a comment holds the state it was left in, with what the project adds to it
       ],
     });
   });
+});
+
+test("reactions are left in a few presses, beside a comment on the same element", async () => {
+  await open(project.address);
+
+  await page.press("KeyC", { alt: true });
+
+  await page.click("document.querySelector('h1')");
+
+  for (const choice of ["Bad", "Spacing", "Too close"]) {
+    await page.click(buttonNamed(choice));
+  }
+
+  for (const code of ["Digit2", "Digit2", "Digit1"]) {
+    await page.press(code, { alt: true });
+  }
+
+  await page.click(buttonNamed("Good"));
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        confident: "",
+        draft: false,
+        element: {
+          tag: "h1",
+        },
+        reactions: [
+          {
+            verdict: "bad",
+            subject: "Spacing",
+            point: "Too close",
+          },
+          {
+            verdict: "bad",
+            subject: "Text",
+            point: "Too small",
+          },
+          {
+            verdict: "good",
+            subject: null,
+            point: null,
+          },
+        ],
+      },
+    ]);
+  });
+
+  await comment("document.querySelector('h1')", "Give it air");
+
+  await page.click(buttonNamed("Remove Good"));
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Give it air", reactions: [{}, {}] },
+    ]);
+  });
+});
+
+test("a comment saved before reactions existed opens and takes one", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Old");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([{ draft: false }]);
+  });
+
+  const path = join(project.folder, "comments.json");
+
+  const { comments, ...file } = JSON.parse(await readFile(path, "utf-8"));
+
+  await writeFile(
+    path,
+    JSON.stringify({
+      ...file,
+      comments: comments.map(
+        ({ reactions, ...old }: { reactions: unknown }) => {
+          return old;
+        },
+      ),
+    }),
+  );
+
+  await page.call("Page.reload");
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment");
+  });
+
+  await page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+
+  await page.click(buttonNamed("Good"));
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Old", reactions: [{ verdict: "good" }] },
+    ]);
+  });
+});
+
+test("a comment whose element is only hidden is counted until it shows again", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('a')", "Say why");
+
+  await page.press("Escape");
+
+  await page.evaluate("document.querySelector('a').hidden = true");
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment, 1 not showing");
+  });
+
+  await page.evaluate("document.querySelector('a').hidden = false");
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment");
+  });
+});
+
+test("the panels of the layer and those the page marks are moved, and kept in view", async () => {
+  const bar = `${layer}.shadowRoot.querySelector('.control')`;
+
+  const persona = "document.querySelector('aside')";
+
+  function placeOf(expression: string): Promise<{ x: number; y: number }> {
+    return page.evaluate(
+      `(({ x, y }) => ({ x, y }))(${expression}.getBoundingClientRect())`,
+    );
+  }
+
+  await open(project.address);
+
+  const drawPersona = `document.body.insertAdjacentHTML("beforeend", "<aside data-protomatic-movable='persona' style='position: fixed; top: 20px; right: 20px; width: 100px; height: 80px'>Vera</aside>")`;
+
+  await page.evaluate(drawPersona);
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(`${persona}.style.cursor`)).toBe("grab");
+  });
+
+  const before = await placeOf(persona);
+
+  await page.drag(persona, { x: -120, y: 60 });
+
+  expect(await placeOf(persona)).toEqual({
+    x: before.x - 120,
+    y: before.y + 60,
+  });
+
+  await page.drag(buttonNamed("Pick element"), { x: -5000, y: -5000 });
+
+  expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
+
+  expect(await page.evaluate(`${buttonNamed("Cancel")}.offsetWidth`)).toBe(0);
+
+  await comment("document.querySelector('h1')", "Moved");
+
+  const beside = await placeOf(editor);
+
+  await page.drag(`${editor}.querySelector('h2')`, { x: 50, y: 10 });
+
+  expect(await placeOf(editor)).toEqual({
+    x: beside.x + 50,
+    y: beside.y + 10,
+  });
+
+  await page.press("Escape");
+
+  await page.call("Page.reload");
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment");
+  });
+
+  await page.evaluate(drawPersona);
+
+  await vi.waitFor(async () => {
+    expect(await placeOf(persona)).toEqual({
+      x: before.x - 120,
+      y: before.y + 60,
+    });
+  });
+
+  expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
 });

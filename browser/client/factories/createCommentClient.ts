@@ -2,6 +2,11 @@ import type { CommentClient } from "../apis/CommentClient.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
 import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
 
+/**
+ * How long a server may stay silent before it counts as not answering.
+ */
+const patience = 10_000;
+
 export function createCommentClient(address: string): CommentClient {
   const base = address.endsWith("/") ? address : `${address}/`;
 
@@ -13,6 +18,7 @@ export function createCommentClient(address: string): CommentClient {
     const response = await fetch(new URL(path, new URL(base, location.href)), {
       method,
       keepalive: method !== "GET",
+      signal: AbortSignal.timeout(patience),
       ...(body !== undefined && {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

@@ -3,10 +3,16 @@ import { isPlainObject, isString } from "@auaust/toolkit";
 import type { PageComment } from "../types/PageComment.ts";
 import type { Session, Submission, Visit } from "../types/Submission.ts";
 
+/**
+ * Without reactions when saved before they existed.
+ */
+type SavedComment = Omit<PageComment, "reactions"> &
+  Partial<Pick<PageComment, "reactions">>;
+
 interface CommentFile {
   sessions: readonly Session[];
   visits: readonly Visit[];
-  comments: readonly PageComment[];
+  comments: readonly SavedComment[];
 }
 
 export function isCommentFile(value: unknown): value is CommentFile {
@@ -16,7 +22,7 @@ export function isCommentFile(value: unknown): value is CommentFile {
   );
 }
 
-function isComplete(comment: PageComment): boolean {
+function isComplete(comment: SavedComment): boolean {
   return (
     isString(comment.page) &&
     isPlainObject(comment.element) &&
@@ -37,7 +43,7 @@ export function joinSubmissions({
     return visit && session
       ? [
           {
-            comment,
+            comment: { ...comment, reactions: comment.reactions ?? [] },
             visit,
             session,
           },

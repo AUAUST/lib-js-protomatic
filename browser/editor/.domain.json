@@ -1,1 +1,3 @@
-{ "purpose": "Let the author write one comment beside its element." }
+{
+  "purpose": "Let the author fill in what is attached to one picked element, beside it."
+}

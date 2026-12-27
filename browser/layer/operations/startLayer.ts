@@ -1,15 +1,21 @@
 import { createCommentBook } from "../../comments/index.ts";
-import { createCommentClient, type Submission } from "../../client/index.ts";
-import { createControl } from "../../control/index.ts";
+import {
+  createCommentClient,
+  type PageComment,
+  type Submission,
+} from "../../client/index.ts";
+import { createControl, type SendOutcome } from "../../control/index.ts";
 import { createEditor } from "../../editor/index.ts";
-import { watchPage } from "../../elements/index.ts";
+import { isShown, watchPage } from "../../elements/index.ts";
 import { createHost } from "../../host/index.ts";
 import { createCommentList } from "../../list/index.ts";
 import { createMarks } from "../../marks/index.ts";
 import { createPicker } from "../../picker/index.ts";
+import { createPageMovables } from "../../placing/index.ts";
+import { createReactions } from "../../reactions/index.ts";
+import { createTexts } from "../../texts/index.ts";
 import { createTracker } from "../../tracking/index.ts";
 import { completeSubmission } from "../../visits/index.ts";
-import { isBlank } from "../utils/isBlank.ts";
 import { startComment } from "../utils/startComment.ts";
 
 const openKey = "protomatic:open";
@@ -23,13 +29,18 @@ export function startLayer(address: string): void {
 
   const book = createCommentBook(client, address, update);
 
-  const marks = createMarks(host.root, open);
+  const attachments = [createReactions(), createTexts()];
+
+  const pageMovables = createPageMovables();
+
+  const marks = createMarks(host.root, { onOpen: open, onChange: update });
 
   const picker = createPicker(host, {
     onToggle(picking) {
       if (picking) {
         editor.close();
         list.toggle(false);
+        control.forgetOutcome();
       }
 
       control.showPicking(picking);
@@ -48,8 +59,10 @@ export function startLayer(address: string): void {
     },
   });
 
-  const editor = createEditor(host, tracker.elementOf, {
-    onWrite(id, texts) {
+  const editor = createEditor(host, shownElementOf, attachments, {
+    onWrite(id, attached) {
+      control.forgetOutcome();
+
       const submission = submissionOf(id);
 
       if (submission) {
@@ -57,7 +70,7 @@ export function startLayer(address: string): void {
           ...submission,
           comment: {
             ...submission.comment,
-            ...texts,
+            ...attached,
             draft: true,
             changed: new Date().toISOString(),
           },
@@ -89,23 +102,72 @@ export function startLayer(address: string): void {
     },
   });
 
-  const list = createCommentList(
-    host.root,
-    (id) => tracker.elementOf(id) === null,
-    open,
-  );
+  const list = createCommentList(host.root, {
+    isAway,
+    summarize,
+    anchor: () => control.bounds(),
+    onOpen: open,
+  });
 
   const control = createControl(host.root, {
     picker: () => picker,
     onList: () => list.toggle(!list.isOpen()),
-    async onSend() {
-      editor.close();
-
-      await book.send();
-    },
+    onSend: send,
   });
 
   let started: Submission | null = null;
+
+  function shownElementOf(id: string): Element | null {
+    const element = tracker.elementOf(id);
+
+    return element && isShown(element) ? element : null;
+  }
+
+  function isAway({ id, page }: PageComment): boolean {
+    return page === location.pathname && shownElementOf(id) === null;
+  }
+
+  function isBlank(comment: PageComment): boolean {
+    return attachments.every((attachment) => attachment.isBlank(comment));
+  }
+
+  function summarize(comment: PageComment): string {
+    return attachments
+      .map((attachment) => attachment.summarize(comment))
+      .filter((summary) => summary !== "")
+      .join(" — ");
+  }
+
+  function count(comments: readonly PageComment[]): string {
+    return comments.length === 1 ? "1 comment" : `${comments.length} comments`;
+  }
+
+  async function send(): Promise<SendOutcome> {
+    editor.close();
+
+    try {
+      await book.send();
+
+      const at = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      return {
+        isSent: true,
+        text: `✓ Sent at ${at}, ${count(book.all())} saved`,
+      };
+    } catch (error) {
+      console.error(error);
+
+      return {
+        isSent: false,
+        text: book.isBehind()
+          ? "Not saved, not sent: the server did not take them. Your comments are kept in this page."
+          : "Not sent: the server did not answer. Your comments are saved.",
+      };
+    }
+  }
 
   function submissionOf(id: string): Submission | null {
     return book.submission(id) ?? (started?.comment.id === id ? started : null);
@@ -172,7 +234,7 @@ export function startLayer(address: string): void {
     editor.open(comment);
     sessionStorage.setItem(openKey, id);
 
-    tracker.elementOf(id)?.scrollIntoView({
+    shownElementOf(id)?.scrollIntoView({
       block: "nearest",
       inline: "nearest",
     });
@@ -199,12 +261,16 @@ export function startLayer(address: string): void {
 
     list.show(comments);
 
-    const total = comments.length === 1
-      ? "1 comment"
-      : `${comments.length} comments`;
+    const away = comments.filter(isAway).length;
 
     control.showCount(
-      book.hasFailed() ? `${total}, server unreachable` : total,
+      [
+        count(comments),
+        away > 0 && `${away} not showing`,
+        book.hasFailed() && "server unreachable",
+      ]
+        .filter((part) => part !== false)
+        .join(", "),
     );
 
     if (book.hasFailed()) {
@@ -237,7 +303,12 @@ export function startLayer(address: string): void {
     }
   }
 
-  watchPage(update);
+  watchPage(() => {
+    pageMovables.refresh();
+    update();
+  });
+
+  pageMovables.refresh();
   window.addEventListener("focus", () => void refresh());
   void begin();
 }

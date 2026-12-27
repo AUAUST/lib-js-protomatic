@@ -1,0 +1,6 @@
+entries:
+  - id: DS-d190b6
+    subject: Bare meta key to start picking
+    need: Start picking an element without pressing a button
+    reason: A shortcut the system or another app swallows looks like a bare press; Alt+C, now shown on the button, meets the need
+    created: 2026-12-27T20:56:17Z

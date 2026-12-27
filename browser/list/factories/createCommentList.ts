@@ -1,17 +1,16 @@
 import { build, buildButton } from "../../dom/index.ts";
 import type { PageComment } from "../../client/index.ts";
-import type { CommentList } from "../apis/CommentList.ts";
+import { createMovable, placeBeside } from "../../placing/index.ts";
+import type { CommentList, CommentListOptions } from "../apis/CommentList.ts";
 
 const style = `
 .list {
   position: fixed;
-  right: calc(12px + env(safe-area-inset-right));
-  bottom: calc(68px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   width: min(340px, 100vw - 24px);
   max-height: min(480px, 100dvh - 90px);
   overflow: auto;
-  padding: 8px;
+  padding: 0 8px 8px;
   border: 1px solid light-dark(#0003, #fff4);
   border-radius: 8px;
   background: light-dark(#fff, #1c1c1c);
@@ -28,6 +27,14 @@ const style = `
   font: inherit;
   color: light-dark(#555, #bbb);
   overflow-wrap: anywhere;
+}
+.list header {
+  position: sticky;
+  top: 0;
+  margin: 0 -8px;
+  padding: 10px 16px 6px;
+  background: inherit;
+  font-weight: 650;
 }
 .list p {
   margin: 8px;
@@ -57,8 +64,7 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  isGone: (id: string) => boolean,
-  onOpen: (id: string) => void,
+  { isAway, summarize, anchor, onOpen }: CommentListOptions,
 ): CommentList {
   const box = build("section", {
     className: "list",
@@ -66,24 +72,50 @@ export function createCommentList(
     ariaLabel: "Every comment",
   });
 
+  const header = build("header", {}, "⠿ Every comment");
+
+  const entries = build("div");
+
+  const movable = createMovable(box, { grip: header, name: "list" });
+
   let listed: readonly PageComment[] = [];
 
   function buildEntry(comment: PageComment): HTMLElement {
-    const { id, page, element, confident, unsure, remember, draft } = comment;
-
-    const notes = [
-      draft && "not finished",
-      page === location.pathname && isGone(id) && "element gone",
-    ].filter((note) => note !== false);
-
-    const entry = buildButton(element.name, () => onOpen(id));
+    const entry = buildButton(comment.element.name, () => onOpen(comment.id));
 
     entry.append(
-      build("span", {}, confident || unsure || remember),
-      ...(notes.length > 0 ? [build("small", {}, notes.join(", "))] : []),
+      build("span", {}, summarize(comment)),
+      ...(comment.draft ? [build("small", {}, "not finished")] : []),
     );
 
     return entry;
+  }
+
+  function buildGroup(
+    title: string,
+    comments: readonly PageComment[],
+  ): readonly HTMLElement[] {
+    return comments.length > 0
+      ? [build("h2", {}, title), ...comments.map(buildEntry)]
+      : [];
+  }
+
+  function follow(): void {
+    if (box.hidden) {
+      return;
+    }
+
+    if (!movable.isMoved()) {
+      const { x, y } = placeBeside(anchor(), {
+        width: box.offsetWidth,
+        height: box.offsetHeight,
+      });
+
+      box.style.left = `${x}px`;
+      box.style.top = `${y}px`;
+    }
+
+    requestAnimationFrame(follow);
   }
 
   function draw(): void {
@@ -91,27 +123,30 @@ export function createCommentList(
       ...new Set([location.pathname, ...listed.map(({ page }) => page)]),
     ];
 
-    const groups = pages.flatMap((page) => {
-      const comments = listed.filter((comment) => comment.page === page);
+    const groups = [
+      buildGroup("Saved, their element not showing now", listed.filter(isAway)),
+      ...pages.map((page) => {
+        return buildGroup(
+          page === location.pathname ? "This page" : page,
+          listed.filter((comment) => comment.page === page && !isAway(comment)),
+        );
+      }),
+    ].flat();
 
-      return comments.length > 0
-        ? [
-            build("h2", {}, page === location.pathname ? "This page" : page),
-            ...comments.map(buildEntry),
-          ]
-        : [];
-    });
-
-    box.replaceChildren(
+    entries.replaceChildren(
       ...(groups.length > 0 ? groups : [build("p", {}, "No comment yet.")]),
     );
   }
 
   function toggle(open: boolean): void {
+    const wasOpen = !box.hidden;
+
     box.hidden = !open;
 
-    if (open) {
+    if (open && !wasOpen) {
       draw();
+      movable.place();
+      follow();
     }
   }
 
@@ -123,6 +158,7 @@ export function createCommentList(
     }
   }
 
+  box.append(header, entries);
   root.append(build("style", { textContent: style }), box);
 
   return {
