@@ -12,5 +12,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ comments  Keep the comments of a project, with the visits and sessions they were left in, in a folder it names.
 ├─ driver  Run the browser an agent drives, the layer kept out of its pages.
 ├─ plugin  Load the layer in the pages a development server takes part in.
-└─ requests  Answer the requests of the layer, for the origins the development server allows.
+├─ reports  Tell an agent what a Send asks, each comment with the places to edit.
+├─ requests  Answer the requests of the layer, for the origins the development server allows.
+└─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
 ```

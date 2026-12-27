@@ -20,8 +20,15 @@
     "#plugin",
     "#plugin/*",
     "#plugin/types",
+    "#reports",
+    "#reports/*",
+    "#reports/types",
     "#requests",
     "#requests/*",
+    "#sources",
+    "#sources/*",
+    "#sources/apis",
+    "#sources/types",
     "#tests/*",
     "#tooling/*"
   ]

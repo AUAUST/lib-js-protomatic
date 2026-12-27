@@ -8,4 +8,6 @@ export { boundsOf } from "./utils/boundsOf.ts";
 export { elementBeside } from "./utils/elementBeside.ts";
 export { isReachable } from "./utils/isReachable.ts";
 export { isShown } from "./utils/isShown.ts";
+export { readLabel } from "./utils/readLabel.ts";
 export { readName } from "./utils/readName.ts";
+export { textsIn } from "./utils/textsIn.ts";

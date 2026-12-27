@@ -1,5 +1,6 @@
 import type { Submission } from "../../client/index.ts";
 import { describeElement } from "../../elements/index.ts";
+import { readSource } from "../../sources/index.ts";
 import { createId, readMoment, readVisit } from "../../visits/index.ts";
 
 export function startComment(element: Element): Submission {
@@ -15,6 +16,7 @@ export function startComment(element: Element): Submission {
       visit: visit.id,
       page: location.pathname,
       element: describeElement(element),
+      source: readSource(element),
       confident: "",
       unsure: "",
       remember: "",

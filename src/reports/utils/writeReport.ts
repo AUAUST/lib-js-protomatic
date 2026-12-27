@@ -1,0 +1,241 @@
+import { basename } from "node:path";
+
+import { isString } from "@auaust/toolkit";
+
+import { shortenPath } from "#reports/utils/shortenPath.ts";
+import type { LocatedComment, Reaction } from "#reports/types";
+import type {
+  FoundMarkup,
+  FoundRules,
+  MarkupSearch,
+  MissingRules,
+  Place,
+  StyledElement,
+} from "#sources";
+
+interface ReportOptions {
+  /**
+   * When it was sent.
+   */
+  at: string;
+  /**
+   * How many saved comments it leaves out.
+   */
+  others: number;
+  /**
+   * The folder its paths start from.
+   */
+  from: string;
+  /**
+   * The other folders of the project, each written in full once.
+   */
+  folders: readonly string[];
+}
+
+const listed = 3;
+
+const countedOnly = 10;
+
+function writeReaction({ verdict, subject, point }: Reaction): string {
+  return [verdict, subject, point].filter((part) => part !== null).join(" › ");
+}
+
+function writeProperties(
+  { rules }: StyledElement,
+  found: FoundRules,
+): readonly string[] {
+  const values = new Map(
+    rules.flatMap(({ properties }) => Object.entries(properties)),
+  );
+
+  const written = found.found
+    .flatMap(({ declarations }) => {
+      return [...declarations.matchAll(/--[\w-]+(?![\w-]|\s*:)/gu)];
+    })
+    .map(([name]) => name);
+
+  const names = new Set([
+    ...written,
+    ...[...values.keys()].filter((name) => {
+      return values.get(name) !== "" && !/^--(?:un|tw)-/u.test(name);
+    }),
+  ]);
+
+  return [...names].map((name) => {
+    return `${name}: ${values.get(name)?.replaceAll(/\s+/gu, " ") || "not set"}`;
+  });
+}
+
+function writeWhere({ address, moment, facts }: LocatedComment): string {
+  return [`At ${address}`, moment, ...facts].join(", ");
+}
+
+function writeGaps({ source, markup }: LocatedComment): readonly string[] {
+  const gaps = [
+    source &&
+      source.unread.length > 0 &&
+      `Style sheets not read, of another origin: ${source.unread.join(", ")}`,
+    !source &&
+      "Rules not found: the page recorded none, or an earlier version saved this",
+    !markup &&
+      "Places not found: the server that saved this told no folder of its files",
+  ];
+
+  return gaps.filter(isString);
+}
+
+/**
+ * Writes the report of a Send for an agent, each rule in full once.
+ */
+export function writeReport(
+  comments: readonly LocatedComment[],
+  { at, others, from, folders }: ReportOptions,
+): string {
+  const told = new Set<string>();
+
+  const named = new Set<string>();
+
+  function pathOf(file: string): string {
+    const { path, folder } = shortenPath(file, from, folders);
+
+    if (folder !== null) {
+      named.add(folder);
+    }
+
+    return path;
+  }
+
+  function writePlaces(places: readonly Place[]): string {
+    const shown = places
+      .slice(0, listed)
+      .map(({ file, line }) => `${pathOf(file)}:${line}`)
+      .join(", ");
+
+    return places.length > listed
+      ? `${shown} and ${places.length - listed} more`
+      : shown;
+  }
+
+  function writeCount({ trait, places }: FoundMarkup): string {
+    if (places.length === 0) {
+      return `${trait} not found`;
+    }
+
+    return places.length > countedOnly
+      ? `${trait} in ${places.length} places`
+      : `${trait} in ${places.length} places, ${writePlaces(places)}`;
+  }
+
+  function writeMarkup({ found, others: rest }: MarkupSearch): string {
+    if (!found) {
+      return `Written: not told: ${rest.map(writeCount).join(", ")}`;
+    }
+
+    const several = found.places.length > 1
+      ? `one of ${found.places.length}: `
+      : "";
+
+    const why = [found.trait, ...rest.slice(0, 1).map(writeCount)].join("; ");
+
+    return `Written: ${several}${writePlaces(found.places)} (${why})`;
+  }
+
+  /**
+   * Those not told yet, and a word for the rest.
+   */
+  function keepNew(texts: readonly string[]): readonly string[] {
+    const fresh = texts.filter((text) => !told.has(text));
+
+    for (const text of fresh) {
+      told.add(text);
+    }
+
+    return fresh.length < texts.length ? [...fresh, "others as above"] : fresh;
+  }
+
+  function writeMissing({ selectors, sheet, cause }: MissingRules): string {
+    const place = sheet === null ? "" : ` in ${pathOf(sheet)}`;
+
+    const names = keepNew(selectors).join(" | ");
+
+    return `  Not found${place}: ${names} (${cause})`;
+  }
+
+  function writeRules({ found, missing }: FoundRules): readonly string[] {
+    return [
+      ...found.map((rule, index) => {
+        const { file, line, selector, conditions, declarations } = rule;
+
+        const place = `${pathOf(file)}:${line}`;
+
+        const isSameFile = found[index - 1]?.file === file;
+
+        const body = told.has(place) ? "(above)" : `{ ${declarations} }`;
+
+        told.add(place);
+
+        return `  ${[isSameFile ? `:${line}` : place, ...conditions, selector, body].join(" ")}${rule.isCertain ? "" : " (or another written alike)"}`;
+      }),
+      ...missing.map(writeMissing),
+    ];
+  }
+
+  function writeStyled(
+    title: string,
+    element: StyledElement,
+    found: FoundRules,
+  ): readonly string[] {
+    const { x, y, width, height } = element.box;
+
+    const properties = keepNew(writeProperties(element, found));
+
+    return [
+      `${title}: ${element.label}, ${width}×${height} at ${x},${y}${element.style ? `, style="${element.style}"` : ""}`,
+      ...writeRules(found),
+      ...(found.found.length + found.missing.length === 0
+        ? ["  No rule of its own"]
+        : []),
+      ...(properties.length > 0 ? [`  ${properties.join("; ")}`] : []),
+    ];
+  }
+
+  function writeComment(
+    comment: LocatedComment,
+    index: number,
+  ): readonly string[] {
+    const { source, rules, parentRules, markup } = comment;
+
+    const previous = comments[index - 1];
+
+    const where = writeWhere(comment);
+
+    const texts = (["confident", "unsure", "remember"] as const)
+      .filter((name) => comment[name] !== "")
+      .map((name) => `${name}: ${comment[name]}`);
+
+    return [
+      "",
+      `## ${index + 1}. ${comment.name}${comment.customElement ? ` in ${comment.customElement}` : ""}${comment.isDraft ? " (draft, may stop short)" : ""}`,
+      ...comment.reactions.map(writeReaction),
+      ...texts,
+      previous && writeWhere(previous) === where
+        ? "Same page and window as above"
+        : where,
+      ...(markup ? [writeMarkup(markup)] : []),
+      ...(source && rules ? writeStyled("Element", source, rules) : []),
+      ...(source?.parent && parentRules
+        ? writeStyled("Parent", source.parent, parentRules)
+        : []),
+      ...writeGaps(comment),
+    ];
+  }
+
+  const written = comments.flatMap(writeComment);
+
+  return [
+    `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
+    ...[...named].map((folder) => `${basename(folder)}/ is ${folder}/`),
+    ...written,
+    "",
+  ].join("\n");
+}

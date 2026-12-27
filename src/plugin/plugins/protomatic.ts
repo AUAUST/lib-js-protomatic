@@ -23,6 +23,10 @@ function createLoader(base: string): string {
 `;
 }
 
+function isOwn(path: string): boolean {
+  return !path.includes("/node_modules/");
+}
+
 /**
  * Loads the comment layer in every page using the development server, and saves
  * its comments. A build never holds it.
@@ -47,7 +51,11 @@ export function protomatic({ folder }: ProtomaticOptions): Plugin {
     configResolved(config) {
       base = config.base;
     },
-    configureServer({ config: { root, logger }, middlewares }) {
+    configureServer({
+      config: { root, logger, server },
+      environments,
+      middlewares,
+    }) {
       const comments = resolve(root, folder);
 
       const store = createCommentStore(comments);
@@ -70,6 +78,16 @@ export function protomatic({ folder }: ProtomaticOptions): Plugin {
           answerRequest(request, response, {
             store,
             readVersion: () => readCodeVersion(root, comments),
+            readScope: () => {
+              return {
+                root,
+                base,
+                folders: server.fs.allow.filter(isOwn),
+                loaded: [
+                  ...environments.client.moduleGraph.fileToModulesMap.keys(),
+                ].filter(isOwn),
+              };
+            },
           }).catch((error: unknown) => {
             logger.error(`protomatic: ${String(error)}`);
             next(error);

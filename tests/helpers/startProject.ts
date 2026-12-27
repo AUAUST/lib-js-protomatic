@@ -12,11 +12,13 @@ const defaultPage = '<!doctype html><title>Page</title><h1>Page</h1><script type
 
 interface ProjectOptions {
   page?: string;
+  files?: Readonly<Record<string, string>>;
   server?: InlineConfig["server"];
 }
 
 export async function startProject({
   page = defaultPage,
+  files = {},
   server = {},
 }: ProjectOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), "protomatic-"));
@@ -24,6 +26,10 @@ export async function startProject({
   await writeFile(join(root, "index.html"), page);
 
   await writeFile(join(root, "main.js"), "document.title = 'Ready';");
+
+  for (const [name, text] of Object.entries(files)) {
+    await writeFile(join(root, name), text);
+  }
 
   const config: InlineConfig = {
     root,

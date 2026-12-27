@@ -4,10 +4,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import type { CodeVersion } from "#code";
+import type { SourceScope } from "#sources";
 
 interface RequestContext {
   store: CommentStore;
   readVersion(): Promise<CodeVersion | null>;
+  readScope(): SourceScope;
 }
 
 function reply(response: ServerResponse, status: number, body?: unknown): void {
@@ -40,7 +42,7 @@ async function save(
 export async function answerRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  { store, readVersion }: RequestContext,
+  { store, readVersion, readScope }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
     return void reply(response, 403);
@@ -57,7 +59,7 @@ export async function answerRequest(
   } else if (route === "POST /comments") {
     await save(request, response, store);
   } else if (route === "POST /send") {
-    await store.send();
+    await store.send(readScope());
 
     reply(response, 204);
   } else if (route.startsWith("DELETE /comments/")) {

@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import type { AddressInfo } from "node:net";
 
 import {
@@ -18,6 +20,7 @@ import { startProject } from "#tests/helpers/startProject.ts";
 
 const shop = `<!doctype html>
 <title>Shop</title>
+<link rel="stylesheet" href="/shop.css">
 <h1>Families</h1>
 <ul></ul>
 <p><a href="/away">Read more</a> <button disabled>Sold out</button></p>
@@ -41,6 +44,25 @@ const shop = `<!doctype html>
   }
 </script>`;
 
+const styles = `* { box-sizing: border-box; }
+ul {
+  --gap: 12px;
+  padding: 0;
+
+  & > li {
+    padding: var(--gap);
+  }
+}
+@media (width > 1px) {
+  ul > li { color: teal; }
+}
+@media (width < 1px) {
+  ul > li { color: red; }
+}
+`;
+
+const run = promisify(execFile);
+
 let browser: Awaited<ReturnType<typeof openBrowser>>;
 
 let page: Awaited<ReturnType<typeof browser.openPage>>;
@@ -56,6 +78,9 @@ afterAll(() => browser.close());
 beforeEach(async () => {
   project = await startProject({
     page: shop,
+    files: {
+      "shop.css": styles,
+    },
     server: {
       cors: {},
     },
@@ -96,6 +121,14 @@ async function readComments() {
   return JSON.parse(file).comments;
 }
 
+function waitForSend(signal?: AbortSignal) {
+  return run(
+    process.execPath,
+    [resolve("dist/bin/protomatic.mjs"), "wait", project.folder],
+    { signal },
+  );
+}
+
 async function comment(element: string, text: string): Promise<void> {
   await page.click(buttonNamed("Pick element"));
 
@@ -106,6 +139,20 @@ async function comment(element: string, text: string): Promise<void> {
 
 async function redraw(names: readonly string[]): Promise<void> {
   await page.evaluate(`draw(${JSON.stringify(names)})`);
+}
+
+async function reload(): Promise<void> {
+  await page.evaluate("window.isLeaving = true");
+
+  await page.call("Page.reload");
+
+  await vi.waitFor(async () => {
+    expect(
+      await page.evaluate(
+        "document.readyState === 'complete' && !window.isLeaving",
+      ),
+    ).toBe(true);
+  });
 }
 
 async function open(address: string): Promise<void> {
@@ -334,7 +381,7 @@ test("an open comment comes back after a reload, and one whose element is gone i
 
   await comment("document.querySelectorAll('li button')[1]", "Which one?");
 
-  await page.call("Page.reload");
+  await reload();
 
   await vi.waitFor(async () => {
     expect(await page.evaluate(`${field("Confident")}?.value`)).toBe(
@@ -560,7 +607,7 @@ test("a comment saved before reactions existed opens and takes one", async () =>
     }),
   );
 
-  await page.call("Page.reload");
+  await reload();
 
   await vi.waitFor(async () => {
     expect(await page.evaluate(status)).toBe("1 comment");
@@ -646,7 +693,7 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
 
   await page.press("Escape");
 
-  await page.call("Page.reload");
+  await reload();
 
   await vi.waitFor(async () => {
     expect(await page.evaluate(status)).toBe("1 comment");
@@ -662,4 +709,102 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
   });
 
   expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
+});
+
+test("a Send ends the wait with the comments not reported yet, each with the places to edit", async () => {
+  await open(project.address);
+
+  const waiting = waitForSend();
+
+  await comment("document.querySelectorAll('li')[1]", "Too tight");
+
+  await send();
+
+  const { stdout } = await waiting;
+
+  expect(stdout).toContain("1 written or changed, 0 others unchanged");
+
+  expect(stdout).toContain("confident: Too tight");
+
+  expect(stdout).toMatch(/Written: \S+\/index\.html:16 \(text “Arzier”\)/u);
+
+  expect(stdout).toMatch(
+    /Element: li, .+\n {2}\S+\/shop\.css:6 & > li \{ padding: var\(--gap\) \}\n {2}:11 @media \(width > 1px\) ul > li \{ color: teal \}\n {2}--gap: 12px\n/u,
+  );
+
+  expect(stdout).toMatch(/Parent: ul, .+\n {2}\S+\/shop\.css:2 ul \{/u);
+
+  expect(stdout).not.toMatch(/box-sizing|color: red|Not found/u);
+});
+
+test("a Send stays to be reported until a wait has printed it", async () => {
+  await open(project.address);
+
+  const stopped = new AbortController();
+
+  const waiting = waitForSend(stopped.signal);
+
+  stopped.abort();
+
+  await expect(waiting).rejects.toThrow("aborted");
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  expect((await waitForSend()).stdout).toContain("confident: Larger");
+
+  await comment("document.querySelector('price-tag')", "Bolder");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("1 written or changed, 1 other unchanged");
+
+  expect(stdout).toContain("confident: Bolder");
+
+  expect(stdout).not.toContain("Larger");
+});
+
+test("a comment saved without its source is reported, saying what is missing", async () => {
+  await mkdir(project.folder, { recursive: true });
+
+  await writeFile(
+    join(project.folder, "comments.json"),
+    JSON.stringify({
+      sessions: [
+        {
+          id: "session",
+        },
+      ],
+      visits: [
+        {
+          id: "visit",
+          session: "session",
+          address: project.address,
+        },
+      ],
+      comments: [
+        {
+          id: "a",
+          visit: "visit",
+          unsure: "Too red?",
+        },
+      ],
+    }),
+  );
+
+  await writeFile(
+    join(project.folder, "sent.json"),
+    JSON.stringify({ at: "now" }),
+  );
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("unsure: Too red?");
+
+  expect(stdout).toContain("Rules not found");
+
+  expect(stdout).toContain("Places not found");
 });

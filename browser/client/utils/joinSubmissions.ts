@@ -3,11 +3,13 @@ import { isPlainObject, isString } from "@auaust/toolkit";
 import type { PageComment } from "../types/PageComment.ts";
 import type { Session, Submission, Visit } from "../types/Submission.ts";
 
+type LaterKey = "reactions" | "source";
+
 /**
- * Without reactions when saved before they existed.
+ * Without the keys that did not exist when it was saved.
  */
-type SavedComment = Omit<PageComment, "reactions"> &
-  Partial<Pick<PageComment, "reactions">>;
+type SavedComment = Omit<PageComment, LaterKey> &
+  Partial<Pick<PageComment, LaterKey>>;
 
 interface CommentFile {
   sessions: readonly Session[];
@@ -43,7 +45,11 @@ export function joinSubmissions({
     return visit && session
       ? [
           {
-            comment: { ...comment, reactions: comment.reactions ?? [] },
+            comment: {
+              ...comment,
+              reactions: comment.reactions ?? [],
+              source: comment.source ?? null,
+            },
             visit,
             session,
           },

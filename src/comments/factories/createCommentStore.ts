@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import type { CommentStore } from "#comments/apis";
 import type { CommentFile, SavedEntry, Submission } from "#comments/types";
+import type { SourceScope } from "#sources";
 
 function replace<Entry extends SavedEntry>(
   entries: readonly Entry[],
@@ -34,8 +35,6 @@ function isMissing(error: unknown): boolean {
 }
 
 export function createCommentStore(folder: string): CommentStore {
-  const path = join(folder, "comments.json");
-
   let queue: Promise<unknown> = Promise.resolve();
 
   async function write(name: string, value: unknown): Promise<void> {
@@ -50,22 +49,30 @@ export function createCommentStore(folder: string): CommentStore {
     await rename(draft, target);
   }
 
-  async function read(): Promise<CommentFile> {
-    try {
-      const file: CommentFile = JSON.parse(await readFile(path, "utf-8"));
+  async function readEntry<Entry>(name: string): Promise<Entry | null> {
+    const path = join(folder, name);
 
-      return file;
+    try {
+      const entry: Entry = JSON.parse(await readFile(path, "utf-8"));
+
+      return entry;
     } catch (error) {
       if (isMissing(error)) {
-        return {
-          sessions: [],
-          visits: [],
-          comments: [],
-        };
+        return null;
       }
 
       throw new Error(`Cannot read ${path}`, { cause: error });
     }
+  }
+
+  async function read(): Promise<CommentFile> {
+    return (
+      (await readEntry<CommentFile>("comments.json")) ?? {
+        sessions: [],
+        visits: [],
+        comments: [],
+      }
+    );
   }
 
   function enqueue(run: () => Promise<void>): Promise<void> {
@@ -101,8 +108,12 @@ export function createCommentStore(folder: string): CommentStore {
     });
   }
 
-  function send(): Promise<void> {
-    return enqueue(() => write("sent.json", { at: new Date().toISOString() }));
+  function send(scope: SourceScope): Promise<void> {
+    return enqueue(async () => {
+      await write("sources.json", scope);
+
+      await write("sent.json", { at: new Date().toISOString() });
+    });
   }
 
   return {
@@ -110,5 +121,9 @@ export function createCommentStore(folder: string): CommentStore {
     save,
     remove,
     send,
+    readSent: () => readEntry("sent.json"),
+    readScope: () => readEntry("sources.json"),
+    readReported: () => readEntry("reported.json"),
+    saveReported: (reported) => write("reported.json", reported),
   };
 }

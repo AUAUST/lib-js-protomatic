@@ -1,0 +1,70 @@
+import { resolve } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+
+import { createCommentStore, type CommentStore } from "#comments";
+import { locateComment } from "#reports/operations/locateComment.ts";
+import { print } from "#reports/operations/print.ts";
+import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
+import { writeReport } from "#reports/utils/writeReport.ts";
+import { createSourceFinder } from "#sources";
+
+const interval = 100;
+
+async function nextSend(
+  store: CommentStore,
+  reported: string | undefined,
+): Promise<string> {
+  for (;;) {
+    const sent = await store.readSent();
+
+    if (sent && sent.at !== reported) {
+      return sent.at;
+    }
+
+    await wait(interval);
+  }
+}
+
+/**
+ * Waits for a Send no report told, prints its report, then remembers it: a run
+ * stopped before leaves it to the next.
+ */
+export async function reportNextSend(folder: string): Promise<void> {
+  const store = createCommentStore(resolve(folder));
+
+  const reported = await store.readReported();
+
+  const at = await nextSend(store, reported?.at);
+
+  const [file, scope] = await Promise.all([store.read(), store.readScope()]);
+
+  const fresh = file.comments
+    .filter(({ id, changed = "" }) => reported?.comments[id] !== changed)
+    .toSorted((one, other) => {
+      return (one.written ?? "").localeCompare(other.written ?? "");
+    });
+
+  const finder = scope && createSourceFinder(scope);
+
+  const comments = await Promise.all(
+    fresh.map((comment) => {
+      return locateComment(readCommentEntry(comment, file), finder);
+    }),
+  );
+
+  await print(
+    writeReport(comments, {
+      at,
+      others: file.comments.length - fresh.length,
+      from: process.cwd(),
+      folders: scope?.folders ?? [],
+    }),
+  );
+
+  await store.saveReported({
+    at,
+    comments: Object.fromEntries(
+      file.comments.map(({ id, changed = "" }) => [id, changed]),
+    ),
+  });
+}

@@ -53,8 +53,15 @@
     "#plugin": "./src/plugin/index.ts",
     "#plugin/*": "./src/plugin/*",
     "#plugin/types": "./src/plugin/types/index.ts",
+    "#reports": "./src/reports/index.ts",
+    "#reports/*": "./src/reports/*",
+    "#reports/types": "./src/reports/types/index.ts",
     "#requests": "./src/requests/index.ts",
     "#requests/*": "./src/requests/*",
+    "#sources": "./src/sources/index.ts",
+    "#sources/*": "./src/sources/*",
+    "#sources/apis": "./src/sources/apis/index.ts",
+    "#sources/types": "./src/sources/types/index.ts",
     "#tests/*": "./tests/*",
     "#tooling/*": "./tooling/*"
   },
@@ -75,7 +82,8 @@
   "dependencies": {
     "@auaust/extendo": "^0.2.2",
     "@auaust/toolkit": "^0.11.0",
-    "@playwright/cli": "0.1.27"
+    "@playwright/cli": "0.1.27",
+    "postcss": "^8.5.35"
   },
   "devDependencies": {
     "@auaust/engrenage": "^0.35.0",

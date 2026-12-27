@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, and `protomatic wait` tells it what the author sends.
 
 ## Set it up
 
@@ -65,6 +65,22 @@ Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microso
 - **Several agents at once** each pass a name of their own, `-s=<session>`, to every command.
 - **Its files** go to `.playwright-cli/`, which git ignores. One saved elsewhere with `--filename` counts as a change of the code in the visits.
 
+## Waking the agent on a Send
+
+```sh
+pnpm exec protomatic wait design/comments
+```
+
+It ends at the author's next `Send`, printing a report an agent can act on without searching: the comments written or changed since the last one reported, in the order they were written, and how many others there are.
+
+- **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
+- **Each comment** comes with its texts, reactions, page, window and facts.
+- **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as `file:line` with its declarations as the source writes them, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
+- **`Written`** is where the text of the element is in the code, or else its id, class or tag. Several places are said to be several.
+- **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
+
+Rules are read when the element is picked, files when the report is printed. Rules on pseudo-elements are not reported.
+
 ## Picking an element
 
 | Input                  | Does                                                                     |
@@ -126,19 +142,22 @@ An agent reads the folder without this package.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id` |
 | `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
+| `sources.json`  | Where the files of the pages were at the last Send: `root`, `base`, `folders`, and the files `loaded`                                |
+| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place              |
 
 Each comment holds all that was left on one element, its reactions included:
 
-| Key                               | Holds                                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                   |
-| `reactions`                       | A list of `{ verdict, subject, point }`, empty when there is none                                         |
-| `draft`                           | `true` until its author closes it: it may stop short                                                      |
-| `page`                            | The path of the page it was left on                                                                       |
-| `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it |
-| `written`, `changed`              | When it was first written, and last changed                                                               |
+| Key                               | Holds                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                                        |
+| `reactions`                       | A list of `{ verdict, subject, point }`, empty when there is none                                                              |
+| `draft`                           | `true` until its author closes it: it may stop short                                                                           |
+| `page`                            | The path of the page it was left on                                                                                            |
+| `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
+| `source`                          | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
+| `written`, `changed`              | When it was first written, and last changed                                                                                    |
 
-In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped. Comments saved before reactions existed lack `reactions`.
+In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
 
 ```json
 { "verdict": "bad", "subject": "Spacing", "point": "Too close" }

@@ -101,3 +101,13 @@ entries:
     tried: writing .ai/design/recipe.md as one path in the designer skill
     stopped: sync --check in a project fails fragment-files, seen only there; named file and folder apart
     created: 2026-12-27T21:44:10Z
+  - id: FR-bd9b99
+    subject: browser test passing on the page before its reload
+    tried: overlay tests after Page.reload
+    stopped: waitFor matched the old page, failing 2 runs in 7; added a reload helper waiting for the new one
+    created: 2026-12-27T21:55:13Z
+  - id: FR-353400
+    subject: tsx top-level await outside a package
+    tried: a .ts trial script in the scratchpad
+    stopped: built as cjs; renamed it .mts
+    created: 2026-12-27T21:55:15Z

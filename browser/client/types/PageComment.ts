@@ -1,3 +1,4 @@
+import type { ElementSource } from "../../../src/sources/types/ElementSource.ts";
 import type { ElementRecord } from "../../elements/index.ts";
 
 /**
@@ -43,6 +44,10 @@ export interface PageComment extends CommentTexts, Moment {
    */
   page: string;
   element: ElementRecord;
+  /**
+   * What tells where the element is written, `null` when the page did not say.
+   */
+  source: ElementSource | null;
   reactions: readonly Reaction[];
   /**
    * Its author has not closed it yet, so it may stop short.
