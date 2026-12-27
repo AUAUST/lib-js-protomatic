@@ -3,6 +3,7 @@ designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
     - BL-b739a6
+    - BL-083113
 tests:
   purpose: The reliability of the package test suite, its browser runs included.
   entries:

@@ -23,7 +23,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 ## Round
 
 1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, comments since the last round. Settle now only what the walk cannot go out without; comments already left on it go to step 3.
-2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again after each Send or deadline. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, the walk's last step, and that they may Send at any step, which is enough or, where no command's exit wakes your session, needs a message to you too. Before ending your turn, dispatch the ready work that cannot change or reload the walked pages, the comment layer or the format it saves in: changes to those wait, whatever an earlier Send holds, until you have read the comments sent from the last step or the user ends the walk.
+2. **Hand the walk over in your first answer**, before any longer check or reading: serve it, see its first page load, and start a background command that exits when Send next writes its file (§Judgement), waking you; start it again after each Send or deadline. Then give in a few lines where the subject stands, what is new, the address, the persona, the question, the walk's last step, that they may Send at any step, which is enough or, where no command's exit wakes your session, needs a message to you too, and that the walk ends with a Send holding a comment on its last step, or with their word. Before ending your turn, dispatch the ready work that cannot change or reload the walked pages, the comment layer or the format it saves in: changes to those wait, whatever an earlier Send holds, until the walk has ended and you have read its comments.
    With no walk ready, answer where the subject stands and what comes next, go on from step 4, then hand over here. With no brief, the round is the ground (§Kinds of round).
 3. **Settle the findings** with the user (§Judgement).
 4. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
@@ -54,7 +54,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 <!-- @shared-file worktree-dispatch.md -->
 <!-- @end -->
 
-- **Every agent works in the main checkout, whatever K**, since a worktree lacks the ignored generated files. The files its brief gives it alone are its work, held or dropped only once no other agent runs.
+- **Every agent works in the main checkout, whatever K**, since a worktree lacks the ignored generated files. The files its brief gives it alone are its work, held or dropped by path, every other commit kept, and only once no other agent runs.
 - **Rival pages are built at the same time**, one agent each, once an agent has written the logic they share, each page only drawing it.
 - **They are rough**, built and checked only to work on the round's hardest case, at the window size the user's comments record, by pointer, with no gate but the commit's.
 - **The idea that survives is finished**, no walk waiting for it: the other cases, the keyboard, and every screen seen at each width and color scheme the project serves, reported as one contact sheet and what was not seen. Another agent then plays it as the persona, by real clicks from the first page as it loads to the last, whatever checks passed, and fixes what fails.
@@ -81,7 +81,7 @@ The comment layer saves comments, and Send its file, as `node_modules/@auaust/pr
 | About              | Goes to                                                                                                                                   |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | The design         | This round or the open points: `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round |
-| The tool           | A prompt for a session in protomatic, given at step 7, holding step 2's limit while a walk is with the user                               |
+| The tool           | A prompt for a session in protomatic, given with the next handover, holding step 2's limit until that walk ends                           |
 | The business model | The project's own reference on it, settled with the user before a design is finished on it                                                |
 
 Have what the comments leave certain built at once. Then ask, in one message, at most three questions, those the next build rests on most, each with the default, read from the comments, that the work proceeds on; any other goes to the open points with its default. Candidates:
@@ -107,7 +107,7 @@ The findings are settled once the comments, and each answer or the default stand
 
 The log, `recipe.md` under `.ai/design/` in protomatic's checkout, is opened only to weigh a change of the workflow.
 
-**At step 6**, dispatch one `writer` in protomatic's checkout with every workflow lesson and its evidence, to log each there and bring this skill to what the log then supports: a `trial` confirmed moves in, a rule the round disproved moves out. Changes to this skill and its log toward a better way of working need no further consent; a change to any other instruction does. Follow this file; when protomatic's checkout is on its default branch, ask which one to work on with the judgement's questions:
+**At step 6**, dispatch one `writer` in protomatic's checkout with every workflow lesson and its evidence, to log each there and bring this skill to what the log then supports: a `trial` confirmed moves in, a rule the round disproved moves out. Changes to this skill and its log toward a better way of working need no further consent; a change to any other instruction does. Follow this file; when protomatic's checkout is on its default branch, ask which one to work on beside the judgement's three questions:
 
 <!-- @shared-file foreign-checkouts.md -->
 <!-- @end -->

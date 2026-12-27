@@ -10,3 +10,13 @@ entries:
     leads:
       - A visit's address and commit may tell rounds apart, seen in README.md › What is saved, 2026-12-27; no round has needed it
     created: 2026-12-26T23:36:11Z
+  - id: BL-083113
+    title: Send does not record where the walk stopped
+    sites:
+      - src/comments/factories/createCommentStore.ts
+    want: A session knows from Send alone that a walk reached its last step
+    facts:
+      - sent.json holds only its time, and visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
+    related:
+      - BL-b739a6
+    created: 2026-12-27T02:03:53Z
