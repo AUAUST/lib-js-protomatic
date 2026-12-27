@@ -13,6 +13,9 @@
     "url": "https://auaust.ch"
   },
   "type": "module",
+  "bin": {
+    "protomatic": "./bin/protomatic.ts"
+  },
   "scripts": {
     "build": "engrenage tsdown && engrenage typecheck:dist && engrenage vitest:dist",
     "ci": "pnpm run ci:check && pnpm run ci:build",
@@ -32,6 +35,7 @@
   "imports": {
     "#agents/*": "./src/agents/*",
     "#agents/constants": "./src/agents/constants.ts",
+    "#bin/*": "./bin/*",
     "#code": "./src/code/index.ts",
     "#code/*": "./src/code/*",
     "#code/types": "./src/code/types/index.ts",
@@ -39,6 +43,10 @@
     "#comments/*": "./src/comments/*",
     "#comments/apis": "./src/comments/apis/index.ts",
     "#comments/types": "./src/comments/types/index.ts",
+    "#driver": "./src/driver/index.ts",
+    "#driver/*": "./src/driver/*",
+    "#driver/constants": "./src/driver/constants.ts",
+    "#driver/types": "./src/driver/types/index.ts",
     "#package.json": "./package.json",
     "#plugin": "./src/plugin/index.ts",
     "#plugin/*": "./src/plugin/*",
@@ -63,11 +71,13 @@
     "!src/tsconfig.json"
   ],
   "dependencies": {
-    "@auaust/toolkit": "^0.11.0"
+    "@auaust/toolkit": "^0.11.0",
+    "@playwright/cli": "0.1.27"
   },
   "devDependencies": {
     "@auaust/engrenage": "^0.35.0",
     "@auaust/metalbrain": "^0.3.0",
+    "@auaust/protomatic": "link:.",
     "@changesets/cli": "^3.0.0",
     "@medv/finder": "^4.0.2",
     "@types/node": "^24.0.0",
@@ -110,6 +120,9 @@
     }
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "restricted",
+    "bin": {
+      "protomatic": "./dist/bin/protomatic.mjs"
+    }
   }
 }

@@ -24,7 +24,12 @@ export default defineConfig({
   src: {
     roles: [plugins],
     structure: {
-      purpose: "The package's entries: the plugin loading the layer in a project's pages and saving its comments, and the instructions contributed to its agents.",
+      purpose: "The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents.",
+    },
+  },
+  bin: {
+    structure: {
+      purpose: "The command a project runs.",
     },
   },
   tests: {

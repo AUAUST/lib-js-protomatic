@@ -188,6 +188,9 @@ importers:
       '@auaust/toolkit':
         specifier: ^0.11.0
         version: 0.11.0
+      '@playwright/cli':
+        specifier: 0.1.27
+        version: 0.1.27
     devDependencies:
       '@auaust/engrenage':
         specifier: ^0.35.0
@@ -195,6 +198,9 @@ importers:
       '@auaust/metalbrain':
         specifier: ^0.3.0
         version: 0.3.0(eslint@10.17.0)(magicast@0.5.5)(typescript@6.0.3)
+      '@auaust/protomatic':
+        specifier: link:.
+        version: 'link:'
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.2.0
@@ -671,6 +677,11 @@ packages:
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
+
+  '@playwright/cli@0.1.27':
+    resolution: {integrity: sha512-DME+yOl1kdojXje+0sOSUUNaH+/tcRD2mfOCpvS1S0vgRf+UMuq4u8phMCUUNLcfEk/S1e+Ho47S8y4OUgFm5Q==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@pnpm/deps.graph-sequencer@1100.0.1':
     resolution: {integrity: sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A==}
@@ -1982,6 +1993,16 @@ packages:
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
 
+  playwright-core@1.67.0-alpha-2026-12-17:
+    resolution: {integrity: sha512-LymChEMSLzy078m76/4pJppfkzZvLmxzh/B0HGxWD/c5sKZgFidW+FWrKTZLhgws1l+83xIWSbbBuKeoZ9bzgA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.67.0-alpha-2026-12-17:
+    resolution: {integrity: sha512-jj00ij7YPDBogv8AoxQwwf88fpXatfeDM/BJ3D7u+9i9/jQzvKJVvdqh7a8O7yQqmS2YpthvQRnwX2NPIKaYng==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   pluralize@8.0.0:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
@@ -2807,6 +2828,11 @@ snapshots:
   '@medv/finder@4.0.2': {}
 
   '@oxc-project/types@0.164.0': {}
+
+  '@playwright/cli@0.1.27':
+    dependencies:
+      playwright: 1.67.0-alpha-2026-12-17
+      playwright-core: 1.67.0-alpha-2026-12-17
 
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
@@ -4092,6 +4118,12 @@ snapshots:
       confbox: 0.3.2
       exsolve: 1.3.1
       pathe: 2.0.3
+
+  playwright-core@1.67.0-alpha-2026-12-17: {}
+
+  playwright@1.67.0-alpha-2026-12-17:
+    dependencies:
+      playwright-core: 1.67.0-alpha-2026-12-17
 
   pluralize@8.0.0: {}
 

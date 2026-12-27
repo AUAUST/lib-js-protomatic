@@ -11,3 +11,13 @@ entries:
       - 3 of 6 runs of the file alone timed out closing the browser, 2026-12-27, load average above 100
       - 'One build failed on "draw is not defined" after a reload, 2026-12-27: redraw may run before the page has loaded'
     created: 2026-12-26T23:29:14Z
+  - id: BL-bdef2e
+    title: Layer tests drive Chrome by a handwritten client
+    sites:
+      - tests/helpers/openBrowser.ts
+    want: The layer tests drive Chrome through the Playwright release @playwright/cli brings
+    leads:
+      - Playwright sets --disable-blink-features=AutomationControlled only in its CLI; the layer stays away only from pages holding protomaticDriven, seen 2026-12-27
+    related:
+      - BL-387016
+    created: 2026-12-27T18:47:26Z

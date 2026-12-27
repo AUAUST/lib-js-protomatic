@@ -2,6 +2,7 @@
   "package.json#imports": [
     "#agents/*",
     "#agents/constants",
+    "#bin/*",
     "#code",
     "#code/*",
     "#code/types",
@@ -9,6 +10,10 @@
     "#comments/*",
     "#comments/apis",
     "#comments/types",
+    "#driver",
+    "#driver/*",
+    "#driver/constants",
+    "#driver/types",
     "#package.json",
     "#plugin",
     "#plugin/*",

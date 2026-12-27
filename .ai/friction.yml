@@ -66,3 +66,18 @@ entries:
     tried: echo ===== between two files
     stopped: hook refused it; ran the commands without separators
     created: 2026-12-27T02:00:36Z
+  - id: FR-209388
+    subject: zsh kill hook on a pid file
+    tried: kill $(cat <pid file>) of a server started earlier
+    stopped: the hook refuses it; read the PID first, then named it
+    created: 2026-12-27T18:47:28Z
+  - id: FR-1998e3
+    subject: grep context pattern on a minified bundle
+    tried: grep -oE with .{0,120} around a match
+    stopped: regex complexity limit; used grep -nF and cut
+    created: 2026-12-27T18:47:30Z
+  - id: FR-9d8b6a
+    subject: npm view for package metadata
+    tried: npm view
+    stopped: the hook refuses npm; pnpm view answers
+    created: 2026-12-27T18:47:31Z
