@@ -1,0 +1,6 @@
+entries:
+  - id: IL-7a36cb
+    subject: file path in a brief unchecked
+    happened: a brief named the designer skill without its data/ folder; one failed read
+    expected: paths in a brief resolve from the repository root
+    created: 2026-12-27T14:32:20Z
