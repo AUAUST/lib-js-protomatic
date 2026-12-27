@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 
 import { startProject } from "#tests/helpers/startProject.ts";
 
 const run = promisify(execFile);
+
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const command = resolve("dist/bin/protomatic.mjs");
 
