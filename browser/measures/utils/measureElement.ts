@@ -2,6 +2,7 @@ import type { MeasuredElement } from "../../../src/checks/types/MeasuredElement.
 import type { MeasuredPart } from "../../../src/checks/types/MeasuredPart.ts";
 import { childrenOf, readText } from "../../elements/index.ts";
 import { labelOf } from "./labelOf.ts";
+import type { PassingReader } from "../apis/PassingReader.ts";
 import { readStyles } from "./readStyles.ts";
 
 const mostParts = 40;
@@ -27,6 +28,7 @@ function round(value: number): number {
 export function measureElement(
   element: Element,
   isByPlace: boolean,
+  passing: PassingReader,
 ): MeasuredElement {
   const { x, y, width, height } = element.getBoundingClientRect();
 
@@ -39,13 +41,19 @@ export function measureElement(
       break;
     }
 
-    const own = Object.entries(readStyles(part, pseudo || undefined));
+    const own = readStyles(part, pseudo || undefined);
+
+    const names = Object.keys({ ...styles, ...own });
 
     parts.push({
       label: `${labelOf(part)}${pseudo}`,
       styles: Object.fromEntries(
-        own.filter(([name, value]) => styles[name] !== value),
+        names
+          .filter((name) => styles[name] !== own[name])
+          .map((name) => [name, own[name] ?? ""]),
       ),
+      passing: passing.read(part, pseudo),
+      isFocused: pseudo === "" && part.matches(":focus-visible"),
     });
   }
 
@@ -59,6 +67,8 @@ export function measureElement(
       height: round(height),
     },
     styles,
+    passing: passing.read(element, ""),
+    isFocused: element.matches(":focus-visible"),
     parts,
     isByPlace,
   };

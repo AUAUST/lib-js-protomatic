@@ -121,3 +121,8 @@ entries:
     tried: navigating the test page away right after writing index.html
     stopped: a reload superseded the navigation in some runs; checked the page settled first
     created: 2026-12-27T22:31:06Z
+  - id: FR-3371ba
+    subject: selector left invalid once a pseudo-element is taken out
+    tried: reading passing-state rules on the real walk, the fixture passing
+    stopped: "`> ::after` became `>` and the page answered nothing; put `:is(*)` in its place"
+    created: 2026-12-27T22:46:34Z

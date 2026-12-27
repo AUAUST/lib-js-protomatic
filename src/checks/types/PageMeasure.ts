@@ -13,5 +13,9 @@ export interface PageMeasure {
    */
   elements: Readonly<Record<string, MeasuredElement | null>>;
   boxes: readonly PlacedBox[];
+  /**
+   * The rules on only while the reader does something, that may move boxes.
+   */
+  shifting: readonly string[];
   errors: readonly PageError[];
 }

@@ -4,6 +4,7 @@ import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { ElementRecord } from "../../elements/index.ts";
 import { isShown, queryPath } from "../../elements/index.ts";
 import { createPageErrors } from "../factories/createPageErrors.ts";
+import { createPassingReader } from "../factories/createPassingReader.ts";
 import { measureBoxes } from "../utils/measureBoxes.ts";
 import { measureElement } from "../utils/measureElement.ts";
 import { settle } from "./settle.ts";
@@ -56,12 +57,17 @@ export function answerChecks({
   function measure(ids: readonly string[]): PageMeasure {
     const found = ids.map((id) => ({ id, place: find(id) }));
 
+    const passing = createPassingReader();
+
     return {
       address: location.href,
       window: { width: innerWidth, height: innerHeight },
       elements: Object.fromEntries(
         found.map(({ id, place }) => {
-          return [id, place && measureElement(place.element, place.isByPlace)];
+          return [
+            id,
+            place && measureElement(place.element, place.isByPlace, passing),
+          ];
         }),
       ),
       boxes: measureBoxes(
@@ -71,6 +77,7 @@ export function answerChecks({
           ),
         ),
       ),
+      shifting: passing.shifting(),
       errors: errors.all(),
     };
   }

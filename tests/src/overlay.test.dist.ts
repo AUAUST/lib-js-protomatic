@@ -737,10 +737,12 @@ test("a Send ends the wait with the comments not reported yet, each with the pla
   expect(stdout).toMatch(/Written: \S+\/index\.html:16 \(text “Arzier”\)/u);
 
   expect(stdout).toMatch(
-    /Element: li, .+\n {2}\S+\/shop\.css:6 & > li \{ padding: var\(--gap\) \}\n {2}:11 @media \(width > 1px\) ul > li \{ color: teal \}\n {2}--gap: 12px\n/u,
+    /Element: li, .+\n {2}\S+\/shop\.css:7 & > li \{ padding: var\(--gap\) \}\n {2}:11 @media \(width > 1px\) ul > li \{ color: teal \}\n {2}--gap: 12px\n/u,
   );
 
-  expect(stdout).toMatch(/Parent: ul, .+\n {2}\S+\/shop\.css:2 ul \{/u);
+  expect(stdout).toMatch(
+    /Parent: ul, .+\n {2}\S+\/shop\.css:3 ul \{ --gap: 12px; :4 padding: 0 \}/u,
+  );
 
   expect(stdout).not.toMatch(/box-sizing|color: red|Not found/u);
 });
@@ -859,12 +861,14 @@ test(
   "a check tells what an edit changed, what it left broken, or that nothing changed",
   { timeout: 30_000 },
   async () => {
+    const marked = `${styles}li > ::before, li:hover > ::before { content: "·"; }`;
+
     await project.stop();
 
     project = await startProject({
       page: shop,
       files: {
-        "shop.css": styles,
+        "shop.css": marked,
       },
       server: {
         cors: {},
@@ -886,7 +890,7 @@ test(
       /li “Arzier Buy”: nothing changed/u,
     );
 
-    await writeFile(sheet, styles.replace("--gap: 12px", "--gap: 20px"));
+    await writeFile(sheet, marked.replace("--gap: 12px", "--gap: 20px"));
 
     const { stdout } = await checkEdit();
 
@@ -896,14 +900,14 @@ test(
 
     expect(stdout).toMatch(/Also moved 0,\d+: li/u);
 
-    await writeFile(sheet, `@import "./nowhere.css";\n${styles}`);
+    await writeFile(sheet, `@import "./nowhere.css";\n${marked}`);
 
     await expect(checkEdit()).rejects.toMatchObject({
       code: 1,
       stdout: expect.stringMatching(/^Error in \S+shop\.css:1: .*nowhere/u),
     });
 
-    await writeFile(sheet, styles);
+    await writeFile(sheet, marked);
 
     await writeFile(
       join(project.root, "index.html"),
@@ -924,5 +928,70 @@ test(
     expect((await checkEdit()).stdout).toContain(
       "no page of this server is open",
     );
+  },
+);
+
+test(
+  "a check tells an edit to a focus style from the focus coming or going",
+  { timeout: 30_000 },
+  async () => {
+    const field = "document.querySelector('[tabindex]')";
+
+    const sheet = `div { --ring: 0; padding: 2px; box-shadow: 0 0 0 var(--ring) teal; }
+div:focus { --ring: 3px; }`;
+
+    await project.stop();
+
+    project = await startProject({
+      page: shop.replace("<ul>", '<div tabindex="0"><b>Seats</b></div><ul>'),
+      files: {
+        "shop.css": sheet,
+      },
+      server: {
+        cors: {},
+        watch: {},
+      },
+    });
+
+    await open(project.address);
+
+    await comment(field, "Clearer");
+
+    await send();
+
+    await page.evaluate(`${field}.focus()`);
+
+    await waitForSend();
+
+    expect((await checkEdit()).stdout).toMatch(/“Seats”: nothing changed\n/u);
+
+    await page.evaluate(`${field}.blur()`);
+
+    const { stdout } = await checkEdit();
+
+    expect(stdout).toMatch(
+      /“Seats”: nothing changed \(not counted, .+box-shadow.+\)\n/u,
+    );
+
+    expect(stdout).not.toContain("→");
+
+    await writeFile(
+      join(project.root, "shop.css"),
+      sheet.replace("padding: 2px", "padding: 9px").replace("3px", "5px"),
+    );
+
+    expect((await checkEdit()).stdout).toMatch(
+      /“Seats”: size .+padding-top 2px → 9px.+under div:focus: --ring: 3px; → --ring: 5px; \(not counted/u,
+    );
+
+    await page.evaluate(`${field}.focus()`);
+
+    const focused = await checkEdit();
+
+    expect(focused.stdout).toMatch(
+      /“Seats”: size .+box-shadow .+3px.+ → .+5px/u,
+    );
+
+    expect(focused.stdout).not.toContain("not counted");
   },
 );

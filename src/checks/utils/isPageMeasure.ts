@@ -10,6 +10,7 @@ export function isPageMeasure(value: unknown): value is PageMeasure {
     isNumber(value.window.width) &&
     isPlainObject(value.elements) &&
     Array.isArray(value.boxes) &&
+    Array.isArray(value.shifting) &&
     Array.isArray(value.errors)
   );
 }

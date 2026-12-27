@@ -75,7 +75,7 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
 - **Each comment** comes with its texts, reactions, page, window and facts.
-- **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as `file:line` with its declarations as the source writes them, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
+- **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
 - **`Written`** is where the text of the element is in the code, or else its id, class or tag. Several places are said to be several.
 - **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
 
@@ -119,7 +119,7 @@ pnpm exec protomatic check design/comments
 Run after an edit, it tells within a second or two, and without a screenshot:
 
 - **Errors** the edits left, from the build or thrown in the page, with file and line. Any makes the command fail.
-- **Each element of the last reported Send**: how its text, box and computed styles changed since, or `nothing changed`.
+- **Each element of the last reported Send**: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
 - **What else** moved, began to overflow, came or went.
 
 The page the author has open measures itself, when the command asks and never otherwise, so the elements of a step it does not show are said not to be measured. It compares with what the page showed when `protomatic wait` printed the Send: a server restarted since has nothing to compare with.

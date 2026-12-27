@@ -2,7 +2,7 @@ import postcss, { type ChildNode, type Container } from "postcss";
 
 import { createSelectorKey } from "#sources/utils/createSelectorKey.ts";
 import { nestSelector } from "#sources/utils/nestSelector.ts";
-import type { AuthoredRule } from "#sources/types";
+import type { AuthoredRule, Declaration } from "#sources/types";
 
 const conditional = new Set(["media", "supports", "container"]);
 
@@ -26,11 +26,16 @@ function isDeclaration(node: ChildNode): boolean {
   );
 }
 
-function writeDeclarations(container: Container): string {
-  return (container.nodes ?? [])
-    .filter(isDeclaration)
-    .map((node) => node.toString().replaceAll(/\s+/gu, " "))
-    .join("; ");
+function readDeclarations(
+  container: Container,
+  first: number,
+): readonly Declaration[] {
+  return (container.nodes ?? []).filter(isDeclaration).map((node) => {
+    return {
+      line: (node.source?.start?.line ?? 1) + first - 1,
+      text: node.toString().replaceAll(/\s+/gu, " "),
+    };
+  });
 }
 
 /**
@@ -46,12 +51,11 @@ export function parseRules(
   const imports: string[] = [];
 
   function add(container: Container, around: Surroundings): void {
-    const declarations = writeDeclarations(container);
+    const declarations = readDeclarations(container, first);
 
-    if (around.selector !== null && declarations !== "") {
+    if (around.selector !== null && declarations.length > 0) {
       rules.push({
         file,
-        line: (container.source?.start?.line ?? 1) + first - 1,
         selector: around.written,
         key: createSelectorKey(around.selector),
         conditions: around.conditions,

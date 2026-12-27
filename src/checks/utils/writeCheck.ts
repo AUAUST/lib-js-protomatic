@@ -40,11 +40,9 @@ function writeElement(
     return `${name}: shows now, was not in the page at the report`;
   }
 
-  const changes = compareElements(was, is);
-
   const doubt = is.isByPlace ? " (told by its place alone)" : "";
 
-  return `${name}${doubt}: ${changes.join("; ") || "nothing changed"}`;
+  return `${name}${doubt}: ${compareElements(was, is)}`;
 }
 
 /**
@@ -91,6 +89,12 @@ export function writeCheck(
 
     const isResized = before.window.width !== after.window.width;
 
+    const shifted = [
+      ...new Set(before.shifting).symmetricDifference(new Set(after.shifting)),
+    ];
+
+    const around = compareBoxes(before.boxes, after.boxes);
+
     return [
       ...(isResized
         ? [
@@ -98,7 +102,12 @@ export function writeCheck(
           ]
         : []),
       ...comments.map((id) => writeElement(id, nameOf(id), before, after)),
-      ...compareBoxes(before.boxes, after.boxes),
+      ...around,
+      ...(shifted.length > 0 && around.length > 0
+        ? [
+            `Sizes and moves may come from focus or hover, which changed under ${shifted.slice(0, listed).join(" | ")}`,
+          ]
+        : []),
     ];
   }
 

@@ -6,6 +6,7 @@ import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
 import type { LocatedComment, Reaction } from "#reports/types";
 import type {
+  Declaration,
   FoundMarkup,
   FoundRules,
   MarkupSearch,
@@ -52,7 +53,9 @@ function writeProperties(
 
   const written = found.found
     .flatMap(({ declarations }) => {
-      return [...declarations.matchAll(/--[\w-]+(?![\w-]|\s*:)/gu)];
+      return declarations.flatMap(({ text }) => {
+        return [...text.matchAll(/--[\w-]+(?![\w-]|\s*:)/gu)];
+      });
     })
     .map(([name]) => name);
 
@@ -69,6 +72,19 @@ function writeProperties(
 }
 
 /**
+ * Each with its line where that is not the one told before it.
+ */
+function writeDeclarations(declarations: readonly Declaration[]): string {
+  return declarations
+    .map(({ line, text }, index) => {
+      const told = declarations[index - 1]?.line ?? line;
+
+      return line === told ? text : `:${line} ${text}`;
+    })
+    .join("; ");
+}
+
+/**
  * All that sets the styles of an element.
  */
 function writeCode(
@@ -78,7 +94,9 @@ function writeCode(
   return [
     label.replaceAll(".", " "),
     style,
-    ...found.map(({ declarations }) => declarations),
+    ...found.flatMap(({ declarations }) => {
+      return declarations.map(({ text }) => text);
+    }),
   ].join(" ");
 }
 
@@ -184,13 +202,17 @@ export function writeReport(
   function writeRules({ found, missing }: FoundRules): readonly string[] {
     return [
       ...found.map((rule, index) => {
-        const { file, line, selector, conditions, declarations } = rule;
+        const { file, selector, conditions, declarations } = rule;
+
+        const line = declarations[0]?.line ?? 1;
 
         const place = `${pathOf(file)}:${line}`;
 
         const isSameFile = found[index - 1]?.file === file;
 
-        const body = told.has(place) ? "(above)" : `{ ${declarations} }`;
+        const body = told.has(place)
+          ? "(above)"
+          : `{ ${writeDeclarations(declarations)} }`;
 
         told.add(place);
 

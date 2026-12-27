@@ -2,6 +2,7 @@
 
 export type * from "#sources/types/AuthoredRule.ts";
 export type * from "#sources/types/Box.ts";
+export type * from "#sources/types/Declaration.ts";
 export type * from "#sources/types/ElementSource.ts";
 export type * from "#sources/types/ElementTraits.ts";
 export type * from "#sources/types/FoundMarkup.ts";

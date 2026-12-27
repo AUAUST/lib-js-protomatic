@@ -1,6 +1,7 @@
 export { createSourceFinder } from "#sources/factories/createSourceFinder.ts";
 export { isElementSource } from "#sources/utils/isElementSource.ts";
 export type { SourceFinder } from "#sources/apis/SourceFinder.ts";
+export type { Declaration } from "#sources/types/Declaration.ts";
 export type { ElementSource } from "#sources/types/ElementSource.ts";
 export type { FoundMarkup } from "#sources/types/FoundMarkup.ts";
 export type { FoundRules } from "#sources/types/FoundRules.ts";

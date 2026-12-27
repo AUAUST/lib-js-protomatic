@@ -10,6 +10,7 @@ export { elementBeside } from "./utils/elementBeside.ts";
 export { isReachable } from "./utils/isReachable.ts";
 export { isShown } from "./utils/isShown.ts";
 export { readLabel } from "./utils/readLabel.ts";
+export { parentOf } from "./utils/parentOf.ts";
 export { queryPath } from "./utils/queryPath.ts";
 export { readName } from "./utils/readName.ts";
 export { readText } from "./utils/readText.ts";

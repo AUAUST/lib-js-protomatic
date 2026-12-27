@@ -8,4 +8,5 @@ export type * from "#checks/types/MeasuredPart.ts";
 export type * from "#checks/types/MeasureRequest.ts";
 export type * from "#checks/types/PageError.ts";
 export type * from "#checks/types/PageMeasure.ts";
+export type * from "#checks/types/PassingRule.ts";
 export type * from "#checks/types/PlacedBox.ts";

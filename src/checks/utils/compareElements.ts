@@ -1,16 +1,37 @@
+import { comparePassing } from "#checks/utils/comparePassing.ts";
 import type { MeasuredElement, MeasuredPart } from "#checks/types";
 
 const listed = 12;
 
-function writeStyles(
-  before: MeasuredPart["styles"],
-  after: MeasuredPart["styles"],
-): readonly string[] {
-  return Object.keys({ ...before, ...after })
-    .filter((name) => before[name] !== after[name])
-    .map((name) => {
-      return `${name} ${before[name] ?? "none"} → ${after[name] ?? "none"}`;
-    });
+interface StyleChanges {
+  edited: readonly string[];
+  /**
+   * The names of those a passing state may explain.
+   */
+  unsettled: readonly string[];
+}
+
+function compareStyles(
+  before: MeasuredPart,
+  after: MeasuredPart,
+): StyleChanges {
+  const { unsettled, edited } = comparePassing(before, after);
+
+  const names = Object.keys({ ...before.styles, ...after.styles }).filter(
+    (name) => (before.styles[name] ?? "") !== (after.styles[name] ?? ""),
+  );
+
+  return {
+    edited: [
+      ...names
+        .filter((name) => !unsettled.has(name))
+        .map((name) => {
+          return `${name} ${before.styles[name] || "none"} → ${after.styles[name] || "none"}`;
+        }),
+      ...edited,
+    ],
+    unsettled: names.filter((name) => unsettled.has(name)),
+  };
 }
 
 function writeBox(
@@ -35,44 +56,84 @@ function writeBox(
   ];
 }
 
-function writeParts(
+/**
+ * The changes of each part that are not those of the element holding it.
+ */
+function compareParts(
   before: MeasuredElement,
   after: MeasuredElement,
-  told: ReadonlySet<string>,
-): readonly string[] {
+  own: StyleChanges,
+): StyleChanges {
   if (before.parts.length !== after.parts.length) {
-    return [`parts ${before.parts.length} → ${after.parts.length}`];
+    return {
+      edited: [`parts ${before.parts.length} → ${after.parts.length}`],
+      unsettled: [],
+    };
   }
 
-  return after.parts.flatMap(({ label, styles }, index) => {
-    const changes = writeStyles(
-      { ...before.styles, ...before.parts[index]?.styles },
-      { ...after.styles, ...styles },
-    ).filter((change) => !told.has(change));
+  const compared = after.parts.flatMap((part, index) => {
+    const was = before.parts[index];
 
-    return changes.length > 0 ? `in ${label}: ${changes.join(", ")}` : [];
+    return was
+      ? {
+          label: part.label,
+          ...compareStyles(
+            {
+              ...was,
+              styles: { ...before.styles, ...was.styles },
+            },
+            {
+              ...part,
+              styles: { ...after.styles, ...part.styles },
+            },
+          ),
+        }
+      : [];
   });
+
+  return {
+    edited: compared.flatMap(({ label, edited }) => {
+      const changes = edited.filter((change) => !own.edited.includes(change));
+
+      return changes.length > 0 ? `in ${label}: ${changes.join(", ")}` : [];
+    }),
+    unsettled: compared.flatMap(({ unsettled }) => unsettled),
+  };
 }
 
 /**
- * What changed of an element, nothing when all is as before.
+ * What changed of an element, nothing when all is as before. What came with
+ * focus, hover or the like is named apart, as an edit may be under it.
  */
 export function compareElements(
   before: MeasuredElement,
   after: MeasuredElement,
-): readonly string[] {
-  const styles = writeStyles(before.styles, after.styles);
+): string {
+  const own = compareStyles(before, after);
+
+  const parts = compareParts(before, after, own);
 
   const changes = [
     ...(before.text === after.text
       ? []
       : [`text “${before.text}” → “${after.text}”`]),
     ...writeBox(before, after),
-    ...styles,
-    ...writeParts(before, after, new Set(styles)),
+    ...own.edited,
+    ...parts.edited,
   ];
 
-  return changes.length > listed
-    ? [...changes.slice(0, listed), `${changes.length - listed} more`]
-    : changes;
+  const more = changes.length - listed;
+
+  const told = [
+    ...changes.slice(0, listed),
+    ...(more > 0 ? [`${more} more`] : []),
+  ].join("; ");
+
+  const unsettled = [...new Set([...own.unsettled, ...parts.unsettled])];
+
+  const aside = unsettled.length > 0
+    ? ` (not counted, focus or hover having changed: ${unsettled.slice(0, listed).join(", ")})`
+    : "";
+
+  return `${told || "nothing changed"}${aside}`;
 }
