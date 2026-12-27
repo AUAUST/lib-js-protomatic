@@ -8,8 +8,8 @@ description: Work in progress. Design an interface with the user in a live loop,
 Design an interface with the user, its judge. Your session, on one subject, runs short rounds, each on one **walk**: what the user tries on the round's one question; for a step of a flow, from the step before it to the one after, asking also how it weighs beside them.
 
 - **Five minutes at most** pass from a round's last Send to the handover of a walk answering the next question. What does not fit goes to the walk after.
-- **End each turn on who acts next**, the user or you, and on what. Never wait for comments while work is ready, nor leave the user waiting for a round nobody builds.
-- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Tell what an edit does from tokens, markup, styles and the page's own errors and measures as text, never a page snapshot; take a screenshot only for what text cannot tell.
+- **End each turn on who acts next**, and on what. Never wait for comments while work is ready, nor leave the user waiting for a round nobody builds.
+- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Judge an edit by its tokens, markup, styles and the page's errors and measures as text, never a page snapshot; take a screenshot only for what text cannot tell.
 
 ## Findings
 
@@ -31,7 +31,7 @@ The **map** lists every surface with the question it answers, its depth (`none`,
    With no walk ready, say where the subject stands and go on from step 5. With no brief, the round is the ground (§Kinds of round).
 3. **Act on each Send** (§Sends). Its tweaks in and larger points open, propose ending the round and reviewing them together. The round ends on the user's word, or on a Send holding a comment on the walk's last step or a verdict on the whole walk.
 4. **Settle the findings** with the user (§Judgement), writing each, answers or their defaults included, where it goes, without holding the next steps.
-5. **Choose the next question** from the whole map, whichever surface drew the last comments, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
+5. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
 6. **Have the next walk built** (§Building), improving meanwhile (§Improving), then go on from step 2. When another round would take your context past about half its window, or the session must end, stop instead once no agent runs: write its only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
 
 ## Kinds of round
@@ -44,20 +44,20 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 | **Hard part.** How does one difficult piece work? | That piece alone, full screen, a page per idea                                                                       |
 | **Whole.** Does it hold together?                 | Every page from the first to the last, in the product's own header, type, colors and grid, played as one persona     |
 
-- Each option stands on a page of its own, never side by side nor behind a switch.
-- Real data from the first sketch; every figure shown computed, never typed.
+- Each option stands on a page of its own.
+- Real data from the first sketch; every figure shown computed.
 
 ## Sends
 
 **Wait** in the background, restarting at each deadline: by the command `pnpm exec protomatic --help` lists for it, whose report you act on; if none, by one exiting when Send next writes its file, then reading the comments left since the last (`node_modules/@auaust/protomatic/README.md` › What is saved).
 
-**A Send, at any moment, means "update".** The walked pages change then, never between two. At once:
+**A Send, at any moment, means "update".** The walked pages change or reload only then, by its edits, saved in one command. Nothing built meanwhile reaches them: separate files do not suffice where one server reloads every page. At once:
 
-1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise; a good one is written in §Findings as what later rounds keep. A comment about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk, or comments are lost. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
+1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise; a good one is written in §Findings as what later rounds keep. A comment about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
 2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. Aim for seconds. Where no step of the project's scale answers it, the nearest overshooting included, change what the rest of the comment allows and tell the user the scale has no such step.
-3. Check the tweaks together by the command the same help lists for it; if none, or where it measures nothing, by the page's own errors and measures. Mend each error and each tweak falling short of its comment before calling any done.
-4. Have everything larger that misses no answer or verdict built (§Building), on files apart from the walked ones, or copies of them.
-5. Answer each comment in the chat in one line: changed and how, as checked, being built and for which walk, kept and where, or a question.
+3. Check the tweaks together by the command the same help lists for it; if none, or where it measures nothing, by the page's own errors and measures. Mend together each error and each tweak falling short of its comment before calling any done.
+4. Have everything larger that misses no answer or verdict built (§Building).
+5. Mark as handled, by the command ending the report, each comment leaving the user no question, then answer all in chat, a line each: changed and how, as checked, being built and for which walk, kept and where, or a question.
 
 ## Building
 
@@ -75,7 +75,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 - **Before returning, a sketch's builder plays the walk's path once**, by pointer, at the window size the user's comments record, and checks nothing else. It reports briefly what works, what is not ready and what slowed it, then, under a heading apart, its views on the design's merits.
 - **Rival pages are built at the same time**, one agent each, only drawing the logic they share, written first. Ideas are joined once every rival is walked, on trial by adding the others' parts to the page the user chose.
 - **While the user walks, another agent checks the walked pages, changing none**: phone and tablet widths, every color scheme, the other personas, the keyboard, wording and finish. On trial, it times each response, presses near the edges of what looks pressable, and moves with the browser's back and forward. Its faults, reported with one contact sheet and what was not seen, wait for the next Send.
-- **Brief what the reader should understand or manage**, never the user's words as a label, the settled files to respect, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
+- **Brief what the reader should understand or manage**, never the user's words as a label, the settled files to respect, where the project implements the surface, texts included, or that a search found nothing, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
 
 Review by this file a diff of instructions; have an agent review by it one of the product's code:
 
@@ -111,9 +111,9 @@ On trial:
 
 **Route** each lesson: one that would hold in a project selling something else, on another stack, goes to protomatic, told without the project; any other to §Findings, its fix to a builder. Split one that is both.
 
-For protomatic's, dispatch one `writer` in its checkout with each lesson and its evidence, to log them in its `recipe.md`, under `.ai/design/`, which you never open, and bring this skill to what that log then supports: a `trial` confirmed moves in, a rule disproved moves out. Both change toward a better way of working without further consent. Tell the user what any lesson left waiting waits for. Follow this file:
+For protomatic's, dispatch one `writer` in its checkout with each lesson and its evidence, to log them in its `recipe.md`, under `.ai/design/`, which you never open, and bring this skill to what that log then supports. Both change toward a better way of working without further consent. Tell the user what any lesson left waiting waits for. Follow this file:
 
 <!-- @shared-file foreign-checkouts.md -->
 <!-- @end -->
 
-Review and commit its work, then at once run `pnpm metalbrain sync` in the project: linked, it refuses commits until then. The resume prompt carries each lesson the next round will meet that the installed skill lacks.
+Review and commit its work, then at once run `pnpm metalbrain sync` in the project. The resume prompt carries each lesson the next round will meet that the installed skill lacks.
