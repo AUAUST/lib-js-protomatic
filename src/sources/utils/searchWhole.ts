@@ -16,7 +16,7 @@ export function searchWhole(
     const found = searchFiles(files, `text “${text}”`, pattern);
 
     if (found.places.length > 0) {
-      return found;
+      return { ...found, isPart: texts.length > 1 };
     }
   }
 

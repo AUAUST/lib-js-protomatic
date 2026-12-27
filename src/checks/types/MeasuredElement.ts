@@ -1,0 +1,20 @@
+import type { MeasuredPart } from "#checks/types/MeasuredPart.ts";
+
+/**
+ * A commented element as the page shows it.
+ */
+export interface MeasuredElement extends MeasuredPart {
+  text: string;
+  /**
+   * From the start of the page, in pixels.
+   */
+  box: { x: number; y: number; width: number; height: number };
+  /**
+   * What is in it, its pseudo-elements included.
+   */
+  parts: readonly MeasuredPart[];
+  /**
+   * Whether only its place told it, its words having changed.
+   */
+  isByPlace: boolean;
+}

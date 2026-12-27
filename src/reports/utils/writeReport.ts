@@ -3,6 +3,7 @@ import { basename } from "node:path";
 import { isString } from "@auaust/toolkit";
 
 import { shortenPath } from "#reports/utils/shortenPath.ts";
+import { describeNeighbours, type ScaleSteps } from "#scales";
 import type { LocatedComment, Reaction } from "#reports/types";
 import type {
   FoundMarkup,
@@ -30,6 +31,7 @@ interface ReportOptions {
    * The other folders of the project, each written in full once.
    */
   folders: readonly string[];
+  scales: readonly ScaleSteps[];
 }
 
 const listed = 3;
@@ -66,6 +68,20 @@ function writeProperties(
   });
 }
 
+/**
+ * All that sets the styles of an element.
+ */
+function writeCode(
+  { label, style }: StyledElement,
+  { found }: FoundRules,
+): string {
+  return [
+    label.replaceAll(".", " "),
+    style,
+    ...found.map(({ declarations }) => declarations),
+  ].join(" ");
+}
+
 function writeWhere({ address, moment, facts }: LocatedComment): string {
   return [`At ${address}`, moment, ...facts].join(", ");
 }
@@ -89,7 +105,7 @@ function writeGaps({ source, markup }: LocatedComment): readonly string[] {
  */
 export function writeReport(
   comments: readonly LocatedComment[],
-  { at, others, from, folders }: ReportOptions,
+  { at, others, from, folders, scales }: ReportOptions,
 ): string {
   const told = new Set<string>();
 
@@ -137,7 +153,11 @@ export function writeReport(
 
     const why = [found.trait, ...rest.slice(0, 1).map(writeCount)].join("; ");
 
-    return `Written: ${several}${writePlaces(found.places)} (${why})`;
+    const lines = found.isPart
+      ? found.places.map(({ text }) => `\n  written there: ${text}`)
+      : [];
+
+    return `Written: ${several}${writePlaces(found.places)} (${why})${lines.join("")}`;
   }
 
   /**
@@ -189,6 +209,10 @@ export function writeReport(
 
     const properties = keepNew(writeProperties(element, found));
 
+    const steps = keepNew(
+      describeNeighbours(writeCode(element, found), scales),
+    );
+
     return [
       `${title}: ${element.label}, ${width}×${height} at ${x},${y}${element.style ? `, style="${element.style}"` : ""}`,
       ...writeRules(found),
@@ -196,6 +220,7 @@ export function writeReport(
         ? ["  No rule of its own"]
         : []),
       ...(properties.length > 0 ? [`  ${properties.join("; ")}`] : []),
+      ...(steps.length > 0 ? [`  On a scale: ${steps.join("; ")}`] : []),
     ];
   }
 

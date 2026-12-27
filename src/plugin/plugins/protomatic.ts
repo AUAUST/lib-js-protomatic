@@ -4,21 +4,41 @@ import { resolve } from "node:path";
 
 import { normalizePath, type Plugin } from "vite";
 
+import { createEditWatch } from "#checks";
+import { checkEvents } from "#checks/constants";
 import { readCodeVersion } from "#code";
 import { createCommentStore } from "#comments";
 import { answerRequest } from "#requests";
+import { listSteps } from "#scales";
 import type { ProtomaticOptions } from "#plugin/types";
 
 const address = "@protomatic/";
 
+const relayId = "\0protomatic:relay";
+
+/**
+ * Tells the layer, a script apart from Vite's modules, what the server says.
+ */
+const relayCode = `
+function tell(name, detail) {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+}
+import.meta.hot.on("${checkEvents.measure}", (request) => tell("${checkEvents.measure}", request));
+import.meta.hot.on("vite:beforeUpdate", () => tell("${checkEvents.update}"));
+import.meta.hot.on("vite:beforeFullReload", () => tell("${checkEvents.leave}"));
+`;
+
 function createLoader(base: string): string {
   const path = JSON.stringify(`${base}${address}overlay.js`);
+
+  const relay = JSON.stringify(`${base}@id/__x00__${relayId.slice(1)}`);
 
   return `if (typeof document !== "undefined") {
   const script = document.createElement("script");
   script.crossOrigin = "anonymous";
   script.src = new URL(${path}, import.meta.url).href;
   document.head.append(script);
+  import(/* @vite-ignore */ new URL(${relay}, import.meta.url).href);
 }
 `;
 }
@@ -31,7 +51,7 @@ function isOwn(path: string): boolean {
  * Loads the comment layer in every page using the development server, and saves
  * its comments. A build never holds it.
  */
-export function protomatic({ folder }: ProtomaticOptions): Plugin {
+export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
   let base = "/";
 
   return {
@@ -51,14 +71,36 @@ export function protomatic({ folder }: ProtomaticOptions): Plugin {
     configResolved(config) {
       base = config.base;
     },
-    configureServer({
-      config: { root, logger, server },
-      environments,
-      middlewares,
-    }) {
+    resolveId: (id) => {
+      return id === relayId ? id : null;
+    },
+    load: (id) => {
+      return id === relayId ? relayCode : null;
+    },
+    configureServer(devServer) {
+      const {
+        config: { root, logger, server },
+        environments,
+        middlewares,
+      } = devServer;
+
       const comments = resolve(root, folder);
 
       const store = createCommentStore(comments);
+
+      function listLoaded(): readonly string[] {
+        return [
+          ...environments.client.moduleGraph.fileToModulesMap.keys(),
+        ].filter(isOwn);
+      }
+
+      function readServer(): string | null {
+        const url = devServer.resolvedUrls?.local[0];
+
+        return url === undefined ? null : new URL(address, url).href;
+      }
+
+      const watch = createEditWatch(devServer, comments, listLoaded);
 
       middlewares.use(`${base}${address}overlay.js`, (_, response, next) => {
         const path = createRequire(import.meta.url).resolve(
@@ -77,15 +119,16 @@ export function protomatic({ folder }: ProtomaticOptions): Plugin {
         (request, response, next) => {
           answerRequest(request, response, {
             store,
+            watch,
             readVersion: () => readCodeVersion(root, comments),
             readScope: () => {
               return {
+                server: readServer(),
                 root,
                 base,
                 folders: server.fs.allow.filter(isOwn),
-                loaded: [
-                  ...environments.client.moduleGraph.fileToModulesMap.keys(),
-                ].filter(isOwn),
+                loaded: listLoaded(),
+                scales: scales.map(listSteps),
               };
             },
           }).catch((error: unknown) => {

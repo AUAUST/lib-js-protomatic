@@ -19,11 +19,14 @@ export function searchPart(
     });
 
     if (part) {
-      return searchFiles(
-        files,
-        `part of its text “${part.join(" ")}”`,
-        createTextPattern(part),
-      );
+      return {
+        ...searchFiles(
+          files,
+          `part of its text “${part.join(" ")}”`,
+          createTextPattern(part),
+        ),
+        isPart: true,
+      };
     }
   }
 

@@ -1,0 +1,96 @@
+import { randomUUID } from "node:crypto";
+import { setTimeout as wait } from "node:timers/promises";
+
+import type { ViteDevServer } from "vite";
+
+import { checkEvents } from "#checks/constants";
+import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
+import type { PageAsker } from "#checks/apis";
+import type { MeasureRequest, PageMeasure } from "#checks/types";
+
+/**
+ * How often a request is said again, for a page still loading.
+ */
+const interval = 200;
+
+const patience = 5000;
+
+/**
+ * How long a page may take to come back from a reload.
+ */
+const absence = 1500;
+
+/**
+ * How long other pages may take once one has answered in part.
+ */
+const grace = 400;
+
+function countShown({ elements }: PageMeasure): number {
+  return Object.values(elements).filter((element) => element !== null).length;
+}
+
+export function createPageAsker({
+  environments,
+  ws,
+}: ViteDevServer): PageAsker {
+  const answers = new Map<string, PageMeasure[]>();
+
+  function answer(id: string, measure: unknown): void {
+    if (isPageMeasure(measure)) {
+      answers.get(id)?.push(measure);
+    }
+  }
+
+  async function ask(
+    request: Omit<MeasureRequest, "id">,
+  ): Promise<PageMeasure | null> {
+    const id = randomUUID();
+
+    const received: PageMeasure[] = [];
+
+    answers.set(id, received);
+
+    const start = performance.now();
+
+    let answered = 0;
+
+    let said = -interval;
+
+    for (let elapsed = 0; elapsed < patience;) {
+      if (
+        received.some((measure) => {
+          return countShown(measure) >= request.expected.length;
+        })
+      ) {
+        break;
+      }
+
+      answered ||= received.length > 0 ? elapsed : 0;
+
+      const isLate = answered > 0 && elapsed - answered > grace;
+
+      if (isLate || (ws.clients.size === 0 && elapsed > absence)) {
+        break;
+      }
+
+      if (elapsed - said >= interval) {
+        said = elapsed;
+        environments.client.hot.send(checkEvents.measure, { id, ...request });
+      }
+
+      await wait(20);
+
+      elapsed = performance.now() - start;
+    }
+
+    answers.delete(id);
+
+    return (
+      received
+        .toSorted((one, other) => countShown(other) - countShown(one))
+        .at(0) ?? null
+    );
+  }
+
+  return { ask, answer };
+}

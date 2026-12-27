@@ -1,3 +1,4 @@
+import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { CommentClient } from "../apis/CommentClient.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
 import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
@@ -14,10 +15,11 @@ export function createCommentClient(address: string): CommentClient {
     path: string,
     method: string,
     body?: unknown,
+    isKept = method !== "GET",
   ): Promise<Response> {
     const response = await fetch(new URL(path, new URL(base, location.href)), {
       method,
-      keepalive: method !== "GET",
+      keepalive: isKept,
       signal: AbortSignal.timeout(patience),
       ...(body !== undefined && {
         headers: { "Content-Type": "application/json" },
@@ -64,11 +66,19 @@ export function createCommentClient(address: string): CommentClient {
     await request("send", "POST");
   }
 
+  /**
+   * Not kept alive past the page, which a browser refuses above 64 KB.
+   */
+  async function answer(id: string, measure: PageMeasure): Promise<void> {
+    await request(`measures/${id}`, "POST", measure, false);
+  }
+
   return {
     read,
     save,
     remove,
     readVersion,
     send,
+    answer,
   };
 }

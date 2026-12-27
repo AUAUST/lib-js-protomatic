@@ -36,7 +36,11 @@ function besideMarks(
     });
   });
 
-  return { trait: `${text.trait}, beside its id or class`, places };
+  return {
+    ...text,
+    trait: `${text.trait}, beside its id or class`,
+    places,
+  };
 }
 
 /**
@@ -61,6 +65,7 @@ export async function findMarkup(
       searchPart(await reader.readEvery(), pieces) ?? {
         trait: "text",
         places: [],
+        isPart: false,
       }
   );
 

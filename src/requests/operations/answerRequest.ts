@@ -1,8 +1,11 @@
 import { json } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
+import { isString } from "@auaust/toolkit";
+
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
+import type { EditWatch } from "#checks";
 import type { CodeVersion } from "#code";
 import type { SourceScope } from "#sources";
 
@@ -10,6 +13,7 @@ interface RequestContext {
   store: CommentStore;
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
+  watch: EditWatch;
 }
 
 function reply(response: ServerResponse, status: number, body?: unknown): void {
@@ -42,7 +46,7 @@ async function save(
 export async function answerRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  { store, readVersion, readScope }: RequestContext,
+  { store, readVersion, readScope, watch }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
     return void reply(response, 403);
@@ -60,6 +64,18 @@ export async function answerRequest(
     await save(request, response, store);
   } else if (route === "POST /send") {
     await store.send(readScope());
+
+    reply(response, 204);
+  } else if (route === "GET /check") {
+    reply(response, 200, await watch.check());
+  } else if (route === "POST /reported") {
+    const comments: unknown = await json(request);
+
+    await watch.start(Array.isArray(comments) ? comments.filter(isString) : []);
+
+    reply(response, 204);
+  } else if (route.startsWith("POST /measures/")) {
+    watch.answer(pathname.slice("/measures/".length), await json(request));
 
     reply(response, 204);
   } else if (route.startsWith("DELETE /comments/")) {

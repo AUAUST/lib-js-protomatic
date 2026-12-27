@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
+import { askServer } from "#calls";
 import { createCommentStore, type CommentStore } from "#comments";
 import { locateComment } from "#reports/operations/locateComment.ts";
 import { print } from "#reports/operations/print.ts";
@@ -58,6 +59,7 @@ export async function reportNextSend(folder: string): Promise<void> {
       others: file.comments.length - fresh.length,
       from: process.cwd(),
       folders: scope?.folders ?? [],
+      scales: scope?.scales ?? [],
     }),
   );
 
@@ -67,4 +69,12 @@ export async function reportNextSend(folder: string): Promise<void> {
       file.comments.map(({ id, changed = "" }) => [id, changed]),
     ),
   });
+
+  if (scope?.server) {
+    await askServer(scope.server, "reported", {
+      method: "POST",
+      body: fresh.map(({ id }) => id),
+      patience: 2000,
+    }).catch((error: unknown) => void console.error(String(error)));
+  }
 }

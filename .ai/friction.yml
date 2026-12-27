@@ -111,3 +111,13 @@ entries:
     tried: a .ts trial script in the scratchpad
     stopped: built as cjs; renamed it .mts
     created: 2026-12-27T21:55:15Z
+  - id: FR-46b5b1
+    subject: Chrome close event never coming in the browser tests
+    tried: awaiting close after killing Chrome, once the file held 20 tests
+    stopped: exit came in 25 ms but close never did, timing the hook out; awaited exit
+    created: 2026-12-27T22:31:01Z
+  - id: FR-c243cb
+    subject: late second page reload after an edit
+    tried: navigating the test page away right after writing index.html
+    stopped: a reload superseded the navigation in some runs; checked the page settled first
+    created: 2026-12-27T22:31:06Z

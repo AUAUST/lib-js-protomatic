@@ -10,6 +10,7 @@ import { isShown, watchPage } from "../../elements/index.ts";
 import { createHost } from "../../host/index.ts";
 import { createCommentList } from "../../list/index.ts";
 import { createMarks } from "../../marks/index.ts";
+import { answerChecks } from "../../measures/index.ts";
 import { createPicker } from "../../picker/index.ts";
 import { createPageMovables } from "../../placing/index.ts";
 import { createReactions } from "../../reactions/index.ts";
@@ -302,6 +303,16 @@ export function startLayer(address: string): void {
       open(id);
     }
   }
+
+  answerChecks({
+    elementOf: tracker.elementOf,
+    recordOf(id) {
+      const comment = book.submission(id)?.comment;
+
+      return comment?.page === location.pathname ? comment.element : null;
+    },
+    answer: client.answer,
+  });
 
   watchPage(() => {
     pageMovables.refresh();

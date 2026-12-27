@@ -196,7 +196,7 @@ export async function openBrowser() {
   );
 
   const closed = new Promise((resolve) => {
-    chrome.once("close", resolve);
+    chrome.once("exit", resolve);
   });
 
   let address = "";
@@ -226,7 +226,11 @@ export async function openBrowser() {
 
     await closed;
 
-    await rm(profile, { recursive: true, force: true });
+    await rm(profile, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+    });
   }
 
   return { openPage, close };

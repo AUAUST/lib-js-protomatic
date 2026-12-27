@@ -6,4 +6,8 @@ import type { Place } from "#sources/types/Place.ts";
 export interface FoundMarkup {
   trait: string;
   places: readonly Place[];
+  /**
+   * Whether code writes the rest of the element's text elsewhere.
+   */
+  isPart: boolean;
 }

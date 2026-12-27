@@ -8,11 +8,14 @@ paths:
 ```
 src/  The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents.  (global roles: constants.ts *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json)
 ├─ agents*  State the instructions the package contributes to the agents of a project listing it.
+├─ calls  Ask a running development server, from a command.
+├─ checks  Tell what an edit did: the errors it left, and what it changed in the page its author has open.
 ├─ code  Tell which version of its code a project runs.
 ├─ comments  Keep the comments of a project, with the visits and sessions they were left in, in a folder it names.
 ├─ driver  Run the browser an agent drives, the layer kept out of its pages.
 ├─ plugin  Load the layer in the pages a development server takes part in.
 ├─ reports  Tell an agent what a Send asks, each comment with the places to edit.
 ├─ requests  Answer the requests of the layer, for the origins the development server allows.
+├─ scales  Tell the neighbours of a value on the scales a project declares.
 └─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
 ```

@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { build, createServer, type InlineConfig } from "vite";
 
-import { protomatic } from "@auaust/protomatic";
+import { protomatic, type Scale } from "@auaust/protomatic";
 
 import { allowedOrigin } from "#tests/constants.ts";
 
@@ -13,12 +13,14 @@ const defaultPage = '<!doctype html><title>Page</title><h1>Page</h1><script type
 interface ProjectOptions {
   page?: string;
   files?: Readonly<Record<string, string>>;
+  scales?: readonly Scale[];
   server?: InlineConfig["server"];
 }
 
 export async function startProject({
   page = defaultPage,
   files = {},
+  scales = [],
   server = {},
 }: ProjectOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), "protomatic-"));
@@ -35,7 +37,7 @@ export async function startProject({
     root,
     configFile: false,
     logLevel: "silent",
-    plugins: [protomatic({ folder: "design/comments" })],
+    plugins: [protomatic({ folder: "design/comments", scales })],
     server: {
       port: 0,
       watch: null,
@@ -56,6 +58,7 @@ export async function startProject({
 
   return {
     address,
+    root,
     folder: join(root, "design/comments"),
     build: () => {
       return build({

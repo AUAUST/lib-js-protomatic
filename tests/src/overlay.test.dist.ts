@@ -121,6 +121,14 @@ async function readComments() {
   return JSON.parse(file).comments;
 }
 
+function checkEdit() {
+  return run(process.execPath, [
+    resolve("dist/bin/protomatic.mjs"),
+    "check",
+    project.folder,
+  ]);
+}
+
 function waitForSend(signal?: AbortSignal) {
   return run(
     process.execPath,
@@ -808,3 +816,113 @@ test("a comment saved without its source is reported, saying what is missing", a
 
   expect(stdout).toContain("Places not found");
 });
+
+test("a report names the neighbours of a value on a scale, and shows a line holding part of a text", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: shop.replace("Families", "<b>Families</b> in print"),
+    files: {
+      "shop.css": "h1 { font-size: var(--text-large); }",
+    },
+    scales: [
+      {
+        written: ["var(--text-*)"],
+        steps: {
+          huge: "64px",
+          large: "32px",
+          small: "12px",
+        },
+      },
+    ],
+    server: {
+      cors: {},
+    },
+  });
+
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain(
+    "On a scale: var(--text-large) 32px (next: var(--text-small) 12px, var(--text-huge) 64px)",
+  );
+
+  expect(stdout).toContain("written there: <h1><b>Families</b> in print</h1>");
+});
+
+test(
+  "a check tells what an edit changed, what it left broken, or that nothing changed",
+  { timeout: 30_000 },
+  async () => {
+    await project.stop();
+
+    project = await startProject({
+      page: shop,
+      files: {
+        "shop.css": styles,
+      },
+      server: {
+        cors: {},
+        watch: {},
+      },
+    });
+
+    await open(project.address);
+
+    await comment("document.querySelectorAll('li')[1]", "More air");
+
+    await send();
+
+    await waitForSend();
+
+    const sheet = join(project.root, "shop.css");
+
+    expect((await checkEdit()).stdout).toMatch(
+      /li “Arzier Buy”: nothing changed/u,
+    );
+
+    await writeFile(sheet, styles.replace("--gap: 12px", "--gap: 20px"));
+
+    const { stdout } = await checkEdit();
+
+    expect(stdout).toMatch(/Edited since the report: \S+shop\.css:3\n/u);
+
+    expect(stdout).toMatch(/li “Arzier Buy”: size .+padding-top 12px → 20px/u);
+
+    expect(stdout).toMatch(/Also moved 0,\d+: li/u);
+
+    await writeFile(sheet, `@import "./nowhere.css";\n${styles}`);
+
+    await expect(checkEdit()).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringMatching(/^Error in \S+shop\.css:1: .*nowhere/u),
+    });
+
+    await writeFile(sheet, styles);
+
+    await writeFile(
+      join(project.root, "index.html"),
+      shop.replace("window.reached = [];", "window.reached = [];\n missing();"),
+    );
+
+    await expect(checkEdit()).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringContaining("missing is not defined"),
+    });
+
+    await writeFile(join(project.root, "index.html"), shop);
+
+    expect((await checkEdit()).stdout).toContain("nothing changed");
+
+    await page.call("Page.navigate", { url: "about:blank" });
+
+    expect((await checkEdit()).stdout).toContain(
+      "no page of this server is open",
+    );
+  },
+);

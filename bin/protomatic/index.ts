@@ -8,6 +8,7 @@ const guide = [
   "Agents at work at once each pass a name of their own, `-s=<session>`, to every command.",
   "Files go to `.playwright-cli/`, which git ignores.",
   "`pnpm exec protomatic wait <folder>`, run in the background, ends with the comments the author sends next, each with the files and lines to edit.",
+  "`pnpm exec protomatic check <folder>`, after each edit, tells the errors it left and what it changed in the page the author has open.",
   "The comment layer stays out of each page opened; after `attach`, `reload` the page.",
 ].join(" ");
 
@@ -37,9 +38,25 @@ const wait = command({
   },
 });
 
+const check = command({
+  name: "check",
+  description: "Tell what the edits made since the last printed Send did: each error they left, which fails the command, and what changed of the commented elements and around them.",
+  arguments: [
+    argument({
+      name: "folder",
+      description: "the folder the comments are saved in",
+    }),
+  ],
+  async action() {
+    const { checkEdit } = await import("#checks");
+
+    return checkEdit;
+  },
+});
+
 export const protomatic = command({
   name: "protomatic",
   description: "Design interfaces with agents: the browser an agent looks at the pages with, and the comments their author sends.",
   annotations: [helpNotes({ after: guide })],
-  subcommands: [browser, wait],
+  subcommands: [browser, wait, check],
 });

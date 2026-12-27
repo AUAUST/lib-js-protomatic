@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, and `protomatic wait` tells it what the author sends.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, and `protomatic wait` and `protomatic check` tell it what the author sends and what its edits did.
 
 ## Set it up
 
@@ -79,7 +79,50 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 - **`Written`** is where the text of the element is in the code, or else its id, class or tag. Several places are said to be several.
 - **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
 
+- **Part of a text** written at the place named, the rest coming from code, shows the line itself.
+- **`On a scale`** names the steps next to each one in use, on the scales the project declares.
+
 Rules are read when the element is picked, files when the report is printed. Rules on pseudo-elements are not reported.
+
+## Declaring the scales
+
+A page holds only the values it uses, so the plugin takes those the project allows:
+
+```ts
+protomatic({
+  folder: "design/comments",
+  scales: [
+    {
+      written: ["text-*"],
+      steps: {
+        sm: "14px",
+        base: "16px",
+        lg: "20px",
+      },
+    },
+    {
+      written: ["var(--space-*)"],
+      steps: { small: "8px", large: "24px" },
+    },
+  ],
+});
+```
+
+`written` is how the code writes a step, `*` standing for its name. Steps sharing a unit are ordered by size, others as declared: pass a `Map` when their names are numbers.
+
+## Checking an edit
+
+```sh
+pnpm exec protomatic check design/comments
+```
+
+Run after an edit, it tells within a second or two, and without a screenshot:
+
+- **Errors** the edits left, from the build or thrown in the page, with file and line. Any makes the command fail.
+- **Each element of the last reported Send**: how its text, box and computed styles changed since, or `nothing changed`.
+- **What else** moved, began to overflow, came or went.
+
+The page the author has open measures itself, when the command asks and never otherwise, so the elements of a step it does not show are said not to be measured. It compares with what the page showed when `protomatic wait` printed the Send: a server restarted since has nothing to compare with.
 
 ## Picking an element
 
@@ -142,7 +185,7 @@ An agent reads the folder without this package.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id` |
 | `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
-| `sources.json`  | Where the files of the pages were at the last Send: `root`, `base`, `folders`, and the files `loaded`                                |
+| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, the files `loaded` and the `scales`     |
 | `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place              |
 
 Each comment holds all that was left on one element, its reactions included:
