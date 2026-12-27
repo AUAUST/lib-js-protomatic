@@ -4,7 +4,6 @@ designer:
   entries:
     - BL-b739a6
     - BL-083113
-    - BL-16cc84
 tests:
   purpose: The reliability of the package test suite, its browser runs included.
   entries:

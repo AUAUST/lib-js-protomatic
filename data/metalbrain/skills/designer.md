@@ -9,7 +9,7 @@ Design an interface with the user, its judge. Your session, on one subject, runs
 
 - **Five minutes at most** pass from a round's last Send to the handover of a walk answering the next question. What does not fit goes to the walk after.
 - **End each turn on who acts next**, the user or you, and on what. Never wait for comments while work is ready, nor leave the user waiting for a round nobody builds.
-- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Tell what an edit does from tokens, markup, styles and the page's own measures as text, never a page snapshot; a screenshot is the last resort.
+- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Tell what an edit does from tokens, markup, styles and the page's own errors and measures as text, never a page snapshot; take a screenshot only for what text cannot tell.
 
 ## Findings
 
@@ -53,10 +53,11 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 
 **A Send, at any moment, means "update".** The walked pages change then, never between two. At once:
 
-1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. One about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk, or comments are lost. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
-2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. Aim for seconds.
-3. Have everything larger that misses no answer or verdict built (§Building), on files apart from the walked ones, or copies of them.
-4. Answer each comment in the chat in one line: changed and how, being built and for which walk, kept and where, or a question.
+1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise; a good one is written in §Findings as what later rounds keep. A comment about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk, or comments are lost. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
+2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. Aim for seconds. Where no step of the project's scale answers it, the nearest overshooting included, change what the rest of the comment allows and tell the user the scale has no such step.
+3. Check the tweaks together by the command the same help lists for it; if none, or where it measures nothing, by the page's own errors and measures. Mend each error and each tweak falling short of its comment before calling any done.
+4. Have everything larger that misses no answer or verdict built (§Building), on files apart from the walked ones, or copies of them.
+5. Answer each comment in the chat in one line: changed and how, as checked, being built and for which walk, kept and where, or a question.
 
 ## Building
 
@@ -73,7 +74,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 - **A brief holds one batch of fixes, one new page or persona, or the shared logic, never two of these**, and the clock time, inside the five minutes, at which it stops and returns what it has.
 - **Before returning, a sketch's builder plays the walk's path once**, by pointer, at the window size the user's comments record, and checks nothing else. It reports briefly what works, what is not ready and what slowed it, then, under a heading apart, its views on the design's merits.
 - **Rival pages are built at the same time**, one agent each, only drawing the logic they share, written first. Ideas are joined once every rival is walked, on trial by adding the others' parts to the page the user chose.
-- **While the user walks, another agent checks the walked pages, changing none**: phone, every color scheme, the other personas, the keyboard, wording and finish. On trial, it times each response, presses near the edges of what looks pressable, and moves with the browser's back and forward. Its faults, reported with one contact sheet and what was not seen, wait for the next Send.
+- **While the user walks, another agent checks the walked pages, changing none**: phone and tablet widths, every color scheme, the other personas, the keyboard, wording and finish. On trial, it times each response, presses near the edges of what looks pressable, and moves with the browser's back and forward. Its faults, reported with one contact sheet and what was not seen, wait for the next Send.
 - **Brief what the reader should understand or manage**, never the user's words as a label, the settled files to respect, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
 
 Review by this file a diff of instructions; have an agent review by it one of the product's code:
@@ -81,7 +82,7 @@ Review by this file a diff of instructions; have an agent review by it one of th
 <!-- @shared-file review.md -->
 <!-- @end -->
 
-A plan finding joins the open points. Commit builds and tweaks while the user walks: no walk waits for a commit.
+A plan finding joins the open points. Commit builds and tweaks while the user walks.
 
 ## Judgement
 
