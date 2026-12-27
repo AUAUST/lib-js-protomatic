@@ -167,6 +167,8 @@ async function open(address: string): Promise<void> {
   await page.call("Page.navigate", { url: address });
 
   await vi.waitFor(async () => {
+    expect(await page.evaluate("document.readyState")).toBe("complete");
+
     expect(await page.evaluate(status)).toBe("0 comments");
   });
 }
@@ -995,3 +997,44 @@ div:focus { --ring: 3px; }`;
     expect(focused.stdout).not.toContain("not counted");
   },
 );
+
+test("a page's panel is dragged by the grip it holds now, after each redraw", async () => {
+  const persona = "document.querySelector('aside')";
+
+  const grip = `${persona}.querySelector('b')`;
+
+  await open(project.address);
+
+  await page.evaluate(
+    `document.body.insertAdjacentHTML("beforeend", "<aside data-protomatic-movable='persona' style='position: fixed; top: 20px; left: 300px'></aside>")`,
+  );
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(`${persona}.style.cursor`)).toBe("grab");
+  });
+
+  for (const [name, left] of [
+    ["Vera", 330],
+    ["Marc", 360],
+  ] as const) {
+    await page.evaluate(
+      `${persona}.innerHTML = "<b data-protomatic-grip>${name}</b><p>Buys for a museum</p>"`,
+    );
+
+    await vi.waitFor(async () => {
+      expect(await page.evaluate(`${grip}.style.cursor`)).toBe("grab");
+    });
+
+    await page.drag(`${persona}.querySelector('p')`, { x: 0, y: 90 });
+
+    await page.drag(grip, { x: 30, y: 0 });
+
+    expect(
+      await page.evaluate(
+        `(({ x, y }) => ({ x, y }))(${persona}.getBoundingClientRect())`,
+      ),
+    ).toEqual({ x: left, y: 20 });
+  }
+
+  expect(await page.evaluate(`${persona}.style.cursor`)).toBe("");
+});

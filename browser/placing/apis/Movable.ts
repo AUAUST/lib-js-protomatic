@@ -1,8 +1,9 @@
 export interface MovableOptions {
   /**
-   * What the author holds to move the box.
+   * What the author holds to move the box, asked for each time, as the
+   * page may redraw it.
    */
-  grip: HTMLElement;
+  grip: () => HTMLElement;
   /**
    * What the place is kept under across pages, `null` to forget it.
    */
@@ -12,7 +13,8 @@ export interface MovableOptions {
 export interface Movable {
   isMoved: () => boolean;
   /**
-   * Puts the box back in view where the author moved it, if they did.
+   * Makes the grip the box holds now ready, and puts the box back in view where
+   * the author moved it, if they did.
    */
   place: () => void;
   /**

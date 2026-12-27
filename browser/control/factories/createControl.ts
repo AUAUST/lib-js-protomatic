@@ -152,7 +152,7 @@ export function createControl(
     ),
   );
 
-  createMovable(box, { grip: box, name: "bar" });
+  createMovable(box, { grip: () => box, name: "bar" });
 
   root.append(build("style", { textContent: style }), box);
 

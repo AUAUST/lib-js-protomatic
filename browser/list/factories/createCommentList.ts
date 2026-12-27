@@ -76,7 +76,7 @@ export function createCommentList(
 
   const entries = build("div");
 
-  const movable = createMovable(box, { grip: header, name: "list" });
+  const movable = createMovable(box, { grip: () => header, name: "list" });
 
   let listed: readonly PageComment[] = [];
 

@@ -81,7 +81,7 @@ export function createEditor(
     ),
   );
 
-  const movable = createMovable(box, { grip: title, name: null });
+  const movable = createMovable(box, { grip: () => title, name: null });
 
   let id: string | null = null;
 

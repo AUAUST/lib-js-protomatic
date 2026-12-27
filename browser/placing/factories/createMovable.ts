@@ -27,7 +27,29 @@ export function createMovable(
 
   let hasDragged = false;
 
+  let held: HTMLElement | null = null;
+
+  function readyGrip(): void {
+    const current = grip();
+
+    if (current !== held) {
+      held?.style.removeProperty("cursor");
+      held?.style.removeProperty("touch-action");
+      current.style.cursor = "grab";
+      current.style.touchAction = "none";
+      held = current;
+    }
+  }
+
+  function isOnGrip(event: Event): boolean {
+    const path = event.composedPath();
+
+    return path.includes(grip()) && !isField(path[0]);
+  }
+
   function place(): void {
+    readyGrip();
+
     if (!moved || box.getClientRects().length === 0) {
       return;
     }
@@ -50,7 +72,7 @@ export function createMovable(
   function hold(press: PointerEvent): void {
     hasDragged = false;
 
-    if (press.button !== 0 || isField(press.composedPath()[0])) {
+    if (press.button !== 0 || !isOnGrip(press)) {
       return;
     }
 
@@ -75,7 +97,7 @@ export function createMovable(
 
       if (!hasDragged) {
         hasDragged = true;
-        grip.setPointerCapture(press.pointerId);
+        box.setPointerCapture(press.pointerId);
       }
 
       moved = { x: left + x, y: top + y };
@@ -109,19 +131,18 @@ export function createMovable(
     }
   }
 
-  grip.style.cursor = "grab";
-  grip.style.touchAction = "none";
-  grip.addEventListener("pointerdown", hold);
+  readyGrip();
+  box.addEventListener("pointerdown", hold);
 
   for (const type of ["selectstart", "dragstart"]) {
-    grip.addEventListener(type, (event) => {
-      if (!isField(event.composedPath()[0])) {
+    box.addEventListener(type, (event) => {
+      if (isOnGrip(event)) {
         event.preventDefault();
       }
     });
   }
 
-  grip.addEventListener(
+  box.addEventListener(
     "click",
     (event) => {
       if (hasDragged) {

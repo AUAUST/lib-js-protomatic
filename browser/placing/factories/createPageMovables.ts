@@ -12,7 +12,8 @@ export function createPageMovables(): PageMovables {
       const movable = (
         movables.get(box) ??
         createMovable(box, {
-          grip: box.querySelector<HTMLElement>("[data-protomatic-grip]") ?? box,
+          grip: () =>
+            box.querySelector<HTMLElement>("[data-protomatic-grip]") ?? box,
           name: `page:${box.dataset.protomaticMovable}`,
         })
       );
