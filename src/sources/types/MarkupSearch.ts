@@ -11,9 +11,10 @@ export interface MarkupSearch {
    */
   others: readonly FoundMarkup[];
   /**
-   * Whether the page loaded the files `found` names.
+   * Whether the page loaded the files `found` names, `null` when another server
+   * wrote its markup, from files nothing tells.
    */
-  isLoaded: boolean;
+  isLoaded: boolean | null;
   /**
    * The scripts of the page naming the element or what holds it, the likeliest
    * to decide it first.

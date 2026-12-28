@@ -10,19 +10,30 @@ export interface SourceReader {
    */
   fileOf(source: string, address: string): Promise<string | null>;
   /**
-   * The rules a file writes, those it imports by a relative path included.
+   * Whether git ignores a file, one made by a tool that would write over an edit.
+   */
+  isIgnored(file: string): Promise<boolean>;
+  /**
+   * Whether the server of the project wrote the markup of the page at `address`.
+   */
+  isServed(address: string): Promise<boolean>;
+  /**
+   * The rules a file writes, those it imports by a relative path included and
+   * those in a file git ignores left out.
    */
   rulesOf(file: string): Promise<readonly AuthoredRule[]>;
   /**
-   * The files the page at `address` loaded, in order and style sheets aside,
-   * from their paths, or without these from what the page and server tell.
+   * The files the page at `address` loaded, in order, style sheets and those
+   * git ignores aside, from their paths, or without these from what the
+   * page and server tell.
    */
   readLoaded(
     address: string,
     paths: readonly string[] | null,
   ): Promise<readonly TextFile[]>;
   /**
-   * The files of every folder of the project, style sheets aside.
+   * The files of every folder of the project, style sheets and those git
+   * ignores aside.
    */
   readEvery(): Promise<readonly TextFile[]>;
 }

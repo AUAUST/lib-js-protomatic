@@ -134,7 +134,13 @@ export async function findMarkup(
 
   const search = findIn(loaded, element);
 
-  if (search.found || some(search.others, isWritten) || scripts.length > 0) {
+  const isServed = await reader.isServed(address);
+
+  if (
+    search.found ||
+    some(search.others, isWritten) ||
+    (isServed && scripts.length > 0)
+  ) {
     return {
       ...search,
       isLoaded: true,
@@ -144,7 +150,7 @@ export async function findMarkup(
 
   return {
     ...findIn(await reader.readEvery(), element),
-    isLoaded: false,
+    isLoaded: isServed ? false : null,
     scripts,
   };
 }

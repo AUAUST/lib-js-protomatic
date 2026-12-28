@@ -12,6 +12,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { includes, startsWith } from "@auaust/toolkit/string";
 
+import { createIgnoreReader } from "#sources/factories/createIgnoreReader.ts";
 import { listFiles } from "#sources/operations/listFiles.ts";
 import { parseRules } from "#sources/utils/parseRules.ts";
 import { resolveSource } from "#sources/utils/resolveSource.ts";
@@ -39,6 +40,8 @@ export function createSourceReader(scope: SourceScope): SourceReader {
 
   const sheets = new Map<string, Promise<readonly AuthoredRule[]>>();
 
+  const ignores = createIgnoreReader();
+
   let every: Promise<readonly TextFile[]> | null = null;
 
   function read(file: string): Promise<string | null> {
@@ -48,11 +51,15 @@ export function createSourceReader(scope: SourceScope): SourceReader {
   async function readMarkup(
     files: readonly string[],
   ): Promise<readonly TextFile[]> {
+    const markup = filter(toDeduplicated(files), (file) => {
+      return extname(file) !== ".css";
+    });
+
+    const ignored = await ignores.ignoredAmong(markup);
+
     const held = await awaitAll(
       map(
-        filter(toDeduplicated(files), (file) => {
-          return extname(file) !== ".css";
-        }),
+        filter(markup, (file) => !ignored.has(file)),
         async (file) => {
           return { file, text: (await read(file)) ?? "" };
         },
@@ -75,7 +82,32 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     return null;
   }
 
+  async function isIgnored(file: string): Promise<boolean> {
+    const ignored = await ignores.ignoredAmong([file]);
+
+    return ignored.has(file);
+  }
+
+  async function isServed(address: string): Promise<boolean> {
+    if (
+      scope.server === null ||
+      new URL(scope.server).port !== new URL(address).port
+    ) {
+      return false;
+    }
+
+    const page = await fileOf(address, address);
+
+    return (
+      page !== null || (await read(join(scope.root, "index.html"))) !== null
+    );
+  }
+
   async function parse(file: string): Promise<readonly AuthoredRule[]> {
+    if (await isIgnored(file)) {
+      return [];
+    }
+
     const parsed = map(
       styleTextsIn(file, (await read(file)) ?? ""),
       ({ text, first }) => parseRules(text, file, first),
@@ -147,6 +179,8 @@ export function createSourceReader(scope: SourceScope): SourceReader {
 
   return {
     fileOf,
+    isIgnored,
+    isServed,
     rulesOf,
     readLoaded,
     readEvery,

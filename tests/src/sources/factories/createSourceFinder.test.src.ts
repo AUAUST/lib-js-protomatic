@@ -1,0 +1,132 @@
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { promisify } from "node:util";
+
+import { expect, onTestFinished, test } from "vitest";
+
+import { entries } from "@auaust/toolkit/object";
+
+import { createSourceFinder } from "#sources";
+
+const run = promisify(execFile);
+
+const page = "http://localhost:5173/";
+
+const rule = {
+  selector: ".buy",
+  conditions: [],
+  properties: {},
+  declarations: "",
+};
+
+function element(texts: readonly string[], loaded: readonly string[] | null) {
+  return {
+    tag: "button",
+    id: "",
+    classes: [],
+    attributes: {},
+    texts,
+    around: [],
+    loaded,
+  };
+}
+
+async function openProject(files: Readonly<Record<string, string>>) {
+  const root = await mkdtemp(join(tmpdir(), "protomatic-"));
+
+  onTestFinished(() => rm(root, { recursive: true }));
+
+  for (const [name, text] of entries(files)) {
+    await mkdir(dirname(join(root, name)), { recursive: true });
+
+    await writeFile(join(root, name), text);
+  }
+
+  return {
+    root,
+    finder: createSourceFinder({
+      server: "http://localhost:5173/@protomatic/",
+      root,
+      base: "/",
+      folders: [root],
+      loaded: [],
+      scales: [],
+    }),
+  };
+}
+
+const built = {
+  ".gitignore": "/built\n",
+  "source.js": "draw('Buy these shoes');",
+  "built/page.js": "draw('Buy these shoes');",
+  "built/page.css": ".buy { color: red }",
+};
+
+test("a file git ignores is never a place to edit, one it tracks is", async () => {
+  const { root, finder } = await openProject({
+    ...built,
+    "built/kept.css": ".buy { color: red }",
+  });
+
+  await run("git", ["init"], { cwd: root });
+
+  await run("git", ["add", "--force", "built/kept.css"], { cwd: root });
+
+  const markup = await finder.findMarkup(
+    element(["Buy these shoes"], ["/built/page.js"]),
+    page,
+  );
+
+  expect(markup.found?.places).toEqual([
+    expect.objectContaining({ file: join(root, "source.js") }),
+  ]);
+
+  const { found, missing } = await finder.findRules(
+    [
+      { ...rule, file: `${page}built/page.css` },
+      { ...rule, file: `${page}built/kept.css` },
+    ],
+    page,
+  );
+
+  expect(found).toEqual([
+    expect.objectContaining({ file: join(root, "built/kept.css") }),
+  ]);
+
+  expect(missing).toEqual([
+    expect.objectContaining({ cause: expect.stringContaining("git ignores") }),
+  ]);
+});
+
+test("a project out of git has no file ignored", async () => {
+  const { root, finder } = await openProject(built);
+
+  const { found } = await finder.findRules(
+    [{ ...rule, file: `${page}built/page.css` }],
+    page,
+  );
+
+  expect(found).toEqual([
+    expect.objectContaining({ file: join(root, "built/page.css") }),
+  ]);
+});
+
+test("whether a page loaded the files found is told only of pages the project's server wrote", async () => {
+  const { finder } = await openProject({
+    "index.html": "<title>Shop</title>",
+    "parts/buy.liquid": "<button>Buy these shoes</button>",
+  });
+
+  const buy = element(["Buy these shoes"], []);
+
+  const own = await finder.findMarkup(buy, `${page}deep/address`);
+
+  const other = await finder.findMarkup(buy, "https://shop.test/");
+
+  expect(own.isLoaded).toBe(false);
+  expect(other.isLoaded).toBeNull();
+
+  expect(other.found?.places).toEqual(own.found?.places);
+});

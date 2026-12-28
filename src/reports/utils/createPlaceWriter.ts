@@ -71,7 +71,7 @@ export function createPlaceWriter(
       return `Written: not told: ${join(map(rest, writeCount), ", ")}`;
     }
 
-    const aside = isLoaded ? "" : "in files the page did not load, ";
+    const aside = isLoaded === false ? "in files the page did not load, " : "";
 
     const several = found.places.length > 1
       ? `one of ${found.places.length}: `

@@ -51,6 +51,16 @@ async function findInSheet(
     };
   }
 
+  if (await reader.isIgnored(file)) {
+    return {
+      found: [],
+      missing: miss(
+        matched,
+        "git ignores their file, which a build most likely writes over",
+      ),
+    };
+  }
+
   try {
     const written = groupByToMap(await reader.rulesOf(file), ({ key }) => key);
 

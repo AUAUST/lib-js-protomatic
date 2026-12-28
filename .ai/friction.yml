@@ -253,3 +253,8 @@ entries:
     tried: Doc block of an interface holding the word "praise"
     stopped: Taken as stating a thrown error, likely "raise" within it; reworded
     created: 2026-12-28T22:41:13Z
+  - id: FR-0b5cce
+    subject: types of test fixtures
+    tried: writing an ElementTraits and MatchedRule fixture from their use
+    stopped: four typechecks to match the types; read the type files
+    created: 2026-12-28T22:49:55Z
