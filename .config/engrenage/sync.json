@@ -21,6 +21,7 @@
     "#comments/types",
     "#driver",
     "#driver/*",
+    "#driver/apis",
     "#driver/constants",
     "#driver/types",
     "#injections",

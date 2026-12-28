@@ -24,6 +24,8 @@ import {
   vi,
 } from "vitest";
 
+import { raw } from "@auaust/toolkit/string";
+
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -1008,9 +1010,101 @@ test(
 
     await page.call("Page.navigate", { url: "about:blank" });
 
-    expect((await checkEdit()).stdout).toContain(
-      "no page of this server is open",
+    expect((await checkEdit()).stdout).toMatch(
+      /On a step opened again.+\n.+li “Arzier Buy”: nothing changed\n/u,
     );
+  },
+);
+
+test(
+  "a check measures every commented step, whichever the author's page shows",
+  { timeout: 60_000 },
+  async () => {
+    const steps = `<!doctype html>
+<title>Steps</title>
+<link rel="stylesheet" href="/steps.css">
+<main></main>
+<script>
+  const step = sessionStorage.getItem("step") ?? "who";
+  document.querySelector("main").innerHTML = step === "who" ? "<h1>Who</h1>" : "<h2>How many</h2>";
+</script>`;
+
+    const sheet = "h1 { padding: 2px; }\nh2 { padding: 3px; }\n";
+
+    await project.stop();
+
+    project = await startProject({
+      page: steps,
+      files: {
+        "steps.css": sheet,
+      },
+      server: {
+        cors: {},
+        watch: {},
+      },
+    });
+
+    const edited = join(project.root, "steps.css");
+
+    await open(project.address);
+
+    await comment("document.querySelector('h1')", "More air");
+
+    await page.press("Escape");
+
+    await page.evaluate("sessionStorage.setItem('step', 'count')");
+
+    await reload();
+
+    await comment("document.querySelector('h2')", "More air too");
+
+    await send();
+
+    await waitForSend();
+
+    const saved = await readComments();
+
+    await writeFile(
+      edited,
+      sheet.replace("2px", "20px").replace("3px", "30px"),
+    );
+
+    const shown = (await checkEdit()).stdout;
+
+    expect(shown).toMatch(
+      /In the page its author has open:\n- \S+ h2 “How many”: size .+padding-top 3px → 30px/u,
+    );
+
+    expect(shown).toMatch(
+      /On a step opened again.+\n- \S+ h1 “Who”: since the comment, size .+; now padding 20px/u,
+    );
+
+    await writeFile(
+      join(project.root, "index.html"),
+      steps.replace("</script>", 'if (step === "who") missing();\n</script>'),
+    );
+
+    await expect(checkEdit()).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringMatching(
+        new RegExp(
+          raw`^Error in [^,]+, met on the step of ${saved[0].id}: .*missing is not defined\n(?!Error)`,
+          "u",
+        ),
+      ),
+    });
+
+    await writeFile(join(project.root, "index.html"), steps);
+
+    await page.call("Page.navigate", { url: "about:blank" });
+
+    const closed = (await checkEdit()).stdout;
+
+    expect(closed).toMatch(/h1 “Who”: since the comment, .+padding 20px/u);
+
+    expect(closed).toMatch(/h2 “How many”: .+padding-top 3px → 30px/u);
+
+    expect(await readComments()).toEqual(saved);
   },
 );
 

@@ -143,13 +143,24 @@ protomatic({
 pnpm exec protomatic check design/comments
 ```
 
-Run after an edit, it tells within a second or two, and without a screenshot:
+Run after an edit, it tells within seconds, whether a page is open or not, and without a screenshot:
 
-- **Errors** the edits left, from the build or thrown in the page, with file and line. Any makes the command fail.
-- **Each element of the last reported Send**: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
-- **What else** moved, began to overflow, came or went.
+- **Errors** the edits left, from the build or thrown in a page, with file and line. Any makes the command fail; one met on several steps is told once.
+- **Each element of a comment reported and not handled yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
+- **What else** moved, began to overflow, came or went, in the page the author has open.
 
-The page the author has open measures itself, when the command asks and never otherwise, so the elements of a step it does not show are said not to be measured. It compares with what the page showed when `protomatic wait` printed the Send: a server restarted since has nothing to compare with.
+Two kinds of page are measured:
+
+| Page                        | Answers for             | Compared with                                                                                      |
+| --------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
+| The one the author has open | The elements it shows   | What it showed when `protomatic wait` printed the Send, otherwise what the comment saved           |
+| Each step left              | The comments left on it | What the author's page showed then at the same address and width, otherwise what the comment saved |
+
+- A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.
+- A comment saves only the text and box of its element: against it, styles are told as they `now` are, those of the edited lines first.
+- A comment whose state was not kept is measured at its address alone, and the result says so. An element that shows only after some answers is then told as not showing.
+
+A server restarted since the Send still measures, without the edits made before it started.
 
 ## Picking an element
 

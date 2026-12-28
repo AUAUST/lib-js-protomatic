@@ -160,3 +160,13 @@ entries:
     tried: full gate after the engrenage upgrade
     stopped: writeReport.ts over 125 lines at 03ab57f, before the upgrade; proved with a scratch worktree, then fixed
     created: 2026-12-28T02:20:21Z
+  - id: FR-51020e
+    subject: help text in a double-quoted string
+    tried: adding a line to it by script
+    stopped: the string could not hold it, failing build and gate; made a template
+    created: 2026-12-28T02:41:43Z
+  - id: FR-e35d1f
+    subject: line of an error in a page inline script
+    tried: expecting the file and line of index.html in check
+    stopped: told as served address and shifted line; test loosened
+    created: 2026-12-28T02:41:45Z

@@ -1,0 +1,97 @@
+import { availableParallelism } from "node:os";
+import { setTimeout as wait } from "node:timers/promises";
+
+import { isError } from "@auaust/toolkit";
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { ceil, min } from "@auaust/toolkit/math";
+import { keys } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
+
+import { measurerKey } from "#checks/constants";
+import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
+import { readInjected, runInjected } from "#injections";
+import type { MeasuredStep, OpenedStep, PageMeasure } from "#checks/types";
+import type { OwnBrowser } from "#driver";
+
+/**
+ * How long a step may take to open and be measured.
+ */
+const patience = 15_000;
+
+/**
+ * How many steps are open at once, on a machine with twice the cores or more.
+ */
+const most = 6;
+
+async function late(): Promise<never> {
+  await wait(patience, undefined, { ref: false });
+
+  throw new Error(`it took over ${patience / 1000} s`);
+}
+
+async function measureStep(
+  browser: OwnBrowser,
+  script: string,
+  { step, elements }: OpenedStep,
+): Promise<PageMeasure> {
+  const context = await browser.openContext([script]);
+
+  try {
+    await runInjected("restoreStep", step, await context.newPage());
+
+    const [page] = context.pages();
+
+    const measure: unknown = await page?.evaluate(
+      ([key, commented]) => Reflect.get(globalThis, key)(commented),
+      [measurerKey, elements] as const,
+    );
+
+    if (!isPageMeasure(measure)) {
+      throw new Error("its page told nothing");
+    }
+
+    return measure;
+  } finally {
+    context.close().catch(() => null);
+  }
+}
+
+/**
+ * Opens each step in `browser`, apart from the others, and measures its elements.
+ */
+export async function measureSteps(
+  browser: OwnBrowser,
+  steps: readonly OpenedStep[],
+): Promise<readonly MeasuredStep[]> {
+  const script = await readInjected("measureStep");
+
+  const measured = new Map<OpenedStep, PageMeasure | string>();
+
+  const left = [...steps];
+
+  async function work(): Promise<void> {
+    for (let next = left.shift(); next; next = left.shift()) {
+      const measure = await Promise.race([
+        measureStep(browser, script, next),
+        late(),
+      ]).catch((error: unknown) => {
+        return split(isError(error) ? error.message : String(error), "\n")[0];
+      });
+
+      measured.set(next, measure ?? "its page did not open");
+    }
+  }
+
+  const atOnce = min(most, ceil(availableParallelism() / 2));
+
+  await awaitAll(map(steps.slice(0, atOnce), work));
+
+  return map(steps, (opened) => {
+    return {
+      comments: keys(opened.elements),
+      step: opened.step,
+      measure: measured.get(opened) ?? "its page did not open",
+    };
+  });
+}

@@ -6,13 +6,12 @@ import {
   map,
   toDeduplicated,
 } from "@auaust/toolkit/array";
-import { round } from "@auaust/toolkit/math";
 import { keys } from "@auaust/toolkit/object";
 
+import { compareBox } from "#checks/utils/compareBox.ts";
 import { comparePassing } from "#checks/utils/comparePassing.ts";
+import { compareText } from "#checks/utils/compareText.ts";
 import type { MeasuredElement, MeasuredPart } from "#checks/types";
-
-const listed = 12;
 
 interface StyleChanges {
   edited: readonly string[];
@@ -45,28 +44,6 @@ function compareStyles(
     ],
     unsettled: filter(names, (name) => unsettled.has(name)),
   };
-}
-
-function writeBox(
-  { box: before }: MeasuredElement,
-  { box: after }: MeasuredElement,
-): readonly string[] {
-  const x = round(after.x - before.x);
-
-  const y = round(after.y - before.y);
-
-  const isResized = (
-    before.width !== after.width || before.height !== after.height
-  );
-
-  return [
-    ...(isResized
-      ? [
-          `size ${before.width}×${before.height} → ${after.width}×${after.height}`,
-        ]
-      : []),
-    ...(x !== 0 || y !== 0 ? [`moved ${x},${y}`] : []),
-  ];
 }
 
 /**
@@ -115,22 +92,21 @@ function compareParts(
 }
 
 /**
- * What changed of an element, nothing when all is as before. What came with
- * focus, hover or the like is named apart, as an edit may be under it.
+ * What changed of an element, `listed` changes at most. What came with focus or
+ * hover is named apart, as an edit may be under it.
  */
 export function compareElements(
   before: MeasuredElement,
   after: MeasuredElement,
+  listed: number,
 ): string {
   const own = compareStyles(before, after);
 
   const parts = compareParts(before, after, own);
 
   const changes = [
-    ...(before.text === after.text
-      ? []
-      : [`text “${before.text}” → “${after.text}”`]),
-    ...writeBox(before, after),
+    ...compareText(before.text, after.text),
+    ...compareBox(before.box, after.box),
     ...own.edited,
     ...parts.edited,
   ];

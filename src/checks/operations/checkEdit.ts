@@ -1,64 +1,202 @@
 import { resolve } from "node:path";
 
 import { isArray, isPlainObject, isString } from "@auaust/toolkit";
-import { find } from "@auaust/toolkit/array";
+import { filter, flat, flatMap, join, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
+import { fromEntries } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
 
 import { askServer } from "#calls";
+import { measureSteps } from "#checks/operations/measureSteps.ts";
+import { readText } from "#checks/operations/readText.ts";
+import { groupSteps } from "#checks/utils/groupSteps.ts";
+import { propertiesIn } from "#checks/utils/propertiesIn.ts";
+import { readCommented } from "#checks/utils/readCommented.ts";
 import { writeCheck } from "#checks/utils/writeCheck.ts";
-import { createCommentStore, type SavedComment } from "#comments";
+import { createCommentStore, listOpen } from "#comments";
+import { launchBrowser } from "#driver";
 import { print, shortenPath } from "#reports";
-import type { EditCheck } from "#checks/types";
+import { createStateStore } from "#states";
+import { readStep } from "#steps";
+import type {
+  EditCheck,
+  EditedFile,
+  EditError,
+  MeasuredStep,
+  StepError,
+} from "#checks/types";
 
 const patience = 15_000;
 
+/**
+ * What an agent reads of a command at once.
+ */
+const room = 9000;
+
 function isEditCheck(value: unknown): value is EditCheck {
-  return isPlainObject(value) && isArray(value.errors) && isArray(value.edited);
+  return (
+    isPlainObject(value) &&
+    isArray(value.failures) &&
+    isArray(value.thrown) &&
+    isArray(value.edited)
+  );
 }
 
-function nameOf(comments: readonly SavedComment[], id: string): string {
-  const comment = find(comments, (saved) => saved.id === id);
+async function readEditedProperties(
+  edited: readonly EditedFile[],
+): Promise<readonly string[]> {
+  const texts = await awaitAll(
+    map(edited, async ({ file, lines }) => {
+      const written = split(await readText(file), "\n");
 
-  const element = comment && "element" in comment ? comment.element : null;
+      return map(lines, (line) => {
+        return written[line - 1] ?? "";
+      });
+    }),
+  );
 
-  return isPlainObject(element) && isString(element.name) ? element.name : id;
+  return propertiesIn(join(flat(texts), "\n"));
 }
 
 /**
- * Prints what the edits made since the last report did, the process ending as
- * failed when they left an error.
+ * Tells once each error of the steps opened that `known` lacks.
+ */
+async function locateErrors(
+  server: string,
+  steps: readonly MeasuredStep[],
+  known: readonly EditError[],
+): Promise<readonly StepError[]> {
+  const errors = flatMap(steps, ({ measure, comments }) => {
+    return isString(measure)
+      ? []
+      : map(measure.errors, (error) => {
+          return { error, comment: comments[0] };
+        });
+  });
+
+  if (errors.length === 0) {
+    return [];
+  }
+
+  const located = await askServer(server, "errors", {
+    method: "POST",
+    body: map(errors, ({ error }) => error),
+    patience,
+  });
+
+  const told = new Set(map(known, (error) => JSON.stringify(error)));
+
+  return flatMap(isArray(located) ? located : [], (error, index) => {
+    const key = JSON.stringify(error);
+
+    if (error === null || told.has(key)) {
+      return [];
+    }
+
+    told.add(key);
+
+    return { ...error, comment: errors[index]?.comment };
+  });
+}
+
+/**
+ * Prints what the edits made since the last report did to each step its comments
+ * name, the process ending as failed when they left an error.
  *
- * @throws {Error} When the server the comments came from does not answer.
+ * @throws {Error} When the server the comments came from does not answer, or no
+ * browser starts for the steps to open.
  */
 export async function checkEdit(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [
-    { comments },
-    scope,
-  ] = await awaitAll([store.read(), store.readScope()]);
+  const [file, scope, handled, reported] = await awaitAll([
+    store.read(),
+    store.readScope(),
+    store.readHandled(),
+    store.readReported(),
+  ]);
 
   if (!scope?.server) {
     throw new Error(`${folder} names no server: press Send in a page first`);
   }
 
-  const check = await askServer(scope.server, "check", {
-    method: "GET",
+  const { server } = scope;
+
+  const comments = filter(listOpen(file, handled), ({ id }) => {
+    return reported?.comments[id] !== undefined;
+  });
+
+  const check = await askServer(server, "check", {
+    method: "POST",
+    body: map(comments, ({ id }) => id),
     patience,
   });
 
   if (!isEditCheck(check)) {
-    throw new Error(`${scope.server} answered no check`);
+    throw new Error(`${server} answered no check`);
   }
 
-  const text = writeCheck(check, {
-    nameOf: (id) => nameOf(comments, id),
-    pathOf: (file) => shortenPath(file, process.cwd(), scope.folders).path,
-  });
+  const { failures, thrown, after, edited } = check;
 
-  await print(text);
+  const states = scope.states === undefined
+    ? null
+    : createStateStore(scope.states);
 
-  if (check.errors.length > 0) {
-    process.exitCode = 1;
+  const left = failures.length > 0
+    ? []
+    : filter(comments, ({ id }) => !after?.elements[id]);
+
+  const placed = await awaitAll(
+    map(left, async (comment) => {
+      const kept = states && (await states.read(comment.id));
+
+      return { comment, step: readStep(comment, file.visits, kept) };
+    }),
+  );
+
+  const opened = groupSteps(
+    flatMap(placed, ({ comment, step }) => {
+      return step ? { comment, step } : [];
+    }),
+  );
+
+  const browser = opened.length > 0 ? await launchBrowser() : null;
+
+  try {
+    const steps = browser ? await measureSteps(browser, opened) : [];
+
+    const errors: readonly StepError[] = [
+      ...failures,
+      ...thrown,
+      ...(await locateErrors(server, steps, thrown)),
+    ];
+
+    await print(
+      writeCheck(
+        {
+          ...check,
+          errors,
+          steps,
+        },
+        {
+          comments: fromEntries(
+            map(comments, (comment) => {
+              return [comment.id, readCommented(comment)] as const;
+            }),
+          ),
+          edited: await readEditedProperties(edited),
+          pathOf: (path) => {
+            return shortenPath(path, process.cwd(), scope.folders).path;
+          },
+          room,
+        },
+      ),
+    );
+
+    if (errors.length > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
+    await browser?.kill();
   }
 }

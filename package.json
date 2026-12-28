@@ -54,6 +54,7 @@
     "#comments/types": "./src/comments/types/index.ts",
     "#driver": "./src/driver/index.ts",
     "#driver/*": "./src/driver/*",
+    "#driver/apis": "./src/driver/apis/index.ts",
     "#driver/constants": "./src/driver/constants.ts",
     "#driver/types": "./src/driver/types/index.ts",
     "#injections": "./src/injections/index.ts",

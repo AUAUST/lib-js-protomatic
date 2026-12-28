@@ -6,7 +6,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import { askServer } from "#calls";
-import { createCommentStore, type CommentStore } from "#comments";
+import { createCommentStore, listOpen, type CommentStore } from "#comments";
 import { locateComments } from "#reports/operations/locateComments.ts";
 import { print } from "#reports/operations/print.ts";
 import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
@@ -51,11 +51,11 @@ export async function reportNextSend(folder: string): Promise<void> {
     handled,
   ] = await awaitAll([store.read(), store.readScope(), store.readHandled()]);
 
+  const open = listOpen(file, handled);
+
   const fresh = toSorted(
-    filter(file.comments, ({ id, changed = "" }) => {
-      return (
-        reported?.comments[id] !== changed && handled.comments[id] !== changed
-      );
+    filter(open, ({ id, changed = "" }) => {
+      return reported?.comments[id] !== changed;
     }),
     (one, other) => {
       return (one.written ?? "").localeCompare(other.written ?? "");
@@ -91,8 +91,8 @@ export async function reportNextSend(folder: string): Promise<void> {
   if (scope?.server) {
     await askServer(scope.server, "reported", {
       method: "POST",
-      body: map(fresh, ({ id }) => id),
-      patience: 2000,
+      body: map(open, ({ id }) => id),
+      patience: 6000,
     }).catch((error: unknown) => void console.error(String(error)));
   }
 }

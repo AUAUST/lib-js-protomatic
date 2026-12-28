@@ -1,3 +1,5 @@
+import type { BrowserContextOptions, LaunchOptions } from "playwright-core";
+
 import type { ToolParameters } from "#driver/types/ToolParameters.ts";
 
 /**
@@ -14,6 +16,9 @@ export interface BrowserTool {
     parameters: object,
   ): Promise<{
     browser: {
+      browserName?: "chromium" | "firefox" | "webkit";
+      launchOptions?: LaunchOptions;
+      contextOptions?: BrowserContextOptions;
       initScript?: readonly string[];
       initPage?: readonly string[];
     };

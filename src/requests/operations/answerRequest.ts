@@ -6,10 +6,10 @@ import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
+import { isPageError, type EditWatch } from "#checks";
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { isKeptPage, type StateStore } from "#states";
-import type { EditWatch } from "#checks";
 import type { CodeVersion } from "#code";
 import type { SourceScope } from "#sources";
 
@@ -76,8 +76,22 @@ export async function answerRequest(
     await store.send(readScope());
 
     reply(response, 204);
-  } else if (route === "GET /check") {
-    reply(response, 200, await watch.check());
+  } else if (route === "POST /check") {
+    const comments: unknown = await json(request);
+
+    reply(
+      response,
+      200,
+      await watch.check(isArray(comments) ? filter(comments, isString) : []),
+    );
+  } else if (route === "POST /errors") {
+    const errors: unknown = await json(request);
+
+    reply(
+      response,
+      200,
+      await watch.locate(isArray(errors) ? filter(errors, isPageError) : []),
+    );
   } else if (route === "POST /reported") {
     const comments: unknown = await json(request);
 

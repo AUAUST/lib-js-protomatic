@@ -27,40 +27,45 @@ const injected: UserConfig = {
 };
 
 /**
+ * One configuration for each, as a script given as text imports nothing.
+ */
+function defineScripts(folder: string, config: UserConfig): UserConfig[] {
+  return map(
+    globSync(`injected/${folder}/*.ts`, {
+      cwd: import.meta.dirname,
+      exclude: ["**/*.d.ts"],
+    }),
+    (entry) => {
+      return {
+        ...injected,
+        ...config,
+        entry: [entry],
+      };
+    },
+  );
+}
+
+/**
  * Keeps `import.meta`, which a module of a page needs.
  */
-const pageScripts: UserConfig = {
-  ...injected,
-  entry: ["injected/page/*.ts"],
+const pageScripts = defineScripts("page", {
   format: "es",
   platform: "browser",
   target: "baseline-widely-available",
-};
+});
 
-/**
- * One configuration each, as a script taking nothing but code shares none.
- */
-const sessionScripts = map(
-  globSync("injected/session/*.ts", {
-    cwd: import.meta.dirname,
-  }),
-  (entry): UserConfig => {
-    return {
-      ...injected,
-      entry: [entry],
-      format: "iife",
-      globalName: "injected",
-      platform: "node",
-      target: "node24",
-    };
-  },
-);
+const sessionScripts = defineScripts("session", {
+  format: "iife",
+  globalName: "injected",
+  platform: "node",
+  target: "node24",
+});
 
 export default async (...parameters: Parameters<typeof definePackage>) => {
   return [
     await definePackage(...parameters),
     overlay,
-    pageScripts,
+    ...pageScripts,
     ...sessionScripts,
   ];
 };

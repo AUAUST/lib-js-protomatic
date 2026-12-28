@@ -9,3 +9,8 @@ entries:
     need: the file and line of each rule a page applies
     instead: "src/sources: nested selectors flattened and normalized over postcss"
     created: 2026-12-27T21:56:13Z
+  - id: MI-098926
+    subject: running async tasks a few at a time
+    need: open at most six steps at once
+    instead: a queue of workers in src/checks/operations/measureSteps.ts
+    created: 2026-12-28T02:41:41Z

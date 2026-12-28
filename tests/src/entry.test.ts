@@ -170,9 +170,9 @@ ${script}
   }
 
   async function check() {
-    const response = await send("check", "GET");
+    const response = await send("check", "POST", []);
 
-    return JSON.parse(await response.text()).errors;
+    return JSON.parse(await response.text()).failures;
   }
 
   await write();

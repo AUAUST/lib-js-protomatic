@@ -3,7 +3,14 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { ViteDevServer } from "vite";
 
 import { isPlainObject, isString } from "@auaust/toolkit";
-import { filter, find, map, some, toDeduplicated } from "@auaust/toolkit/array";
+import {
+  filter,
+  find,
+  includes,
+  map,
+  some,
+  toDeduplicated,
+} from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { entries } from "@auaust/toolkit/object";
 import { startsWith } from "@auaust/toolkit/string";
@@ -19,6 +26,7 @@ import type {
   EditCheck,
   EditedFile,
   EditError,
+  PageError,
   PageMeasure,
 } from "#checks/types";
 
@@ -30,7 +38,6 @@ const notice = 250;
 const quiet = 150;
 
 interface Report {
-  comments: readonly string[];
   /**
    * What each file held.
    */
@@ -105,13 +112,16 @@ export function createEditWatch(
     touched.clear();
     sound = new Map(texts);
 
+    const before = comments.length === 0
+      ? toPromise(null)
+      : pages.ask({ comments, expected: [] });
+
     report = {
-      comments,
       texts: new Map(texts),
-      before: comments.length === 0
-        ? toPromise(null)
-        : pages.ask({ comments, expected: comments }),
+      before,
     };
+
+    await before;
   }
 
   async function findErrors(
@@ -137,64 +147,71 @@ export function createEditWatch(
       : [...built, told];
   }
 
-  async function check(): Promise<EditCheck> {
+  async function locate(
+    errors: readonly PageError[],
+  ): Promise<readonly (EditError | null)[]> {
+    const shown = await report?.before;
+
+    const known = new Set(map(shown?.errors ?? [], ({ message }) => message));
+
+    return awaitAll(
+      map(errors, (error) => {
+        return known.has(error.message)
+          ? toPromise(null)
+          : locatePageError(server, error);
+      }),
+    );
+  }
+
+  async function check(comments: readonly string[]): Promise<EditCheck> {
     await wait(notice);
 
     while (performance.now() - last < quiet) {
       await wait(20);
     }
 
-    const { comments = null, before = null } = report ?? {};
-
     const edited = await findEditedFiles(report?.texts ?? new Map(), touched);
 
-    const errors = await findErrors(await findEditedFiles(sound, touched));
-
-    if (errors.length === 0) {
-      sound = new Map(
-        await awaitAll(
-          map(toDeduplicated([...sound.keys(), ...touched]), async (file) => {
-            return [file, await readText(file)] as const;
-          }),
-        ),
-      );
-    }
+    const failures = await findErrors(await findEditedFiles(sound, touched));
 
     const answer = {
-      comments,
-      errors,
+      isFollowed: report !== null,
+      failures,
       edited,
     };
 
-    if (comments === null || comments.length === 0 || errors.length > 0) {
+    if (failures.length > 0) {
       return {
         ...answer,
+        thrown: [],
         before: null,
         after: null,
       };
     }
 
-    const shown = await before;
-
-    const after = await pages.ask({ comments, expected: shownIn(shown) });
-
-    const known = new Set(map(shown?.errors, ({ message }) => message));
-
-    const thrown = await awaitAll(
-      map(
-        filter(after?.errors ?? [], ({ message }) => {
-          return !known.has(message);
+    sound = new Map(
+      await awaitAll(
+        map(toDeduplicated([...sound.keys(), ...touched]), async (file) => {
+          return [file, await readText(file)] as const;
         }),
-        (error) => {
-          return locatePageError(server, error);
-        },
       ),
     );
 
+    const before = (await report?.before) ?? null;
+
+    const after = comments.length === 0
+      ? null
+      : await pages.ask({
+          comments,
+          expected: filter(shownIn(before), (id) => includes(comments, id)),
+        });
+
+    const thrown = await locate(after?.errors ?? []);
+
     return {
       ...answer,
-      errors: thrown,
-      before: shown,
+      thrown: filter(thrown, (error) => error !== null),
+      before,
       after,
     };
   }
@@ -203,5 +220,6 @@ export function createEditWatch(
     start,
     answer: pages.answer,
     check,
+    locate,
   };
 }

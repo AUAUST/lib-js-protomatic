@@ -1,134 +1,253 @@
-import { join, map } from "@auaust/toolkit/array";
+import { isString, toBoolean } from "@auaust/toolkit";
+import { filter, flatMap, join, map } from "@auaust/toolkit/array";
+import { keys } from "@auaust/toolkit/object";
 
 import { compareBoxes } from "#checks/utils/compareBoxes.ts";
 import { compareElements } from "#checks/utils/compareElements.ts";
-import type { EditCheck, EditError, PageMeasure } from "#checks/types";
+import { describeSaved } from "#checks/utils/describeSaved.ts";
+import type {
+  CommentedElement,
+  EditCheck,
+  MeasuredStep,
+  PageMeasure,
+  StepError,
+} from "#checks/types";
+
+interface WrittenCheck extends Omit<EditCheck, "failures" | "thrown"> {
+  errors: readonly StepError[];
+  steps: readonly MeasuredStep[];
+}
 
 interface CheckOptions {
   /**
-   * What to call the element of a comment.
+   * By the id of each comment to tell of.
    */
-  nameOf(id: string): string;
+  comments: Readonly<Record<string, CommentedElement>>;
+  /**
+   * The properties the edited lines declare.
+   */
+  edited: readonly string[];
   pathOf(file: string): string;
+  /**
+   * How many characters may be written.
+   */
+  room: number;
 }
 
-const listed = 5;
+const most = {
+  files: 12,
+  lines: 5,
+  errors: 3,
+  message: 1000,
+  name: 80,
+};
 
-const mostErrors = 3;
+/**
+ * How many changes of one element are told, fewer until all fits.
+ */
+const details = [12, 6, 3, 1];
 
-function writeLines(lines: readonly number[]): string {
-  const shown = join(lines.slice(0, listed), ", ");
-
-  return lines.length > listed ? `${shown} and more` : shown;
+function shorten(text: string, length: number): string {
+  return text.length > length ? `${text.slice(0, length)}…` : text;
 }
 
-function writeElement(
-  id: string,
-  name: string,
-  before: PageMeasure,
-  after: PageMeasure,
-): string {
-  const was = before.elements[id];
+function writeList(items: readonly unknown[]): string {
+  const shown = join(map(items.slice(0, most.lines), String), ", ");
 
-  const is = after.elements[id];
+  return items.length > most.lines ? `${shown} and more` : shown;
+}
 
-  if (!is) {
-    return was
-      ? `${name}: no longer shows`
-      : `${name}: not in the page open, so not measured`;
-  }
+function writeFiles(files: readonly string[]): string {
+  const more = files.length - most.files;
 
-  if (!was) {
-    return `${name}: shows now, was not in the page at the report`;
-  }
-
-  const doubt = is.isByPlace ? " (told by its place alone)" : "";
-
-  return `${name}${doubt}: ${compareElements(was, is)}`;
+  return files.length === 0
+    ? "no file the pages load"
+    : `${join(files.slice(0, most.files), "; ")}${more > 0 ? ` and ${more} more` : ""}`;
 }
 
 /**
- * Writes for an agent what its edits did, errors first.
+ * What changed around the elements since the report, when both show one page.
  */
-export function writeCheck(
-  { comments, errors, edited, before, after }: EditCheck,
-  { nameOf, pathOf }: CheckOptions,
-): string {
-  function writeError({ message, file, lines }: EditError): string {
+function writeAround(
+  before: PageMeasure,
+  after: PageMeasure,
+): readonly string[] {
+  if (before.address !== after.address) {
+    return [];
+  }
+
+  const shifted = [
+    ...new Set(before.shifting).symmetricDifference(new Set(after.shifting)),
+  ];
+
+  const around = compareBoxes(before.boxes, after.boxes);
+
+  return [
+    ...around,
+    ...(shifted.length > 0 && around.length > 0
+      ? [
+          `Sizes and moves may come from focus or hover, which changed under ${join(shifted.slice(0, most.lines), " | ")}`,
+        ]
+      : []),
+  ];
+}
+
+function writeAt(
+  { isFollowed, errors, edited, before, after, steps }: WrittenCheck,
+  { comments, edited: properties, pathOf }: CheckOptions,
+  listed: number,
+): readonly string[] {
+  function writeError({ message, file, lines, comment }: StepError): string {
     const place = file === null ? "no file told" : pathOf(file);
 
     const at = lines.length === 1 ? `:${lines[0]}` : "";
 
-    const among = lines.length > 1
-      ? ` (edited lines ${writeLines(lines)})`
-      : "";
+    const among = lines.length > 1 ? ` (edited lines ${writeList(lines)})` : "";
 
-    return `Error in ${place}${at}${among}: ${message}`;
+    const met = comment === undefined ? "" : `, met on the step of ${comment}`;
+
+    return `Error in ${place}${at}${among}${met}: ${shorten(message, most.message)}`;
   }
 
-  function writeMeasures(): readonly string[] {
-    if (comments === null) {
+  function writeElement(
+    id: string,
+    measure: PageMeasure,
+    earlier: PageMeasure | null,
+  ): string {
+    const saved = comments[id];
+
+    const is = measure.elements[id];
+
+    const was = earlier?.elements[id];
+
+    const doubt = is?.isByPlace ? " (told by its place alone)" : "";
+
+    const start = `- ${id} ${shorten(saved?.name ?? "", most.name)}${doubt}:`;
+
+    if (!is || !saved) {
+      return `${start} does not show there now`;
+    }
+
+    return was
+      ? `${start} ${compareElements(was, is, listed)}`
+      : `${start} ${describeSaved(saved, { element: is, width: measure.window.width }, properties, listed)}`;
+  }
+
+  function writeOpened({
+    comments: ids,
+    step,
+    measure,
+  }: MeasuredStep): readonly string[] {
+    const place = step.state
+      ? `On a step opened again, at ${step.address}`
+      : `At ${step.address} alone, the state of the step not being kept`;
+
+    if (isString(measure)) {
       return [
-        "Nothing to compare with: no Send was reported since the server started",
+        `${place}: not measured, ${shorten(measure, most.message)}: ${join(ids, ", ")}`,
       ];
     }
 
-    if (comments.length === 0) {
-      return ["The last Send held no comment to measure"];
-    }
-
-    if (errors.length > 0 && !after) {
-      return ["Not measured: the page cannot take the edit until it is fixed"];
-    }
-
-    if (!after) {
-      return ["Not measured: no page of this server is open, or none answered"];
-    }
-
-    if (!before) {
-      return ["Not compared: no page was open when the Send was reported"];
-    }
-
-    const isResized = before.window.width !== after.window.width;
-
-    const shifted = [
-      ...new Set(before.shifting).symmetricDifference(new Set(after.shifting)),
-    ];
-
-    const around = compareBoxes(before.boxes, after.boxes);
+    const isSame = (
+      before?.address === step.address &&
+      before.window.width === measure.window.width
+    );
 
     return [
-      ...(isResized
-        ? [
-            `The window went from ${before.window.width} to ${after.window.width} wide, which may explain changes`,
-          ]
-        : []),
-      ...map(comments, (id) => writeElement(id, nameOf(id), before, after)),
-      ...around,
-      ...(shifted.length > 0 && around.length > 0
-        ? [
-            `Sizes and moves may come from focus or hover, which changed under ${join(shifted.slice(0, listed), " | ")}`,
-          ]
-        : []),
+      `${place}:`,
+      ...map(ids, (id) => writeElement(id, measure, isSame ? before : null)),
     ];
   }
 
+  function writeOpen(page: PageMeasure): readonly string[] {
+    const shown = filter(keys(comments), (id) => toBoolean(page.elements[id]));
+
+    const around = before ? writeAround(before, page) : [];
+
+    return shown.length === 0 && around.length === 0
+      ? []
+      : [
+          "In the page its author has open:",
+          ...(before && before.window.width !== page.window.width
+            ? [
+                `The window went from ${before.window.width} to ${page.window.width} wide, which may explain changes`,
+              ]
+            : []),
+          ...map(shown, (id) => writeElement(id, page, before)),
+          ...around,
+        ];
+  }
+
   const files = map(edited, ({ file, lines }) => {
-    return `${pathOf(file)}${lines.length > 0 ? `:${writeLines(lines)}` : ""}`;
+    return `${pathOf(file)}${lines.length > 0 ? `:${writeList(lines)}` : ""}`;
   });
 
-  return join(
-    [
-      ...map(errors.slice(0, mostErrors), writeError),
-      ...(errors.length > mostErrors
-        ? [
-            `${errors.length - mostErrors} more errors, which may follow from these`,
-          ]
-        : []),
-      `Edited since the report: ${join(files, "; ") || "no file the pages load"}`,
-      ...writeMeasures(),
-      "",
-    ],
-    "\n",
-  );
+  const told = new Set([
+    ...filter(keys(comments), (id) => toBoolean(after?.elements[id])),
+    ...flatMap(steps, ({ comments: ids }) => ids),
+  ]);
+
+  const missing = filter(keys(comments), (id) => !told.has(id));
+
+  const isBroken = errors.length > 0 && !after && steps.length === 0;
+
+  return [
+    ...map(errors.slice(0, most.errors), writeError),
+    ...(errors.length > most.errors
+      ? [
+          `${errors.length - most.errors} more errors, which may follow from these`,
+        ]
+      : []),
+    `Edited since the report: ${writeFiles(files)}`,
+    ...(isFollowed
+      ? []
+      : [
+          "No Send was reported since the server started, so edits made before it are not known",
+        ]),
+    ...(keys(comments).length === 0
+      ? ["No comment is left to handle, so none was measured"]
+      : isBroken
+        ? ["Not measured: the pages cannot take the edit until it is fixed"]
+        : [
+            ...(after ? writeOpen(after) : []),
+            ...flatMap(steps, writeOpened),
+            ...(missing.length > 0
+              ? [
+                  `Not measured, their address not known: ${join(missing, ", ")}`,
+                ]
+              : []),
+          ]),
+  ];
+}
+
+/**
+ * Writes for an agent what its edits did, errors first, in fewer details
+ * when it would not fit.
+ */
+export function writeCheck(check: WrittenCheck, options: CheckOptions): string {
+  let lines: readonly string[] = [];
+
+  for (const listed of details) {
+    lines = writeAt(check, options, listed);
+
+    const text = `${join(lines, "\n")}\n`;
+
+    if (text.length <= options.room) {
+      return text;
+    }
+  }
+
+  const note = "More was measured than fits: handle comments, then check again\n";
+
+  let text = "";
+
+  for (const line of lines) {
+    if (text.length + line.length + 1 + note.length > options.room) {
+      break;
+    }
+
+    text += `${line}\n`;
+  }
+
+  return `${text}${note}`;
 }

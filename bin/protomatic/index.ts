@@ -112,11 +112,13 @@ What the page keeps in its address, session and local storage comes back, as on 
 
 const check = command({
   name: "check",
-  description: "Tell the errors left by the edits made since the last printed Send, and what they changed in the open page.",
+  description: "Tell the errors left by the edits made since the last printed Send, and what they changed on every step still commented.",
   annotations: [
     helpNotes({
       consider: "After each edit.",
-      after: "An error left fails the command. The changes told are those of the commented elements and around them.",
+      after: `An error left fails the command. The changes told are those of the elements of each comment printed and not handled yet.
+The page the author has open answers for those it shows; each other step is opened out of sight, as \`step\` restores it.
+"since the comment" compares with the text and box the comment saved; what follows "now" is only how the element stands.`,
     }),
   ],
   arguments: [folder],

@@ -38,6 +38,27 @@ export function createPageAsker({
 }: ViteDevServer): PageAsker {
   const answers = new Map<string, PageMeasure[]>();
 
+  const present = new Set<object>();
+
+  let left = -absence;
+
+  ws.on(checkEvents.present, (_, client) => {
+    if (present.has(client)) {
+      return;
+    }
+
+    present.add(client);
+
+    client.socket.on("close", () => {
+      present.delete(client);
+      left = performance.now();
+    });
+  });
+
+  function isAbsent(): boolean {
+    return present.size === 0 && performance.now() - left > absence;
+  }
+
   function answer(id: string, measure: unknown): void {
     if (isPageMeasure(measure)) {
       answers.get(id)?.push(measure);
@@ -60,11 +81,14 @@ export function createPageAsker({
     let said = -interval;
 
     for (let elapsed = 0; elapsed < patience;) {
-      if (
+      const isShown = (
+        request.expected.length > 0 &&
         some(received, (measure) => {
           return countShown(measure) >= request.expected.length;
         })
-      ) {
+      );
+
+      if (isShown || (received.length > 0 && received.length >= present.size)) {
         break;
       }
 
@@ -72,7 +96,7 @@ export function createPageAsker({
 
       const isLate = answered > 0 && elapsed - answered > grace;
 
-      if (isLate || (ws.clients.size === 0 && elapsed > absence)) {
+      if (isLate || isAbsent()) {
         break;
       }
 

@@ -1,11 +1,11 @@
-import type { EditCheck } from "#checks/types";
+import type { EditCheck, EditError, PageError } from "#checks/types";
 
 /**
  * Follows the edits made since comments were reported.
  */
 export interface EditWatch {
   /**
-   * Starts over from the files and page as they stand.
+   * Starts over from the files and page as they stand, both read once it resolves.
    */
   start(comments: readonly string[]): Promise<void>;
   /**
@@ -13,7 +13,13 @@ export interface EditWatch {
    */
   answer(id: string, measure: unknown): void;
   /**
-   * Answers once the last edit has reached the page.
+   * Answers once the last edit has reached the page, asked for the elements
+   * of `comments`.
    */
-  check(): Promise<EditCheck>;
+  check(comments: readonly string[]): Promise<EditCheck>;
+  /**
+   * Finds where each error of a page was written, those already there at the
+   * report left out as `null`.
+   */
+  locate(errors: readonly PageError[]): Promise<readonly (EditError | null)[]>;
 }

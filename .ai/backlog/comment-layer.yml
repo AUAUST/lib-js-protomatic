@@ -16,3 +16,19 @@ entries:
     leads:
       - "Comments half acted on stayed open, those being built for later were marked handled: round 23 of the license design, 2026-12-28"
     created: 2026-12-28T00:55:08Z
+  - id: BL-e34526
+    title: "`check` reads the open page before a server that delays its reloads has reloaded it"
+    sites:
+      - src/checks/factories/createEditWatch.ts
+    why: An error the edit throws there is missed
+    want: The page measured only once the edit has reached it
+    leads:
+      - On 2026-12-28, a throwing line added to tally.js of round 23 copy, whose server delays reloads 1 s, went untold
+      - createEditWatch wraps hot.send, so may see the full-reload before the project delays it
+    created: 2026-12-28T02:42:12Z
+  - id: BL-099212
+    title: An error thrown by a script inside the page is told at its served address and line
+    sites:
+      - src/checks/operations/locatePageError.ts
+    want: The file and line it is written at
+    created: 2026-12-28T02:42:14Z
