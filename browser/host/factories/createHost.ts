@@ -1,6 +1,7 @@
 import type { Build } from "../../../src/notes/index.ts";
 import type { KeyHandler, LayerHost } from "../apis/LayerHost.ts";
 import { hostName } from "../constants.ts";
+import { readAltKey } from "../utils/readShortcut.ts";
 
 const style = `
 :host {
@@ -10,6 +11,9 @@ const style = `
   inset: 0 !important;
   pointer-events: none !important;
   color-scheme: light dark !important;
+}
+:host([data-off]) {
+  display: none !important;
 }
 `;
 
@@ -62,6 +66,10 @@ export function createHost(): LayerHost {
 
   const handlers: KeyHandler[] = [];
 
+  const turnHandlers: ((isOn: boolean) => void)[] = [];
+
+  let isOn = true;
+
   const kept = new Set<string>();
 
   let opened: readonly Element[] = [];
@@ -88,7 +96,24 @@ export function createHost(): LayerHost {
     }
   }
 
+  function turn(on: boolean): void {
+    isOn = on;
+    element.toggleAttribute("data-off", !on);
+
+    for (const handler of turnHandlers) {
+      handler(on);
+    }
+  }
+
   function takeKeyDown(event: KeyboardEvent): void {
+    if (!isOn) {
+      if (readAltKey(event) !== "Space") {
+        return;
+      }
+
+      turn(true);
+    }
+
     if (handlers.some((handler) => handler(event))) {
       kept.add(event.code);
       event.preventDefault();
@@ -139,5 +164,9 @@ export function createHost(): LayerHost {
     element,
     root,
     onKey,
+    turnOff: () => turn(false),
+    onTurn(handler) {
+      turnHandlers.push(handler);
+    },
   };
 }

@@ -27,6 +27,8 @@ export function startLayer(
     privateStorage,
   });
 
+  const pageControls = createPageControls(bar);
+
   const remarks = createRemarks(host, {
     bar,
     writing,
@@ -35,7 +37,25 @@ export function startLayer(
     makeRoom: commenting.makeRoom,
   });
 
-  const pageControls = createPageControls(bar);
+  bar.extend({
+    actions: () => [
+      {
+        id: "off",
+        text: "Turn off",
+        title: "Hides Protomatic until Alt+Space or a reload",
+        run: host.turnOff,
+      },
+    ],
+  });
+
+  host.onTurn((isOn) => {
+    pageControls.take(isOn);
+
+    if (!isOn) {
+      commenting.makeRoom();
+      writing.close();
+    }
+  });
 
   watchPage(() => {
     pageMovables.refresh();

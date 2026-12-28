@@ -127,7 +127,7 @@ Run once the edits are in, with the ids of the comments acted on; the report of 
 
 ## Remarking on Protomatic itself
 
-**On Protomatic**, in the bar, picking included, opens a panel for one text about the tool rather than the design. It saves as it is written and offers the earlier ones to read again and amend, until they are handled. No comment, count, `Send` or check includes it.
+**On Protomatic**, under "⋯" in the bar, picking included, opens a panel for one text about the tool rather than the design. It saves as it is written and offers the earlier ones to read again and amend, until they are handled. No comment, count, `Send` or check includes it.
 
 ```sh
 pnpm protomatic remarks design/comments
@@ -137,7 +137,7 @@ pnpm protomatic handle design/comments/tool mfx1c2-k3j9qa
 - **`protomatic wait`** ends with one line telling how many are open, when any is; a remark alone never ends it.
 - **`protomatic remarks`** prints them for whoever maintains Protomatic, each with its page, window, the build of the layer and what the layer showed just before.
 - **`protomatic handle`**, on the `tool` folder, marks those forwarded, no longer printed nor counted. One changed since it was printed stays open.
-- **A server that does not take remarks** leaves them in the page, the panel and the bar telling so.
+- **A server that does not take remarks** leaves them in the page, the panel, the handle and the bar telling so.
 
 ## Keeping storage private
 
@@ -207,30 +207,40 @@ A server restarted since the Send still measures, without the edits made before 
 
 A server over HTTPS is asked with every certificate the machine trusts, one of `mkcert` included, from Node 24.5. One still refused is told as such, with what to do.
 
+## Calling the bar
+
+At rest, the layer shows a handle, a small round button, and the marks of the comments. A click on it opens the bar beside it, and dragging it moves it where it hides nothing.
+
+- **The bar** holds **Pick**, **Send** with how many comments wait for it, and "⋯" for all else.
+- **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
+- **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
+- **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
+- **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
+
 ## Picking an element
 
-| Input                  | Does                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `Alt+Space`            | Brings the bar to the author, or sends it back; `Escape`, or a press outside, sends it back |
-| `Alt+C`, or the button | Starts picking, or leaves it; the button shows the shortcut                                 |
-| Pointer                | Selects the element under it, disabled buttons and shadow roots included                    |
-| `↑` `↓`                | Selects the element around it, or goes back in                                              |
-| `←` `→`                | Selects its neighbour                                                                       |
-| Wheel                  | Scrolls what is under the pointer, as without the layer                                     |
-| `Alt` and the wheel    | Rolled up, selects the element around; down, goes back in                                   |
-| Click, or `Enter`      | Picks the selected element; the page does not react                                         |
-| Touch                  | A tap selects, a second one picks; the arrows are buttons                                   |
-| `Escape`               | Leaves                                                                                      |
+| Input                           | Does                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `Alt+Space`                     | Opens the bar, Pick under the pointer, or closes it                                          |
+| `Alt+C`, or **Pick** in the bar | Starts picking; `Alt+C` again, or a click on the handle, leaves it                           |
+| Pointer                         | Selects the element under it, disabled buttons and shadow roots included                     |
+| `↑` `↓`                         | Selects the element around it, or goes back in                                               |
+| `←` `→`                         | Selects its neighbour                                                                        |
+| Wheel                           | Scrolls what is under the pointer, as without the layer                                      |
+| `Alt` and the wheel             | Rolled up, selects the element around; down, goes back in                                    |
+| Click, or `Enter`               | Picks the selected element; the page does not react                                          |
+| Touch                           | A tap selects, a second one picks; a row beside the handle holds the arrows, Pick and Cancel |
+| `Escape`                        | Leaves                                                                                       |
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
 A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel, until the agent marks the comment as handled: picking then starts a new one.
 
-An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the bar counts it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
 
 ## Commenting on the whole page
 
-**Whole page**, in the bar, opens the same panel for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
+**Whole page**, under "⋯" in the bar, opens the same panel for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
 
 ## Leaving a reaction
 
@@ -252,11 +262,11 @@ The panel saves as it is filled in; `Escape` or Done closes it, and closing it e
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
 - **An open panel** opens again after a reload.
-- **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until the author picks or writes again. A server silent for 10 seconds counts as failing.
+- **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until a press outside. It counts the comments written or changed since the last Send, and is disabled when none is. A server silent for 10 seconds counts as failing.
 
 ## Moving what hides the page
 
-The bar is dragged from anywhere on it, the list and the panel by their title. The bar and the list stay where they were put, across pages and reloads; the panel opens beside its element each time.
+The handle is dragged itself, the list and the panel by their title. The handle and the list stay where they were put, across pages and reloads; the panel opens beside its element each time.
 
 A page's own panel, such as a card telling who the author plays, moves the same way once marked, under a name its place is kept by:
 
@@ -271,7 +281,7 @@ It is dragged by the element marked `data-protomatic-grip`, or without one from 
 
 ## Controls of the page's own
 
-A page marks a button its author tries it with, such as one starting over, and the bar offers it in place of the page:
+A page marks a button its author tries it with, such as one starting over, and the bar offers it, under "⋯", in place of the page:
 
 ```html
 <button data-protomatic-control>Restart</button>
@@ -283,13 +293,13 @@ Pressing it in the bar clicks the page's. The bar follows what the page does to 
 
 An agent reads the folder without this package.
 
-| File            | Holds                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`       |
-| `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                            |
-| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded` and the `scales` |
-| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                    |
-| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again       |
+| File            | Holds                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`          |
+| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it |
+| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded` and the `scales`    |
+| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                       |
+| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again          |
 
 `tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.
 

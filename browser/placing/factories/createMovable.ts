@@ -17,16 +17,11 @@ function isField(target: EventTarget | undefined): boolean {
 
 export function createMovable(
   box: HTMLElement,
-  { grip, name }: MovableOptions,
+  { grip, name, onDrag }: MovableOptions,
 ): Movable {
   const key = name === null ? null : `protomatic:place:${name}`;
 
   let moved = key === null ? null : readPoint(localStorage.getItem(key));
-
-  /**
-   * Where the box is for now, its own place aside.
-   */
-  let brought: Point | null = null;
 
   let shift: Point = { x: 0, y: 0 };
 
@@ -55,9 +50,7 @@ export function createMovable(
   function place(): void {
     readyGrip();
 
-    const target = brought ?? moved;
-
-    if (!target || box.getClientRects().length === 0) {
+    if (!moved || box.getClientRects().length === 0) {
       return;
     }
 
@@ -65,7 +58,7 @@ export function createMovable(
 
     const applied = box.style.translate === "" ? { x: 0, y: 0 } : shift;
 
-    const { x, y } = keepInView(target, { width, height });
+    const { x, y } = keepInView(moved, { width, height });
 
     shift = { x: applied.x + x - left, y: applied.y + y - top };
     box.style.translate = `${shift.x}px ${shift.y}px`;
@@ -74,21 +67,6 @@ export function createMovable(
   function reset(): void {
     moved = null;
     box.style.translate = "";
-  }
-
-  function bring(point: Point): void {
-    brought = point;
-    place();
-  }
-
-  function sendBack(): void {
-    brought = null;
-
-    if (moved) {
-      place();
-    } else {
-      box.style.translate = "";
-    }
   }
 
   function hold(press: PointerEvent): void {
@@ -122,15 +100,9 @@ export function createMovable(
         box.setPointerCapture(press.pointerId);
       }
 
-      const dragged = { x: left + x, y: top + y };
-
-      if (brought) {
-        brought = dragged;
-      } else {
-        moved = dragged;
-      }
-
+      moved = { x: left + x, y: top + y };
       place();
+      onDrag?.();
     }
 
     function release(event: PointerEvent): void {
@@ -140,7 +112,7 @@ export function createMovable(
 
       ending.abort();
 
-      if (hasDragged && key && !brought) {
+      if (hasDragged && key) {
         const { x, y } = box.getBoundingClientRect();
 
         localStorage.setItem(key, JSON.stringify({ x, y }));
@@ -190,7 +162,5 @@ export function createMovable(
     isMoved: () => moved !== null,
     place,
     reset,
-    bring,
-    sendBack,
   };
 }

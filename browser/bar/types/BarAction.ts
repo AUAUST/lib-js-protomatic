@@ -1,39 +1,20 @@
+import type { MenuEntry } from "../../menus/index.ts";
 import type { BarOutcome } from "./BarOutcome.ts";
 
 /**
- * A button of the bar, as it stands now.
+ * What an author can do from the bar, as it stands now.
  */
-export interface BarAction {
+export interface BarAction extends Omit<MenuEntry, "entries" | "run"> {
   /**
-   * Tells it from the others of its extension, whatever it reads.
+   * Whether it stands in the bar itself, rather than under "⋯".
    */
-  id: string;
-  text: string;
+  isPrimary?: boolean;
   /**
-   * What names it where its text does not.
+   * Those it opens.
    */
-  label?: string;
-  title?: string;
-  /**
-   * The key pressed with `Alt` for it, which its extension listens to.
-   */
-  shortcut?: string;
-  isDisabled?: boolean;
-  /**
-   * Whether it shows only where the author may touch the screen.
-   */
-  isForTouch?: boolean;
-  /**
-   * Whether the bar opens on it: on the first such one, or the first
-   * action when none is.
-   */
-  isMain?: boolean;
-  /**
-   * Whether it stays while a mode replaces the others.
-   */
-  isLasting?: boolean;
+  actions?: () => readonly BarAction[];
   /**
    * An action ending later answers its outcome, which the bar tells.
    */
-  run: () => Promise<BarOutcome> | void;
+  run?: () => Promise<BarOutcome> | void;
 }

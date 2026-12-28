@@ -23,6 +23,8 @@ export function createCommentBook<Kept extends Note>(
 
   let handled: Saved<Kept>["handled"] = {};
 
+  let sent: Saved<Kept>["sent"] = {};
+
   let queue: Promise<void> = Promise.resolve();
 
   let timer = 0;
@@ -44,6 +46,10 @@ export function createCommentBook<Kept extends Note>(
 
   function isHandled({ id, changed }: Kept): boolean {
     return handled[id] === changed;
+  }
+
+  function isWaiting(comment: Kept): boolean {
+    return !isHandled(comment) && sent[comment.id] !== comment.changed;
   }
 
   function submission(id: string): Submission<Kept> | null {
@@ -114,6 +120,7 @@ export function createCommentBook<Kept extends Note>(
 
       saved = read.submissions;
       handled = read.handled;
+      sent = read.sent;
     });
   }
 
@@ -126,6 +133,7 @@ export function createCommentBook<Kept extends Note>(
   return {
     all,
     isHandled,
+    isWaiting,
     submission,
     isBehind: () => unsaved.all().size > 0,
     unsaved: () => {

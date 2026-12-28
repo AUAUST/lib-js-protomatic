@@ -13,5 +13,8 @@ export interface Bar {
    * Hides the outcome told last, no longer true of what the author does since.
    */
   forgetOutcome: () => void;
+  /**
+   * Where the handle is, whether the bar is open or not.
+   */
   bounds: () => DOMRect;
 }

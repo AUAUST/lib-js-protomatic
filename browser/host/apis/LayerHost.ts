@@ -14,4 +14,12 @@ export interface LayerHost {
    * both page and browser.
    */
   onKey: (handler: KeyHandler) => void;
+  /**
+   * Hides the whole layer, deaf to the keys, until `Alt+Space` or a reload.
+   */
+  turnOff: () => void;
+  /**
+   * Tells the handler each time the layer is turned off, or on again.
+   */
+  onTurn: (handler: (isOn: boolean) => void) => void;
 }

@@ -10,13 +10,16 @@ import {
 } from "../../../src/notes/index.ts";
 import type { Saved } from "../types/Saved.ts";
 
+type Progress = Pick<Saved<Note>, "handled" | "sent">;
+
 /**
- * What the agent handled, missing where the server knows of none.
+ * What was sent and handled, missing where the server knows of none.
  */
-function readHandled(
-  file: NoteFile & { handled?: Saved<Note>["handled"] },
-): Saved<Note>["handled"] {
-  return file.handled ?? {};
+function readProgress({
+  handled = {},
+  sent = {},
+}: NoteFile & Partial<Progress>): Progress {
+  return { handled, sent };
 }
 
 /**
@@ -39,7 +42,7 @@ export function createNoteClient<Kept extends Note>(
       submissions: file.comments.map((saved) =>
         joinNote(saved, file, readNote),
       ),
-      handled: readHandled(file),
+      ...readProgress(file),
     };
   }
 

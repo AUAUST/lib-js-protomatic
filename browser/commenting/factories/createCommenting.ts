@@ -1,6 +1,12 @@
 import { readComment } from "../../../src/notes/index.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
-import type { Bar, BarAction, BarOutcome } from "../../bar/index.ts";
+import type {
+  Bar,
+  BarAction,
+  BarMode,
+  BarOutcome,
+  BarStatus,
+} from "../../bar/index.ts";
 import {
   createCommentClient,
   nameOf,
@@ -166,6 +172,8 @@ export function createCommenting(
       await book.flush();
 
       await client.send();
+
+      await reread();
 
       const at = new Date().toLocaleTimeString([], {
         hour: "2-digit",
@@ -337,75 +345,90 @@ export function createCommenting(
     }
   }
 
-  function readStatus(): BarAction {
+  function readStatus(): BarStatus {
     const open = openComments();
 
     const away = open.filter(isAway).length;
 
+    const unsaved = book.unsaved().length;
+
+    const isFailing = book.failure() !== null;
+
     return {
-      id: "count",
       text: [
         count(open),
         away > 0 && `${away} not showing`,
-        book.failure() !== null && "server unreachable",
+        isFailing && unsaved > 0 && `${unsaved} not saved`,
+        isFailing && "server unreachable",
       ]
         .filter((part) => part !== false)
         .join(", "),
-      run: () => list.toggle(!list.isOpen()),
+      isAlert: isFailing,
     };
   }
 
   function listActions(): readonly BarAction[] {
+    const waiting = book.all().filter(book.isWaiting).length;
+
+    const sendingText = {
+      idle: "Send",
+      busy: "Sending…",
+      failed: "Send again",
+    }[sending];
+
     return [
       {
         id: "pick",
-        text: "Pick element",
+        text: "Pick",
+        title: "Pick an element",
         shortcut: "C",
-        isMain: true,
+        isPrimary: true,
         run: picker.start,
+      },
+      {
+        id: "send",
+        text: waiting > 0 ? `${sendingText} ${waiting}` : sendingText,
+        isDisabled: sending === "busy" || (sending === "idle" && waiting === 0),
+        isPrimary: true,
+        run: send,
+      },
+      {
+        id: "comments",
+        text: readStatus().text,
+        title: "List every comment",
+        run: () => list.toggle(!list.isOpen()),
       },
       {
         id: "page",
         text: "Whole page",
         run: commentPage,
       },
-      {
-        id: "send",
-        text: {
-          idle: "Send",
-          busy: "Sending…",
-          failed: "Send again",
-        }[sending],
-        isDisabled: sending === "busy",
-        run: send,
-      },
     ];
   }
 
-  function listPicking(): readonly BarAction[] {
-    return [
-      ...arrows.map(([text, label, direction]) => {
-        return {
-          id: direction,
-          text,
-          label,
-          isForTouch: true,
-          run: () => picker.move(direction),
-        };
-      }),
-      {
-        id: "picked",
-        text: "Pick",
-        isForTouch: true,
-        run: picker.pick,
-      },
-      {
-        id: "cancel",
-        text: "Cancel",
-        title: "Escape",
-        run: picker.stop,
-      },
-    ];
+  function readMode(): BarMode | null {
+    return isPicking
+      ? {
+          title: "Picking an element, click to cancel",
+          actions: [
+            ...arrows.map(([text, label, direction]) => {
+              return {
+                id: direction,
+                text,
+                label,
+                run: () => picker.move(direction),
+              };
+            }),
+            {
+              id: "picked",
+              text: "Pick",
+              label: "Pick this element",
+              run: picker.pick,
+            },
+          ],
+          leave: picker.stop,
+        }
+      : null;
   }
 
   function readLayer(): ReturnType<Commenting["readLayer"]> {
@@ -433,7 +456,7 @@ export function createCommenting(
   bar.extend({
     status: readStatus,
     actions: listActions,
-    mode: () => (isPicking ? listPicking() : null),
+    mode: readMode,
   });
 
   answerChecks({

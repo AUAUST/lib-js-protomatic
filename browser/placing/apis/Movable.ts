@@ -1,5 +1,3 @@
-import type { Point } from "../utils/readPoint.ts";
-
 export interface MovableOptions {
   /**
    * What the author holds to move the box, asked for each time, as the
@@ -10,6 +8,10 @@ export interface MovableOptions {
    * What the place is kept under across pages, `null` to forget it.
    */
   name: string | null;
+  /**
+   * The author is dragging the box.
+   */
+  onDrag?: () => void;
 }
 
 export interface Movable {
@@ -23,10 +25,4 @@ export interface Movable {
    * Returns the box to the place it has when not moved.
    */
   reset: () => void;
-  /**
-   * Puts the box in view at a point until it is sent back, moves meanwhile
-   * leaving the place kept as it is.
-   */
-  bring: (point: Point) => void;
-  sendBack: () => void;
 }

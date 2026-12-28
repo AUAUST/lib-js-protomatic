@@ -116,7 +116,15 @@ function buttonNamed(name: string): string {
 
 const layer = "document.querySelector('protomatic-layer')";
 
-const status = `${layer}?.shadowRoot.querySelector('.status')?.textContent`;
+const handle = `${layer}.shadowRoot.querySelector('.handle')`;
+
+const status = `${layer}?.shadowRoot.querySelector('.handle')?.title.replace('Protomatic: ', '')`;
+
+const isPicking = `${layer}.shadowRoot.querySelector('.handle').classList.contains('busy')`;
+
+const bar = `${layer}.shadowRoot.querySelector('.menu.row')`;
+
+const nested = `${layer}.shadowRoot.querySelector('.menu:not(.row)')`;
 
 const outline = `[...${layer}.shadowRoot.querySelectorAll('.outline')].find((box) => !box.hidden)`;
 
@@ -126,7 +134,7 @@ function field(name: string): string {
   return `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].find((label) => label.textContent === '${name}')?.querySelector('textarea')`;
 }
 
-const outcome = `${layer}.shadowRoot.querySelector('.bar p:not([hidden])')?.textContent`;
+const outcome = `${layer}.shadowRoot.querySelector('.outcome:not([hidden])')?.textContent`;
 
 const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
 
@@ -144,7 +152,7 @@ function checkEdit() {
   ]);
 }
 
-function handle(...ids: readonly string[]) {
+function markHandled(...ids: readonly string[]) {
   return run(process.execPath, [
     resolve("dist/bin/protomatic.mjs"),
     "handle",
@@ -182,8 +190,35 @@ function printOpen(folder = project.folder) {
   ]);
 }
 
+async function openBar(): Promise<void> {
+  if (await page.evaluate(`${bar} === null`)) {
+    await page.click(handle);
+  }
+}
+
+/**
+ * Presses what the bar holds under "⋯".
+ */
+async function choose(name: string): Promise<void> {
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  await page.click(buttonNamed(name));
+}
+
+async function pick(): Promise<void> {
+  await openBar();
+
+  await page.click(buttonNamed("Pick"));
+}
+
+async function toggleList(): Promise<void> {
+  await choose(await page.evaluate(status));
+}
+
 async function comment(element: string, text: string): Promise<void> {
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await page.click(element);
 
@@ -237,7 +272,11 @@ async function open(address: string): Promise<void> {
 }
 
 async function send(): Promise<void> {
-  await page.click(buttonNamed("Send"));
+  await openBar();
+
+  await page.click(
+    `[...${bar}.querySelectorAll("button")].find((button) => button.textContent.startsWith("Send "))`,
+  );
 
   await vi.waitFor(async () => {
     expect(await page.evaluate(outcome)).toMatch(/^✓ Sent at .+ saved$/u);
@@ -255,7 +294,11 @@ test("a page Vite serves holds the layer once and sends", async () => {
     await page.evaluate("document.querySelectorAll('protomatic-layer').length"),
   ).toBe(1);
 
+  await comment("document.querySelector('h1')", "Larger");
+
   await send();
+
+  expect(await page.evaluate(`${buttonNamed("Send")}.disabled`)).toBe(true);
 });
 
 test("the layer tells the version and the commit it was built from", async () => {
@@ -279,6 +322,8 @@ test("the layer outlives a replaced body and works inside a modal dialog", async
     document.body.replaceWith(body);
     body.querySelector("dialog").showModal();
   })()`);
+
+  await comment("document.querySelector('dialog')", "Close it");
 
   await send();
 
@@ -306,6 +351,10 @@ test("a page from another origin loads the layer with Vite's client", async () =
 
   await open(`http://localhost:${port}/`);
 
+  await choose("Whole page");
+
+  await page.call("Input.insertText", { text: "Empty" });
+
   await send();
 
   pages.closeAllConnections();
@@ -323,7 +372,7 @@ test("an element is picked by pointer, whatever it is, without the page reacting
       "b “CHF 60”",
     ],
   ] as const) {
-    await page.click(buttonNamed("Pick element"));
+    await pick();
 
     await page.click(element);
 
@@ -371,7 +420,7 @@ test("Alt and the wheel pick the layer, one a notch or a swipe, and the wheel al
 
   const target = "document.querySelector('li span')";
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await page.point(target);
 
@@ -421,7 +470,7 @@ test("Alt and the wheel pick the layer, one a notch or a swipe, and the wheel al
 
   await page.press("Escape");
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await roll(place, 300, { at: start + 2000 });
 
@@ -467,7 +516,7 @@ test("the wheel scrolls a list of its own under the pointer, then the page once 
     "(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight)(document.querySelector('ul'))",
   );
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   const place = await page.centerOf("document.querySelector('ul')");
 
@@ -523,7 +572,7 @@ test("a comment on the whole page is reopened, never marked nor missing, and nam
 
   const whole = "The whole page";
 
-  await page.click(buttonNamed("Whole page"));
+  await choose("Whole page");
 
   await page.call("Input.insertText", { text: "Approved" });
 
@@ -550,7 +599,7 @@ test("a comment on the whole page is reopened, never marked nor missing, and nam
     await page.evaluate(`${layer}.shadowRoot.querySelectorAll('.mark').length`),
   ).toBe(0);
 
-  await page.click(buttonNamed("Whole page"));
+  await choose("Whole page");
 
   expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
     `Comment on ${whole}`,
@@ -560,7 +609,7 @@ test("a comment on the whole page is reopened, never marked nor missing, and nam
 
   await page.press("Escape");
 
-  await page.click(buttonNamed("1 comment"));
+  await toggleList();
 
   expect(
     await page.evaluate(`${layer}.shadowRoot.querySelector('.list').innerText`),
@@ -578,7 +627,7 @@ test("a comment on the whole page is reopened, never marked nor missing, and nam
     /On a step opened again.+\n- \S+ The whole page: opened, with no element/u,
   );
 
-  await handle((await readComments())[0].id);
+  await markHandled((await readComments())[0].id);
 
   await reload();
 
@@ -586,29 +635,41 @@ test("a comment on the whole page is reopened, never marked nor missing, and nam
     expect(await page.evaluate(status)).toBe("0 comments");
   });
 
-  await page.click(buttonNamed("Whole page"));
+  await choose("Whole page");
 
   expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
 });
 
-test("a first tap selects and a second one picks", async () => {
+test("a first tap selects and a second one picks, the row of a touch screen choosing the depth", async () => {
+  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+
   await open(project.address);
 
-  await page.click(buttonNamed("Pick element"));
+  await page.tap(handle);
+
+  await page.tap(buttonNamed("Pick"));
 
   await page.tap("document.querySelector('a')");
-
-  expect(
-    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
-  ).toBe(true);
-
-  await page.tap("document.querySelector('a')");
-
-  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
-    true,
-  );
 
   expect(await page.evaluate(outlined)).toBe("a “Read more”");
+
+  await page.tap(buttonNamed("The element around"));
+
+  expect(await page.evaluate(outlined)).toContain("p “Read more");
+
+  await page.tap(buttonNamed("Cancel"));
+
+  expect(await page.evaluate(bar)).toBeNull();
+
+  await page.tap(handle);
+
+  await page.tap(buttonNamed("Pick"));
+
+  await page.tap("document.querySelector('a')");
+
+  await page.tap("document.querySelector('a')");
+
+  expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("Read more");
 });
 
 test("a picked element is found again after a redraw, and never mistaken for its likes", async () => {
@@ -616,7 +677,7 @@ test("a picked element is found again after a redraw, and never mistaken for its
 
   await open(project.address);
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await page.click("document.querySelectorAll('li button')[1]");
 
@@ -659,7 +720,7 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
     expect(await readComments()).toMatchObject([{ draft: false }]);
   });
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await page.click("document.querySelector('a')");
 
@@ -711,7 +772,7 @@ test("an open comment comes back after a reload, and one whose element is gone i
     expect(await page.evaluate(status)).toBe("1 comment, 1 not showing");
   });
 
-  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
+  await toggleList();
 
   await vi.waitFor(async () => {
     expect(
@@ -733,7 +794,9 @@ test("Send saves first, and refuses while the server does not", async () => {
 
   await comment("document.querySelector('h1')", "Good");
 
-  await page.click(buttonNamed("Send"));
+  await openBar();
+
+  await page.click(buttonNamed("Send 1"));
 
   await vi.waitFor(async () => {
     expect(await page.evaluate(outcome)).toContain("Not saved, not sent");
@@ -747,7 +810,7 @@ test("Send saves first, and refuses while the server does not", async () => {
 
   await rm(path);
 
-  await page.click(buttonNamed("Send again"));
+  await page.click(buttonNamed("Send again 1"));
 
   await vi.waitFor(async () => {
     expect(
@@ -959,8 +1022,6 @@ test("a comment whose element is only hidden is counted until it shows again", a
 });
 
 test("the panels of the layer and those the page marks are moved, and kept in view", async () => {
-  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
-
   const persona = "document.querySelector('aside')";
 
   function placeOf(expression: string): Promise<{ x: number; y: number }> {
@@ -988,13 +1049,11 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
     y: before.y + 60,
   });
 
-  await page.drag(buttonNamed("Pick element"), { x: -5000, y: -5000 });
+  await page.drag(handle, { x: -5000, y: -5000 });
 
-  expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
+  expect(await placeOf(handle)).toEqual({ x: 8, y: 8 });
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
-    true,
-  );
+  expect(await page.evaluate(bar)).toBeNull();
 
   await comment("document.querySelector('h1')", "Moved");
 
@@ -1024,7 +1083,7 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
     });
   });
 
-  expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
+  expect(await placeOf(handle)).toEqual({ x: 8, y: 8 });
 });
 
 test("a report leads from an element with no name of its own to the script drawing it", async () => {
@@ -1208,7 +1267,7 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   expect(next).toContain("confident: Larger");
 
-  await handle(
+  await markHandled(
     ...(await readComments()).map((saved: { id: string }) => {
       return saved.id;
     }),
@@ -1686,11 +1745,11 @@ test("a handled comment frees its element, and comes back as new only once amend
     `pnpm protomatic handle ${project.folder} ${id}\n`,
   );
 
-  await expect(handle(id, "nowhere")).rejects.toMatchObject({
+  await expect(markHandled(id, "nowhere")).rejects.toMatchObject({
     stderr: expect.stringContaining("nowhere"),
   });
 
-  await handle(id);
+  await markHandled(id);
 
   await reload();
 
@@ -1723,7 +1782,7 @@ test("a handled comment frees its element, and comes back as new only once amend
 
   const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Handled')).nextElementSibling`;
 
-  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
+  await toggleList();
 
   await page.click(listed);
 
@@ -1733,7 +1792,7 @@ test("a handled comment frees its element, and comes back as new only once amend
 
   expect(await page.evaluate(status)).toBe("1 comment");
 
-  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
+  await toggleList();
 
   await page.click(listed);
 
@@ -1769,7 +1828,7 @@ test("a comment amended while the agent acts on it stays open", async () => {
     expect((await readComments())[0].confident).toContain("Much");
   });
 
-  await handle(id);
+  await markHandled(id);
 
   await reload();
 
@@ -1782,22 +1841,18 @@ test("a comment amended while the agent acts on it stays open", async () => {
   expect((await waitForSend()).stdout).toContain("Much");
 });
 
-test("the bar comes where the author is looking, and goes back to its place", async () => {
-  await page.call("Page.navigate", { url: project.address });
-
-  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+test("the bar opens where the author is looking, by keys alone too, and gives the focus back", async () => {
+  await open(project.address);
 
   await page.evaluate(
     "document.body.style.height = '4000px'; document.body.prepend(document.createElement('input')); document.querySelector('input').focus()",
   );
 
-  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
-
   const focused = `(${layer}.shadowRoot.activeElement ?? document.activeElement).firstChild?.data ?? document.activeElement.localName`;
 
-  const rest = await page.centerOf(bar);
+  const rest = await page.centerOf(handle);
 
-  const middle = await page.evaluate(
+  const middle = await page.evaluate<typeof rest>(
     "({ x: innerWidth / 2, y: innerHeight / 2 })",
   );
 
@@ -1805,7 +1860,7 @@ test("the bar comes where the author is looking, and goes back to its place", as
     return page.press("Space", { key: " ", alt: true });
   }
 
-  function expectAt(expression: string, place: { x: number; y: number }) {
+  function expectAt(expression: string, place: typeof rest) {
     return expect
       .poll(async () => {
         const { x, y } = await page.centerOf(expression);
@@ -1817,15 +1872,23 @@ test("the bar comes where the author is looking, and goes back to its place", as
 
   await call();
 
-  await expectAt(bar, middle as typeof rest);
+  await expectAt(buttonNamed("Pick"), middle);
 
-  expect(await page.evaluate(focused)).toBe("Pick element");
+  expect(await page.evaluate(focused)).toBe("Pick");
 
-  await page.drag(`${bar}.querySelector('.grip')`, { x: 40, y: 40 });
+  await page.press("ArrowRight");
+
+  await page.press("ArrowDown");
+
+  expect(await page.evaluate(focused)).toBe("0 comments");
 
   await page.press("Escape");
 
-  await expectAt(bar, rest);
+  expect(await page.evaluate(focused)).toBe("⋯");
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(bar)).toBeNull();
 
   expect(await page.evaluate(focused)).toBe("input");
 
@@ -1837,7 +1900,9 @@ test("the bar comes where the author is looking, and goes back to its place", as
 
   await call();
 
-  await expectAt(buttonNamed("Pick element"), pointer);
+  await expectAt(buttonNamed("Pick"), pointer);
+
+  expect(await page.centerOf(handle)).toEqual(rest);
 
   await call();
 
@@ -1852,72 +1917,109 @@ test("the bar comes where the author is looking, and goes back to its place", as
 
   await call();
 
-  await expectAt(bar, middle as typeof rest);
+  await expectAt(buttonNamed("Pick"), middle);
 
   await page.press("Enter", { text: "\r" });
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")} !== undefined`)).toBe(
-    true,
-  );
+  expect(await page.evaluate(isPicking)).toBe(true);
 
-  await call();
+  await page.click(handle);
 
-  await page.press("Escape");
-
-  expect(await page.evaluate(`${buttonNamed("Cancel")} !== undefined`)).toBe(
-    true,
-  );
+  expect(await page.evaluate(isPicking)).toBe(false);
 });
 
-test("a brought bar tells how its Send went, then leaves at a press outside", async () => {
-  await page.call("Page.navigate", { url: project.address });
-
-  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
-
-  const brought = `${layer}.shadowRoot.querySelector('.bar').classList.contains('brought')`;
-
-  await page.press("Space", { key: " ", alt: true });
-
-  await page.click(buttonNamed("Send"));
-
-  await expect.poll(() => page.evaluate(outcome)).toContain("Sent at");
-
-  expect(await page.evaluate(brought)).toBe(true);
-
-  await page.click("document.querySelector('h1')");
-
-  expect(await page.evaluate(brought)).toBe(false);
-});
-
-test("a press outside a brought bar sends it back and reaches what it is on, where the bar rests and in a frame included", async () => {
+test("the bar tells how its Send went, then closes at a press outside, which reaches what it is on, a frame included", async () => {
   await open(project.address);
 
-  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
+  await comment("document.querySelector('h1')", "Larger");
 
-  const rest = await page.centerOf(bar);
+  await send();
 
   await page.evaluate(`(() => {
     const [below, frame] = ["button", "iframe"].map((tag) => document.createElement(tag));
-    below.style = "position: fixed; right: 0; bottom: 0; width: 100%; height: 80px";
     below.addEventListener("click", () => { window.pressed = true; });
     document.body.append(below, frame);
   })()`);
 
-  await page.press("Space", { key: " ", alt: true });
-
-  expect(await page.centerOf(bar)).not.toEqual(rest);
-
   await page.click("document.body.querySelector(':scope > button')");
-
-  expect(await page.centerOf(bar)).toEqual(rest);
 
   expect(await page.evaluate("window.pressed")).toBe(true);
 
-  await page.press("Space", { key: " ", alt: true });
+  expect(await page.evaluate(`[${bar}, ${outcome}]`)).toEqual([null, null]);
+
+  await openBar();
 
   await page.click("document.querySelector('iframe')");
 
-  await expect.poll(() => page.centerOf(bar)).toEqual(rest);
+  await expect.poll(() => page.evaluate(bar)).toBeNull();
+});
+
+test("a menu opens on hover, outlives a redraw of the page, and stays once clicked", async () => {
+  await open(project.address);
+
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  await page.evaluate(`window.held = ${buttonNamed("Whole page")}`);
+
+  await redraw(["Citadel"]);
+
+  await page.evaluate(
+    "document.body.insertAdjacentHTML('beforeend', '<button data-protomatic-control>Restart</button>')",
+  );
+
+  await expect
+    .poll(() => page.evaluate(`${buttonNamed("Restart")} !== undefined`))
+    .toBe(true);
+
+  expect(
+    await page.evaluate(`window.held === ${buttonNamed("Whole page")}`),
+  ).toBe(true);
+
+  await page.point("document.querySelector('h1')");
+
+  await expect.poll(() => page.evaluate(nested)).toBeNull();
+
+  expect(await page.evaluate(`${bar} !== null`)).toBe(true);
+
+  await page.click(buttonNamed("More"));
+
+  await page.point(buttonNamed("Pick"));
+
+  expect(await page.evaluate(nested)).toBeNull();
+});
+
+test("turning off hides the layer and gives the page its controls back, until Alt and Space", async () => {
+  await open(project.address);
+
+  await page.evaluate(
+    "document.body.insertAdjacentHTML('beforeend', '<button data-protomatic-control>Restart</button>')",
+  );
+
+  const isOffered = "document.querySelector('[data-protomatic-control]').checkVisibility()";
+
+  await expect.poll(() => page.evaluate(isOffered)).toBe(false);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await choose("Turn off");
+
+  await page.press("KeyC", { alt: true });
+
+  expect(
+    await page.evaluate(
+      `[${layer}.checkVisibility(), ${isPicking}, ${isOffered}]`,
+    ),
+  ).toEqual([false, false, true]);
+
+  await page.press("Space", { key: " ", alt: true });
+
+  expect(
+    await page.evaluate(
+      `[${layer}.checkVisibility(), ${bar} !== null, ${isOffered}]`,
+    ),
+  ).toEqual([true, true, false]);
 });
 
 const panel = `${editor}?.querySelector('h2').textContent`;
@@ -1943,15 +2045,21 @@ test("a remark on Protomatic is left while picking, apart from the comments, unt
 
   await comment("document.querySelector('h1')", "Larger");
 
-  await page.click(buttonNamed("Pick element"));
+  await pick();
 
   await page.point("document.querySelector('li span')");
 
   await page.press("Space", { key: " ", alt: true });
 
-  expect(
-    await page.evaluate(`${layer}.shadowRoot.activeElement.textContent`),
-  ).toBe("On Protomatic");
+  for (const key of [
+    "ArrowRight",
+    "ArrowRight",
+    "ArrowDown",
+    "ArrowDown",
+    "ArrowDown",
+  ]) {
+    await page.press(key);
+  }
 
   await page.press("Enter", { text: "\r" });
 
@@ -1981,7 +2089,7 @@ test("a remark on Protomatic is left while picking, apart from the comments, unt
 
   expect(await page.evaluate(panel)).toContain("h1");
 
-  await page.click(buttonNamed("On Protomatic"));
+  await choose("On Protomatic");
 
   expect(await page.evaluate(panel)).toContain("On Protomatic");
 
@@ -2029,6 +2137,8 @@ test("a remark on Protomatic is left while picking, apart from the comments, unt
   expect(amended).not.toContain("The bar hides");
 
   await protomatic("handle", join(project.folder, "tool"), first.id);
+
+  await comment("document.querySelector('h1')", " Italic");
 
   await send();
 
@@ -2080,7 +2190,7 @@ test("a remark the server does not take is told and kept until it does", async (
 
   await open(project.address);
 
-  await page.click(buttonNamed("On Protomatic"));
+  await choose("On Protomatic");
 
   await page.call("Input.insertText", { text: "Too slow" });
 
@@ -2094,13 +2204,11 @@ test("a remark the server does not take is told and kept until it does", async (
 
   await expect
     .poll(() => {
-      return page.evaluate(
-        `${buttonNamed("1 remark on Protomatic not saved")} !== undefined`,
-      );
+      return page.evaluate(status);
     })
-    .toBe(true);
+    .toContain("1 remark on Protomatic not saved");
 
-  await page.click(buttonNamed("1 remark on Protomatic not saved"));
+  await choose("1 remark on Protomatic not saved");
 
   expect(await page.evaluate(`${editor}.querySelector('textarea').value`)).toBe(
     "Too slow",
@@ -2128,7 +2236,11 @@ test("a page's marked buttons are offered in the bar as the page has them, and n
     document.body.append(band);
   })()`);
 
-  const offered = `[...${layer}.shadowRoot.querySelectorAll('.extension:last-child button')].map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  const offered = `[...${nested}.querySelectorAll('button')].slice(2, -2).map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
 
   await expect.poll(() => page.evaluate(offered)).toEqual(["Restart"]);
 
@@ -2138,9 +2250,13 @@ test("a page's marked buttons are offered in the bar as the page has them, and n
     ),
   ).toEqual([false, false, true]);
 
-  await page.click(buttonNamed("Restart"));
+  await choose("Restart");
 
   expect(await page.evaluate("window.restarted")).toBe(1);
+
+  await openBar();
+
+  await page.point(buttonNamed("More"));
 
   await page.evaluate(`(() => {
     const [restart, secret] = document.querySelectorAll("button[data-protomatic-control]");
@@ -2181,9 +2297,7 @@ test("typing with Alt held in a text field presses no shortcut", async () => {
     ),
   ).toBe("ç");
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
-    true,
-  );
+  expect(await page.evaluate(isPicking)).toBe(false);
 
   await comment("document.querySelector('h1')", "a");
 

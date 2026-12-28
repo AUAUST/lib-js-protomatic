@@ -1,4 +1,4 @@
-import type { BarAction } from "../../bar/index.ts";
+import type { BarAction, BarStatus } from "../../bar/index.ts";
 import { createNoteClient } from "../../client/index.ts";
 import { createCommentBook } from "../../comments/index.ts";
 import type { LayerHost } from "../../host/index.ts";
@@ -65,18 +65,45 @@ export function createRemarks(
     refresh();
   }
 
-  function readStatus(): BarAction | null {
+  function readUnsaved(): { text: string; last: Remark } | null {
     const unsaved = book.unsaved();
 
     const last = unsaved.at(-1);
 
     return last && book.failure() !== null
       ? {
-          id: "unsaved",
           text: `${unsaved.length === 1 ? "1 remark" : `${unsaved.length} remarks`} on Protomatic not saved`,
-          run: () => open(last.id),
+          last,
         }
       : null;
+  }
+
+  function readStatus(): BarStatus | null {
+    const unsaved = readUnsaved();
+
+    return unsaved && { text: unsaved.text, isAlert: true };
+  }
+
+  function listActions(): readonly BarAction[] {
+    const unsaved = readUnsaved();
+
+    return [
+      ...(unsaved
+        ? [
+            {
+              id: "unsaved",
+              text: unsaved.text,
+              run: () => open(unsaved.last.id),
+            },
+          ]
+        : []),
+      {
+        id: "remark",
+        text: "On Protomatic",
+        title: "Say what you think of Protomatic itself",
+        run: start,
+      },
+    ];
   }
 
   function refresh(): void {
@@ -108,19 +135,7 @@ export function createRemarks(
     }
   }
 
-  bar.extend({
-    status: readStatus,
-    actions: () => [
-      {
-        id: "remark",
-        text: "On Protomatic",
-        title: "Say what you think of Protomatic itself",
-        isMain: true,
-        isLasting: true,
-        run: start,
-      },
-    ],
-  });
+  bar.extend({ status: readStatus, actions: listActions });
 
   window.addEventListener("focus", () => void reread());
   void begin();

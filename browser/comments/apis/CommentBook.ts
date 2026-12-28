@@ -13,6 +13,10 @@ export interface CommentBook<Kept extends Note> {
    * Whether the agent acted on a comment as it stands now.
    */
   isHandled: (comment: Kept) => boolean;
+  /**
+   * Whether the last Send lacks a comment as it stands now.
+   */
+  isWaiting: (comment: Kept) => boolean;
   submission: (id: string) => Submission<Kept> | null;
   /**
    * Whether the server lacks what is written here.

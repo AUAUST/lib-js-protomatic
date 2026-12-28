@@ -1,0 +1,28 @@
+/**
+ * An entry of a menu, as it stands now.
+ */
+export interface MenuEntry {
+  /**
+   * Tells it from the others of its menu, whatever it reads.
+   */
+  id: string;
+  text: string;
+  /**
+   * What names it where its text does not.
+   */
+  label?: string;
+  title?: string;
+  /**
+   * The key pressed with `Alt` for it, which another listens to.
+   */
+  shortcut?: string;
+  isDisabled?: boolean;
+  /**
+   * What the menu it opens holds.
+   */
+  entries?: () => readonly MenuEntry[];
+  /**
+   * Acts once pressed, the menu staying open unless it is closed.
+   */
+  run?: () => void;
+}

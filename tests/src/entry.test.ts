@@ -90,12 +90,18 @@ test("comments are saved once each, with the visits and session they need", asyn
   });
 });
 
-test("sending tells the agent waiting on the folder", async () => {
+test("sending tells the agent waiting on the folder, and the page what it held", async () => {
+  await send("comments", "POST", submission("a"));
+
   await send("send", "POST");
 
   expect(
     JSON.parse(await readFile(join(project.folder, "sent.json"), "utf-8")),
-  ).toEqual({ at: expect.any(String) });
+  ).toMatchObject({ at: expect.any(String) });
+
+  expect(await (await send("comments", "GET")).json()).toMatchObject({
+    sent: { a: expect.any(String) },
+  });
 });
 
 test("an origin the server does not allow changes and receives nothing", async () => {

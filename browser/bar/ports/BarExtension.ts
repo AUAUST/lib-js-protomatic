@@ -1,17 +1,18 @@
 import type { BarAction } from "../types/BarAction.ts";
+import type { BarMode } from "../types/BarMode.ts";
+import type { BarStatus } from "../types/BarStatus.ts";
 
 /**
  * What one concern puts in the bar, asked for at each refresh.
  */
 export interface BarExtension {
   /**
-   * What it tells its author, pressed to know more, `null` when nothing.
+   * What the handle tells of it, `null` when nothing.
    */
-  status?: () => BarAction | null;
+  status?: () => BarStatus | null;
   actions: () => readonly BarAction[];
   /**
-   * What replaces the statuses and actions of every extension while it lasts,
-   * `null` otherwise.
+   * What its author is doing until they leave it, `null` otherwise.
    */
-  mode?: () => readonly BarAction[] | null;
+  mode?: () => BarMode | null;
 }

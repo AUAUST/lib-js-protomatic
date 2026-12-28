@@ -39,9 +39,14 @@ async function read(
   const [
     file,
     { comments: handled },
-  ] = await awaitAll([store.read(), store.readHandled()]);
+    sent,
+  ] = await awaitAll([store.read(), store.readHandled(), store.readSent()]);
 
-  reply(response, 200, { ...file, handled });
+  reply(response, 200, {
+    ...file,
+    handled,
+    sent: sent?.comments ?? {},
+  });
 }
 
 async function save(

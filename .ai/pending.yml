@@ -29,3 +29,15 @@ entries:
     why: Both change the comment format, now being given one owner by the agent in flight
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:28:02Z
+  - id: PD-70088e
+    subject: Structure before the first release
+    what: Carry out .ai/design/structure.md, its Order
+    why: "Starts once the menus are committed: the worker edits the same files"
+    owner: "shape session: invisible layer"
+    created: 2026-12-28T22:58:24Z
+  - id: PD-b774f1
+    subject: Publishing from GitHub
+    what: Orders 5 and 6 of .ai/design/structure.md; the npm trusted publisher waits on the user
+    why: Follows the engrenage upgrade
+    owner: "shape session: invisible layer"
+    created: 2026-12-28T22:58:29Z

@@ -57,3 +57,10 @@ entries:
     facts:
       - tls.setDefaultCACertificates exists from Node 24.5, by the Node documentation.
     created: 2026-12-28T22:20:28Z
+  - id: BL-92d31a
+    title: The saved sources of comments hold absolute paths of the author’s machine
+    why: A design project commits its comments folder
+    want: Paths relative to the project in sources.json
+    related:
+      - BL-8bb5a5
+    created: 2026-12-28T23:04:37Z

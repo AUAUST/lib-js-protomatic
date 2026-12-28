@@ -16,6 +16,8 @@ export function createPageControls(bar: Bar): PageControls {
 
   let controls: readonly Control[] = [];
 
+  let isTaking = true;
+
   let timer: number | null = null;
 
   /**
@@ -40,7 +42,7 @@ export function createPageControls(bar: Bar): PageControls {
         };
       });
 
-    sheet.disabled = false;
+    sheet.disabled = !isTaking;
 
     return shown;
   }
@@ -102,10 +104,15 @@ export function createPageControls(bar: Bar): PageControls {
     }, pause);
   }
 
+  function take(taking: boolean): void {
+    isTaking = taking;
+    sheet.disabled = !taking;
+  }
+
   sheet.replaceSync(`${marked} { display: none !important; }`);
   bar.extend({ actions: listActions });
   window.addEventListener("resize", refreshSoon);
   refresh();
 
-  return { refresh };
+  return { refresh, take };
 }

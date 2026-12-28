@@ -7,7 +7,7 @@ import { isError } from "@auaust/toolkit/error";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import type { CommentStore } from "#comments/apis";
-import type { Handled, Reported } from "#comments/types";
+import type { Handled, Reported, Sent } from "#comments/types";
 import type { NoteFile, SavedEntry, SavedSubmission } from "#notes";
 import type { SourceScope } from "#sources";
 
@@ -157,7 +157,16 @@ export function createCommentStore(folder: string): CommentStore {
     return enqueue(async () => {
       await write("sources.json", scope);
 
-      await write("sent.json", { at: new Date().toISOString() });
+      const { comments } = await read();
+
+      const sent: Sent = {
+        at: new Date().toISOString(),
+        comments: fromEntries(
+          map(comments, ({ id, changed = "" }) => [id, changed] as const),
+        ),
+      };
+
+      await write("sent.json", sent);
     });
   }
 
