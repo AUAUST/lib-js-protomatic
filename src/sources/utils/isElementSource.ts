@@ -58,7 +58,6 @@ export function isElementSource(value: unknown): value is ElementSource {
     areStrings(value.unread) &&
     (value.attributes === undefined || isPlainObject(value.attributes)) &&
     (value.around === undefined || areNames(value.around)) &&
-    (value.loaded === undefined || areStrings(value.loaded)) &&
     (value.parent === null || isStyled(value.parent))
   );
 }

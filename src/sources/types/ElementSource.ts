@@ -12,18 +12,14 @@ export interface ElementSource extends StyledElement {
    */
   texts: readonly string[];
   /**
-   * Its data attributes, missing where an earlier version saved it, as are
-   * `around` and `loaded`.
+   * Its data attributes, missing where an earlier version saved it,
+   * as is `around`.
    */
   attributes?: Readonly<Record<string, string>>;
   /**
    * The named elements holding it, the nearest first.
    */
   around?: readonly ElementNames[];
-  /**
-   * The paths of the files its page had loaded from its own server, in order.
-   */
-  loaded?: readonly string[];
   /**
    * The element laying it out.
    */

@@ -7,11 +7,10 @@ import { fromEntries } from "@auaust/toolkit/object";
 
 import { askServer } from "#calls";
 import { createCommentStore, type CommentStore } from "#comments";
-import { locateComment } from "#reports/operations/locateComment.ts";
+import { locateComments } from "#reports/operations/locateComments.ts";
 import { print } from "#reports/operations/print.ts";
 import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
 import { writeReport } from "#reports/utils/writeReport.ts";
-import { createSourceFinder } from "#sources";
 
 const interval = 100;
 
@@ -63,12 +62,9 @@ export async function reportNextSend(folder: string): Promise<void> {
     },
   );
 
-  const finder = scope && createSourceFinder(scope);
-
-  const comments = await awaitAll(
-    map(fresh, (comment) => {
-      return locateComment(readCommentEntry(comment, file), finder);
-    }),
+  const comments = await locateComments(
+    map(fresh, (comment) => readCommentEntry(comment, file)),
+    scope,
   );
 
   await print(

@@ -1,9 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { isPageState } from "#states/utils/isPageState.ts";
+import { isKeptPage } from "#states/utils/isKeptPage.ts";
 import type { StateStore } from "#states/apis";
-import type { PageState } from "#states/types";
+import type { KeptPage } from "#states/types";
 
 /**
  * Keeps them in `folder`, out of git and readable by its owner alone, as they
@@ -14,19 +14,19 @@ export function createStateStore(folder: string): StateStore {
     return join(folder, `${encodeURIComponent(id)}.json`);
   }
 
-  async function save(id: string, state: PageState): Promise<void> {
+  async function save(id: string, page: KeptPage): Promise<void> {
     await mkdir(folder, { recursive: true, mode: 0o700 });
 
     await writeFile(join(folder, ".gitignore"), "*\n");
 
-    await writeFile(pathOf(id), JSON.stringify(state), { mode: 0o600 });
+    await writeFile(pathOf(id), JSON.stringify(page), { mode: 0o600 });
   }
 
-  async function read(id: string): Promise<PageState | null> {
+  async function read(id: string): Promise<KeptPage | null> {
     try {
-      const state: unknown = JSON.parse(await readFile(pathOf(id), "utf-8"));
+      const page: unknown = JSON.parse(await readFile(pathOf(id), "utf-8"));
 
-      return isPageState(state) ? state : null;
+      return isKeptPage(page) ? page : null;
     } catch {
       return null;
     }

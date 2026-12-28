@@ -10,8 +10,7 @@ export interface ElementTraits extends ElementNames {
    */
   around: readonly ElementNames[];
   /**
-   * The paths of the files its page loaded, in order, `null` where a version
-   * telling none saved it.
+   * The paths of the files its page loaded, in order, `null` where none were kept.
    */
   loaded: readonly string[] | null;
 }

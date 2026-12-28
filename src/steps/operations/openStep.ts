@@ -63,9 +63,11 @@ export async function openStep(
     throw new Error(`${folder} holds no comment ${id} with an address`);
   }
 
-  const state = scope?.states === undefined
+  const kept = scope?.states === undefined
     ? null
     : await createStateStore(scope.states).read(id);
+
+  const state = kept && { session: kept.session, local: kept.local };
 
   // @debt the option parser keeps the `=` of `-s=<session>`, the form the browser tool takes
   const name = session?.replace(/^=/u, "");

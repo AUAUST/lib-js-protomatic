@@ -1,5 +1,5 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
-import type { PageState } from "../../../src/states/types/PageState.ts";
+import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 import type { CommentClient } from "../apis/CommentClient.ts";
 import type { Saved } from "../types/Saved.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
@@ -53,10 +53,10 @@ export function createCommentClient(address: string): CommentClient {
   }
 
   /**
-   * Not kept alive past the page either, a state having no limit of size.
+   * Not kept alive past the page either, a page having no limit of size.
    */
-  async function keepState(id: string, state: PageState): Promise<void> {
-    await request(`states/${encodeURIComponent(id)}`, "POST", state, false);
+  async function keepPage(id: string, page: KeptPage): Promise<void> {
+    await request(`states/${encodeURIComponent(id)}`, "POST", page, false);
   }
 
   async function remove(id: string): Promise<void> {
@@ -85,7 +85,7 @@ export function createCommentClient(address: string): CommentClient {
   return {
     read,
     save,
-    keepState,
+    keepPage,
     remove,
     readVersion,
     send,

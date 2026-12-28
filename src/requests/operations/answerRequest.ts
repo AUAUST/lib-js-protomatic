@@ -8,7 +8,7 @@ import { startsWith } from "@auaust/toolkit/string";
 
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
-import { isPageState, type StateStore } from "#states";
+import { isKeptPage, type StateStore } from "#states";
 import type { EditWatch } from "#checks";
 import type { CodeVersion } from "#code";
 import type { SourceScope } from "#sources";
@@ -91,7 +91,7 @@ export async function answerRequest(
   } else if (startsWith(route, "POST /states/")) {
     const state: unknown = await json(request).catch(() => null);
 
-    if (!isPageState(state)) {
+    if (!isKeptPage(state)) {
       return void reply(response, 400);
     }
 

@@ -1,5 +1,6 @@
 export { createStateStore } from "#states/factories/createStateStore.ts";
-export { isPageState } from "#states/utils/isPageState.ts";
+export { isKeptPage } from "#states/utils/isKeptPage.ts";
 export { isStateAddress } from "#states/utils/isStateAddress.ts";
 export type { StateStore } from "#states/apis/StateStore.ts";
+export type { KeptPage } from "#states/types/KeptPage.ts";
 export type { PageState } from "#states/types/PageState.ts";

@@ -96,7 +96,7 @@ pnpm exec protomatic browser -s=mine snapshot
 It starts a session of `protomatic browser` on the step the comment was left on: its address, the answers the page had kept, its window size and color scheme. Another answer then costs only the presses that differ. `-s=<session>` is optional; an open session of that name starts over.
 
 - **What comes back** is what the page keeps in its address, `sessionStorage` and `localStorage`, there before any of its scripts run, and the page sees a reload. A page takes part by keeping its step and answers there as they change, and restoring them on a reload. What it writes only as it is left, or keeps nowhere, is not restored.
-- **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment.
+- **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment. The paths of the files the page had loaded, which the report ranks the code by, are kept there too; without them, the scripts named in the page's own file stand in.
 - **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
 
 ## Marking comments as handled
@@ -266,14 +266,14 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 
 ## Saving to another server
 
-| Request                | Does                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled |
-| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                     |
-| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                    |
-| `POST states/<id>`     | Keeps `{ session, local }`, what the page of a comment had in its storages, out of the comments                             |
-| `POST send`            | Tells the agent the author is done                                                                                          |
-| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                  |
+| Request                | Does                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled         |
+| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                             |
+| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                            |
+| `POST states/<id>`     | Keeps `{ session, local, loaded }`, what the page of a comment had in its storages and the paths it had loaded, out of the comments |
+| `POST send`            | Tells the agent the author is done                                                                                                  |
+| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                          |
 
 ## Tests
 

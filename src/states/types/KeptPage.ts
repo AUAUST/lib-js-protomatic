@@ -1,0 +1,13 @@
+import type { PageState } from "#states/types/PageState.ts";
+
+/**
+ * What describes a page as a comment was started, too long or too private
+ * to join the comment.
+ */
+export interface KeptPage extends PageState {
+  /**
+   * The paths of its own files it had loaded, in order, missing where an
+   * earlier version saved it.
+   */
+  loaded?: readonly string[];
+}

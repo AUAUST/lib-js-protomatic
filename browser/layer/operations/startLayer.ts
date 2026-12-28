@@ -1,4 +1,4 @@
-import type { PageState } from "../../../src/states/types/PageState.ts";
+import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 import { createCommentBook } from "../../comments/index.ts";
 import {
   createCommentClient,
@@ -15,6 +15,7 @@ import { answerChecks } from "../../measures/index.ts";
 import { createPicker } from "../../picker/index.ts";
 import { createPageMovables } from "../../placing/index.ts";
 import { createReactions } from "../../reactions/index.ts";
+import { readLoaded } from "../../sources/index.ts";
 import { createTexts } from "../../texts/index.ts";
 import { createTracker } from "../../tracking/index.ts";
 import { completeSubmission, readState } from "../../visits/index.ts";
@@ -57,7 +58,12 @@ export function startLayer(address: string): void {
         open(existing.id);
       } else {
         started = startComment(element);
-        state = { id: started.comment.id, kept: readState() };
+
+        described = {
+          id: started.comment.id,
+          page: { ...readState(), loaded: readLoaded() },
+        };
+
         tracker.place(started.comment.id, element);
         open(started.comment.id);
         void complete(started);
@@ -72,7 +78,7 @@ export function startLayer(address: string): void {
       const submission = submissionOf(id);
 
       if (submission) {
-        keepState(id);
+        keepPage(id);
 
         book.write({
           ...submission,
@@ -127,17 +133,22 @@ export function startLayer(address: string): void {
   let started: Submission | null = null;
 
   /**
-   * That of the page as a comment was started, until it is first written in.
+   * The page as a comment was started, until it is first written in.
    */
-  let state: { id: string; kept: PageState } | null = null;
+  let described: { id: string; page: KeptPage } | null = null;
 
-  function keepState(id: string): void {
-    if (state?.id === id) {
-      client.keepState(id, state.kept).catch((error: unknown) => {
-        console.error("protomatic: the state of the page is not kept", error);
+  let keeping: Promise<void> = Promise.resolve();
+
+  function keepPage(id: string): void {
+    if (described?.id === id) {
+      keeping = client.keepPage(id, described.page).catch((error: unknown) => {
+        console.error(
+          "protomatic: the page is not kept beside its comment",
+          error,
+        );
       });
 
-      state = null;
+      described = null;
     }
   }
 
@@ -174,6 +185,8 @@ export function startLayer(address: string): void {
     editor.close();
 
     try {
+      await keeping;
+
       await book.send();
 
       const at = new Date().toLocaleTimeString([], {

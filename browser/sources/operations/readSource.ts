@@ -2,7 +2,6 @@ import type { ElementSource } from "../../../src/sources/types/ElementSource.ts"
 import type { StyledElement } from "../../../src/sources/types/StyledElement.ts";
 import { ancestorsOf, readLabel, textsIn } from "../../elements/index.ts";
 import { layoutParentOf } from "../utils/layoutParentOf.ts";
-import { readLoaded } from "../utils/readLoaded.ts";
 import { isNamed, readNames } from "../utils/readNames.ts";
 import { readBox } from "../utils/readBox.ts";
 import { rulesIn, sheetsOf } from "../utils/rulesIn.ts";
@@ -68,7 +67,6 @@ export function readSource(element: Element): ElementSource | null {
         .map(readNames)
         .filter(isNamed)
         .slice(0, kept.around),
-      loaded: readLoaded(),
       parent: parent ? readStyled(parent) : null,
       unread: sheetsOf(element)
         .filter((sheet) => rulesIn(sheet) === null)

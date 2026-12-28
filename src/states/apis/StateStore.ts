@@ -1,17 +1,17 @@
-import type { PageState } from "#states/types";
+import type { KeptPage } from "#states/types";
 
 /**
- * The state of the page at each comment, by the id of the comment.
+ * The page as each comment was started, by the id of the comment.
  */
 export interface StateStore {
   /**
    * Replaces the one kept.
    */
-  save(id: string, state: PageState): Promise<void>;
+  save(id: string, page: KeptPage): Promise<void>;
   /**
    * `null` when none is kept.
    */
-  read(id: string): Promise<PageState | null>;
+  read(id: string): Promise<KeptPage | null>;
   /**
    * Does nothing when none is kept.
    */

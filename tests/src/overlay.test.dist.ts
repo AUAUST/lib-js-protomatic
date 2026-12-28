@@ -781,6 +781,25 @@ document.body.append(holder);
   expect(stdout).toMatch(/Scripts naming it, [^\n]*?: \S+\/draw\.js:2 /u);
 
   expect(stdout).not.toContain("unloaded.js");
+
+  expect(
+    await readFile(join(project.folder, "comments.json"), "utf-8"),
+  ).not.toContain("/draw.js");
+
+  const [{ id }] = await readComments();
+
+  const styled = await run(process.execPath, [
+    resolve("dist/bin/protomatic.mjs"),
+    "styles",
+    project.folder,
+    id,
+  ]);
+
+  expect(styled.stdout).toMatch(/Written: \S+\/draw\.js:2 /u);
+
+  expect(styled.stdout).toMatch(
+    /Scripts naming it, [^\n]*?: \S+\/draw\.js:2 /u,
+  );
 });
 
 test("a Send ends the wait with the comments not reported yet, each with the places to edit", async () => {
