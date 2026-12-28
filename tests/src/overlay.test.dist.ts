@@ -1875,6 +1875,53 @@ test("a brought bar tells how its Send went, then leaves at a press outside", as
   expect(await page.evaluate(brought)).toBe(false);
 });
 
+test("a page's marked buttons are offered in the bar as the page has them, and no longer in the page", async () => {
+  await page.call("Page.navigate", { url: project.address });
+
+  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+
+  await page.evaluate(`(() => {
+    const band = document.createElement("div");
+    band.innerHTML = '<button data-protomatic-control>Restart</button><button data-protomatic-control hidden>Secret</button><select data-protomatic-control></select>';
+    band.firstChild.addEventListener("click", () => {
+      window.restarted = (window.restarted ?? 0) + 1;
+      band.innerHTML = band.innerHTML;
+    });
+    document.body.append(band);
+  })()`);
+
+  const offered = `[...${layer}.shadowRoot.querySelectorAll('.extension:last-child button')].map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
+
+  await expect.poll(() => page.evaluate(offered)).toEqual(["Restart"]);
+
+  expect(
+    await page.evaluate(
+      "[...document.querySelectorAll('[data-protomatic-control]')].map((control) => control.checkVisibility())",
+    ),
+  ).toEqual([false, false, true]);
+
+  await page.click(buttonNamed("Restart"));
+
+  expect(await page.evaluate("window.restarted")).toBe(1);
+
+  await page.evaluate(`(() => {
+    const [restart, secret] = document.querySelectorAll("button[data-protomatic-control]");
+    restart.firstChild.data = "Start over";
+    restart.disabled = true;
+    secret.hidden = false;
+  })()`);
+
+  await expect
+    .poll(() => page.evaluate(offered))
+    .toEqual(["Start over (disabled)", "Secret"]);
+
+  await page.evaluate(
+    "document.querySelectorAll('button[data-protomatic-control]').forEach((button) => button.style.visibility = 'hidden')",
+  );
+
+  await expect.poll(() => page.evaluate(offered)).toEqual([]);
+});
+
 test("typing with Alt held in a text field presses no shortcut", async () => {
   await open(project.address);
 

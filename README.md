@@ -237,6 +237,16 @@ A page's own panel, such as a card telling who the author plays, moves the same 
 
 It is dragged by the element marked `data-protomatic-grip`, or without one from anywhere on it, its text then no longer selectable.
 
+## Controls of the page's own
+
+A page marks a button its author tries it with, such as one starting over, and the bar offers it in place of the page:
+
+```html
+<button data-protomatic-control>Restart</button>
+```
+
+Pressing it in the bar clicks the page's. The bar follows what the page does to it, one the page hides being left out. A page without the layer shows its buttons as if unmarked. Only a `<button>` is offered.
+
 ## What is saved
 
 An agent reads the folder without this package.
