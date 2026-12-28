@@ -114,7 +114,7 @@ function buttonNamed(name: string): string {
 
 const layer = "document.querySelector('protomatic-layer')";
 
-const status = `${layer}?.shadowRoot.querySelector('.count')?.textContent`;
+const status = `${layer}?.shadowRoot.querySelector('.status')?.textContent`;
 
 const outline = `[...${layer}.shadowRoot.querySelectorAll('.outline')].find((box) => !box.hidden)`;
 
@@ -124,7 +124,7 @@ function field(name: string): string {
   return `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].find((label) => label.textContent === '${name}')?.querySelector('textarea')`;
 }
 
-const outcome = `${layer}.shadowRoot.querySelector('.control p:not([hidden])')?.textContent`;
+const outcome = `${layer}.shadowRoot.querySelector('.bar p:not([hidden])')?.textContent`;
 
 const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
 
@@ -589,9 +589,9 @@ test("a first tap selects and a second one picks", async () => {
 
   await page.tap("document.querySelector('a')");
 
-  expect(
-    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
-  ).toBe(false);
+  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
+    true,
+  );
 
   expect(await page.evaluate(outlined)).toBe("a “Read more”");
 });
@@ -696,7 +696,7 @@ test("an open comment comes back after a reload, and one whose element is gone i
     expect(await page.evaluate(status)).toBe("1 comment, 1 not showing");
   });
 
-  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
 
   await vi.waitFor(async () => {
     expect(
@@ -944,7 +944,7 @@ test("a comment whose element is only hidden is counted until it shows again", a
 });
 
 test("the panels of the layer and those the page marks are moved, and kept in view", async () => {
-  const bar = `${layer}.shadowRoot.querySelector('.control')`;
+  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
 
   const persona = "document.querySelector('aside')";
 
@@ -977,7 +977,9 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
 
   expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
 
-  expect(await page.evaluate(`${buttonNamed("Cancel")}.offsetWidth`)).toBe(0);
+  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
+    true,
+  );
 
   await comment("document.querySelector('h1')", "Moved");
 
@@ -1706,7 +1708,7 @@ test("a handled comment frees its element, and comes back as new only once amend
 
   const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Handled')).nextElementSibling`;
 
-  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
 
   await page.click(listed);
 
@@ -1716,7 +1718,7 @@ test("a handled comment frees its element, and comes back as new only once amend
 
   expect(await page.evaluate(status)).toBe("1 comment");
 
-  await page.click(`${layer}.shadowRoot.querySelector('.count')`);
+  await page.click(`${layer}.shadowRoot.querySelector('.status')`);
 
   await page.click(listed);
 
@@ -1786,9 +1788,9 @@ test("typing with Alt held in a text field presses no shortcut", async () => {
     ),
   ).toBe("ç");
 
-  expect(
-    await page.evaluate(`${buttonNamed("Cancel")}.checkVisibility()`),
-  ).toBe(false);
+  expect(await page.evaluate(`${buttonNamed("Cancel")} === undefined`)).toBe(
+    true,
+  );
 
   await comment("document.querySelector('h1')", "a");
 

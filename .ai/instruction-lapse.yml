@@ -25,3 +25,8 @@ entries:
     happened: changeset written with the verb Improve; the commit gate refused it
     expected: the changesets rule read first
     created: 2026-12-28T17:37:24Z
+  - id: IL-ae3ec0
+    subject: whole files read in batches
+    happened: start of a six-outcome brief read most of browser/ and src/ whole, spending the budget before outcome 6
+    expected: read by search and line range what the next edit needs
+    created: 2026-12-28T19:48:54Z

@@ -1,11 +1,9 @@
 import { build, buildButton } from "../../dom/index.ts";
-import type { Attachment } from "../../attachments/index.ts";
-import { nameOf } from "../../client/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
 import { createMovable, keepInView, placeBeside } from "../../placing/index.ts";
 import type { LayerHost } from "../../host/index.ts";
-import type { Editor, EditorEvents } from "../apis/Editor.ts";
+import type { Editor, EditorOptions } from "../apis/Editor.ts";
 
 const style = `
 .editor {
@@ -58,9 +56,14 @@ const reserve = 160;
 
 export function createEditor(
   { root, onKey }: LayerHost,
-  elementOf: (id: string) => Element | null,
-  attachments: readonly Attachment[],
-  { onWrite, onClose, onRemove }: EditorEvents,
+  {
+    attachments,
+    elementOf,
+    titleOf,
+    onWrite,
+    onClose,
+    onRemove,
+  }: EditorOptions,
 ): Editor {
   const outline = createOutline(root);
 
@@ -168,8 +171,8 @@ export function createEditor(
     close();
 
     id = comment.id;
-    title.textContent = `⠿ ${nameOf(comment)}`;
-    box.ariaLabel = `Comment on ${nameOf(comment)}`;
+    title.textContent = `⠿ ${titleOf(comment)}`;
+    box.ariaLabel = `Comment on ${titleOf(comment)}`;
     status.textContent = "Saves as you type";
 
     for (const { fill } of attachments) {

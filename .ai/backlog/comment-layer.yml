@@ -29,3 +29,11 @@ entries:
       - src/reports/constants.ts
     want: One constant shared by check and the reports
     created: 2026-12-28T15:59:35Z
+  - id: BL-710ca1
+    title: A project cannot plug an extension of its own into the bar
+    sites:
+      - browser/bar
+    why: "The contract stays internal until its shape settles: publishing it early makes each change a breaking one"
+    want: A published contract, drawn from what the internal extensions proved necessary
+    done: Interscript, or another project, runs an extension of its own through it
+    created: 2026-12-28T19:43:40Z

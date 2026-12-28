@@ -206,3 +206,18 @@ entries:
     tried: pnpm engrenage vitest on a .test.dist.ts file
     stopped: "No test files found: only vitest:dist includes them, which pnpm build runs"
     created: 2026-12-28T17:20:39Z
+  - id: FR-83dfb6
+    subject: protomatic check baseline replaced by a later Send
+    tried: check an edit after another Send was reported
+    stopped: it told nothing changed for the edit; read createEditWatch to find why
+    created: 2026-12-28T19:27:05Z
+  - id: FR-cf6ddc
+    subject: reaching the comment layer from protomatic browser
+    tried: driving the picker on a scratch page to test the wheel
+    stopped: the driven mark keeps the layer out; undid it by an init script in run-code
+    created: 2026-12-28T19:27:08Z
+  - id: FR-6bb2ec
+    subject: BL-387016 driver test timing out
+    tried: vitest:dist tests/bin right after a build
+    stopped: first browser open hung 30 s once; passed when run again
+    created: 2026-12-28T19:48:52Z
