@@ -4,6 +4,7 @@ export { isOnWholePage } from "#comments/utils/isOnWholePage.ts";
 export { isReported } from "#comments/utils/isReported.ts";
 export { isSubmission } from "#comments/utils/isSubmission.ts";
 export { listOpen } from "#comments/utils/listOpen.ts";
+export { marksOf } from "#comments/utils/marksOf.ts";
 export type { CommentStore } from "#comments/apis/CommentStore.ts";
 export type { CommentFile } from "#comments/types/CommentFile.ts";
 export type { Reported } from "#comments/types/Reported.ts";

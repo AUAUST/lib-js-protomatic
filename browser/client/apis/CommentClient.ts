@@ -1,16 +1,14 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
-import type { Saved } from "../types/Saved.ts";
-import type { CodeVersion, Submission } from "../types/Submission.ts";
+import type { PageComment } from "../types/PageComment.ts";
+import type { CodeVersion } from "../types/Submission.ts";
+import type { NoteClient } from "./NoteClient.ts";
 
-export interface CommentClient {
-  read: () => Promise<Saved>;
-  save: (submission: Submission) => Promise<void>;
+export interface CommentClient extends NoteClient<PageComment> {
   /**
    * Keeps what describes the page beside its comment, never in it.
    */
   keepPage: (id: string, page: KeptPage) => Promise<void>;
-  remove: (id: string) => Promise<void>;
   readVersion: () => Promise<CodeVersion | null>;
   /**
    * Tells the agent the author is done.

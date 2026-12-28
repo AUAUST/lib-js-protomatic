@@ -1,32 +1,33 @@
-import type {
-  CommentClient,
-  PageComment,
-  Saved,
-  Submission,
+import {
+  isUnanswered,
+  type Note,
+  type NoteClient,
+  type Saved,
+  type Submission,
 } from "../../client/index.ts";
 import type { CommentBook } from "../apis/CommentBook.ts";
 import { createUnsaved } from "./createUnsaved.ts";
 
 const pause = 500;
 
-export function createCommentBook(
-  client: CommentClient,
+export function createCommentBook<Kept extends Note>(
+  client: NoteClient<Kept>,
   address: string,
   onChange: () => void,
-): CommentBook {
-  const unsaved = createUnsaved(address);
+): CommentBook<Kept> {
+  const unsaved = createUnsaved<Kept>(address);
 
-  let saved: readonly Submission[] = [];
+  let saved: readonly Submission<Kept>[] = [];
 
-  let handled: Saved["handled"] = {};
+  let handled: Saved<Kept>["handled"] = {};
 
   let queue: Promise<void> = Promise.resolve();
 
   let timer = 0;
 
-  let failed = false;
+  let failure: ReturnType<CommentBook<Kept>["failure"]> = null;
 
-  function submissions(): readonly Submission[] {
+  function submissions(): readonly Submission<Kept>[] {
     const pending = unsaved.all();
 
     return [
@@ -35,15 +36,15 @@ export function createCommentBook(
     ].toSorted((a, b) => a.comment.written.localeCompare(b.comment.written));
   }
 
-  function all(): readonly PageComment[] {
+  function all(): readonly Kept[] {
     return submissions().map(({ comment }) => comment);
   }
 
-  function isHandled({ id, changed }: PageComment): boolean {
+  function isHandled({ id, changed }: Kept): boolean {
     return handled[id] === changed;
   }
 
-  function submission(id: string): Submission | null {
+  function submission(id: string): Submission<Kept> | null {
     return submissions().find(({ comment }) => comment.id === id) ?? null;
   }
 
@@ -69,10 +70,10 @@ export function createCommentBook(
       .then(run)
       .then(
         () => {
-          failed = false;
+          failure = null;
         },
         (error: unknown) => {
-          failed = true;
+          failure = isUnanswered(error) ? "unanswered" : "refused";
 
           throw error;
         },
@@ -92,11 +93,11 @@ export function createCommentBook(
 
   function flushQuietly(): void {
     flush().catch((error: unknown) => {
-      console.error("Comments are kept in this page until saved", error);
+      console.error("What is written is kept in this page until saved", error);
     });
   }
 
-  function keep(id: string, entry: Submission | null): void {
+  function keep(id: string, entry: Submission<Kept> | null): void {
     unsaved.keep(id, entry);
     clearTimeout(timer);
     timer = window.setTimeout(flushQuietly, pause);
@@ -114,12 +115,6 @@ export function createCommentBook(
     });
   }
 
-  async function send(): Promise<void> {
-    await flush();
-
-    await client.send();
-  }
-
   window.addEventListener("pagehide", () => {
     if (unsaved.all().size > 0) {
       flushQuietly();
@@ -131,10 +126,13 @@ export function createCommentBook(
     isHandled,
     submission,
     isBehind: () => unsaved.all().size > 0,
-    hasFailed: () => failed,
+    unsaved: () => {
+      return all().filter(({ id }) => unsaved.all().has(id));
+    },
+    failure: () => failure,
     refresh,
     write: (entry) => keep(entry.comment.id, entry),
     remove: (id) => keep(id, null),
-    send,
+    flush,
   };
 }

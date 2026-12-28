@@ -1,6 +1,12 @@
+import type { Build } from "../../../src/remarks/types/Build.ts";
+
 export type KeyHandler = (event: KeyboardEvent) => boolean;
 
 export interface LayerHost {
+  /**
+   * What the layer was built from.
+   */
+  build: Build;
   element: HTMLElement;
   root: ShadowRoot;
   /**

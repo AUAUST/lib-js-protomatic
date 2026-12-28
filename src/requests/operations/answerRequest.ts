@@ -15,6 +15,10 @@ import type { SourceScope } from "#sources";
 
 interface RequestContext {
   store: CommentStore;
+  /**
+   * Those on Protomatic itself.
+   */
+  remarks: CommentStore;
   states: StateStore;
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
@@ -26,6 +30,18 @@ function reply(response: ServerResponse, status: number, body?: unknown): void {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("Content-Type", "application/json");
   response.end(body === undefined ? undefined : JSON.stringify(body));
+}
+
+async function read(
+  response: ServerResponse,
+  store: CommentStore,
+): Promise<void> {
+  const [
+    file,
+    { comments: handled },
+  ] = await awaitAll([store.read(), store.readHandled()]);
+
+  reply(response, 200, { ...file, handled });
 }
 
 async function save(
@@ -48,10 +64,39 @@ async function save(
   reply(response, 204);
 }
 
+/**
+ * Answers a request on one store of comments, `path` being the same for each.
+ */
+async function answerComments(
+  request: IncomingMessage,
+  response: ServerResponse,
+  path: string,
+  store: CommentStore,
+  onRemove?: (id: string) => Promise<void>,
+): Promise<void> {
+  const route = `${request.method} ${path}`;
+
+  if (route === "GET /comments") {
+    await read(response, store);
+  } else if (route === "POST /comments") {
+    await save(request, response, store);
+  } else if (startsWith(route, "DELETE /comments/")) {
+    const id = decodeURIComponent(path.slice("/comments/".length));
+
+    await store.remove(id);
+
+    await onRemove?.(id);
+
+    reply(response, 204);
+  } else {
+    reply(response, 404);
+  }
+}
+
 export async function answerRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  { store, states, readVersion, readScope, watch }: RequestContext,
+  { store, remarks, states, readVersion, readScope, watch }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
     return void reply(response, 403);
@@ -61,17 +106,17 @@ export async function answerRequest(
 
   const route = `${request.method} ${pathname}`;
 
-  if (route === "GET /comments") {
-    const [
-      file,
-      { comments: handled },
-    ] = await awaitAll([store.read(), store.readHandled()]);
-
-    reply(response, 200, { ...file, handled });
+  if (startsWith(pathname, "/comments")) {
+    await answerComments(request, response, pathname, store, states.remove);
+  } else if (startsWith(pathname, "/tool/")) {
+    await answerComments(
+      request,
+      response,
+      pathname.slice("/tool".length),
+      remarks,
+    );
   } else if (route === "GET /version") {
     reply(response, 200, await readVersion());
-  } else if (route === "POST /comments") {
-    await save(request, response, store);
   } else if (route === "POST /send") {
     await store.send(readScope());
 
@@ -117,14 +162,6 @@ export async function answerRequest(
       decodeURIComponent(pathname.slice("/states/".length)),
       state,
     );
-
-    reply(response, 204);
-  } else if (startsWith(route, "DELETE /comments/")) {
-    const id = decodeURIComponent(pathname.slice("/comments/".length));
-
-    await store.remove(id);
-
-    await states.remove(id);
 
     reply(response, 204);
   } else {

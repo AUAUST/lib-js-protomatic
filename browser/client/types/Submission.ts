@@ -1,3 +1,4 @@
+import type { Note } from "./Note.ts";
 import type { PageComment } from "./PageComment.ts";
 
 export interface CodeVersion {
@@ -34,8 +35,8 @@ export interface Visit {
 /**
  * A comment, with the visit and the session it was left in.
  */
-export interface Submission {
-  comment: PageComment;
+export interface Submission<Kept extends Note = PageComment> {
+  comment: Kept;
   visit: Visit;
   session: Session;
 }

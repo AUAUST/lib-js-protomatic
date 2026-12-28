@@ -1875,6 +1875,192 @@ test("a brought bar tells how its Send went, then leaves at a press outside", as
   expect(await page.evaluate(brought)).toBe(false);
 });
 
+test("a press outside a brought bar sends it back and reaches what it is on, where the bar rests and in a frame included", async () => {
+  await open(project.address);
+
+  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
+
+  const rest = await page.centerOf(bar);
+
+  await page.evaluate(`(() => {
+    const [below, frame] = ["button", "iframe"].map((tag) => document.createElement(tag));
+    below.style = "position: fixed; right: 0; bottom: 0; width: 100%; height: 80px";
+    below.addEventListener("click", () => { window.pressed = true; });
+    document.body.append(below, frame);
+  })()`);
+
+  await page.press("Space", { key: " ", alt: true });
+
+  expect(await page.centerOf(bar)).not.toEqual(rest);
+
+  await page.click("document.body.querySelector(':scope > button')");
+
+  expect(await page.centerOf(bar)).toEqual(rest);
+
+  expect(await page.evaluate("window.pressed")).toBe(true);
+
+  await page.press("Space", { key: " ", alt: true });
+
+  await page.click("document.querySelector('iframe')");
+
+  await expect.poll(() => page.centerOf(bar)).toEqual(rest);
+});
+
+const panel = `${editor}?.querySelector('h2').textContent`;
+
+function protomatic(...parameters: readonly string[]) {
+  return run(process.execPath, [
+    resolve("dist/bin/protomatic.mjs"),
+    ...parameters,
+  ]);
+}
+
+async function readRemarks() {
+  const file = await readFile(
+    join(project.folder, "tool/comments.json"),
+    "utf-8",
+  );
+
+  return JSON.parse(file).comments;
+}
+
+test("a remark on Protomatic is left while picking, apart from the comments, until it is forwarded", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await page.click(buttonNamed("Pick element"));
+
+  await page.point("document.querySelector('li span')");
+
+  await page.press("Space", { key: " ", alt: true });
+
+  expect(
+    await page.evaluate(`${layer}.shadowRoot.activeElement.textContent`),
+  ).toBe("On Protomatic");
+
+  await page.press("Enter", { text: "\r" });
+
+  await page.call("Input.insertText", { text: "The wheel jumps" });
+
+  await expect.poll(readRemarks).toMatchObject([
+    {
+      text: "The wheel jumps",
+      layer: {
+        isPicking: true,
+        selected: "span “Citadel”",
+        commented: null,
+        isServerUnreachable: false,
+      },
+    },
+  ]);
+
+  expect(await readComments()).toHaveLength(1);
+
+  expect(await page.evaluate(status)).toBe("1 comment");
+
+  await reload();
+
+  await expect.poll(() => page.evaluate(panel)).toContain("On Protomatic");
+
+  await comment("document.querySelector('h1')", " Bold");
+
+  expect(await page.evaluate(panel)).toContain("h1");
+
+  await page.click(buttonNamed("On Protomatic"));
+
+  expect(await page.evaluate(panel)).toContain("On Protomatic");
+
+  await page.call("Input.insertText", { text: "The bar hides" });
+
+  await expect.poll(readRemarks).toHaveLength(2);
+
+  const [first, second] = await readRemarks();
+
+  expect(second.layer).toMatchObject({
+    isPicking: false,
+    commented: "h1 “Families”",
+  });
+
+  await send();
+
+  const sent = (await waitForSend()).stdout;
+
+  expect(sent).toMatch(/1 written or changed, 0 others/u);
+
+  expect(sent).toMatch(/\n.*2 remarks on Protomatic.*protomatic remarks.*\n$/u);
+
+  expect(sent).not.toContain("wheel");
+
+  const printed = (await protomatic("remarks", project.folder)).stdout;
+
+  expect(printed).toMatch(
+    /The wheel jumps\n\nPage: http.+, window \d+×\d+, .+\nBuild: \d.+\nLayer just before: picking, `span “Citadel”` selected/u,
+  );
+
+  await page.click(buttonNamed("The wheel jumps"));
+
+  await page.call("Input.insertText", { text: " twice" });
+
+  await expect
+    .poll(async () => (await readRemarks())[0].text)
+    .toContain("twice");
+
+  await protomatic("handle", join(project.folder, "tool"), first.id, second.id);
+
+  const amended = (await protomatic("remarks", project.folder)).stdout;
+
+  expect(amended).toContain("twice");
+
+  expect(amended).not.toContain("The bar hides");
+
+  await protomatic("handle", join(project.folder, "tool"), first.id);
+
+  await send();
+
+  expect((await waitForSend()).stdout).not.toContain("on Protomatic");
+});
+
+test("a remark the server does not take is told and kept until it does", async () => {
+  await mkdir(join(project.folder, "tool"), { recursive: true });
+
+  await writeFile(join(project.folder, "tool/comments.json"), "{ broken");
+
+  await open(project.address);
+
+  await page.click(buttonNamed("On Protomatic"));
+
+  await page.call("Input.insertText", { text: "Too slow" });
+
+  await expect
+    .poll(() => page.evaluate(`${editor}.querySelector('footer').textContent`))
+    .toContain("the server did not take this remark");
+
+  await page.press("Escape");
+
+  await reload();
+
+  await expect
+    .poll(() => {
+      return page.evaluate(
+        `${buttonNamed("1 remark on Protomatic not saved")} !== undefined`,
+      );
+    })
+    .toBe(true);
+
+  await page.click(buttonNamed("1 remark on Protomatic not saved"));
+
+  expect(await page.evaluate(`${editor}.querySelector('textarea').value`)).toBe(
+    "Too slow",
+  );
+
+  await rm(join(project.folder, "tool/comments.json"));
+
+  await reload();
+
+  await expect.poll(readRemarks).toMatchObject([{ text: "Too slow" }]);
+});
+
 test("a page's marked buttons are offered in the bar as the page has them, and no longer in the page", async () => {
   await page.call("Page.navigate", { url: project.address });
 

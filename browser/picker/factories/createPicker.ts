@@ -304,6 +304,7 @@ export function createPicker(
   root.append(build("style", { textContent: style }), shield);
 
   return {
+    selected: () => selected,
     start,
     stop,
     move,

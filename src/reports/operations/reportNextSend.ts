@@ -1,18 +1,16 @@
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
-import { filter, map } from "@auaust/toolkit/array";
+import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
-import { fromEntries } from "@auaust/toolkit/object";
 
 import { askServer } from "#calls";
 import {
   createCommentStore,
   isReported,
   listOpen,
+  marksOf,
   type CommentStore,
-  type Reported,
-  type SavedComment,
 } from "#comments";
 import { room } from "#reports/constants";
 import { printComments } from "#reports/operations/printComments.ts";
@@ -33,17 +31,6 @@ async function nextSend(
 
     await wait(interval);
   }
-}
-
-/**
- * When each comment had last changed, by its id.
- */
-function marksOf(comments: readonly SavedComment[]): Reported["comments"] {
-  return fromEntries(
-    map(comments, ({ id, changed = "" }) => {
-      return [id, changed];
-    }),
-  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { Note } from "../../client/index.ts";
 import { build, buildButton } from "../../dom/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
@@ -36,6 +37,30 @@ const style = `
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+.editor label {
+  display: block;
+  margin-top: 10px;
+}
+.editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  max-height: 24vh;
+  margin-top: 3px;
+  padding: 7px;
+  border: 1px solid light-dark(#8a8a8a, #777);
+  border-radius: 5px;
+  background: light-dark(#fff, #111);
+  color: inherit;
+  font: 400 16px/1.4 system-ui, sans-serif;
+  field-sizing: content;
+  resize: vertical;
+}
+.editor textarea:focus-visible {
+  outline: 2px solid light-dark(#c43d0a, #ff7a47);
+  outline-offset: 1px;
+}
 .editor footer {
   display: flex;
   gap: 6px;
@@ -54,17 +79,18 @@ const style = `
  */
 const reserve = 160;
 
-export function createEditor(
+export function createEditor<Kept extends Note>(
   { root, onKey }: LayerHost,
   {
     attachments,
     elementOf,
     titleOf,
+    labelOf,
     onWrite,
     onClose,
     onRemove,
-  }: EditorOptions,
-): Editor {
+  }: EditorOptions<Kept>,
+): Editor<Kept> {
   const outline = createOutline(root);
 
   const title = build("h2");
@@ -167,12 +193,12 @@ export function createEditor(
     }
   }
 
-  function open(comment: Parameters<Editor["open"]>[0]): void {
+  function open(comment: Kept): void {
     close();
 
     id = comment.id;
     title.textContent = `⠿ ${titleOf(comment)}`;
-    box.ariaLabel = `Comment on ${titleOf(comment)}`;
+    box.ariaLabel = labelOf(comment);
     status.textContent = "Saves as you type";
 
     for (const { fill } of attachments) {

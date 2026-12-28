@@ -6,6 +6,7 @@ import {
   program,
 } from "@auaust/extendo";
 import { helpNotes } from "@auaust/extendo/help";
+import { awaitAll } from "@auaust/toolkit/async";
 
 const folder = argument({
   name: "folder",
@@ -52,14 +53,21 @@ const wait = command({
   annotations: [
     helpNotes({
       consider: "Run in the background, whenever the author may comment.",
-      after: "A Send no run printed yet counts as the next. For a report already printed, run `comments`.",
+      after: "A Send no run printed yet counts as the next. For a report already printed, run `comments`.\nIts last line tells how many remarks on Protomatic itself are open, if any.",
     }),
   ],
   arguments: [folder],
   async action() {
-    const { reportNextSend } = await import("#reports");
+    const [
+      { reportNextSend },
+      { announceRemarks },
+    ] = await awaitAll([import("#reports"), import("#remarks")]);
 
-    return reportNextSend;
+    return async (path) => {
+      await reportNextSend(path);
+
+      await announceRemarks(path);
+    };
   },
 });
 
@@ -78,6 +86,24 @@ It needs no development server, and changes nothing: the next \`wait\` prints wh
     const { reportOpen } = await import("#reports");
 
     return reportOpen;
+  },
+});
+
+const remarks = command({
+  name: "remarks",
+  description: "Print what the author said of Protomatic itself, apart from the design, then end.",
+  annotations: [
+    helpNotes({
+      consider: "To tell whoever maintains Protomatic, once `wait` says some are open.",
+      after: `None asks anything of the design. Mark those forwarded with \`handle\`, on the folder the last line names: they are no longer printed nor counted.
+One its author changed since it was printed stays open.`,
+    }),
+  ],
+  arguments: [folder],
+  async action() {
+    const { reportRemarks } = await import("#remarks");
+
+    return reportRemarks;
   },
 });
 
@@ -161,7 +187,7 @@ const handle = command({
   annotations: [
     helpNotes({
       consider: "Once the edits are in, for the comments acted on.",
-      after: "A comment its author changed since it was printed stays open.",
+      after: "A comment its author changed since it was printed stays open.\nFor remarks on Protomatic, the folder is `<folder>/tool`, with the ids `remarks` prints.",
     }),
   ],
   arguments: [
@@ -183,6 +209,15 @@ export const protomatic = program({
   root: command({
     name: "protomatic",
     description: "Design interfaces with agents: the browser an agent looks at the pages with, and the comments their author sends.",
-    subcommands: [browser, wait, comments, styles, step, check, handle],
+    subcommands: [
+      browser,
+      wait,
+      comments,
+      remarks,
+      styles,
+      step,
+      check,
+      handle,
+    ],
   }),
 });

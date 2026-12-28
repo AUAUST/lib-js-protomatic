@@ -1,22 +1,23 @@
-import type { PageComment } from "../../client/index.ts";
+import type { Note, PageComment } from "../../client/index.ts";
 
 /**
- * One thing the author leaves on a picked element, saved under keys of its own.
+ * One thing the author leaves in a note, on a picked element unless told, saved
+ * under keys of its own.
  */
-export interface Attachment {
+export interface Attachment<Kept extends Note = PageComment> {
   /**
    * What the author fills in; it dispatches a bubbling `input` event
    * on each change.
    */
   element: HTMLElement;
   style: string;
-  fill: (comment: PageComment) => void;
-  read: () => Partial<PageComment>;
-  isBlank: (comment: PageComment) => boolean;
+  fill: (comment: Kept) => void;
+  read: () => Partial<Kept>;
+  isBlank: (comment: Kept) => boolean;
   /**
    * What a list says of it, empty when it is blank.
    */
-  summarize: (comment: PageComment) => string;
+  summarize: (comment: Kept) => string;
   /**
    * Takes the focus once a comment opens, by one attachment at most.
    */

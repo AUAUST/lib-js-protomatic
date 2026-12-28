@@ -1,8 +1,9 @@
 import { isArray, isPlainObject, isString } from "@auaust/toolkit";
-import { filter, find, join, map } from "@auaust/toolkit/array";
+import { filter, find, map } from "@auaust/toolkit/array";
 
 import { isOnWholePage, type CommentFile, type SavedComment } from "#comments";
 import { wholePage } from "#comments/constants";
+import { writeMoment } from "#reports/utils/writeMoment.ts";
 import { isElementSource } from "#sources";
 import type { CommentEntry, Reaction } from "#reports/types";
 
@@ -26,19 +27,6 @@ function readReactions(value: unknown): readonly Reaction[] {
       point: textOf(point) || null,
     };
   });
-}
-
-function writeMoment({ window, colorScheme, dialog }: Fields): string {
-  const { width, height } = fieldsOf(window);
-
-  return join(
-    [
-      `window ${String(width)}×${String(height)}`,
-      textOf(colorScheme),
-      isString(dialog) ? `open: ${dialog}` : "no dialog open",
-    ],
-    ", ",
-  );
 }
 
 /**

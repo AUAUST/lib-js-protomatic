@@ -9,6 +9,10 @@ export interface PickerEvents {
 }
 
 export interface Picker {
+  /**
+   * The element selected while picking, `null` when none is.
+   */
+  selected: () => Element | null;
   start: () => void;
   stop: () => void;
   move: (direction: Direction) => void;

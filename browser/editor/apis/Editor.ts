@@ -1,8 +1,8 @@
 import type { Attachment } from "../../attachments/index.ts";
-import type { PageComment } from "../../client/index.ts";
+import type { Note } from "../../client/index.ts";
 
-export interface EditorOptions {
-  attachments: readonly Attachment[];
+export interface EditorOptions<Kept extends Note> {
+  attachments: readonly Attachment<Kept>[];
   /**
    * What a comment is on, shown beside it, `null` when nothing of it shows.
    */
@@ -10,18 +10,22 @@ export interface EditorOptions {
   /**
    * What a comment is on, as its author reads it.
    */
-  titleOf: (comment: PageComment) => string;
-  onWrite: (id: string, attached: Partial<PageComment>) => void;
+  titleOf: (comment: Kept) => string;
+  /**
+   * What names the panel for who does not see it.
+   */
+  labelOf: (comment: Kept) => string;
+  onWrite: (id: string, attached: Partial<Kept>) => void;
   onClose: (id: string) => void;
   onRemove: (id: string) => void;
 }
 
-export interface Editor {
+export interface Editor<Kept extends Note> {
   /**
    * The comment being written, if any.
    */
   opened: () => string | null;
-  open: (comment: PageComment) => void;
+  open: (comment: Kept) => void;
   close: () => void;
   showStatus: (status: string) => void;
 }

@@ -24,7 +24,8 @@ export interface BarAction {
    */
   isForTouch?: boolean;
   /**
-   * Whether the bar opens on it, the first action standing in for none.
+   * Whether the bar opens on it: on the first such one, or the first
+   * action when none is.
    */
   isMain?: boolean;
   /**

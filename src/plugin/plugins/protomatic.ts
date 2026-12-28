@@ -12,6 +12,7 @@ import { readCodeVersion } from "#code";
 import { createCommentStore } from "#comments";
 import { composeScope, readInjected } from "#injections";
 import { layerAddress } from "#plugin/constants";
+import { remarksIn } from "#remarks";
 import { answerRequest } from "#requests";
 import { listSteps } from "#scales";
 import { createStateStore, isStateAddress } from "#states";
@@ -64,6 +65,8 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
       const comments = resolve(root, folder);
 
       const store = createCommentStore(comments);
+
+      const remarks = createCommentStore(remarksIn(comments));
 
       const statesIn = resolve(cacheDir, statesFolder);
 
@@ -118,6 +121,7 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
         (request, response, next) => {
           answerRequest(request, response, {
             store,
+            remarks,
             states,
             watch,
             readVersion: () => readCodeVersion(root, comments),

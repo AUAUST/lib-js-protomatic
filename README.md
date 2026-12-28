@@ -123,6 +123,20 @@ Run once the edits are in, with the ids of the comments acted on; the report of 
 - **They stay saved,** listed apart, and no later report gives them as new.
 - **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in a handled comment reopens it the same way.
 
+## Remarking on Protomatic itself
+
+**On Protomatic**, in the bar, picking included, opens a panel for one text about the tool rather than the design. It saves as it is written and offers the earlier ones to read again and amend, until they are handled. No comment, count, `Send` or check includes it.
+
+```sh
+pnpm protomatic remarks design/comments
+pnpm protomatic handle design/comments/tool mfx1c2-k3j9qa
+```
+
+- **`protomatic wait`** ends with one line telling how many are open, when any is; a remark alone never ends it.
+- **`protomatic remarks`** prints them for whoever maintains Protomatic, each with its page, window, the build of the layer and what the layer showed just before.
+- **`protomatic handle`**, on the `tool` folder, marks those forwarded, no longer printed nor counted. One changed since it was printed stays open.
+- **A server that does not take remarks** leaves them in the page, the panel and the bar telling so.
+
 ## Declaring the scales
 
 A page holds only the values it uses, so the plugin takes those the project allows:
@@ -177,18 +191,18 @@ A server restarted since the Send still measures, without the edits made before 
 
 ## Picking an element
 
-| Input                  | Does                                                                     |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `Alt+Space`            | Brings the bar to the author, or sends it back; `Escape` sends it back   |
-| `Alt+C`, or the button | Starts picking, or leaves it; the button shows the shortcut              |
-| Pointer                | Selects the element under it, disabled buttons and shadow roots included |
-| `↑` `↓`                | Selects the element around it, or goes back in                           |
-| `←` `→`                | Selects its neighbour                                                    |
-| Wheel                  | Scrolls what is under the pointer, as without the layer                  |
-| `Alt` and the wheel    | Rolled up, selects the element around; down, goes back in                |
-| Click, or `Enter`      | Picks the selected element; the page does not react                      |
-| Touch                  | A tap selects, a second one picks; the arrows are buttons                |
-| `Escape`               | Leaves                                                                   |
+| Input                  | Does                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `Alt+Space`            | Brings the bar to the author, or sends it back; `Escape`, or a press outside, sends it back |
+| `Alt+C`, or the button | Starts picking, or leaves it; the button shows the shortcut                                 |
+| Pointer                | Selects the element under it, disabled buttons and shadow roots included                    |
+| `↑` `↓`                | Selects the element around it, or goes back in                                              |
+| `←` `→`                | Selects its neighbour                                                                       |
+| Wheel                  | Scrolls what is under the pointer, as without the layer                                     |
+| `Alt` and the wheel    | Rolled up, selects the element around; down, goes back in                                   |
+| Click, or `Enter`      | Picks the selected element; the page does not react                                         |
+| Touch                  | A tap selects, a second one picks; the arrows are buttons                                   |
+| `Escape`               | Leaves                                                                                      |
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
@@ -259,6 +273,8 @@ An agent reads the folder without this package.
 | `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                    |
 | `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again       |
 
+`tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.
+
 Each comment holds all that was left on one element, its reactions included:
 
 | Key                               | Holds                                                                                                                          |
@@ -315,6 +331,7 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 | `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                             |
 | `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                            |
 | `POST states/<id>`     | Keeps `{ session, local, loaded }`, what the page of a comment had in its storages and the paths it had loaded, out of the comments |
+| `… tool/comments`      | The same three requests, for the remarks on Protomatic, kept apart                                                                  |
 | `POST send`            | Tells the agent the author is done                                                                                                  |
 | `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                          |
 

@@ -1,24 +1,31 @@
-import type { PageComment, Submission } from "../../client/index.ts";
+import type { Note, Submission } from "../../client/index.ts";
 
-export interface CommentBook {
+/**
+ * One store of the server, as the page and the server have it.
+ */
+export interface CommentBook<Kept extends Note> {
   /**
    * Every comment of the project, unsaved ones included, in the order
    * they were written.
    */
-  all: () => readonly PageComment[];
+  all: () => readonly Kept[];
   /**
    * Whether the agent acted on a comment as it stands now.
    */
-  isHandled: (comment: PageComment) => boolean;
-  submission: (id: string) => Submission | null;
+  isHandled: (comment: Kept) => boolean;
+  submission: (id: string) => Submission<Kept> | null;
   /**
    * Whether the server lacks what is written here.
    */
   isBehind: () => boolean;
   /**
-   * Whether the server did not answer when last asked.
+   * Those written here that the server lacks.
    */
-  hasFailed: () => boolean;
+  unsaved: () => readonly Kept[];
+  /**
+   * How the server failed when last asked, `null` when it did not.
+   */
+  failure: () => "unanswered" | "refused" | null;
   /**
    * Reads the server's comments again, those not saved yet winning over them.
    */
@@ -26,10 +33,10 @@ export interface CommentBook {
   /**
    * Keeps a comment at once, and saves it soon after.
    */
-  write: (submission: Submission) => void;
+  write: (submission: Submission<Kept>) => void;
   remove: (id: string) => void;
   /**
-   * Saves all that is not, then tells the agent the author is done.
+   * Saves all that is not.
    */
-  send: () => Promise<void>;
+  flush: () => Promise<void>;
 }

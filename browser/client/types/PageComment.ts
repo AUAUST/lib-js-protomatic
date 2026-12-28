@@ -1,5 +1,6 @@
 import type { ElementSource } from "../../../src/sources/types/ElementSource.ts";
 import type { ElementRecord } from "../../elements/index.ts";
+import type { Note } from "./Note.ts";
 
 /**
  * What the author writes, by how sure they are of it, praise included.
@@ -23,26 +24,7 @@ export interface Reaction {
   point: string | null;
 }
 
-/**
- * What the page showed when the element was picked.
- */
-export interface Moment {
-  window: { width: number; height: number };
-  scroll: { x: number; y: number };
-  colorScheme: "light" | "dark";
-  /**
-   * The dialog or popover open last, by name.
-   */
-  dialog: string | null;
-}
-
-export interface PageComment extends CommentTexts, Moment {
-  id: string;
-  visit: string;
-  /**
-   * The path of the page it was left on.
-   */
-  page: string;
+export interface PageComment extends CommentTexts, Note {
   /**
    * `null` when it is on the whole page.
    */
@@ -53,14 +35,5 @@ export interface PageComment extends CommentTexts, Moment {
    */
   source: ElementSource | null;
   reactions: readonly Reaction[];
-  /**
-   * Its author has not closed it yet, so it may stop short.
-   */
-  draft: boolean;
-  /**
-   * When it was first written, and last changed.
-   */
-  written: string;
-  changed: string;
   facts: unknown;
 }

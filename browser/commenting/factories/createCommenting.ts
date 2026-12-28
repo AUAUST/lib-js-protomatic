@@ -7,7 +7,7 @@ import {
   type Submission,
 } from "../../client/index.ts";
 import { createCommentBook } from "../../comments/index.ts";
-import { isShown, type Direction } from "../../elements/index.ts";
+import { isShown, readName, type Direction } from "../../elements/index.ts";
 import type { LayerHost } from "../../host/index.ts";
 import { createCommentList } from "../../list/index.ts";
 import { createMarks } from "../../marks/index.ts";
@@ -18,7 +18,7 @@ import { readLoaded } from "../../sources/index.ts";
 import { createTexts } from "../../texts/index.ts";
 import { createTracker } from "../../tracking/index.ts";
 import { completeSubmission, readState } from "../../visits/index.ts";
-import { createWriter } from "../../writing/index.ts";
+import type { Writing } from "../../writing/index.ts";
 import type { Commenting } from "../apis/Commenting.ts";
 import { startComment } from "../utils/startComment.ts";
 
@@ -36,6 +36,7 @@ function count(comments: readonly PageComment[]): string {
 export function createCommenting(
   host: LayerHost,
   bar: Bar,
+  writing: Writing,
   address: string,
 ): Commenting {
   const tracker = createTracker();
@@ -81,7 +82,7 @@ export function createCommenting(
       isPicking = picking;
 
       if (picking) {
-        writer.close();
+        writing.close();
         list.toggle(false);
         bar.forgetOutcome();
         void reread();
@@ -98,11 +99,14 @@ export function createCommenting(
     },
   });
 
-  const writer = createWriter(host, {
+  const writer = writing.createWriter<PageComment>({
     book,
     key: "protomatic:open",
     attachments,
     titleOf: nameOf,
+    labelOf: (comment) => `Comment on ${nameOf(comment)}`,
+    refusal: "Not saved, kept in this page: the server did not take it.",
+    isHere: ({ page }) => page === location.pathname,
     elementOf: shownElementOf,
     onWrite(id) {
       bar.forgetOutcome();
@@ -147,7 +151,9 @@ export function createCommenting(
     try {
       await keeping;
 
-      await book.send();
+      await book.flush();
+
+      await client.send();
 
       const at = new Date().toLocaleTimeString([], {
         hour: "2-digit",
@@ -325,7 +331,7 @@ export function createCommenting(
       text: [
         count(open),
         away > 0 && `${away} not showing`,
-        book.hasFailed() && "server unreachable",
+        book.failure() !== null && "server unreachable",
       ]
         .filter((part) => part !== false)
         .join(", "),
@@ -386,6 +392,28 @@ export function createCommenting(
     ];
   }
 
+  function readLayer(): ReturnType<Commenting["readLayer"]> {
+    const selected = picker.selected();
+
+    const opened = writer.submission(writer.opened() ?? "");
+
+    return {
+      isPicking,
+      selected: selected && readName(selected),
+      commented: opened && nameOf(opened.comment),
+      isListOpen: list.isOpen(),
+      isServerUnreachable: book.failure() !== null,
+    };
+  }
+
+  function makeRoom(): void {
+    if (isPicking) {
+      picker.stop();
+    }
+
+    list.toggle(false);
+  }
+
   bar.extend({
     status: readStatus,
     actions: listActions,
@@ -405,5 +433,9 @@ export function createCommenting(
   window.addEventListener("focus", () => void reread());
   void begin();
 
-  return { refresh };
+  return {
+    refresh,
+    readLayer,
+    makeRoom,
+  };
 }

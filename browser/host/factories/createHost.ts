@@ -1,4 +1,4 @@
-import type { CodeVersion } from "../../../src/code/types/CodeVersion.ts";
+import type { Build } from "../../../src/remarks/types/Build.ts";
 import type { KeyHandler, LayerHost } from "../apis/LayerHost.ts";
 import { hostName } from "../constants.ts";
 
@@ -46,10 +46,10 @@ const heldEvents = [
 ];
 
 /**
- * What the layer was built from, written in its script as it is bundled: no page
- * can ask it later. `code` is `null` when built out of any repository.
+ * What the layer was built from, written in its script as it is bundled: no
+ * page can ask it later.
  */
-declare const protomaticBuild: { version: string; code: CodeVersion | null };
+declare const protomaticBuild: Build;
 
 export function createHost(): LayerHost {
   const element = document.createElement(hostName);
@@ -135,6 +135,7 @@ export function createHost(): LayerHost {
   place();
 
   return {
+    build: protomaticBuild,
     element,
     root,
     onKey,

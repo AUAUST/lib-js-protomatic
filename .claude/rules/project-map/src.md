@@ -15,6 +15,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ driver  Run the browser an agent drives, the layer kept out of its pages.
 ├─ injections  Give the scripts run outside this process, as built, and call them with their data.
 ├─ plugin  Load the layer in the pages a development server takes part in.
+├─ remarks  Keep what the author says of Protomatic itself apart from the comments on the design, and tell it to whoever maintains it.
 ├─ reports  Tell an agent what a Send asks, each comment with the places to edit.
 ├─ requests  Answer the requests of the layer, for the origins the development server allows.
 ├─ scales  Tell the neighbours of a value on the scales a project declares.
