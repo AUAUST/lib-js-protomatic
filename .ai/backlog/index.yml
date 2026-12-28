@@ -2,7 +2,6 @@
 comment-layer:
   purpose: The layer a person comments with, laid over the pages.
   entries:
-    - BL-19cb3d
     - BL-97b34a
     - BL-099212
     - BL-1d8e8f
@@ -10,6 +9,7 @@ comment-layer:
     - BL-8bb5a5
     - BL-538414
     - BL-92d31a
+    - BL-9098db
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:

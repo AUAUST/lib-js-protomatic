@@ -44,13 +44,15 @@ interface ReportOptions {
   room: number | null;
 }
 
-function writeReaction({ verdict, subject, point }: Reaction): string {
-  return join(
+function writeReaction({ verdict, subject, point, text }: Reaction): string {
+  const name = join(
     filter([verdict, subject, point], (part) => {
       return part !== null;
     }),
     " › ",
   );
+
+  return text === "" ? name : `${name}: ${text}`;
 }
 
 function writeProperties(

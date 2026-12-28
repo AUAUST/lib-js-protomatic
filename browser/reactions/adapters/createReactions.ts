@@ -1,218 +1,99 @@
 import type { Attachment } from "../../attachments/index.ts";
 import type { Reaction } from "../../client/index.ts";
-import { build, buildButton, buildShortcut } from "../../dom/index.ts";
-import { readShortcut } from "../../host/index.ts";
-import { presets } from "../constants.ts";
+import { build, buildButton } from "../../dom/index.ts";
+import { writeReactionName } from "../utils/writeReactionName.ts";
 
 const style = `
-.reactions div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 8px;
-}
-.reactions div:empty {
-  display: none;
-}
-.reactions button {
-  padding: 0 8px;
-}
-.reactions [aria-pressed="true"] {
-  background: light-dark(#222, #eee);
-  color: light-dark(#fff, #111);
-}
-.reactions .good {
-  background: light-dark(#d9f0dc, #1d4726);
-}
+.reactions .good,
 .reactions .bad {
-  background: light-dark(#fbdcd2, #5e2410);
+  display: flex;
+  gap: 4px;
+  align-items: end;
 }
-.reactions .good[aria-pressed="true"] {
-  background: light-dark(#1c6b2c, #8fe0a0);
+.reactions label {
+  flex: 1;
 }
-.reactions .bad[aria-pressed="true"] {
-  background: light-dark(#b83505, #ff9d78);
+.reactions .good label {
+  color: light-dark(#1c6b2c, #8fe0a0);
+}
+.reactions .bad label {
+  color: light-dark(#b83505, #ff9d78);
+}
+.reactions .good textarea,
+.reactions .bad textarea {
+  color: light-dark(#222, #eee);
 }
 `;
 
-const verdicts = { good: "Good", bad: "Bad" } as const;
-
-interface Choice {
-  text: string;
-  className?: string;
-  isPressed: boolean;
-  choose: () => void;
+interface Written {
+  reaction: Reaction;
+  box: HTMLElement;
+  area: HTMLTextAreaElement;
 }
 
-function nameOf({ verdict, subject, point }: Reaction): string {
-  return [verdicts[verdict], subject, point]
-    .filter((part) => part !== null)
-    .join(" · ");
+function summarizeOne(reaction: Reaction): string {
+  const name = writeReactionName(reaction);
+
+  return reaction.text === "" ? name : `${name}: ${reaction.text}`;
 }
 
+/**
+ * What its author says of each reaction, chosen elsewhere, the field of one
+ * being named as it is.
+ */
 export function createReactions(): Attachment {
-  const chosen = build("div", { className: "chosen" });
+  const element = build("div", { className: "reactions" });
 
-  const rows = build("section", { ariaLabel: "Add a reaction" });
+  let shown: readonly Written[] = [];
 
-  const element = build("div", { className: "reactions" }, chosen, rows);
-
-  let finished: readonly Reaction[] = [];
-
-  let current: Reaction | null = null;
-
-  function read(): { reactions: readonly Reaction[] } {
-    return { reactions: current ? [...finished, current] : finished };
-  }
-
-  function change(next: Reaction | null): void {
-    current = next;
-    draw();
+  function remove({ reaction, box }: Written): void {
+    shown = shown.filter((other) => other.reaction !== reaction);
+    box.remove();
     element.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  function finish(reaction: Reaction): void {
-    finished = [
-      ...finished.filter((other) => nameOf(other) !== nameOf(reaction)),
+  function draw(reaction: Reaction): Written {
+    const name = writeReactionName(reaction);
+
+    const area = build("textarea", { rows: 1, value: reaction.text });
+
+    const box = build(
+      "div",
+      { className: reaction.verdict },
+      build("label", {}, name, area),
+    );
+
+    const written = {
       reaction,
-    ];
+      box,
+      area,
+    };
 
-    change(null);
-  }
-
-  function choices(): readonly (readonly Choice[])[] {
-    const verdictChoices = (["good", "bad"] as const).map((verdict) => ({
-      text: verdicts[verdict],
-      className: verdict,
-      isPressed: current?.verdict === verdict,
-      choose: () => {
-        change(
-          current?.verdict === verdict
-            ? null
-            : {
-                verdict,
-                subject: null,
-                point: null,
-              },
-        );
-      },
-    }));
-
-    if (!current) {
-      return [verdictChoices];
-    }
-
-    const { verdict, subject } = current;
-
-    const subjects = Object.keys(presets[verdict]).map((text) => ({
-      text,
-      isPressed: text === subject,
-      choose: () => {
-        change({
-          verdict,
-          subject: text === subject ? null : text,
-          point: null,
-        });
-      },
-    }));
-
-    const points = subject === null ? [] : (presets[verdict][subject] ?? []);
-
-    return [
-      verdictChoices,
-      subjects,
-      points.map((point) => ({
-        text: point,
-        isPressed: false,
-        choose: () =>
-          finish({
-            verdict,
-            subject,
-            point,
-          }),
-      })),
-    ].filter((row) => row.length > 0);
-  }
-
-  function draw(): void {
-    const root = element.getRootNode();
-
-    const hadFocus = (
-      root instanceof ShadowRoot && element.contains(root.activeElement)
+    box.append(
+      buildButton("×", () => remove(written), { ariaLabel: `Remove ${name}` }),
     );
 
-    chosen.replaceChildren(
-      ...finished.map((reaction) => {
-        const name = nameOf(reaction);
-
-        return buildButton(
-          `${name} ×`,
-          () => {
-            finished = finished.filter((other) => other !== reaction);
-            change(current);
-          },
-          { className: reaction.verdict, ariaLabel: `Remove ${name}` },
-        );
-      }),
-    );
-
-    rows.replaceChildren(
-      ...choices().map((row, depth, { length }) => {
-        return build(
-          "div",
-          {},
-          ...row.map(({ text, className = "", isPressed, choose }, index) => {
-            const button = buildButton(text, choose, {
-              className,
-              ariaLabel: text,
-              ariaPressed: String(isPressed),
-            });
-
-            if (depth === length - 1) {
-              button.append(buildShortcut(String(index + 1)));
-            }
-
-            return button;
-          }),
-        );
-      }),
-    );
-
-    if (hadFocus) {
-      rows.lastElementChild
-        ?.querySelector("button")
-        ?.focus({ preventScroll: true });
-    }
-  }
-
-  function takeKey(event: KeyboardEvent): boolean {
-    const shortcut = readShortcut(event) ?? "";
-
-    const digit = /^Digit(?<digit>[1-9])$/u.exec(shortcut)?.groups?.digit;
-
-    if (digit === undefined) {
-      return false;
-    }
-
-    choices()
-      .at(-1)
-      ?.at(Number(digit) - 1)
-      ?.choose();
-
-    return true;
+    return written;
   }
 
   return {
     element,
     style,
-    fill({ reactions }) {
-      finished = reactions;
-      current = null;
-      draw();
+    fill({ reactions }, field) {
+      shown = reactions.map(draw);
+
+      for (const { reaction, box } of shown) {
+        box.hidden = field !== null && field !== writeReactionName(reaction);
+      }
+
+      element.replaceChildren(...shown.map(({ box }) => box));
     },
-    read,
+    read: () => ({
+      reactions: shown.map(({ reaction, area }) => {
+        return { ...reaction, text: area.value };
+      }),
+    }),
     isBlank: ({ reactions }) => reactions.length === 0,
-    summarize: ({ reactions }) => reactions.map(nameOf).join(", "),
-    takeKey,
+    summarize: ({ reactions }) => reactions.map(summarizeOne).join(", "),
   };
 }

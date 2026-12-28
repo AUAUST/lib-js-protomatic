@@ -18,6 +18,14 @@ export interface MenuEntry {
   shortcut?: string;
   isDisabled?: boolean;
   /**
+   * What colors it, plain without one.
+   */
+  tone?: "good" | "bad";
+  /**
+   * Whether what it stands for holds now, missing when it stands for nothing.
+   */
+  isChosen?: boolean;
+  /**
    * What the menu it opens holds.
    */
   entries?: () => readonly MenuEntry[];
@@ -25,4 +33,8 @@ export interface MenuEntry {
    * Acts once pressed, the menu staying open unless it is closed.
    */
   run?: () => void;
+  /**
+   * What a small button at its right does, `label` naming it.
+   */
+  aside?: { text: string; label: string; run: () => void };
 }

@@ -25,23 +25,7 @@ export function createWriter<Kept extends Note>(
     elementOf,
     titleOf,
     labelOf,
-    onWrite(id, attached) {
-      onWrite?.(id);
-
-      const written = submission(id);
-
-      if (written) {
-        book.write({
-          ...written,
-          comment: {
-            ...written.comment,
-            ...attached,
-            draft: true,
-            changed: new Date().toISOString(),
-          },
-        });
-      }
-    },
+    onWrite: (id, attached) => write(id, attached, true),
     onClose(id) {
       const kept = book.submission(id);
 
@@ -80,16 +64,34 @@ export function createWriter<Kept extends Note>(
     return book.submission(id) ?? (started?.comment.id === id ? started : null);
   }
 
+  function write(id: string, change: Partial<Kept>, draft = false): void {
+    onWrite?.(id);
+
+    const written = submission(id);
+
+    if (written) {
+      book.write({
+        ...written,
+        comment: {
+          ...written.comment,
+          ...change,
+          draft,
+          changed: new Date().toISOString(),
+        },
+      });
+    }
+  }
+
   function openLater(id: string): void {
     sessionStorage.setItem(key, id);
   }
 
-  function open(id: string): void {
+  function open(id: string, field?: string): void {
     const opening = submission(id);
 
     if (opening) {
       makeRoom();
-      editor.open(opening.comment);
+      editor.open(opening.comment, field);
       openLater(id);
     }
   }
@@ -97,7 +99,12 @@ export function createWriter<Kept extends Note>(
   function start(starting: Submission<Kept>): void {
     editor.close();
     started = starting;
-    open(starting.comment.id);
+  }
+
+  function drop(): void {
+    if (started?.comment.id !== editor.opened()) {
+      started = null;
+    }
   }
 
   function complete(completed: Submission<Kept>): void {
@@ -137,7 +144,9 @@ export function createWriter<Kept extends Note>(
     started: () => started,
     submission,
     start,
+    drop,
     open,
+    write: (id, change) => write(id, change),
     close: editor.close,
     complete,
     refresh,

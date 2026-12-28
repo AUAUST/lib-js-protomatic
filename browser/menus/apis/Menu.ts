@@ -20,9 +20,14 @@ export interface MenuOptions {
 export interface Menu {
   isOpen: () => boolean;
   /**
-   * Opens a row of entries, read again at each refresh, and focuses the first.
+   * Opens a row of entries, read again at each refresh, and focuses the first
+   * unless told to leave the focus where it is.
    */
-  open: (read: () => readonly MenuEntry[], place: MenuPlace) => void;
+  open: (
+    read: () => readonly MenuEntry[],
+    place: MenuPlace,
+    isFocused?: boolean,
+  ) => void;
   /**
    * Shows the entries as they are now, what is open or pressed staying so.
    */

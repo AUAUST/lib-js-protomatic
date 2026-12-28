@@ -36,7 +36,7 @@ function readElement(value: unknown): ElementRecord {
 
 function readReactions(value: unknown): readonly Reaction[] {
   return flatMap(isArray(value) ? value : [], (reaction) => {
-    const { verdict, subject, point } = fieldsOf(reaction);
+    const { verdict, subject, point, text } = fieldsOf(reaction);
 
     return verdict === "good" || verdict === "bad"
       ? [
@@ -44,6 +44,7 @@ function readReactions(value: unknown): readonly Reaction[] {
             verdict,
             subject: textOf(subject) || null,
             point: textOf(point) || null,
+            text: textOf(text),
           },
         ]
       : [];

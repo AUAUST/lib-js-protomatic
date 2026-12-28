@@ -14,3 +14,8 @@ entries:
     need: open at most six steps at once
     instead: a queue of workers in src/checks/operations/measureSteps.ts
     created: 2026-12-28T02:41:41Z
+  - id: MI-3967c7
+    subject: timing of a Send from session transcripts
+    need: measuring each stage from a Send to its answer
+    instead: a throwaway script reading transcripts, live-loop analysis
+    created: 2026-12-28T23:20:05Z

@@ -191,7 +191,7 @@ function printOpen(folder = project.folder) {
 }
 
 async function openBar(): Promise<void> {
-  if (await page.evaluate(`${bar} === null`)) {
+  if (await page.evaluate(`${buttonNamed("Pick")} === undefined`)) {
     await page.click(handle);
   }
 }
@@ -221,6 +221,8 @@ async function comment(element: string, text: string): Promise<void> {
   await pick();
 
   await page.click(element);
+
+  await page.click(buttonNamed("Comment"));
 
   await page.call("Input.insertText", { text });
 }
@@ -466,6 +468,8 @@ test("Alt and the wheel pick the layer, one a notch or a swipe, and the wheel al
 
   await page.click(target);
 
+  await page.click(buttonNamed("Comment"));
+
   expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("li");
 
   await page.press("Escape");
@@ -498,6 +502,8 @@ test("Alt and the wheel pick the layer, one a notch or a swipe, and the wheel al
   }
 
   expect(chosen).toContain("h1");
+
+  await page.click(buttonNamed("Comment"));
 
   expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("h1");
 });
@@ -669,6 +675,8 @@ test("a first tap selects and a second one picks, the row of a touch screen choo
 
   await page.tap("document.querySelector('a')");
 
+  await page.tap(buttonNamed("Comment"));
+
   expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("Read more");
 });
 
@@ -723,6 +731,8 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
   await pick();
 
   await page.click("document.querySelector('a')");
+
+  await page.click(buttonNamed("Comment"));
 
   expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Too quiet");
 
@@ -896,22 +906,29 @@ test("a comment holds the state it was left in, with what the project adds to it
   });
 });
 
-test("reactions are left in a few presses, beside a comment on the same element", async () => {
+test("a picked element opens its menu under the pointer, reactions adding up and one path adding one", async () => {
   await open(project.address);
 
-  await page.press("KeyC", { alt: true });
+  await pick();
 
   await page.click("document.querySelector('h1')");
 
-  for (const choice of ["Bad", "Spacing", "Too close"]) {
+  expect(
+    await page.evaluate(`(() => {
+      const [heading, button] = [document.querySelector("h1"), ${buttonNamed("Comment")}].map((element) => element.getBoundingClientRect());
+      return Math.hypot(heading.x + heading.width / 2 - button.x - button.width / 2, heading.y + heading.height / 2 - button.y - button.height / 2) < 2;
+    })()`),
+  ).toBe(true);
+
+  for (const choice of ["Bad", "Spacing", "Too close", "Uneven", "Good"]) {
     await page.click(buttonNamed(choice));
   }
 
-  for (const code of ["Digit2", "Digit2", "Digit1"]) {
-    await page.press(code, { alt: true });
-  }
+  expect(await page.evaluate(`${buttonNamed("Good")}.ariaChecked`)).toBe(
+    "true",
+  );
 
-  await page.click(buttonNamed("Good"));
+  await page.press("Escape");
 
   await page.press("Escape");
 
@@ -928,11 +945,12 @@ test("reactions are left in a few presses, beside a comment on the same element"
             verdict: "bad",
             subject: "Spacing",
             point: "Too close",
+            text: "",
           },
           {
             verdict: "bad",
-            subject: "Text",
-            point: "Too small",
+            subject: "Spacing",
+            point: "Uneven",
           },
           {
             verdict: "good",
@@ -957,7 +975,119 @@ test("reactions are left in a few presses, beside a comment on the same element"
   });
 });
 
-test("a comment saved before reactions existed opens and takes one", async () => {
+test("a reaction takes a text of its own, and one field opens alone, by keys too", async () => {
+  await open(project.address);
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.point(buttonNamed("Bad"));
+
+  await page.point(buttonNamed("Size"));
+
+  await page.click(buttonNamed("Too big, with a text"));
+
+  expect(await page.evaluate(`${field("Confident")}.checkVisibility()`)).toBe(
+    false,
+  );
+
+  await page.call("Input.insertText", { text: "Twice the rest" });
+
+  await page.press("Escape");
+
+  await page.press("KeyC", { alt: true });
+
+  await page.point("document.querySelector('h1')");
+
+  await page.press("Enter");
+
+  await page.press("ArrowDown");
+
+  await page.press("ArrowDown");
+
+  await page.press("Enter", { text: "\r" });
+
+  await page.call("Input.insertText", { text: "Or all smaller" });
+
+  expect(
+    await page.evaluate(`${field("Bad · Size · Too big")}.checkVisibility()`),
+  ).toBe(false);
+
+  await page.press("Escape");
+
+  await send();
+
+  expect(await readComments()).toMatchObject([
+    {
+      unsure: "Or all smaller",
+      draft: false,
+      reactions: [{ point: "Too big", text: "Twice the rest" }],
+    },
+  ]);
+
+  expect((await printOpen()).stdout).toContain(
+    "bad › Size › Too big: Twice the rest",
+  );
+});
+
+test("a menu left without a choice leaves no comment", async () => {
+  await open(project.address);
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.press("Space", { key: " ", alt: true });
+
+  expect(
+    await page.evaluate(
+      `${layer}.shadowRoot.querySelectorAll('.menu.row').length`,
+    ),
+  ).toBe(1);
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(status)).toBe("0 comments");
+
+  await comment("document.querySelector('h1')", "Now");
+
+  await expect.poll(() => page.evaluate(status)).toBe("1 comment");
+});
+
+test("a Send whose bar was closed tells its outcome, the focus staying in the page", async () => {
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await page.press("Escape");
+
+  await page.evaluate(`(() => {
+    const ask = window.fetch;
+    const answered = new Promise((resolve) => { window.answer = resolve; });
+    window.fetch = async (...asked) => {
+      if (String(asked[0]).endsWith("/send")) await answered;
+      return ask(...asked);
+    };
+    document.body.append(document.createElement("input"));
+  })()`);
+
+  await openBar();
+
+  await page.click(buttonNamed("Send 1"));
+
+  await page.press("Escape");
+
+  await page.evaluate(
+    "document.querySelector('input').focus(), window.answer()",
+  );
+
+  await expect.poll(() => page.evaluate(outcome)).toMatch(/^✓ Sent/u);
+
+  expect(await page.evaluate("document.activeElement.tagName")).toBe("INPUT");
+});
+
+test("a comment saved before reactions existed takes one", async () => {
   await open(project.address);
 
   await comment("document.querySelector('h1')", "Old");
@@ -990,7 +1120,9 @@ test("a comment saved before reactions existed opens and takes one", async () =>
     expect(await page.evaluate(status)).toBe("1 comment");
   });
 
-  await page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+  await pick();
+
+  await page.click("document.querySelector('h1')");
 
   await page.click(buttonNamed("Good"));
 

@@ -19,8 +19,8 @@ entries:
     created: 2026-12-28T22:12:34Z
   - id: PD-acc4c7
     subject: Menus of the layer
-    what: Dispatch a worker on .ai/design/layer.md, its section Next aside, then one on that section, BL-710ca1
-    why: Both change the comment format, now being given one owner by the agent in flight
+    what: Worker on the element menu, tags, lint of browser/ and shared/ in flight; then personas and actions, BL-710ca1
+    why: The handle, bar and menus are committed
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:28:02Z
   - id: PD-70088e
@@ -31,7 +31,19 @@ entries:
     created: 2026-12-28T22:58:24Z
   - id: PD-b774f1
     subject: Publishing from GitHub
-    what: Orders 5 and 6 of .ai/design/structure.md; the npm trusted publisher waits on the user
+    what: Orders 5 and 6 of .ai/design/structure.md; the user is setting the npm trusted publisher
     why: Follows the engrenage upgrade
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:58:29Z
+  - id: PD-b92f55
+    subject: Menus under the page scrollbar
+    what: "The nested menu and the outcome of a Send, placed by innerWidth, run under a classic scrollbar beside the handle: placeLevel.ts, createBar.ts placeOutcome; the open menu also covers that outcome"
+    why: Seen while the element menu worker edits these files
+    owner: "shape session: invisible layer"
+    created: 2026-12-28T23:09:41Z
+  - id: PD-0eda96
+    subject: Live loop and rounds inside the project
+    what: Take the live agent’s model from .ai/reports/live-loop-trial-analyser.md into .ai/design/rounds.md; keep live-loop-analyser.md until the shop’s session has moved the sketches
+    why: Trial in flight; the user got the shop’s resume prompt
+    owner: "shape session: invisible layer"
+    created: 2026-12-28T23:14:24Z

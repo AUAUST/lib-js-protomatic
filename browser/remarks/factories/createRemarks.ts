@@ -44,13 +44,15 @@ export function createRemarks(
 
     const now = new Date().toISOString();
 
+    const id = createId();
+
     makeRoom();
 
     writer.start({
       visit,
       session,
       comment: {
-        id: createId(),
+        id,
         visit: visit.id,
         page: location.pathname,
         text: "",
@@ -61,6 +63,8 @@ export function createRemarks(
         ...readMoment(),
       },
     });
+
+    writer.open(id);
 
     refresh();
   }

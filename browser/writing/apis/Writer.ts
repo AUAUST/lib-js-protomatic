@@ -37,10 +37,21 @@ export interface Writer<Kept extends Note> {
   started: () => Submission<Kept> | null;
   submission: (id: string) => Submission<Kept> | null;
   /**
-   * Opens a new one, kept once its author writes in it.
+   * Holds a new one, closing the one open, kept once its author writes in it.
    */
   start: (submission: Submission<Kept>) => void;
-  open: (id: string) => void;
+  /**
+   * Forgets what was started, unless it is written in or open.
+   */
+  drop: () => void;
+  /**
+   * Opens one, on one of its fields alone when it is named.
+   */
+  open: (id: string, field?: string) => void;
+  /**
+   * Changes one, started or kept, whether it is open or not.
+   */
+  write: (id: string, change: Partial<Kept>) => void;
   close: () => void;
   /**
    * Replaces what is known of one, started or kept.

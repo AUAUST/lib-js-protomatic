@@ -1,12 +1,5 @@
 purpose: The layer a person comments with, laid over the pages.
 entries:
-  - id: BL-19cb3d
-    title: Reaction shortcuts shown while they do nothing
-    sites:
-      - browser/reactions/adapters/createReactions.ts
-    why: A comment opens with the focus in its text, where Alt+1 to Alt+9 now type characters
-    want: The buttons show a shortcut only while it works
-    created: 2026-12-27T23:14:08Z
   - id: BL-97b34a
     title: A comment is open or handled, with nothing between
     sites:
@@ -58,9 +51,17 @@ entries:
       - tls.setDefaultCACertificates exists from Node 24.5, by the Node documentation.
     created: 2026-12-28T22:20:28Z
   - id: BL-92d31a
-    title: The saved sources of comments hold absolute paths of the author’s machine
+    title: Saved comments hold absolute paths of the author’s machine
     why: A design project commits its comments folder
-    want: Paths relative to the project in sources.json
+    want: Paths in comments.json relative to the project; sources.json, sent.json and reported.json ignored by git
+    facts:
+      - comments.json holds an absolute path in each rule, from Vite’s mark on a style, read in browser/sources/utils/rulesAround.ts:23
     related:
       - BL-8bb5a5
     created: 2026-12-28T23:04:37Z
+  - id: BL-9098db
+    title: The page learns that a comment was handled only once it gains focus
+    want: The live loop of .ai/design/rounds.md tells it at once
+    related:
+      - BL-97b34a
+    created: 2026-12-28T23:21:06Z

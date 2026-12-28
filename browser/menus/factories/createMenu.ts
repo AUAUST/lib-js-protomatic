@@ -47,12 +47,40 @@ const style = `
   text-align: start;
   white-space: nowrap;
 }
+.menu .item {
+  display: flex;
+  flex: none;
+}
+.menu .item > :first-child {
+  flex: 1;
+}
+.menu .aside {
+  min-width: 25px;
+  padding: 0 6px;
+  opacity: .6;
+}
+.menu .aside:hover,
+.menu .aside:focus-visible {
+  opacity: 1;
+}
+.menu .good {
+  color: light-dark(#1c6b2c, #8fe0a0);
+}
+.menu .bad {
+  color: light-dark(#b83505, #ff9d78);
+}
 .menu.row button {
   min-height: 32px;
 }
 .menu button:hover:enabled,
 .menu button[aria-expanded="true"] {
   background: light-dark(#ededed, #353535);
+}
+.menu .good button[aria-checked="true"]:enabled {
+  background: light-dark(#d9f0dc, #1d4726);
+}
+.menu .bad button[aria-checked="true"]:enabled {
+  background: light-dark(#fbdcd2, #5e2410);
 }
 .menu button:focus-visible {
   outline-offset: -2px;
@@ -70,6 +98,9 @@ const style = `
   .menu:not(.row) button {
     justify-content: space-between;
   }
+  .menu .aside {
+    min-width: 44px;
+  }
 }
 `;
 
@@ -85,6 +116,10 @@ const leavingDelay = 450;
 
 interface Drawn {
   entry: MenuEntry;
+  /**
+   * Holds its button, and the one aside if any.
+   */
+  item: HTMLElement;
   button: HTMLButtonElement;
   words: Text;
 }
@@ -195,8 +230,11 @@ export function createMenu(
 
     const button = buildButton("", () => {}, { role: "menuitem" });
 
+    const item = build("div", { className: "item", role: "none" }, button);
+
     const drawn: Drawn = {
       entry,
+      item,
       button,
       words,
     };
@@ -205,7 +243,7 @@ export function createMenu(
       press(level, drawn, detail === 0);
     });
 
-    button.addEventListener("pointermove", (event) => {
+    item.addEventListener("pointermove", (event) => {
       if (event.pointerType === "mouse") {
         aim(level, drawn, { x: event.clientX, y: event.clientY });
       }
@@ -216,16 +254,34 @@ export function createMenu(
       ...(entry.shortcut ? [buildShortcut(entry.shortcut)] : []),
     );
 
+    if (entry.aside) {
+      const { text, label } = entry.aside;
+
+      item.append(
+        buildButton(text, () => drawn.entry.aside?.run(), {
+          className: "aside",
+          ariaLabel: label,
+          title: label,
+        }),
+      );
+    }
+
     return drawn;
   }
 
   function amend(drawn: Drawn, entry: MenuEntry): void {
-    const { button, words } = drawn;
+    const { item, button, words } = drawn;
+
+    const { isChosen, tone } = entry;
 
     drawn.entry = entry;
     button.disabled = entry.isDisabled ?? false;
     button.ariaLabel = entry.label ?? null;
     button.title = entry.title ?? "";
+    button.role = isChosen === undefined ? "menuitem" : "menuitemcheckbox";
+    button.ariaChecked = isChosen === undefined ? null : String(isChosen);
+    item.classList.toggle("good", tone === "good");
+    item.classList.toggle("bad", tone === "bad");
     button.ariaHasPopup = entry.entries ? "menu" : null;
 
     if (words.data !== entry.text) {
@@ -252,17 +308,17 @@ export function createMenu(
       }),
     );
 
-    const buttons = [...level.drawn.values()].map(({ button }) => button);
+    const items = [...level.drawn.values()].map(({ item }) => item);
 
     for (const child of [...box.children]) {
-      if (!buttons.some((button) => button === child)) {
+      if (!items.some((item) => item === child)) {
         child.remove();
       }
     }
 
-    for (const [index, button] of buttons.entries()) {
-      if (box.children[index] !== button) {
-        box.insertBefore(button, box.children[index] ?? null);
+    for (const [index, item] of items.entries()) {
+      if (box.children[index] !== item) {
+        box.insertBefore(item, box.children[index] ?? null);
       }
     }
 
@@ -279,7 +335,7 @@ export function createMenu(
     const opener = levels[depth - 1]?.opened;
 
     const place = opener
-      ? placeNested(box, opener.button, depth === 1)
+      ? placeNested(box, opener.item, depth === 1)
       : placed && placeRow(box, box.firstElementChild, placed);
 
     if (place) {
@@ -312,6 +368,16 @@ export function createMenu(
         clearTimeout(opening);
         clearTimeout(leaving);
         leaving = window.setTimeout(retreat, leavingDelay);
+      }
+    });
+
+    box.addEventListener("focusout", ({ relatedTarget }) => {
+      const isInLayer = (
+        relatedTarget instanceof Element && relatedTarget.getRootNode() === root
+      );
+
+      if (!isLasting && isInLayer && !isOwn([relatedTarget])) {
+        leaveOutside();
       }
     });
 
@@ -397,7 +463,9 @@ export function createMenu(
   function step(level: Level, by: number): void {
     const buttons = enabledIn(level);
 
-    const at = buttons.findIndex((button) => button === root.activeElement);
+    const at = buttons.findIndex((button) => {
+      return button.parentElement?.contains(root.activeElement);
+    });
 
     const from = at < 0 && by < 0 ? 0 : at;
 
@@ -436,8 +504,8 @@ export function createMenu(
       ? key === "ArrowDown" || key === "ArrowUp"
       : key === "ArrowRight";
 
-    const drawn = [...level.drawn.values()].find(({ button }) => {
-      return button === root.activeElement;
+    const drawn = [...level.drawn.values()].find(({ item }) => {
+      return item.contains(root.activeElement);
     });
 
     if (isEntering && drawn) {
@@ -467,13 +535,17 @@ export function createMenu(
     return takeArrow(key);
   }
 
-  function open(read: Level["read"], place: MenuPlace): void {
+  function open(
+    read: Level["read"],
+    place: MenuPlace,
+    isFocused = !isLasting,
+  ): void {
     close();
     placed = place;
 
     const row = add(read, true);
 
-    if (!isLasting) {
+    if (isFocused) {
       before = readFocused();
       focus(enabledIn(row)[0] ?? row.box);
     }
@@ -499,6 +571,17 @@ export function createMenu(
     }
   }
 
+  /**
+   * Whether an event at `path` is on the menu or what stands around it.
+   */
+  function isOwn(path: readonly EventTarget[]): boolean {
+    return [...around, ...levels.map(({ box }) => box)].some((element) => {
+      return path.some((target) => {
+        return target instanceof Node && element.contains(target);
+      });
+    });
+  }
+
   function leaveOutside(): void {
     if (!isHeld()) {
       close();
@@ -511,13 +594,7 @@ export function createMenu(
     window.addEventListener(
       "pointerdown",
       (event) => {
-        const path = event.composedPath();
-
-        const isOwn = [...around, ...levels.map(({ box }) => box)].some(
-          (element) => path.includes(element),
-        );
-
-        if (!isOwn) {
+        if (!isOwn(event.composedPath())) {
           leaveOutside();
         }
       },

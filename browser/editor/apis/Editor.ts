@@ -25,7 +25,10 @@ export interface Editor<Kept extends Note> {
    * The comment being written, if any.
    */
   opened: () => string | null;
-  open: (comment: Kept) => void;
+  /**
+   * Opens a comment, on one of its fields alone when it is named.
+   */
+  open: (comment: Kept, field?: string | null) => void;
   close: () => void;
   showStatus: (status: string) => void;
 }

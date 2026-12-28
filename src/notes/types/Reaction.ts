@@ -6,4 +6,8 @@ export interface Reaction {
   verdict: "good" | "bad";
   subject: string | null;
   point: string | null;
+  /**
+   * What its author adds in their words, empty when they did not.
+   */
+  text: string;
 }

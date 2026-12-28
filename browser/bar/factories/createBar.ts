@@ -127,7 +127,7 @@ export function createBar(host: LayerHost): Bar {
     isRunning = false;
 
     if (!menu.isOpen()) {
-      openBesideHandle();
+      openBesideHandle(false);
     }
 
     tell(told);
@@ -166,8 +166,8 @@ export function createBar(host: LayerHost): Bar {
     ];
   }
 
-  function openBesideHandle(): void {
-    menu.open(listEntries, { beside: bounds });
+  function openBesideHandle(isFocused = true): void {
+    menu.open(listEntries, { beside: bounds }, isFocused);
   }
 
   function readMode(): BarMode | null {

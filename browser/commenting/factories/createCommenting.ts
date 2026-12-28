@@ -28,6 +28,7 @@ import { completeSubmission, readState } from "../../visits/index.ts";
 import type { Writing } from "../../writing/index.ts";
 import type { Commenting } from "../apis/Commenting.ts";
 import { startComment } from "../utils/startComment.ts";
+import { createElementMenu } from "./createElementMenu.ts";
 
 const arrows: readonly (readonly [string, string, Direction])[] = [
   ["↑", "The element around", "out"],
@@ -63,7 +64,7 @@ export function createCommenting(
 
   const book = createCommentBook(client, readComment, address, refresh);
 
-  const attachments = [createReactions(), createTexts()];
+  const attachments = [createTexts(), createReactions()];
 
   let isPicking = false;
 
@@ -101,6 +102,7 @@ export function createCommenting(
 
       if (picking) {
         writing.close();
+        elementMenu.close();
         list.toggle(false);
         bar.forgetOutcome();
         void reread();
@@ -108,12 +110,14 @@ export function createCommenting(
 
       bar.refresh();
     },
-    onPick(element) {
-      const existing = tracker
-        .commentsOn(element)
-        .find((comment) => !book.isHandled(comment));
+    onPick(element, at) {
+      const existing = tracker.commentsOn(element).find((comment) => {
+        return (
+          !book.isHandled(comment) && writer.submission(comment.id) !== null
+        );
+      });
 
-      openOrStart(existing, element);
+      elementMenu.open(existing?.id ?? start(element), element, at);
     },
   });
 
@@ -130,6 +134,14 @@ export function createCommenting(
       bar.forgetOutcome();
       keepPage(id);
     },
+  });
+
+  const elementMenu = createElementMenu(host, {
+    elementOf: shownElementOf,
+    reactionsOf: (id) => writer.submission(id)?.comment.reactions ?? [],
+    onReact: (id, reactions) => writer.write(id, { reactions }),
+    onOpen: writer.open,
+    onClose: writer.drop,
   });
 
   const list = createCommentList(host.root, {
@@ -231,16 +243,10 @@ export function createCommenting(
     }
   }
 
-  function openOrStart(
-    existing: PageComment | undefined,
-    element: Element | null,
-  ): void {
-    if (existing) {
-      open(existing.id);
-
-      return;
-    }
-
+  /**
+   * Starts a comment, kept once its author leaves something in it.
+   */
+  function start(element: Element | null): string {
     const started = startComment(element);
 
     const { id } = started.comment;
@@ -257,6 +263,8 @@ export function createCommenting(
     list.toggle(false);
     writer.start(started);
     void complete(started);
+
+    return id;
   }
 
   function commentPage(): void {
@@ -267,7 +275,7 @@ export function createCommenting(
       return page === location.pathname && element === null;
     });
 
-    openOrStart(existing, null);
+    open(existing?.id ?? start(null));
   }
 
   function open(id: string): void {
@@ -323,6 +331,7 @@ export function createCommenting(
     );
 
     list.show(comments);
+    elementMenu.refresh();
     writer.refresh();
     bar.refresh();
   }
@@ -450,6 +459,7 @@ export function createCommenting(
       picker.stop();
     }
 
+    elementMenu.close();
     list.toggle(false);
   }
 

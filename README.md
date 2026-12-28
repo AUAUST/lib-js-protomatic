@@ -234,27 +234,29 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
-A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel, until the agent marks the comment as handled: picking then starts a new one.
+A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until the agent marks that comment as handled: picking then starts a new one. The mark of a comment opens the comment itself.
 
 An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
 
 ## Commenting on the whole page
 
-**Whole page**, under "⋯" in the bar, opens the same panel for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
+**Whole page**, under "⋯" in the bar, opens the panel of a comment for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
 
 ## Leaving a reaction
 
-Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, except while the focus is in a text field, where they type what the keyboard has there. `Alt+C` follows the same rule, in the fields of the page too. `Alt+Space` works there as well.
+Press **Good** or **Bad**, or go on to a subject, then a precise point: `Bad` → `Spacing` → `Too close`. The menu stays open, for several reactions on one element.
 
-- **Each press saves**, so a reaction may stop at any of them.
-- **Until its last press**, pressing another verdict or subject replaces the one chosen.
-- **Once finished**, it can be followed by others on the same element; pressing it removes it.
+- **Each press saves** the reaction at its level; a more precise one, pressed after it in the same menu, replaces it.
+- **The pencil**, at the right of each choice, leaves the reaction and opens a text of its own. `Tab` reaches it by keys.
+- **To take one back**, open the comment and press its `×`.
 
 The choices offered are one declaration, `presets` in `browser/reactions/constants.ts`.
 
 ## Writing a comment
 
-A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and not to forget.
+A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and later, what is not to be forgotten. **Comment** opens a panel with all three and the texts of the reactions; **Confident**, **Unsure** and **Later**, in its menu, open that one alone.
+
+`Alt+C` starts nothing while the focus is in a text field, of the page too, where it types what the keyboard has there; `Alt+Space` works there as well.
 
 ## Saving and sending
 
@@ -308,17 +310,17 @@ Each comment holds all that was left on one element, its reactions included:
 | Key                               | Holds                                                                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                                        |
-| `reactions`                       | A list of `{ verdict, subject, point }`, empty when there is none                                                              |
+| `reactions`                       | A list of `{ verdict, subject, point, text }`, empty when there is none                                                        |
 | `draft`                           | `true` until its author closes it: it may stop short                                                                           |
 | `page`                            | The path of the page it was left on                                                                                            |
 | `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
 | `source`                          | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
 | `written`, `changed`              | When it was first written, and last changed                                                                                    |
 
-In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
+In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
 
 ```json
-{ "verdict": "bad", "subject": "Spacing", "point": "Too close" }
+{ "verdict": "bad", "subject": "Spacing", "point": "Too close", "text": "" }
 ```
 
 Beside them, each fact sits where it can change, read when the element is picked:

@@ -6,7 +6,7 @@ entries:
       - src/comments/factories/createCommentStore.ts
     want: A session knows from Send alone that a prototype's last step was reached
     facts:
-      - sent.json holds only its time, and visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
+      - sent.json holds its time and the comments sent, not the address open at the Send; visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
     created: 2026-12-27T02:03:53Z
   - id: BL-2130d1
     title: Designer skill contributed in the former form of agents.instructions
@@ -25,6 +25,8 @@ entries:
     want: wait prints what sorting needs, comments the lines to edit.
     facts:
       - The report of 18 comments took 5,700 tokens of a session on 2026-12-28, by its transcript.
+    leads:
+      - Dissolved if one agent both sorts and edits, as .ai/design/rounds.md sets on trial, 2026-12-29
     created: 2026-12-28T17:30:17Z
   - id: BL-8a9e48
     title: Agents' part of the designer skill loads in the main session, which never acts on it

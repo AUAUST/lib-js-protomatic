@@ -123,12 +123,12 @@ export function createPicker(
     onToggle(false);
   }
 
-  function pick(): void {
+  function pick(at: MouseEvent | null = pointer): void {
     const element = selected;
 
     if (element) {
       stop();
-      onPick(element);
+      onPick(element, at && { x: at.clientX, y: at.clientY });
     }
   }
 
@@ -296,7 +296,7 @@ export function createPicker(
     point(event);
 
     if (!isTouch || before === selected) {
-      pick();
+      pick(event);
     }
   });
 
@@ -308,6 +308,6 @@ export function createPicker(
     start,
     stop,
     move,
-    pick,
+    pick: () => pick(),
   };
 }

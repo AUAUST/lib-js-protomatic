@@ -26,6 +26,9 @@ const style = `
 .editor[hidden] {
   display: none;
 }
+.editor [hidden] {
+  display: none;
+}
 .editor h2 {
   position: sticky;
   top: 0;
@@ -75,7 +78,7 @@ const style = `
 `;
 
 /**
- * The height a reaction takes while it is being chosen.
+ * The height the fields may take as they are written in.
  */
 const reserve = 160;
 
@@ -193,7 +196,20 @@ export function createEditor<Kept extends Note>(
     }
   }
 
-  function open(comment: Kept): void {
+  /**
+   * Focuses the first field written in, otherwise the first one.
+   */
+  function focus(): void {
+    const areas = [...box.querySelectorAll("textarea")].filter((area) => {
+      return area.checkVisibility();
+    });
+
+    const written = areas.find(({ value }) => value !== "");
+
+    (written ?? areas[0])?.focus({ preventScroll: true });
+  }
+
+  function open(comment: Kept, field: string | null = null): void {
     close();
 
     id = comment.id;
@@ -202,17 +218,14 @@ export function createEditor<Kept extends Note>(
     status.textContent = "Saves as you type";
 
     for (const { fill } of attachments) {
-      fill(comment);
+      fill(comment, field);
     }
 
     movable.reset();
     box.hidden = false;
     settle(elementOf(comment.id));
     follow();
-
-    for (const { focus } of attachments) {
-      focus?.();
-    }
+    focus();
   }
 
   box.addEventListener("input", () => {
@@ -231,13 +244,11 @@ export function createEditor<Kept extends Note>(
       (event.key === "Enter" && (event.metaKey || event.ctrlKey))
     );
 
-    if (!isLeaving) {
-      return attachments.some(({ takeKey }) => takeKey?.(event));
+    if (isLeaving) {
+      close();
     }
 
-    close();
-
-    return true;
+    return isLeaving;
   });
 
   root.append(

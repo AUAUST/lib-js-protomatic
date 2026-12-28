@@ -63,7 +63,6 @@ export function createRemarkText(onOpen: (id: string) => void): RemarkText {
     },
     isBlank: ({ text }) => text.trim() === "",
     summarize: ({ text }) => text,
-    focus: () => area.focus({ preventScroll: true }),
     offer,
   };
 }

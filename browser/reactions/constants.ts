@@ -3,8 +3,12 @@ import type { Reaction } from "../client/index.ts";
 type Presets = Readonly<Record<string, readonly string[]>>;
 
 /**
- * What a reaction offers: each verdict's subjects, and each subject's points,
- * nine at most in a row for `Alt` and a digit to reach them.
+ * What each verdict is called.
+ */
+export const verdicts = { good: "Good", bad: "Bad" } as const;
+
+/**
+ * What a reaction offers: each verdict's subjects, and each subject's points.
  */
 export const presets: Readonly<Record<Reaction["verdict"], Presets>> = {
   good: {

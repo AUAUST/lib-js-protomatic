@@ -11,20 +11,14 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   element: HTMLElement;
   style: string;
-  fill: (comment: Kept) => void;
+  /**
+   * Shows the field of this name alone, every one of its fields when `null`.
+   */
+  fill: (comment: Kept, field: string | null) => void;
   read: () => Partial<Kept>;
   isBlank: (comment: Kept) => boolean;
   /**
    * What a list says of it, empty when it is blank.
    */
   summarize: (comment: Kept) => string;
-  /**
-   * Takes the focus once a comment opens, by one attachment at most.
-   */
-  focus?: () => void;
-  /**
-   * Acts on a key pressed while its comment is open; `true` keeps it
-   * from the page.
-   */
-  takeKey?: (event: KeyboardEvent) => boolean;
 }
