@@ -2,6 +2,9 @@ import { SourceMap } from "node:module";
 
 import type { ViteDevServer } from "vite";
 
+import { map as toolkitMap } from "@auaust/toolkit/array";
+import { toNumber } from "@auaust/toolkit/number";
+
 import type { EditError, PageError } from "#checks/types";
 
 /**
@@ -25,7 +28,7 @@ export async function locatePageError(
     ? new SourceMap({
         file: map.file ?? "",
         version: map.version,
-        sources: map.sources.map(String),
+        sources: toolkitMap(map.sources, String),
         sourcesContent: [],
         names: map.names,
         mappings: map.mappings,
@@ -37,7 +40,7 @@ export async function locatePageError(
     message,
     file: module?.file ?? (address || null),
     lines: [
-      written && "lineNumber" in written ? Number(written.lineNumber) : line,
+      written && "lineNumber" in written ? toNumber(written.lineNumber) : line,
     ],
   };
 }

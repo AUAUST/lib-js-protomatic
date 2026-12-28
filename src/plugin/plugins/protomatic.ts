@@ -4,6 +4,9 @@ import { resolve } from "node:path";
 
 import { normalizePath, type Plugin } from "vite";
 
+import { filter, map } from "@auaust/toolkit/array";
+import { includes } from "@auaust/toolkit/string";
+
 import { createEditWatch } from "#checks";
 import { checkEvents } from "#checks/constants";
 import { readCodeVersion } from "#code";
@@ -46,7 +49,7 @@ function createLoader(base: string): string {
 }
 
 function isOwn(path: string): boolean {
-  return !path.includes("/node_modules/");
+  return !includes(path, "/node_modules/");
 }
 
 /**
@@ -95,9 +98,10 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
       const states = createStateStore(statesIn);
 
       function listLoaded(): readonly string[] {
-        return [
-          ...environments.client.moduleGraph.fileToModulesMap.keys(),
-        ].filter(isOwn);
+        return filter(
+          [...environments.client.moduleGraph.fileToModulesMap.keys()],
+          isOwn,
+        );
       }
 
       function readServer(): string | null {
@@ -142,10 +146,10 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
                 server: readServer(),
                 root,
                 base,
-                folders: server.fs.allow.filter(isOwn),
+                folders: filter(server.fs.allow, isOwn),
                 loaded: listLoaded(),
                 states: statesIn,
-                scales: scales.map(listSteps),
+                scales: map(scales, listSteps),
               };
             },
           }).catch((error: unknown) => {

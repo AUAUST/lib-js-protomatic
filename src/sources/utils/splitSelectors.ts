@@ -1,3 +1,6 @@
+import { filter, map } from "@auaust/toolkit/array";
+import { trim } from "@auaust/toolkit/string";
+
 /**
  * The selectors of a list, commas in brackets and strings aside.
  */
@@ -22,5 +25,8 @@ export function splitSelectors(list: string): readonly string[] {
     }
   }
 
-  return parts.map((part) => part.trim()).filter((part) => part !== "");
+  return filter(
+    map(parts, (part) => trim(part)),
+    (part) => part !== "",
+  );
 }

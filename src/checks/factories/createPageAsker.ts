@@ -3,6 +3,9 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import type { ViteDevServer } from "vite";
 
+import { filter, first, some, toSorted } from "@auaust/toolkit/array";
+import { values } from "@auaust/toolkit/object";
+
 import { checkEvents } from "#checks/constants";
 import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
 import type { PageAsker } from "#checks/apis";
@@ -26,7 +29,7 @@ const absence = 1500;
 const grace = 400;
 
 function countShown({ elements }: PageMeasure): number {
-  return Object.values(elements).filter((element) => element !== null).length;
+  return filter(values(elements), (element) => element !== null).length;
 }
 
 export function createPageAsker({
@@ -58,7 +61,7 @@ export function createPageAsker({
 
     for (let elapsed = 0; elapsed < patience;) {
       if (
-        received.some((measure) => {
+        some(received, (measure) => {
           return countShown(measure) >= request.expected.length;
         })
       ) {
@@ -86,9 +89,11 @@ export function createPageAsker({
     answers.delete(id);
 
     return (
-      received
-        .toSorted((one, other) => countShown(other) - countShown(one))
-        .at(0) ?? null
+      first(
+        toSorted(received, (one, other) => {
+          return countShown(other) - countShown(one);
+        }),
+      ) ?? null
     );
   }
 

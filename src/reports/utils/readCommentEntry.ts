@@ -1,4 +1,5 @@
-import { isPlainObject, isString } from "@auaust/toolkit";
+import { isArray, isPlainObject, isString } from "@auaust/toolkit";
+import { filter, find, join, map } from "@auaust/toolkit/array";
 
 import { isElementSource } from "#sources";
 import type { CommentFile, SavedComment } from "#comments";
@@ -15,7 +16,7 @@ function textOf(value: unknown): string {
 }
 
 function readReactions(value: unknown): readonly Reaction[] {
-  return (Array.isArray(value) ? value : []).map((reaction) => {
+  return map(isArray(value) ? value : [], (reaction) => {
     const { verdict, subject, point } = fieldsOf(reaction);
 
     return {
@@ -29,11 +30,14 @@ function readReactions(value: unknown): readonly Reaction[] {
 function writeMoment({ window, colorScheme, dialog }: Fields): string {
   const { width, height } = fieldsOf(window);
 
-  return [
-    `window ${String(width)}×${String(height)}`,
-    textOf(colorScheme),
-    isString(dialog) ? `open: ${dialog}` : "no dialog open",
-  ].join(", ");
+  return join(
+    [
+      `window ${String(width)}×${String(height)}`,
+      textOf(colorScheme),
+      isString(dialog) ? `open: ${dialog}` : "no dialog open",
+    ],
+    ", ",
+  );
 }
 
 /**
@@ -45,9 +49,9 @@ export function readCommentEntry(
 ): CommentEntry {
   const fields = fieldsOf(comment);
 
-  const visit = visits.find(({ id }) => id === comment.visit);
+  const visit = find(visits, ({ id }) => id === comment.visit);
 
-  const session = sessions.find(({ id }) => id === visit?.session);
+  const session = find(sessions, ({ id }) => id === visit?.session);
 
   const element = fieldsOf(fields.element);
 
@@ -60,12 +64,15 @@ export function readCommentEntry(
     isDraft: fields.draft === true,
     address: textOf(fieldsOf(visit).address),
     moment: writeMoment(fields),
-    facts: [session, visit, comment]
-      .map((entry) => {
-        return fieldsOf(entry).facts ?? null;
-      })
-      .filter((facts) => facts !== null)
-      .map((facts) => JSON.stringify(facts)),
+    facts: map(
+      filter(
+        map([session, visit, comment], (entry) => {
+          return fieldsOf(entry).facts ?? null;
+        }),
+        (facts) => facts !== null,
+      ),
+      (facts) => JSON.stringify(facts),
+    ),
     name: textOf(element.name),
     tag: textOf(element.tag),
     path: textOf(element.path),

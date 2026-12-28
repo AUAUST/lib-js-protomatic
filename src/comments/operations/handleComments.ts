@@ -1,5 +1,7 @@
 import { resolve } from "node:path";
 
+import { join } from "@auaust/toolkit/array";
+
 import { createCommentStore } from "#comments/factories/createCommentStore.ts";
 
 /**
@@ -15,7 +17,7 @@ export async function handleComments(
 
   if (unknown.length > 0) {
     throw new Error(
-      `${folder} holds no comment ${unknown.join(", ")}: none was marked as handled`,
+      `${folder} holds no comment ${join(unknown, ", ")}: none was marked as handled`,
     );
   }
 }

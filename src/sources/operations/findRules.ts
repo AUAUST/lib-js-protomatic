@@ -1,3 +1,8 @@
+import { flatMap, map, toDeduplicated } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { isError } from "@auaust/toolkit/error";
+import { groupByToMap } from "@auaust/toolkit/iterable";
+
 import { chooseRules } from "#sources/utils/chooseRules.ts";
 import { createSelectorKey } from "#sources/utils/createSelectorKey.ts";
 import type { SourceReader } from "#sources/apis";
@@ -13,7 +18,7 @@ async function findInSheet(
     rules: readonly MatchedRule[],
     cause: string,
   ): FoundRules["missing"] {
-    const selectors = [...new Set(rules.map(({ selector }) => selector))];
+    const selectors = toDeduplicated(map(rules, ({ selector }) => selector));
 
     return selectors.length === 0
       ? []
@@ -46,9 +51,9 @@ async function findInSheet(
   }
 
   try {
-    const written = Map.groupBy(await reader.rulesOf(file), ({ key }) => key);
+    const written = groupByToMap(await reader.rulesOf(file), ({ key }) => key);
 
-    const asked = Map.groupBy(matched, ({ selector }) => {
+    const asked = groupByToMap(matched, ({ selector }) => {
       return createSelectorKey(selector);
     });
 
@@ -71,7 +76,7 @@ async function findInSheet(
       missing: miss(lost, "made or rewritten by a build, or changed since"),
     };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = isError(error) ? error.message : String(error);
 
     return { found: [], missing: miss(matched, `not read as CSS: ${reason}`) };
   }
@@ -82,14 +87,14 @@ export async function findRules(
   address: string,
   reader: SourceReader,
 ): Promise<FoundRules> {
-  const results = await Promise.all(
-    [...Map.groupBy(rules, ({ file }) => file)].map(([sheet, matched]) => {
+  const results = await awaitAll(
+    map([...groupByToMap(rules, ({ file }) => file)], ([sheet, matched]) => {
       return findInSheet(sheet, matched, address, reader);
     }),
   );
 
   return {
-    found: results.flatMap(({ found }) => found),
-    missing: results.flatMap(({ missing }) => missing),
+    found: flatMap(results, ({ found }) => found),
+    missing: flatMap(results, ({ missing }) => missing),
   };
 }

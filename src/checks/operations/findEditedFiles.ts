@@ -1,3 +1,6 @@
+import { flat, map, toDeduplicated } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { readText } from "#checks/operations/readText.ts";
 import { editedLines } from "#checks/utils/editedLines.ts";
 import type { EditedFile } from "#checks/types";
@@ -10,8 +13,8 @@ export async function findEditedFiles(
   texts: ReadonlyMap<string, string>,
   touched: ReadonlySet<string>,
 ): Promise<readonly EditedFile[]> {
-  const edited = await Promise.all(
-    [...new Set([...texts.keys(), ...touched])].map(async (file) => {
+  const edited = await awaitAll(
+    map(toDeduplicated([...texts.keys(), ...touched]), async (file) => {
       const before = texts.get(file);
 
       const after = await readText(file);
@@ -26,5 +29,5 @@ export async function findEditedFiles(
     }),
   );
 
-  return edited.flat();
+  return flat(edited);
 }

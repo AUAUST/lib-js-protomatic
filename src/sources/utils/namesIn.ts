@@ -1,28 +1,34 @@
+import { map, toReversed } from "@auaust/toolkit/array";
+import { fromEntries } from "@auaust/toolkit/object";
+
 import type { ElementNames } from "#sources/types";
 
 /**
  * The names each part of a selector gives, from the last to the first.
  */
 export function namesIn(selector: string): readonly ElementNames[] {
-  return (
-    selector
-      .match(/(?:\[[^\]]*\]|\([^)]*\)|\\.|[^\s>])+/gu)
-      ?.map((part) => {
-        const plain = part.replaceAll(/\([^)]*\)|\[[^\]]*\]|:[\w-]+/gu, "");
+  const parts = [
+    ...(selector.match(/(?:\[[^\]]*\]|\([^)]*\)|\\.|[^\s>])+/gu) ?? []),
+  ];
 
-        return {
-          tag: /^[\w-]+/u.exec(plain)?.[0] ?? "",
-          id: /#([\w-]+)/u.exec(plain)?.[1] ?? "",
-          classes: [...plain.matchAll(/\.([\w-]+)/gu)].map(
-            ([, name = ""]) => name,
-          ),
-          attributes: Object.fromEntries(
-            [...part.matchAll(/\[(data-[\w-]+)(?:="([^"]*)")?\]/gu)].map(
-              ([, name = "", value = ""]) => [name, value],
-            ),
-          ),
-        };
-      })
-      .toReversed() ?? []
-  );
+  const names = map(parts, (part) => {
+    const plain = part.replaceAll(/\([^)]*\)|\[[^\]]*\]|:[\w-]+/gu, "");
+
+    return {
+      tag: /^[\w-]+/u.exec(plain)?.[0] ?? "",
+      id: /#([\w-]+)/u.exec(plain)?.[1] ?? "",
+      classes: map(
+        [...plain.matchAll(/\.([\w-]+)/gu)],
+        ([, name = ""]) => name,
+      ),
+      attributes: fromEntries(
+        map(
+          [...part.matchAll(/\[(data-[\w-]+)(?:="([^"]*)")?\]/gu)],
+          ([, name = "", value = ""]) => [name, value] as const,
+        ),
+      ),
+    };
+  });
+
+  return toReversed(names);
 }

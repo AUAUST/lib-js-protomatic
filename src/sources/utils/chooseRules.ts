@@ -1,7 +1,10 @@
+import { filter, join, map } from "@auaust/toolkit/array";
+import { toLowerCase } from "@auaust/toolkit/string";
+
 import type { AuthoredRule, FoundRule, MatchedRule } from "#sources/types";
 
 function compact(conditions: readonly string[]): string {
-  return conditions.join(" ").replaceAll(/\s+/gu, "").toLowerCase();
+  return toLowerCase(join(conditions, " ").replaceAll(/\s+/gu, ""));
 }
 
 /**
@@ -12,15 +15,19 @@ export function chooseRules(
   written: readonly AuthoredRule[],
   matched: readonly MatchedRule[],
 ): readonly FoundRule[] {
-  const applied = new Set(matched.map(({ conditions }) => compact(conditions)));
+  const applied = new Set(
+    map(matched, ({ conditions }) => {
+      return compact(conditions);
+    }),
+  );
 
-  const same = written.filter(({ conditions }) => {
+  const same = filter(written, ({ conditions }) => {
     return applied.has(compact(conditions));
   });
 
   const chosen = same.length > 0 ? same : written;
 
-  return chosen.map((rule) => {
+  return map(chosen, (rule) => {
     return { ...rule, isCertain: chosen.length <= matched.length };
   });
 }

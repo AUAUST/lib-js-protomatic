@@ -1,5 +1,7 @@
 import postcss, { type ChildNode, type Container } from "postcss";
 
+import { filter, map } from "@auaust/toolkit/array";
+
 import { createSelectorKey } from "#sources/utils/createSelectorKey.ts";
 import { nestSelector } from "#sources/utils/nestSelector.ts";
 import type { AuthoredRule, Declaration } from "#sources/types";
@@ -30,7 +32,7 @@ function readDeclarations(
   container: Container,
   first: number,
 ): readonly Declaration[] {
-  return (container.nodes ?? []).filter(isDeclaration).map((node) => {
+  return map(filter(container.nodes ?? [], isDeclaration), (node) => {
     return {
       line: (node.source?.start?.line ?? 1) + first - 1,
       text: node.toString().replaceAll(/\s+/gu, " "),

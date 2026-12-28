@@ -1,3 +1,5 @@
+import { join, some } from "@auaust/toolkit/array";
+
 import { createTextPattern } from "#sources/utils/createTextPattern.ts";
 import { longestWritten } from "#sources/utils/longestWritten.ts";
 import { searchFiles } from "#sources/utils/searchFiles.ts";
@@ -15,14 +17,14 @@ export function searchPart(
     const part = longestWritten(wordsOf(text), (words) => {
       const pattern = createTextPattern(words);
 
-      return files.some((file) => file.text.match(pattern) !== null);
+      return some(files, (file) => file.text.match(pattern) !== null);
     });
 
     if (part) {
       return {
         ...searchFiles(
           files,
-          `part of its text “${part.join(" ")}”`,
+          `part of its text “${join(part, " ")}”`,
           createTextPattern(part),
         ),
         isPart: true,

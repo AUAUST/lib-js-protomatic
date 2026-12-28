@@ -189,8 +189,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(eslint@10.17.0)
       '@auaust/toolkit':
-        specifier: ^0.11.0
-        version: 0.11.0
+        specifier: ^0.11.2
+        version: 0.11.2(eslint@10.17.0)
       '@playwright/cli':
         specifier: 0.1.27
         version: 0.1.27
@@ -328,9 +328,14 @@ packages:
       eslint:
         optional: true
 
-  '@auaust/toolkit@0.11.0':
-    resolution: {integrity: sha512-A78ng+V3MAhxw30PF9cFI3zkpTV6/DsCrqquEiufeetBwl0eUxRuIqGZEbBoWNkzrQmjczNiCGbHKE/T+AxAog==}
+  '@auaust/toolkit@0.11.2':
+    resolution: {integrity: sha512-jMlmBTmEWlzNWhnG55jVyPleC8I3FS1g7aOpQzjGc/9r0GsQDJtw4RRbzok09sSfWVUfX4z0brpxzTdsdYInzQ==}
     engines: {node: '>=22'}
+    peerDependencies:
+      eslint: ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
 
   '@babel/helper-string-parser@7.29.20':
     resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
@@ -2523,7 +2528,9 @@ snapshots:
       - supports-color
       - typescript
 
-  '@auaust/toolkit@0.11.0': {}
+  '@auaust/toolkit@0.11.2(eslint@10.17.0)':
+    optionalDependencies:
+      eslint: 10.17.0
 
   '@babel/helper-string-parser@7.29.20': {}
 

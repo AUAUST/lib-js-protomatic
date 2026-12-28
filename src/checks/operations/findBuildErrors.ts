@@ -1,5 +1,9 @@
 import type { EnvironmentModuleNode, ViteDevServer } from "vite";
 
+import { filter, find, flat, flatMap, map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { endsWith, includes } from "@auaust/toolkit/string";
+
 import { describeFailure } from "#checks/utils/describeFailure.ts";
 import { describePageFailure } from "#checks/utils/describePageFailure.ts";
 import type { EditedFile, EditError } from "#checks/types";
@@ -8,11 +12,11 @@ import type { EditedFile, EditError } from "#checks/types";
  * Whether an HTML page holds it in itself, its server making a module of it.
  */
 function isEmbedded({ url }: EnvironmentModuleNode): boolean {
-  return url.includes("?html-proxy&");
+  return includes(url, "?html-proxy&");
 }
 
 function isEmbeddedStyle(module: EnvironmentModuleNode): boolean {
-  return isEmbedded(module) && module.url.endsWith(".css");
+  return isEmbedded(module) && endsWith(module.url, ".css");
 }
 
 /**
@@ -48,7 +52,7 @@ export async function findBuildErrors(
         describePageFailure(
           error,
           file,
-          edited.find((edit) => edit.file === file),
+          find(edited, (edit) => edit.file === file),
           text,
         ),
       ];
@@ -68,32 +72,36 @@ export async function findBuildErrors(
         describeFailure(
           error,
           file,
-          edited.find((edit) => edit.file === file),
+          find(edited, (edit) => edit.file === file),
           file === null ? "" : await readText(file),
         ),
       ];
     }
   }
 
-  const waiting = [...client.moduleGraph.idToModuleMap.values()].filter(
+  const waiting = filter(
+    [...client.moduleGraph.idToModuleMap.values()],
     ({ transformResult, lastHMRTimestamp }) => {
       return transformResult === null && lastHMRTimestamp > 0;
     },
   );
 
   const pages = new Map(
-    waiting.filter(isEmbedded).flatMap(({ file, url }) => {
+    flatMap(filter(waiting, isEmbedded), ({ file, url }) => {
       return file === null ? [] : [[file, url.replace(/\?.*$/u, "")] as const];
     }),
   );
 
-  const ofPages = await Promise.all(
-    [...pages].map(([file, url]) => buildPage(file, url)),
+  const ofPages = await awaitAll(
+    map([...pages], ([file, url]) => buildPage(file, url)),
   );
 
-  const ofModules = await Promise.all(
-    waiting.filter((module) => !isEmbeddedStyle(module)).map(build),
+  const ofModules = await awaitAll(
+    map(
+      filter(waiting, (module) => !isEmbeddedStyle(module)),
+      build,
+    ),
   );
 
-  return [...ofPages, ...ofModules].flat();
+  return flat([...ofPages, ...ofModules]);
 }

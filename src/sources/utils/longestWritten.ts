@@ -1,3 +1,5 @@
+import { max } from "@auaust/toolkit/math";
+
 const fewest = 3;
 
 /**
@@ -13,7 +15,7 @@ export function longestWritten(
   let end = 0;
 
   for (let start = 0; start + fewest <= words.length; start += 1) {
-    end = Math.max(end, start + fewest - 1);
+    end = max(end, start + fewest - 1);
 
     while (end < words.length && isWritten(words.slice(start, end + 1))) {
       end += 1;

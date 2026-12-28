@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { build, createServer, type InlineConfig } from "vite";
 
 import { protomatic, type Scale } from "@auaust/protomatic";
+import { entries } from "@auaust/toolkit/object";
 
 import { allowedOrigin } from "#tests/constants.ts";
 
@@ -31,7 +32,7 @@ export async function startProject({
 
   await writeFile(join(root, "main.js"), "document.title = 'Ready';");
 
-  for (const [name, text] of Object.entries(files)) {
+  for (const [name, text] of entries(files)) {
     await writeFile(join(root, name), text);
   }
 

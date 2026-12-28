@@ -1,4 +1,6 @@
-import { isString } from "@auaust/toolkit";
+import { isError, isString, toNumber } from "@auaust/toolkit";
+import { filter } from "@auaust/toolkit/array";
+import { includes, split, startsWith } from "@auaust/toolkit/string";
 
 import { describeFailure } from "#checks/utils/describeFailure.ts";
 import { styleTextsIn } from "#sources";
@@ -14,11 +16,11 @@ export function describePageFailure(
   edited: EditedFile | undefined,
   text: string,
 ): EditError {
-  const id = failure instanceof Error && "id" in failure ? failure.id : null;
+  const id = isError(failure) && "id" in failure ? failure.id : null;
 
-  const query = isString(id) ? (id.split("?")[1] ?? "") : "";
+  const query = isString(id) ? (split(id, "?")[1] ?? "") : "";
 
-  if (!query.startsWith("html-proxy")) {
+  if (!startsWith(query, "html-proxy")) {
     return describeFailure(failure, file, edited, text);
   }
 
@@ -30,10 +32,10 @@ export function describePageFailure(
   const index = /&index=(?<index>\d+)\.css$/u.exec(query)?.groups?.index;
 
   // @debt a plugin rewriting the page before Vite reads it shifts the line told
-  const style = query.includes("style-attr")
+  const style = includes(query, "style-attr")
     ? undefined
-    : styleTextsIn(file, text).filter((held) => held.text !== "")[
-        Number(index)
+    : filter(styleTextsIn(file, text), (held) => held.text !== "")[
+        toNumber(index)
       ];
 
   return {

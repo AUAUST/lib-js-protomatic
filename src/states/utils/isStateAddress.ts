@@ -1,3 +1,5 @@
+import { includes, toLowerCase } from "@auaust/toolkit/string";
+
 import { statesFolder } from "#states/constants";
 
 /**
@@ -6,7 +8,7 @@ import { statesFolder } from "#states/constants";
  */
 export function isStateAddress(address: string): boolean {
   try {
-    return decodeURIComponent(address).toLowerCase().includes(statesFolder);
+    return includes(toLowerCase(decodeURIComponent(address)), statesFolder);
   } catch {
     return false;
   }

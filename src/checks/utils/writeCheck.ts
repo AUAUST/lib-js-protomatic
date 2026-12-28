@@ -1,3 +1,5 @@
+import { join, map } from "@auaust/toolkit/array";
+
 import { compareBoxes } from "#checks/utils/compareBoxes.ts";
 import { compareElements } from "#checks/utils/compareElements.ts";
 import type { EditCheck, EditError, PageMeasure } from "#checks/types";
@@ -15,7 +17,7 @@ const listed = 5;
 const mostErrors = 3;
 
 function writeLines(lines: readonly number[]): string {
-  const shown = lines.slice(0, listed).join(", ");
+  const shown = join(lines.slice(0, listed), ", ");
 
   return lines.length > listed ? `${shown} and more` : shown;
 }
@@ -101,29 +103,32 @@ export function writeCheck(
             `The window went from ${before.window.width} to ${after.window.width} wide, which may explain changes`,
           ]
         : []),
-      ...comments.map((id) => writeElement(id, nameOf(id), before, after)),
+      ...map(comments, (id) => writeElement(id, nameOf(id), before, after)),
       ...around,
       ...(shifted.length > 0 && around.length > 0
         ? [
-            `Sizes and moves may come from focus or hover, which changed under ${shifted.slice(0, listed).join(" | ")}`,
+            `Sizes and moves may come from focus or hover, which changed under ${join(shifted.slice(0, listed), " | ")}`,
           ]
         : []),
     ];
   }
 
-  const files = edited.map(({ file, lines }) => {
+  const files = map(edited, ({ file, lines }) => {
     return `${pathOf(file)}${lines.length > 0 ? `:${writeLines(lines)}` : ""}`;
   });
 
-  return [
-    ...errors.slice(0, mostErrors).map(writeError),
-    ...(errors.length > mostErrors
-      ? [
-          `${errors.length - mostErrors} more errors, which may follow from these`,
-        ]
-      : []),
-    `Edited since the report: ${files.join("; ") || "no file the pages load"}`,
-    ...writeMeasures(),
-    "",
-  ].join("\n");
+  return join(
+    [
+      ...map(errors.slice(0, mostErrors), writeError),
+      ...(errors.length > mostErrors
+        ? [
+            `${errors.length - mostErrors} more errors, which may follow from these`,
+          ]
+        : []),
+      `Edited since the report: ${join(files, "; ") || "no file the pages load"}`,
+      ...writeMeasures(),
+      "",
+    ],
+    "\n",
+  );
 }

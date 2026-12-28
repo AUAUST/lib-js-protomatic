@@ -7,9 +7,21 @@ import type {
 } from "#comments/types";
 import type { SourceScope } from "#sources";
 
+/**
+ * The files of a folder of comments, each written whole or not at all.
+ */
 export interface CommentStore {
+  /**
+   * Empty before the first comment.
+   */
   read(): Promise<CommentFile>;
+  /**
+   * Replaces the entries of the same ids.
+   */
   save(submission: Submission): Promise<void>;
+  /**
+   * Takes away the visits and sessions no comment needs any more too.
+   */
   remove(id: string): Promise<void>;
   /**
    * Tells the agent the author is done, and where the pages' files are.
@@ -19,6 +31,9 @@ export interface CommentStore {
    * The last Send, `null` before the first.
    */
   readSent(): Promise<Sent | null>;
+  /**
+   * Where the pages' files were at the last Send, `null` before the first.
+   */
   readScope(): Promise<SourceScope | null>;
   /**
    * What the last report held, `null` before the first.
@@ -34,5 +49,8 @@ export interface CommentStore {
    * when there is any.
    */
   handle(ids: readonly string[]): Promise<readonly string[]>;
+  /**
+   * Replaces what `readReported` answers.
+   */
   saveReported(reported: Reported): Promise<void>;
 }

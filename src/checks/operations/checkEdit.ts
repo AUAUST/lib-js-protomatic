@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 
-import { isPlainObject, isString } from "@auaust/toolkit";
+import { isArray, isPlainObject, isString } from "@auaust/toolkit";
+import { find } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 
 import { askServer } from "#calls";
 import { writeCheck } from "#checks/utils/writeCheck.ts";
@@ -11,15 +13,11 @@ import type { EditCheck } from "#checks/types";
 const patience = 15_000;
 
 function isEditCheck(value: unknown): value is EditCheck {
-  return (
-    isPlainObject(value) &&
-    Array.isArray(value.errors) &&
-    Array.isArray(value.edited)
-  );
+  return isPlainObject(value) && isArray(value.errors) && isArray(value.edited);
 }
 
 function nameOf(comments: readonly SavedComment[], id: string): string {
-  const comment = comments.find((saved) => saved.id === id);
+  const comment = find(comments, (saved) => saved.id === id);
 
   const element = comment && "element" in comment ? comment.element : null;
 
@@ -38,7 +36,7 @@ export async function checkEdit(folder: string): Promise<void> {
   const [
     { comments },
     scope,
-  ] = await Promise.all([store.read(), store.readScope()]);
+  ] = await awaitAll([store.read(), store.readScope()]);
 
   if (!scope?.server) {
     throw new Error(`${folder} names no server: press Send in a page first`);

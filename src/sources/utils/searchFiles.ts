@@ -1,3 +1,7 @@
+import { flatMap, map } from "@auaust/toolkit/array";
+import { max, min } from "@auaust/toolkit/math";
+import { trim } from "@auaust/toolkit/string";
+
 import { lineAt } from "#sources/utils/lineAt.ts";
 import type { FoundMarkup, Place, TextFile } from "#sources/types";
 
@@ -8,11 +12,11 @@ function placeAt({ file, text }: TextFile, index: number): Place {
 
   const end = text.indexOf("\n", index);
 
-  const first = Math.max(start, index - reach);
+  const first = max(start, index - reach);
 
-  const last = Math.min(end === -1 ? text.length : end, index + reach);
+  const last = min(end === -1 ? text.length : end, index + reach);
 
-  const excerpt = text.slice(first, last).trim();
+  const excerpt = trim(text.slice(first, last));
 
   return {
     file,
@@ -29,12 +33,18 @@ export function searchFiles(
   trait: string,
   pattern: RegExp,
 ): FoundMarkup {
-  const places = files.flatMap((file) => {
-    const found = [...file.text.matchAll(pattern)].map(({ index }) => {
+  const places = flatMap(files, (file) => {
+    const found = map([...file.text.matchAll(pattern)], ({ index }) => {
       return placeAt(file, index);
     });
 
-    return [...new Map(found.map((place) => [place.line, place])).values()];
+    return [
+      ...new Map(
+        map(found, (place) => {
+          return [place.line, place] as const;
+        }),
+      ).values(),
+    ];
   });
 
   return {

@@ -11,7 +11,7 @@ const plugins = role({
 export default defineConfig({
   preset: "library",
   visibility: "private",
-  extensions: ["@auaust/extendo"],
+  extensions: ["@auaust/extendo", "@auaust/toolkit"],
   environments: {
     src: {
       execution: { globals: "node", syntax: 24 },

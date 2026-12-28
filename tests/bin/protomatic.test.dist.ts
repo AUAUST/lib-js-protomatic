@@ -6,6 +6,9 @@ import { promisify } from "node:util";
 
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { startProject } from "#tests/helpers/startProject.ts";
 
 const run = promisify(execFile);
@@ -116,8 +119,8 @@ test.for([
   ["open", "--headed=yes"],
   ["nope"],
 ])("the browser tool answers %j as it does alone", async (parameters) => {
-  const [through, alone] = await Promise.all(
-    [[command, "browser"], [tool]].map((program) => {
+  const [through, alone] = await awaitAll(
+    map([[command, "browser"], [tool]], (program) => {
       return run(process.execPath, [...program, ...parameters], {
         cwd: folder,
       }).catch(({ code, stdout, stderr }) => {

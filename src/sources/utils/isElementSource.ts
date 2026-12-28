@@ -1,4 +1,5 @@
-import { isPlainObject, isString } from "@auaust/toolkit";
+import { isArray, isPlainObject, isString } from "@auaust/toolkit";
+import { every } from "@auaust/toolkit/array";
 
 import type {
   ElementNames,
@@ -8,7 +9,7 @@ import type {
 } from "#sources/types";
 
 function areStrings(value: unknown): value is readonly string[] {
-  return Array.isArray(value) && value.every(isString);
+  return isArray(value) && every(value, isString);
 }
 
 function isRule(value: unknown): value is MatchedRule {
@@ -28,15 +29,15 @@ function isStyled(
     isPlainObject(value) &&
     isString(value.label) &&
     isPlainObject(value.box) &&
-    Array.isArray(value.rules) &&
-    value.rules.every(isRule)
+    isArray(value.rules) &&
+    every(value.rules, isRule)
   );
 }
 
 function areNames(value: unknown): value is readonly ElementNames[] {
   return (
-    Array.isArray(value) &&
-    value.every((names: unknown) => {
+    isArray(value) &&
+    every(value, (names: unknown) => {
       return (
         isPlainObject(names) &&
         isString(names.tag) &&

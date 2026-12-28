@@ -1,3 +1,13 @@
+import {
+  filter,
+  flatMap,
+  join,
+  map,
+  some,
+  toDeduplicated,
+} from "@auaust/toolkit/array";
+import { groupByToMap } from "@auaust/toolkit/iterable";
+
 import type { MeasuredPart, PassingRule } from "#checks/types";
 
 const ring = [
@@ -19,26 +29,31 @@ export interface PassingChanges {
 }
 
 function isOn(rules: readonly PassingRule[] | undefined): boolean {
-  return rules?.some((rule) => rule.isOn) ?? false;
+  return some(rules, (rule) => rule.isOn) ?? false;
 }
 
 function write(rules: readonly PassingRule[] | undefined): string {
-  const own = rules?.filter((rule) => rule.isOwn) ?? [];
+  const own = filter(rules, (rule) => rule.isOwn) ?? [];
 
-  return own.map(({ declarations }) => declarations).join(" ") || "none";
+  return (
+    join(
+      map(own, ({ declarations }) => declarations),
+      " ",
+    ) || "none"
+  );
 }
 
 export function comparePassing(
   before: MeasuredPart,
   after: MeasuredPart,
 ): PassingChanges {
-  const were = Map.groupBy(before.passing, ({ selector }) => selector);
+  const were = groupByToMap(before.passing, ({ selector }) => selector);
 
-  const are = Map.groupBy(after.passing, ({ selector }) => selector);
+  const are = groupByToMap(after.passing, ({ selector }) => selector);
 
-  const selectors = [...new Set([...were.keys(), ...are.keys()])];
+  const selectors = toDeduplicated([...were.keys(), ...are.keys()]);
 
-  const toggled = selectors.filter((selector) => {
+  const toggled = filter(selectors, (selector) => {
     return (
       were.has(selector) &&
       are.has(selector) &&
@@ -49,14 +64,14 @@ export function comparePassing(
   return {
     unsettled: new Set([
       ...(before.isFocused === after.isFocused ? [] : ring),
-      ...toggled.flatMap((selector) => {
-        return [
-          ...(were.get(selector) ?? []),
-          ...(are.get(selector) ?? []),
-        ].flatMap(({ names }) => names);
+      ...flatMap(toggled, (selector) => {
+        return flatMap(
+          [...(were.get(selector) ?? []), ...(are.get(selector) ?? [])],
+          ({ names }) => names,
+        );
       }),
     ]),
-    edited: selectors.flatMap((selector) => {
+    edited: flatMap(selectors, (selector) => {
       const was = write(were.get(selector));
 
       const is = write(are.get(selector));

@@ -1,3 +1,6 @@
+import { join, map } from "@auaust/toolkit/array";
+import { includes } from "@auaust/toolkit/string";
+
 import { splitSelectors } from "#sources/utils/splitSelectors.ts";
 
 /**
@@ -10,11 +13,12 @@ export function nestSelector(parent: string | null, selector: string): string {
 
   const around = `:is(${parent})`;
 
-  return splitSelectors(selector)
-    .map((part) => {
-      return part.includes("&")
+  return join(
+    map(splitSelectors(selector), (part) => {
+      return includes(part, "&")
         ? part.replaceAll("&", () => around)
         : `${around} ${part}`;
-    })
-    .join(", ");
+    }),
+    ", ",
+  );
 }

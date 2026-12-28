@@ -1,3 +1,14 @@
+import {
+  filter,
+  flatMap,
+  includes,
+  join,
+  map,
+  toDeduplicated,
+} from "@auaust/toolkit/array";
+import { round } from "@auaust/toolkit/math";
+import { keys } from "@auaust/toolkit/object";
+
 import { comparePassing } from "#checks/utils/comparePassing.ts";
 import type { MeasuredElement, MeasuredPart } from "#checks/types";
 
@@ -17,20 +28,22 @@ function compareStyles(
 ): StyleChanges {
   const { unsettled, edited } = comparePassing(before, after);
 
-  const names = Object.keys({ ...before.styles, ...after.styles }).filter(
+  const names = filter(
+    keys({ ...before.styles, ...after.styles }),
     (name) => (before.styles[name] ?? "") !== (after.styles[name] ?? ""),
   );
 
   return {
     edited: [
-      ...names
-        .filter((name) => !unsettled.has(name))
-        .map((name) => {
+      ...map(
+        filter(names, (name) => !unsettled.has(name)),
+        (name) => {
           return `${name} ${before.styles[name] || "none"} → ${after.styles[name] || "none"}`;
-        }),
+        },
+      ),
       ...edited,
     ],
-    unsettled: names.filter((name) => unsettled.has(name)),
+    unsettled: filter(names, (name) => unsettled.has(name)),
   };
 }
 
@@ -38,9 +51,9 @@ function writeBox(
   { box: before }: MeasuredElement,
   { box: after }: MeasuredElement,
 ): readonly string[] {
-  const x = Math.round(after.x - before.x);
+  const x = round(after.x - before.x);
 
-  const y = Math.round(after.y - before.y);
+  const y = round(after.y - before.y);
 
   const isResized = (
     before.width !== after.width || before.height !== after.height
@@ -71,7 +84,7 @@ function compareParts(
     };
   }
 
-  const compared = after.parts.flatMap((part, index) => {
+  const compared = flatMap(after.parts, (part, index) => {
     const was = before.parts[index];
 
     return was
@@ -92,12 +105,12 @@ function compareParts(
   });
 
   return {
-    edited: compared.flatMap(({ label, edited }) => {
-      const changes = edited.filter((change) => !own.edited.includes(change));
+    edited: flatMap(compared, ({ label, edited }) => {
+      const changes = filter(edited, (change) => !includes(own.edited, change));
 
-      return changes.length > 0 ? `in ${label}: ${changes.join(", ")}` : [];
+      return changes.length > 0 ? `in ${label}: ${join(changes, ", ")}` : [];
     }),
-    unsettled: compared.flatMap(({ unsettled }) => unsettled),
+    unsettled: flatMap(compared, ({ unsettled }) => unsettled),
   };
 }
 
@@ -124,15 +137,15 @@ export function compareElements(
 
   const more = changes.length - listed;
 
-  const told = [
-    ...changes.slice(0, listed),
-    ...(more > 0 ? [`${more} more`] : []),
-  ].join("; ");
+  const told = join(
+    [...changes.slice(0, listed), ...(more > 0 ? [`${more} more`] : [])],
+    "; ",
+  );
 
-  const unsettled = [...new Set([...own.unsettled, ...parts.unsettled])];
+  const unsettled = toDeduplicated([...own.unsettled, ...parts.unsettled]);
 
   const aside = unsettled.length > 0
-    ? ` (not counted, focus or hover having changed: ${unsettled.slice(0, listed).join(", ")})`
+    ? ` (not counted, focus or hover having changed: ${join(unsettled.slice(0, listed), ", ")})`
     : "";
 
   return `${told || "nothing changed"}${aside}`;

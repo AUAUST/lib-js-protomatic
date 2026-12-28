@@ -1,21 +1,24 @@
-const gap = String.raw`(?:\s|&nbsp;|\{" "\})+`;
+import { join, map } from "@auaust/toolkit/array";
+import { escapeRegExp, raw, split } from "@auaust/toolkit/string";
+
+const gap = raw`(?:\s|&nbsp;|\{" "\})+`;
 
 const written: Readonly<Record<string, string>> = {
-  "'": String.raw`(?:\\?['’]|&(?:rsquo|apos|#39);)`,
-  "’": String.raw`(?:\\?['’]|&(?:rsquo|apos|#39);)`,
-  '"': String.raw`(?:\\?"|&quot;)`,
+  "'": raw`(?:\\?['’]|&(?:rsquo|apos|#39);)`,
+  "’": raw`(?:\\?['’]|&(?:rsquo|apos|#39);)`,
+  '"': raw`(?:\\?"|&quot;)`,
   "&": "&(?:amp;)?",
   "<": "(?:<|&lt;)",
   ">": "(?:>|&gt;)",
 };
 
 function writeWord(word: string): string {
-  return word
-    .split(/(['’"&<>])/u)
-    .map((part) => {
-      return written[part] ?? RegExp.escape(part);
-    })
-    .join("");
+  return join(
+    map(split(word, /(['’"&<>])/u), (part) => {
+      return written[part] ?? escapeRegExp(part);
+    }),
+    "",
+  );
 }
 
 /**
@@ -23,9 +26,9 @@ function writeWord(word: string): string {
  * may end one or two words, as anywhere else they may be code.
  */
 export function createTextPattern(words: readonly string[]): RegExp {
-  const body = words.map(writeWord).join(gap);
+  const body = join(map(words, writeWord), gap);
 
   return words.length > 2
-    ? new RegExp(String.raw`(?<![\p{L}\d])${body}(?![\p{L}\d])`, "gu")
-    : new RegExp(String.raw`(?<=[>"'\x60}]\s*)${body}(?=\s*[<"'\x60{$])`, "gu");
+    ? new RegExp(raw`(?<![\p{L}\d])${body}(?![\p{L}\d])`, "gu")
+    : new RegExp(raw`(?<=[>"'\x60}]\s*)${body}(?=\s*[<"'\x60{$])`, "gu");
 }

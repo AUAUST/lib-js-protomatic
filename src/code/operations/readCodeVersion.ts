@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { relative } from "node:path";
 import { promisify } from "node:util";
 
+import { startsWith, trim } from "@auaust/toolkit/string";
+
 import type { CodeVersion } from "#code/types";
 
 const run = promisify(execFile);
@@ -9,7 +11,7 @@ const run = promisify(execFile);
 async function git(cwd: string, ...parameters: string[]): Promise<string> {
   const { stdout } = await run("git", parameters, { cwd });
 
-  return stdout.trim();
+  return trim(stdout);
 }
 
 export async function readCodeVersion(
@@ -23,7 +25,7 @@ export async function readCodeVersion(
 
     const path = relative(top, ignored);
 
-    const excluded = path.startsWith("..") ? [] : [`:(exclude,top)${path}`];
+    const excluded = startsWith(path, "..") ? [] : [`:(exclude,top)${path}`];
 
     const status = await git(
       top,

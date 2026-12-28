@@ -144,3 +144,8 @@ entries:
     tried: open a session, the machine under a load near 30
     stopped: hung once, seen again in no later run; bounded at 30 s, cause unknown
     created: 2026-12-28T01:18:13Z
+  - id: FR-cc39b7
+    subject: engrenage eslint:fix never ending on absolute paths
+    tried: pnpm engrenage eslint:fix with absolute file paths, 63 files then one
+    stopped: engrenage 0.35.0 loops in findTsconfig > getFileEnvironment > getDirectoryEnvironment, seen by debugger; killed after 10 min, paths relative to the root given instead
+    created: 2026-12-28T01:55:26Z

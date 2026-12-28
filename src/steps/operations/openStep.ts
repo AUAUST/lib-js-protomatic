@@ -1,8 +1,10 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join as joinPath, resolve } from "node:path";
 
 import { isNumber, isPlainObject, isString } from "@auaust/toolkit";
+import { find, join } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore, type SavedComment } from "#comments";
 import { isRestartable, runBrowser } from "#driver";
@@ -48,11 +50,11 @@ export async function openStep(
   const [
     { comments, visits },
     scope,
-  ] = await Promise.all([store.read(), store.readScope()]);
+  ] = await awaitAll([store.read(), store.readScope()]);
 
-  const comment = comments.find((saved) => saved.id === id);
+  const comment = find(comments, (saved) => saved.id === id);
 
-  const visit = visits.find((saved) => saved.id === comment?.visit);
+  const visit = find(visits, (saved) => saved.id === comment?.visit);
 
   const address = visit && "address" in visit ? visit.address : null;
 
@@ -69,10 +71,10 @@ export async function openStep(
 
   const named = name === undefined ? [] : [`-s=${name}`];
 
-  const temporary = await mkdtemp(join(tmpdir(), "protomatic-step-"));
+  const temporary = await mkdtemp(joinPath(tmpdir(), "protomatic-step-"));
 
   try {
-    const script = join(temporary, "step.js");
+    const script = joinPath(temporary, "step.js");
 
     await writeFile(
       script,
@@ -94,15 +96,18 @@ export async function openStep(
     await rm(temporary, { recursive: true });
   }
 
-  const command = ["pnpm exec protomatic browser", ...named].join(" ");
+  const command = join(["pnpm exec protomatic browser", ...named], " ");
 
   await print(
-    [
-      state
-        ? `On the step of ${id}, at ${address}`
-        : `The state of ${id} is missing, kept by no version or cleared since: its page is open at ${address} alone, on whatever step that shows`,
-      `Go on with \`${command} snapshot\``,
-      "",
-    ].join("\n"),
+    join(
+      [
+        state
+          ? `On the step of ${id}, at ${address}`
+          : `The state of ${id} is missing, kept by no version or cleared since: its page is open at ${address} alone, on whatever step that shows`,
+        `Go on with \`${command} snapshot\``,
+        "",
+      ],
+      "\n",
+    ),
   );
 }

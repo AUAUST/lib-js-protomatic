@@ -1,6 +1,11 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
+import { awaitAll, toPromise } from "@auaust/toolkit/async";
+import { isError } from "@auaust/toolkit/error";
+import { fromEntries } from "@auaust/toolkit/object";
+
 import type { CommentStore } from "#comments/apis";
 import type {
   CommentFile,
@@ -15,21 +20,21 @@ function replace<Entry extends SavedEntry>(
   entries: readonly Entry[],
   entry: Entry,
 ): readonly Entry[] {
-  return entries.some(({ id }) => id === entry.id)
-    ? entries.map((kept) => {
+  return some(entries, ({ id }) => id === entry.id)
+    ? map(entries, (kept) => {
         return kept.id === entry.id ? entry : kept;
       })
     : [...entries, entry];
 }
 
 function prune({ sessions, visits, comments }: CommentFile): CommentFile {
-  const visited = visits.filter(({ id }) => {
-    return comments.some(({ visit }) => visit === id);
+  const visited = filter(visits, ({ id }) => {
+    return some(comments, ({ visit }) => visit === id);
   });
 
   return {
-    sessions: sessions.filter(({ id }) => {
-      return visited.some(({ session }) => session === id);
+    sessions: filter(sessions, ({ id }) => {
+      return some(visited, ({ session }) => session === id);
     }),
     visits: visited,
     comments,
@@ -37,11 +42,11 @@ function prune({ sessions, visits, comments }: CommentFile): CommentFile {
 }
 
 function isMissing(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "ENOENT";
+  return isError(error) && "code" in error && error.code === "ENOENT";
 }
 
 export function createCommentStore(folder: string): CommentStore {
-  let queue: Promise<unknown> = Promise.resolve();
+  let queue: Promise<unknown> = toPromise(undefined);
 
   async function write(name: string, value: unknown): Promise<void> {
     const target = join(folder, name);
@@ -99,22 +104,22 @@ export function createCommentStore(folder: string): CommentStore {
       { comments },
       reported,
       handled,
-    ] = await Promise.all([read(), readReported(), readHandled()]);
+    ] = await awaitAll([read(), readReported(), readHandled()]);
 
-    const unknown = ids.filter((id) => {
-      return !comments.some((comment) => comment.id === id);
+    const unknown = filter(ids, (id) => {
+      return !some(comments, (comment) => comment.id === id);
     });
 
     if (unknown.length === 0) {
-      const marks = comments.flatMap(({ id, changed = "" }) => {
-        const mark = ids.includes(id)
+      const marks = flatMap(comments, ({ id, changed = "" }) => {
+        const mark = includes(ids, id)
           ? (reported?.comments[id] ?? changed)
           : handled.comments[id];
 
         return mark === undefined ? [] : [[id, mark] as const];
       });
 
-      await write("handled.json", { comments: Object.fromEntries(marks) });
+      await write("handled.json", { comments: fromEntries(marks) });
     }
 
     return unknown;
@@ -147,7 +152,7 @@ export function createCommentStore(folder: string): CommentStore {
     return enqueue(async () => {
       const file = await read();
 
-      const comments = file.comments.filter((comment) => comment.id !== id);
+      const comments = filter(file.comments, (comment) => comment.id !== id);
 
       await write("comments.json", prune({ ...file, comments }));
     });

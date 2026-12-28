@@ -1,3 +1,12 @@
+import { flatMap, map } from "@auaust/toolkit/array";
+import { entries } from "@auaust/toolkit/object";
+import {
+  escapeRegExp,
+  includes,
+  raw,
+  toUpperCase,
+} from "@auaust/toolkit/string";
+
 import type { ElementNames } from "#sources/types";
 
 interface MarkPattern {
@@ -6,13 +15,13 @@ interface MarkPattern {
 }
 
 function whole(name: string): string {
-  return String.raw`(?<![\w-])${RegExp.escape(name)}(?![\w-])`;
+  return raw`(?<![\w-])${escapeRegExp(name)}(?![\w-])`;
 }
 
 function camel(name: string): string {
   return name
     .replace(/^data-/u, "")
-    .replaceAll(/-(\w)/gu, (_, letter: string) => letter.toUpperCase());
+    .replaceAll(/-(\w)/gu, (_, letter: string) => toUpperCase(letter));
 }
 
 /**
@@ -31,10 +40,10 @@ export function createMarkPatterns({
       : [
           [
             `id ${id}`,
-            String.raw`\bid\s*[=:]\s*\{?["'\x60]${RegExp.escape(id)}["'\x60]|["'\x60][^"'\x60\n]{0,80}#${RegExp.escape(id)}(?![\w-])|getElementById\(["'\x60]${RegExp.escape(id)}["'\x60]`,
+            raw`\bid\s*[=:]\s*\{?["'\x60]${escapeRegExp(id)}["'\x60]|["'\x60][^"'\x60\n]{0,80}#${escapeRegExp(id)}(?![\w-])|getElementById\(["'\x60]${escapeRegExp(id)}["'\x60]`,
           ],
         ]),
-    ...Object.entries(attributes).flatMap(([name, value]) => {
+    ...flatMap(entries(attributes), ([name, value]) => {
       const written = whole(name);
 
       return [
@@ -43,22 +52,22 @@ export function createMarkPatterns({
           : [
               [
                 `${name}="${value}"`,
-                String.raw`${written}\s*[=:]\s*\{?\\?["'\x60]?${RegExp.escape(value)}(?![\w-])`,
+                raw`${written}\s*[=:]\s*\{?\\?["'\x60]?${escapeRegExp(value)}(?![\w-])`,
               ],
             ]),
-        [name, String.raw`${written}|\bdataset\.${camel(name)}\b`],
+        [name, raw`${written}|\bdataset\.${camel(name)}\b`],
       ];
     }),
-    ...classes.map((name) => {
+    ...map(classes, (name) => {
       return [
         `class ${name}`,
-        String.raw`(?<=class[^\n]{0,300})${whole(name)}|(?<=["'\x60][^"'\x60\n]{0,80}\.)${RegExp.escape(name)}(?![\w(-])`,
+        raw`(?<=class[^\n]{0,300})${whole(name)}|(?<=["'\x60][^"'\x60\n]{0,80}\.)${escapeRegExp(name)}(?![\w(-])`,
       ];
     }),
-    ...(tag.includes("-") ? [[`element ${tag}`, whole(tag)]] : []),
+    ...(includes(tag, "-") ? [[`element ${tag}`, whole(tag)]] : []),
   ];
 
-  return patterns.map(([trait = "", pattern = ""]) => {
+  return map(patterns, ([trait = "", pattern = ""]) => {
     return { trait, pattern: new RegExp(pattern, "gu") };
   });
 }

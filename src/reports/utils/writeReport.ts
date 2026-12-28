@@ -1,6 +1,10 @@
 import { basename } from "node:path";
 
 import { isString } from "@auaust/toolkit";
+import { filter, flatMap, join, map } from "@auaust/toolkit/array";
+import { groupByToMap } from "@auaust/toolkit/iterable";
+import { entries } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
 
 import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
 import { quote } from "#reports/utils/quote.ts";
@@ -44,7 +48,12 @@ interface ReportOptions {
 }
 
 function writeReaction({ verdict, subject, point }: Reaction): string {
-  return [verdict, subject, point].filter((part) => part !== null).join(" › ");
+  return join(
+    filter([verdict, subject, point], (part) => {
+      return part !== null;
+    }),
+    " › ",
+  );
 }
 
 function writeProperties(
@@ -52,25 +61,26 @@ function writeProperties(
   found: FoundRules,
 ): readonly string[] {
   const values = new Map(
-    rules.flatMap(({ properties }) => Object.entries(properties)),
+    flatMap(rules, ({ properties }) => entries(properties)),
   );
 
-  const written = found.found
-    .flatMap(({ declarations }) => {
-      return declarations.flatMap(({ text }) => {
+  const written = map(
+    flatMap(found.found, ({ declarations }) => {
+      return flatMap(declarations, ({ text }) => {
         return [...text.matchAll(/--[\w-]+(?![\w-]|\s*:)/gu)];
       });
-    })
-    .map(([name]) => name);
+    }),
+    ([name]) => name,
+  );
 
   const names = new Set([
     ...written,
-    ...[...values.keys()].filter((name) => {
+    ...filter([...values.keys()], (name) => {
       return values.get(name) !== "" && !/^--(?:un|tw)-/u.test(name);
     }),
   ]);
 
-  return [...names].map((name) => {
+  return map([...names], (name) => {
     return `${name}: ${values.get(name)?.replaceAll(/\s+/gu, " ") || "not set"}`;
   });
 }
@@ -79,13 +89,14 @@ function writeProperties(
  * Each with its line where that is not the one told before it.
  */
 function writeDeclarations(declarations: readonly Declaration[]): string {
-  return declarations
-    .map(({ line, text }, index) => {
+  return join(
+    map(declarations, ({ line, text }, index) => {
       const told = declarations[index - 1]?.line ?? line;
 
       return line === told ? text : `:${line} ${text}`;
-    })
-    .join("; ");
+    }),
+    "; ",
+  );
 }
 
 /**
@@ -95,25 +106,30 @@ function writeCode(
   { label, style }: StyledElement,
   { found }: FoundRules,
 ): string {
-  return [
-    label.replaceAll(".", " "),
-    style,
-    ...found.flatMap(({ declarations }) => {
-      return declarations.map(({ text }) => text);
-    }),
-  ].join(" ");
+  return join(
+    [
+      label.replaceAll(".", " "),
+      style,
+      ...flatMap(found, ({ declarations }) => {
+        return map(declarations, ({ text }) => text);
+      }),
+    ],
+    " ",
+  );
 }
 
 function writeWhere(
   { address, moment, facts }: LocatedComment,
   previous?: LocatedComment,
 ): string {
-  const [page = "", step = ""] = address.split("#");
+  const [page = "", step = ""] = split(address, "#");
 
-  const isSamePage = previous?.address.split("#")[0] === page;
+  const isSamePage = (
+    previous !== undefined && split(previous.address, "#")[0] === page
+  );
 
   const isSameMoment = (
-    previous?.moment === moment && previous.facts.join() === facts.join()
+    previous?.moment === moment && join(previous.facts) === join(facts)
   );
 
   if (isSamePage && isSameMoment) {
@@ -122,27 +138,32 @@ function writeWhere(
       : `Same page and window as above, at #${step}`;
   }
 
-  return [`At ${address}`, moment, ...facts].join(", ");
+  return join([`At ${address}`, moment, ...facts], ", ");
 }
 
 function writeGaps({ source, markup }: LocatedComment): readonly string[] {
   const gaps = [
     source &&
       source.unread.length > 0 &&
-      `Style sheets not read, of another origin: ${source.unread.join(", ")}`,
+      `Style sheets not read, of another origin: ${join(source.unread, ", ")}`,
     !source &&
       "Rules not found: the page recorded none, or an earlier version saved this",
     !markup &&
       "Places not found: the server that saved this told no folder of its files",
   ];
 
-  return gaps.filter(isString);
+  return filter(gaps, isString);
 }
 
 function writeTexts(comment: LocatedComment): readonly string[] {
-  return (["confident", "unsure", "remember"] as const)
-    .filter((name) => comment[name] !== "")
-    .map((name) => `${name}: ${comment[name]}`);
+  return map(
+    filter(["confident", "unsure", "remember"] as const, (name) => {
+      return comment[name] !== "";
+    }),
+    (name) => {
+      return `${name}: ${comment[name]}`;
+    },
+  );
 }
 
 function writeHeading(
@@ -166,12 +187,12 @@ function writeHandling(
     return [];
   }
 
-  const words = [savedIn, ...comments.map(({ id }) => id)].map(quote);
+  const words = map([savedIn, ...map(comments, ({ id }) => id)], quote);
 
   return [
     "",
     "Once the edits are in, mark as handled the comments acted on, leaving out any answered by a question:",
-    `pnpm exec protomatic handle ${words.join(" ")}`,
+    `pnpm exec protomatic handle ${join(words, " ")}`,
   ];
 }
 
@@ -222,7 +243,7 @@ function writeAt(
    * Those not told yet, and a word for the rest.
    */
   function keepNew(texts: readonly string[]): readonly string[] {
-    const fresh = texts.filter((text) => !told.has(text));
+    const fresh = filter(texts, (text) => !told.has(text));
 
     for (const text of fresh) {
       told.add(text);
@@ -234,14 +255,14 @@ function writeAt(
   function writeMissing({ selectors, sheet, cause }: MissingRules): string {
     const place = sheet === null ? "" : ` in ${pathOf(sheet)}`;
 
-    const names = keepNew(selectors).join(" | ");
+    const names = join(keepNew(selectors), " | ");
 
     return `  Not found${place}: ${names} (${cause})`;
   }
 
   function writeRules({ found, missing }: FoundRules): readonly string[] {
     return [
-      ...found.map((rule, index) => {
+      ...map(found, (rule, index) => {
         const { file, selector, conditions, declarations } = rule;
 
         const line = declarations[0]?.line ?? 1;
@@ -256,9 +277,9 @@ function writeAt(
 
         told.add(place);
 
-        return `  ${[isSameFile ? `:${line}` : place, ...conditions, selector, body].join(" ")}${rule.isCertain ? "" : " (or another written alike)"}`;
+        return `  ${join([isSameFile ? `:${line}` : place, ...conditions, selector, body], " ")}${rule.isCertain ? "" : " (or another written alike)"}`;
       }),
-      ...missing.map(writeMissing),
+      ...map(missing, writeMissing),
     ];
   }
 
@@ -266,22 +287,25 @@ function writeAt(
    * The lines of the rules, by file.
    */
   function writeBriefly({ found }: FoundRules): readonly string[] {
-    const files = [
-      ...Map.groupBy(found, ({ file }) => {
-        return file;
-      }),
-    ].map(([file, rules]) => {
-      const places = rules.map(({ selector, declarations }) => {
-        const line = declarations[0]?.line ?? 1;
+    const files = map(
+      [
+        ...groupByToMap(found, ({ file }) => {
+          return file;
+        }),
+      ],
+      ([file, rules]) => {
+        const places = map(rules, ({ selector, declarations }) => {
+          const line = declarations[0]?.line ?? 1;
 
-        return detail === "places" ? `${line} ${selector}` : String(line);
-      });
+          return detail === "places" ? `${line} ${selector}` : String(line);
+        });
 
-      return `${pathOf(file)}:${places.join(detail === "places" ? " | " : ",")}`;
-    });
+        return `${pathOf(file)}:${join(places, detail === "places" ? " | " : ",")}`;
+      },
+    );
 
     return files.length > 0
-      ? [`${isShort ? "" : "  "}Rules: ${keepNew(files).join("; ")}`]
+      ? [`${isShort ? "" : "  "}Rules: ${join(keepNew(files), "; ")}`]
       : [];
   }
 
@@ -315,8 +339,8 @@ function writeAt(
       ...(found.found.length + found.missing.length === 0
         ? ["  No rule of its own"]
         : []),
-      ...(properties.length > 0 ? [`  ${properties.join("; ")}`] : []),
-      ...(steps.length > 0 ? [`  On a scale: ${steps.join("; ")}`] : []),
+      ...(properties.length > 0 ? [`  ${join(properties, "; ")}`] : []),
+      ...(steps.length > 0 ? [`  On a scale: ${join(steps, "; ")}`] : []),
     ];
   }
 
@@ -331,7 +355,7 @@ function writeAt(
     return [
       "",
       ...writeHeading(comment, index),
-      ...comment.reactions.map(writeReaction),
+      ...map(comment.reactions, writeReaction),
       ...writeTexts(comment),
       writeWhere(comment, previous),
       ...(markup ? [writeMarkup(markup), ...writeScripts(markup)] : []),
@@ -343,18 +367,21 @@ function writeAt(
     ];
   }
 
-  const written = comments.flatMap(writeComment);
+  const written = flatMap(comments, writeComment);
 
-  return [
-    `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
-    ...[...named].map((folder) => `${basename(folder)}/ is ${folder}/`),
-    ...(detail === "full"
-      ? []
-      : [
-          `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
-        ]),
-    ...written,
-    ...writeHandling(savedIn, comments),
-    "",
-  ].join("\n");
+  return join(
+    [
+      `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
+      ...map([...named], (folder) => `${basename(folder)}/ is ${folder}/`),
+      ...(detail === "full"
+        ? []
+        : [
+            `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
+          ]),
+      ...written,
+      ...writeHandling(savedIn, comments),
+      "",
+    ],
+    "\n",
+  );
 }

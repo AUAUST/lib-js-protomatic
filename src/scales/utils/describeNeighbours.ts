@@ -1,3 +1,11 @@
+import {
+  findIndex,
+  flatMap,
+  join,
+  toDeduplicated,
+} from "@auaust/toolkit/array";
+import { escapeRegExp, raw, split } from "@auaust/toolkit/string";
+
 import type { ScaleSteps } from "#scales/types";
 
 function describe(
@@ -14,28 +22,28 @@ export function describeNeighbours(
   code: string,
   scales: readonly ScaleSteps[],
 ): readonly string[] {
-  const described = scales.flatMap(({ written, steps }) => {
-    return written.flatMap((form) => {
-      const [before = "", after = ""] = form.split("*");
+  const described = flatMap(scales, ({ written, steps }) => {
+    return flatMap(written, (form) => {
+      const [before = "", after = ""] = split(form, "*");
 
       const pattern = new RegExp(
-        String.raw`(?<![\w-])${RegExp.escape(before)}(?<name>[\w.-]+)${RegExp.escape(after)}(?![\w-])`,
+        raw`(?<![\w-])${escapeRegExp(before)}(?<name>[\w.-]+)${escapeRegExp(after)}(?![\w-])`,
         "gu",
       );
 
-      return [...code.matchAll(pattern)].flatMap(({ groups }) => {
-        const at = steps.findIndex(([name]) => name === groups?.name);
+      return flatMap([...code.matchAll(pattern)], ({ groups }) => {
+        const at = findIndex(steps, ([name]) => name === groups?.name);
 
-        const around = [steps[at - 1], steps[at + 1]].flatMap((step) => {
+        const around = flatMap([steps[at - 1], steps[at + 1]], (step) => {
           return describe(form, step);
         });
 
         return at === -1
           ? []
-          : `${describe(form, steps[at]).join("")} (next: ${around.join(", ")})`;
+          : `${join(describe(form, steps[at]), "")} (next: ${join(around, ", ")})`;
       });
     });
   });
 
-  return [...new Set(described)];
+  return toDeduplicated(described);
 }

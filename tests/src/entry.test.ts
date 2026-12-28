@@ -3,6 +3,9 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, expect, test } from "vitest";
 
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { allowedOrigin, foreignOrigin } from "#tests/constants.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -54,7 +57,7 @@ async function readComments() {
 }
 
 test("comments are saved once each, with the visits and session they need", async () => {
-  await Promise.all([
+  await awaitAll([
     send("comments", "POST", submission("a")),
     send("comments", "POST", submission("b")),
   ]);
@@ -117,8 +120,8 @@ test("a file that cannot be read is kept as it is", async () => {
 });
 
 test("a page loads the layer from its HTML or from Vite's client", async () => {
-  const [page, client] = await Promise.all(
-    ["", "@vite/client"].map(async (path) => {
+  const [page, client] = await awaitAll(
+    map(["", "@vite/client"], async (path) => {
       const response = await fetch(new URL(path, project.address));
 
       return response.text();

@@ -2,6 +2,9 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { composeInitPage } from "#driver/utils/composeInitPage.ts";
 import { composeInitScript } from "#driver/utils/composeInitScript.ts";
 import type { InitFiles } from "#driver/types";
@@ -15,9 +18,7 @@ export async function keepLayerOut({
   scripts,
   pages,
 }: InitFiles): Promise<void> {
-  const texts = await Promise.all(
-    scripts.map((path) => readFile(path, "utf-8")),
-  );
+  const texts = await awaitAll(map(scripts, (path) => readFile(path, "utf-8")));
 
   const folder = await mkdtemp(join(tmpdir(), "protomatic-driver-"));
 

@@ -1,6 +1,10 @@
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
+import { filter, map, toSorted } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { fromEntries } from "@auaust/toolkit/object";
+
 import { askServer } from "#calls";
 import { createCommentStore, type CommentStore } from "#comments";
 import { locateComment } from "#reports/operations/locateComment.ts";
@@ -46,22 +50,23 @@ export async function reportNextSend(folder: string): Promise<void> {
     file,
     scope,
     handled,
-  ] = await Promise.all([store.read(), store.readScope(), store.readHandled()]);
+  ] = await awaitAll([store.read(), store.readScope(), store.readHandled()]);
 
-  const fresh = file.comments
-    .filter(({ id, changed = "" }) => {
+  const fresh = toSorted(
+    filter(file.comments, ({ id, changed = "" }) => {
       return (
         reported?.comments[id] !== changed && handled.comments[id] !== changed
       );
-    })
-    .toSorted((one, other) => {
+    }),
+    (one, other) => {
       return (one.written ?? "").localeCompare(other.written ?? "");
-    });
+    },
+  );
 
   const finder = scope && createSourceFinder(scope);
 
-  const comments = await Promise.all(
-    fresh.map((comment) => {
+  const comments = await awaitAll(
+    map(fresh, (comment) => {
       return locateComment(readCommentEntry(comment, file), finder);
     }),
   );
@@ -80,15 +85,17 @@ export async function reportNextSend(folder: string): Promise<void> {
 
   await store.saveReported({
     at,
-    comments: Object.fromEntries(
-      file.comments.map(({ id, changed = "" }) => [id, changed]),
+    comments: fromEntries(
+      map(file.comments, ({ id, changed = "" }) => {
+        return [id, changed];
+      }),
     ),
   });
 
   if (scope?.server) {
     await askServer(scope.server, "reported", {
       method: "POST",
-      body: fresh.map(({ id }) => id),
+      body: map(fresh, ({ id }) => id),
       patience: 2000,
     }).catch((error: unknown) => void console.error(String(error)));
   }

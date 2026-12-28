@@ -1,6 +1,9 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { isNumber, isPlainObject, isString } from "@auaust/toolkit";
+import { isError, isNumber, isPlainObject, isString } from "@auaust/toolkit";
+import { filter, map, some } from "@auaust/toolkit/array";
+import { entries } from "@auaust/toolkit/object";
+import { includes, split, trim } from "@auaust/toolkit/string";
 
 import type { EditedFile, EditError } from "#checks/types";
 
@@ -9,17 +12,18 @@ function linesNaming(
   lines: readonly number[],
   text: string,
 ): readonly number[] {
-  const names = [...message.matchAll(/["'`](?<name>[^"'`]{2,})["'`]/gu)].map(
+  const names = map(
+    [...message.matchAll(/["'`](?<name>[^"'`]{2,})["'`]/gu)],
     ({ groups }) => {
       return groups?.name ?? "";
     },
   );
 
-  const held = text.split("\n");
+  const held = split(text, "\n");
 
-  return lines.filter((line) => {
-    return names.some((name) => {
-      return held[line - 1]?.includes(name);
+  return filter(lines, (line) => {
+    return some(names, (name) => {
+      return includes(held[line - 1], name);
     });
   });
 }
@@ -42,11 +46,11 @@ export function describeFailure(
   edited: EditedFile | undefined,
   text: string,
 ): EditError {
-  const thrown = isPlainObject(failure) || failure instanceof Error
-    ? new Map<string, unknown>(Object.entries(failure))
+  const thrown = isPlainObject(failure) || isError(failure)
+    ? new Map<string, unknown>(entries(failure))
     : new Map<string, unknown>();
 
-  const message = failure instanceof Error
+  const message = isError(failure)
     ? failure.message
     : String(thrown.get("message") ?? failure);
 
@@ -57,7 +61,7 @@ export function describeFailure(
   const named = linesNaming(message, lines, text);
 
   return {
-    message: stripVTControlCharacters(message).trim(),
+    message: trim(stripVTControlCharacters(message)),
     file: place?.file ?? file,
     lines: place ? [place.line] : named.length > 0 ? named : lines,
   };

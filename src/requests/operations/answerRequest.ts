@@ -1,7 +1,10 @@
 import { json } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { isString } from "@auaust/toolkit";
+import { isArray, isString } from "@auaust/toolkit";
+import { filter } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { startsWith } from "@auaust/toolkit/string";
 
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
@@ -62,7 +65,7 @@ export async function answerRequest(
     const [
       file,
       { comments: handled },
-    ] = await Promise.all([store.read(), store.readHandled()]);
+    ] = await awaitAll([store.read(), store.readHandled()]);
 
     reply(response, 200, { ...file, handled });
   } else if (route === "GET /version") {
@@ -78,14 +81,14 @@ export async function answerRequest(
   } else if (route === "POST /reported") {
     const comments: unknown = await json(request);
 
-    await watch.start(Array.isArray(comments) ? comments.filter(isString) : []);
+    await watch.start(isArray(comments) ? filter(comments, isString) : []);
 
     reply(response, 204);
-  } else if (route.startsWith("POST /measures/")) {
+  } else if (startsWith(route, "POST /measures/")) {
     watch.answer(pathname.slice("/measures/".length), await json(request));
 
     reply(response, 204);
-  } else if (route.startsWith("POST /states/")) {
+  } else if (startsWith(route, "POST /states/")) {
     const state: unknown = await json(request).catch(() => null);
 
     if (!isPageState(state)) {
@@ -98,7 +101,7 @@ export async function answerRequest(
     );
 
     reply(response, 204);
-  } else if (route.startsWith("DELETE /comments/")) {
+  } else if (startsWith(route, "DELETE /comments/")) {
     const id = decodeURIComponent(pathname.slice("/comments/".length));
 
     await store.remove(id);

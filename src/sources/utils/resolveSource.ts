@@ -1,5 +1,7 @@
 import { join } from "node:path";
 
+import { startsWith } from "@auaust/toolkit/string";
+
 import type { SourceScope } from "#sources/types";
 
 /**
@@ -23,13 +25,13 @@ export function resolveSource(
 
   const path = decodeURIComponent(pathname);
 
-  if (path.startsWith(`${base}@fs/`)) {
+  if (startsWith(path, `${base}@fs/`)) {
     return [path.slice(`${base}@fs`.length)];
   }
 
   const own = join(
     root,
-    path.startsWith(base) ? path.slice(base.length) : path,
+    startsWith(path, base) ? path.slice(base.length) : path,
   );
 
   return [own, `${own}.html`, join(own, "index.html")];

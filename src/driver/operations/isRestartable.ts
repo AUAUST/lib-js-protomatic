@@ -1,4 +1,5 @@
-import { isPlainObject } from "@auaust/toolkit";
+import { isArray, isPlainObject } from "@auaust/toolkit";
+import { some } from "@auaust/toolkit/array";
 
 import { runBrowser } from "#driver/operations/runBrowser.ts";
 
@@ -13,11 +14,11 @@ export async function isRestartable(
 
   const name = session || process.env.PLAYWRIGHT_CLI_SESSION || "default";
 
-  const sessions = isPlainObject(listed) && Array.isArray(listed.browsers)
+  const sessions = isPlainObject(listed) && isArray(listed.browsers)
     ? listed.browsers
     : [];
 
-  return sessions.some((entry: unknown) => {
+  return some(sessions, (entry: unknown) => {
     return (
       isPlainObject(entry) &&
       entry.name === name &&

@@ -1,3 +1,5 @@
+import { join, map } from "@auaust/toolkit/array";
+
 import { drivenKey } from "#driver/constants";
 
 /**
@@ -5,7 +7,10 @@ import { drivenKey } from "#driver/constants";
  * scope, as the browser tool does.
  */
 export function composeInitScript(scripts: readonly string[]): string {
-  return [`globalThis.${drivenKey} = true;`, ...scripts]
-    .map((script) => `(() => {\n${script}\n})();\n`)
-    .join("");
+  return join(
+    map([`globalThis.${drivenKey} = true;`, ...scripts], (script) => {
+      return `(() => {\n${script}\n})();\n`;
+    }),
+    "",
+  );
 }

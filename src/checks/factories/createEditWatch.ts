@@ -3,6 +3,10 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { ViteDevServer } from "vite";
 
 import { isPlainObject, isString } from "@auaust/toolkit";
+import { filter, find, map, some, toDeduplicated } from "@auaust/toolkit/array";
+import { awaitAll, toPromise } from "@auaust/toolkit/async";
+import { entries } from "@auaust/toolkit/object";
+import { startsWith } from "@auaust/toolkit/string";
 
 import { createPageAsker } from "#checks/factories/createPageAsker.ts";
 import { findBuildErrors } from "#checks/operations/findBuildErrors.ts";
@@ -35,9 +39,12 @@ interface Report {
 }
 
 function shownIn(measure: PageMeasure | null): readonly string[] {
-  return Object.entries(measure?.elements ?? {})
-    .filter(([, element]) => element !== null)
-    .map(([id]) => id);
+  return map(
+    filter(entries(measure?.elements ?? {}), ([, element]) => {
+      return element !== null;
+    }),
+    ([id]) => id,
+  );
 }
 
 /**
@@ -69,7 +76,7 @@ export function createEditWatch(
   let sent: unknown = null;
 
   server.watcher.on("all", (_, file) => {
-    if (file.startsWith(comments)) {
+    if (startsWith(file, comments)) {
       return;
     }
 
@@ -89,8 +96,8 @@ export function createEditWatch(
   };
 
   async function start(comments: readonly string[]): Promise<void> {
-    const texts = await Promise.all(
-      listLoaded().map(async (file) => {
+    const texts = await awaitAll(
+      map(listLoaded(), async (file) => {
         return [file, await readText(file)] as const;
       }),
     );
@@ -102,7 +109,7 @@ export function createEditWatch(
       comments,
       texts: new Map(texts),
       before: comments.length === 0
-        ? Promise.resolve(null)
+        ? toPromise(null)
         : pages.ask({ comments, expected: comments }),
     };
   }
@@ -121,11 +128,11 @@ export function createEditWatch(
     const told = describeFailure(
       sent,
       file,
-      edited.find((edit) => edit.file === file),
+      find(edited, (edit) => edit.file === file),
       file === null ? "" : await readText(file),
     );
 
-    return built.some(({ message }) => message === told.message)
+    return some(built, ({ message }) => message === told.message)
       ? built
       : [...built, told];
   }
@@ -145,8 +152,8 @@ export function createEditWatch(
 
     if (errors.length === 0) {
       sound = new Map(
-        await Promise.all(
-          [...new Set([...sound.keys(), ...touched])].map(async (file) => {
+        await awaitAll(
+          map(toDeduplicated([...sound.keys(), ...touched]), async (file) => {
             return [file, await readText(file)] as const;
           }),
         ),
@@ -171,12 +178,17 @@ export function createEditWatch(
 
     const after = await pages.ask({ comments, expected: shownIn(shown) });
 
-    const known = new Set(shown?.errors.map(({ message }) => message));
+    const known = new Set(map(shown?.errors, ({ message }) => message));
 
-    const thrown = await Promise.all(
-      (after?.errors ?? [])
-        .filter(({ message }) => !known.has(message))
-        .map((error) => locatePageError(server, error)),
+    const thrown = await awaitAll(
+      map(
+        filter(after?.errors ?? [], ({ message }) => {
+          return !known.has(message);
+        }),
+        (error) => {
+          return locatePageError(server, error);
+        },
+      ),
     );
 
     return {

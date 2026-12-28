@@ -1,6 +1,10 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
+import { isError } from "@auaust/toolkit/error";
+import { entries } from "@auaust/toolkit/object";
+import { trim } from "@auaust/toolkit/string";
+
 import { createToolLoader } from "#driver/operations/createToolLoader.ts";
 import { keepLayerOut } from "#driver/operations/keepLayerOut.ts";
 import { loadBrowserTool } from "#driver/operations/loadBrowserTool.ts";
@@ -11,13 +15,13 @@ const run = promisify(execFile);
 const patience = 30_000;
 
 function outputOf(error: unknown): string {
-  const told = error instanceof Error
-    ? new Map<string, unknown>(Object.entries(error))
+  const told = isError(error)
+    ? new Map<string, unknown>(entries(error))
     : new Map<string, unknown>();
 
   const output = `${String(told.get("stdout") ?? "")}${String(told.get("stderr") ?? "")}`;
 
-  return output.trim() || String(error);
+  return trim(output) || String(error);
 }
 
 /**

@@ -1,6 +1,17 @@
 import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 
+import {
+  filter,
+  flat,
+  flatMap,
+  map,
+  toDeduplicated,
+} from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { getOrSet } from "@auaust/toolkit/maplike";
+import { includes, startsWith } from "@auaust/toolkit/string";
+
 import { listFiles } from "#sources/operations/listFiles.ts";
 import { parseRules } from "#sources/utils/parseRules.ts";
 import { resolveSource } from "#sources/utils/resolveSource.ts";
@@ -17,7 +28,7 @@ async function load(file: string): Promise<string | null> {
 
     const text = size > largest ? null : await readFile(file, "utf-8");
 
-    return text?.includes("\0") ? null : text;
+    return text !== null && includes(text, "\0") ? null : text;
   } catch {
     return null;
   }
@@ -31,25 +42,24 @@ export function createSourceReader(scope: SourceScope): SourceReader {
   let every: Promise<readonly TextFile[]> | null = null;
 
   function read(file: string): Promise<string | null> {
-    const text = texts.get(file) ?? load(file);
-
-    texts.set(file, text);
-
-    return text;
+    return getOrSet(texts, file, load);
   }
 
   async function readMarkup(
     files: readonly string[],
   ): Promise<readonly TextFile[]> {
-    const held = await Promise.all(
-      [...new Set(files)]
-        .filter((file) => extname(file) !== ".css")
-        .map(async (file) => {
-          return { file, text: (await read(file)) ?? "" };
+    const held = await awaitAll(
+      map(
+        filter(toDeduplicated(files), (file) => {
+          return extname(file) !== ".css";
         }),
+        async (file) => {
+          return { file, text: (await read(file)) ?? "" };
+        },
+      ),
     );
 
-    return held.filter(({ text }) => text !== "");
+    return filter(held, ({ text }) => text !== "");
   }
 
   async function fileOf(
@@ -66,26 +76,30 @@ export function createSourceReader(scope: SourceScope): SourceReader {
   }
 
   async function parse(file: string): Promise<readonly AuthoredRule[]> {
-    const parsed = styleTextsIn(file, (await read(file)) ?? "").map(
+    const parsed = map(
+      styleTextsIn(file, (await read(file)) ?? ""),
       ({ text, first }) => parseRules(text, file, first),
     );
 
-    const imported = await Promise.all(
-      parsed
-        .flatMap(({ imports }) => imports)
-        .filter((path) => path.startsWith("."))
-        .map((path) => rulesOf(join(dirname(file), path))),
+    const imported = await awaitAll(
+      map(
+        filter(
+          flatMap(parsed, ({ imports }) => {
+            return imports;
+          }),
+          (path) => {
+            return startsWith(path, ".");
+          },
+        ),
+        (path) => rulesOf(join(dirname(file), path)),
+      ),
     );
 
-    return [...imported.flat(), ...parsed.flatMap(({ rules }) => rules)];
+    return [...flat(imported), ...flatMap(parsed, ({ rules }) => rules)];
   }
 
   function rulesOf(file: string): Promise<readonly AuthoredRule[]> {
-    const rules = sheets.get(file) ?? parse(file);
-
-    sheets.set(file, rules);
-
-    return rules;
+    return getOrSet(sheets, file, parse);
   }
 
   async function readLoaded(
@@ -96,23 +110,33 @@ export function createSourceReader(scope: SourceScope): SourceReader {
 
     const named = paths ?? scriptsIn((page && (await read(page))) ?? "");
 
-    const files = await Promise.all(
-      named
-        .filter((path) => URL.canParse(path, address))
-        .map((path) => fileOf(new URL(path, address).href, address)),
+    const files = await awaitAll(
+      map(
+        filter(named, (path) => {
+          return URL.canParse(path, address);
+        }),
+        (path) => {
+          return fileOf(new URL(path, address).href, address);
+        },
+      ),
     );
 
     return readMarkup(
-      [page, ...(paths ? [] : scope.loaded), ...files]
-        .filter((file) => file !== null)
-        .filter((file) => !file.includes("/node_modules/")),
+      filter(
+        filter([page, ...(paths ? [] : scope.loaded), ...files], (file) => {
+          return file !== null;
+        }),
+        (file) => {
+          return !includes(file, "/node_modules/");
+        },
+      ),
     );
   }
 
   async function readFolders(): Promise<readonly TextFile[]> {
-    const listed = await Promise.all(scope.folders.map(listFiles));
+    const listed = await awaitAll(map(scope.folders, listFiles));
 
-    return readMarkup(listed.flat());
+    return readMarkup(flat(listed));
   }
 
   function readEvery(): Promise<readonly TextFile[]> {

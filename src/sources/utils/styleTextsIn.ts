@@ -1,5 +1,7 @@
 import { extname } from "node:path";
 
+import { map } from "@auaust/toolkit/array";
+
 import { lineAt } from "#sources/utils/lineAt.ts";
 
 interface StyleText {
@@ -27,7 +29,8 @@ export function styleTextsIn(file: string, text: string): readonly StyleText[] {
     return [{ text, first: 1 }];
   }
 
-  return [...text.matchAll(/(?<=<style[^>]*>)[^]*?(?=<\/style>)/gu)].map(
+  return map(
+    [...text.matchAll(/(?<=<style[^>]*>)[^]*?(?=<\/style>)/gu)],
     ({ 0: style, index }) => {
       return { text: style, first: lineAt(text, index) };
     },

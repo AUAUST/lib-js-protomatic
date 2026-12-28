@@ -1,3 +1,6 @@
+import { filter, first, map, some, toSorted } from "@auaust/toolkit/array";
+import { abs } from "@auaust/toolkit/math";
+
 import { createMarkPatterns } from "#sources/utils/createMarkPatterns.ts";
 import { rankScripts } from "#sources/utils/rankScripts.ts";
 import { searchFiles } from "#sources/utils/searchFiles.ts";
@@ -26,16 +29,16 @@ function isTelling({ places }: FoundMarkup): boolean {
 }
 
 function areNear(one: Place, other: Place): boolean {
-  return one.file === other.file && Math.abs(one.line - other.line) <= nearby;
+  return one.file === other.file && abs(one.line - other.line) <= nearby;
 }
 
 function besideMarks(
   text: FoundMarkup,
   marks: readonly FoundMarkup[],
 ): FoundMarkup {
-  const places = text.places.filter((place) => {
-    return marks.some((mark) => {
-      return mark.places.some((other) => areNear(place, other));
+  const places = filter(text.places, (place) => {
+    return some(marks, (mark) => {
+      return some(mark.places, (other) => areNear(place, other));
     });
   });
 
@@ -55,9 +58,14 @@ function findIn(
   files: readonly TextFile[],
   { texts, around, ...names }: ElementTraits,
 ): Pick<MarkupSearch, "found" | "others"> {
-  const pieces = texts
-    .filter((text) => /\p{L}/u.test(text))
-    .toSorted((one, other) => other.length - one.length);
+  const pieces = toSorted(
+    filter(texts, (text) => {
+      return /\p{L}/u.test(text);
+    }),
+    (one, other) => {
+      return other.length - one.length;
+    },
+  );
 
   const text = (
     searchWhole(files, pieces) ??
@@ -73,16 +81,17 @@ function findIn(
   }
 
   function search(element: ElementNames): readonly FoundMarkup[] {
-    return createMarkPatterns(element).map(({ trait, pattern }) => {
+    return map(createMarkPatterns(element), ({ trait, pattern }) => {
       return searchFiles(files, trait, pattern);
     });
   }
 
   function fewest(marks: readonly FoundMarkup[]): FoundMarkup | undefined {
-    return marks
-      .filter(isTelling)
-      .toSorted((one, other) => one.places.length - other.places.length)
-      .at(0);
+    return first(
+      toSorted(filter(marks, isTelling), (one, other) => {
+        return one.places.length - other.places.length;
+      }),
+    );
   }
 
   const marks = search(names);
@@ -92,7 +101,7 @@ function findIn(
   if (own) {
     return {
       found: own,
-      others: [text, ...marks].filter((other) => other !== own),
+      others: filter([text, ...marks], (other) => other !== own),
     };
   }
 
@@ -125,7 +134,7 @@ export async function findMarkup(
 
   const search = findIn(loaded, element);
 
-  if (search.found || search.others.some(isWritten) || scripts.length > 0) {
+  if (search.found || some(search.others, isWritten) || scripts.length > 0) {
     return {
       ...search,
       isLoaded: true,

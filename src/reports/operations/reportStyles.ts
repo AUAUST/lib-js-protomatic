@@ -1,5 +1,8 @@
 import { resolve } from "node:path";
 
+import { find } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { createCommentStore } from "#comments";
 import { locateComment } from "#reports/operations/locateComment.ts";
 import { print } from "#reports/operations/print.ts";
@@ -19,9 +22,9 @@ export async function reportStyles(folder: string, id: string): Promise<void> {
     file,
     scope,
     sent,
-  ] = await Promise.all([store.read(), store.readScope(), store.readSent()]);
+  ] = await awaitAll([store.read(), store.readScope(), store.readSent()]);
 
-  const comment = file.comments.find((saved) => saved.id === id);
+  const comment = find(file.comments, (saved) => saved.id === id);
 
   if (!comment) {
     throw new Error(`${folder} holds no comment ${id}`);

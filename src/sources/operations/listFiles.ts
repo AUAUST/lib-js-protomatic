@@ -1,6 +1,10 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import { flat, includes, map, some } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { startsWith } from "@auaust/toolkit/string";
+
 const commentFile = "comments.json";
 
 /**
@@ -12,12 +16,12 @@ export async function listFiles(folder: string): Promise<readonly string[]> {
     return [];
   });
 
-  if (entries.some(({ name }) => name === commentFile)) {
+  if (some(entries, ({ name }) => name === commentFile)) {
     return [];
   }
 
-  const files = await Promise.all(
-    entries.map(async (entry) => {
+  const files = await awaitAll(
+    map(entries, async (entry) => {
       const path = join(folder, entry.name);
 
       if (entry.isFile()) {
@@ -25,12 +29,12 @@ export async function listFiles(folder: string): Promise<readonly string[]> {
       }
 
       return entry.isDirectory() &&
-        !entry.name.startsWith(".") &&
-        !["node_modules", "dist"].includes(entry.name)
+        !startsWith(entry.name, ".") &&
+        !includes(["node_modules", "dist"], entry.name)
         ? listFiles(path)
         : [];
     }),
   );
 
-  return files.flat();
+  return flat(files);
 }
