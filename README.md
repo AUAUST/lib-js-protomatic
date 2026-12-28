@@ -179,6 +179,7 @@ A server restarted since the Send still measures, without the edits made before 
 
 | Input                  | Does                                                                     |
 | ---------------------- | ------------------------------------------------------------------------ |
+| `Alt+Space`            | Brings the bar to the author, or sends it back; `Escape` sends it back   |
 | `Alt+C`, or the button | Starts picking, or leaves it; the button shows the shortcut              |
 | Pointer                | Selects the element under it, disabled buttons and shadow roots included |
 | `↑` `↓`                | Selects the element around it, or goes back in                           |
@@ -201,7 +202,7 @@ An element is found again after a redraw by its position, its text and the text 
 
 ## Leaving a reaction
 
-Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, except while the focus is in a text field, where they type what the keyboard has there. `Alt+C` follows the same rule, in the fields of the page too.
+Press **Good** or **Bad**, then a subject, then a precise point: `Bad` → `Spacing` → `Too close`. `Alt+1` to `Alt+9` press the choices of the last row, except while the focus is in a text field, where they type what the keyboard has there. `Alt+C` follows the same rule, in the fields of the page too. `Alt+Space` works there as well.
 
 - **Each press saves**, so a reaction may stop at any of them.
 - **Until its last press**, pressing another verdict or subject replaces the one chosen.

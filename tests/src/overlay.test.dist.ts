@@ -26,6 +26,7 @@ import {
 import type { Plugin } from "vite";
 
 import { isPlainObject } from "@auaust/toolkit";
+import { hypot } from "@auaust/toolkit/math";
 import { raw, split } from "@auaust/toolkit/string";
 
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
@@ -1765,6 +1766,113 @@ test("a comment amended while the agent acts on it stays open", async () => {
   await send();
 
   expect((await waitForSend()).stdout).toContain("Much");
+});
+
+test("the bar comes where the author is looking, and goes back to its place", async () => {
+  await page.call("Page.navigate", { url: project.address });
+
+  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+
+  await page.evaluate(
+    "document.body.style.height = '4000px'; document.body.prepend(document.createElement('input')); document.querySelector('input').focus()",
+  );
+
+  const bar = `${layer}.shadowRoot.querySelector('.bar')`;
+
+  const focused = `(${layer}.shadowRoot.activeElement ?? document.activeElement).firstChild?.data ?? document.activeElement.localName`;
+
+  const rest = await page.centerOf(bar);
+
+  const middle = await page.evaluate(
+    "({ x: innerWidth / 2, y: innerHeight / 2 })",
+  );
+
+  function call() {
+    return page.press("Space", { key: " ", alt: true });
+  }
+
+  function expectAt(expression: string, place: { x: number; y: number }) {
+    return expect
+      .poll(async () => {
+        const { x, y } = await page.centerOf(expression);
+
+        return hypot(x - place.x, y - place.y) < 2;
+      })
+      .toBe(true);
+  }
+
+  await call();
+
+  await expectAt(bar, middle as typeof rest);
+
+  expect(await page.evaluate(focused)).toBe("Pick element");
+
+  await page.drag(`${bar}.querySelector('.grip')`, { x: 40, y: 40 });
+
+  await page.press("Escape");
+
+  await expectAt(bar, rest);
+
+  expect(await page.evaluate(focused)).toBe("input");
+
+  await page.point("document.querySelector('h1')");
+
+  await page.point("document.querySelector('li')");
+
+  const pointer = await page.centerOf("document.querySelector('li')");
+
+  await call();
+
+  await expectAt(buttonNamed("Pick element"), pointer);
+
+  await call();
+
+  await page.evaluate(
+    "new Promise((done) => { document.addEventListener('scroll', done, { once: true }); scrollTo(0, 300); })",
+  );
+
+  await page.call("Input.dispatchMouseEvent", {
+    type: "mouseMoved",
+    ...pointer,
+  });
+
+  await call();
+
+  await expectAt(bar, middle as typeof rest);
+
+  await page.press("Enter", { text: "\r" });
+
+  expect(await page.evaluate(`${buttonNamed("Cancel")} !== undefined`)).toBe(
+    true,
+  );
+
+  await call();
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(`${buttonNamed("Cancel")} !== undefined`)).toBe(
+    true,
+  );
+});
+
+test("a brought bar tells how its Send went, then leaves at a press outside", async () => {
+  await page.call("Page.navigate", { url: project.address });
+
+  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+
+  const brought = `${layer}.shadowRoot.querySelector('.bar').classList.contains('brought')`;
+
+  await page.press("Space", { key: " ", alt: true });
+
+  await page.click(buttonNamed("Send"));
+
+  await expect.poll(() => page.evaluate(outcome)).toContain("Sent at");
+
+  expect(await page.evaluate(brought)).toBe(true);
+
+  await page.click("document.querySelector('h1')");
+
+  expect(await page.evaluate(brought)).toBe(false);
 });
 
 test("typing with Alt held in a text field presses no shortcut", async () => {

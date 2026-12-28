@@ -1,10 +1,10 @@
 import { build, buildButton, buildShortcut } from "../../dom/index.ts";
 import type { LayerHost } from "../../host/index.ts";
-import { createMovable } from "../../placing/index.ts";
 import type { Bar } from "../apis/Bar.ts";
 import type { BarExtension } from "../ports/BarExtension.ts";
 import type { BarAction } from "../types/BarAction.ts";
 import type { BarOutcome } from "../types/BarOutcome.ts";
+import { createSummons } from "./createSummons.ts";
 
 const style = `
 .bar {
@@ -20,6 +20,13 @@ const style = `
   color: light-dark(#222, #eee);
   font: 500 13px/1.3 system-ui, sans-serif;
   pointer-events: auto;
+}
+.bar.brought {
+  z-index: 2;
+  box-shadow: 0 6px 24px #0004;
+}
+.bar:focus {
+  outline: none;
 }
 button {
   min-height: 32px;
@@ -101,7 +108,9 @@ interface Group {
   drawn: ReadonlyMap<string, Drawn>;
 }
 
-export function createBar({ root }: LayerHost): Bar {
+export function createBar(host: LayerHost): Bar {
+  const { root } = host;
+
   const groups: Group[] = [];
 
   const outcome = build("p", { role: "status", hidden: true });
@@ -120,9 +129,10 @@ export function createBar({ root }: LayerHost): Bar {
         {
           className: "grip",
           ariaHidden: "true",
-          title: "Drag to move",
+          title: "Drag to move, press the keys to bring here and send back",
         },
         "⠿",
+        buildShortcut("Space"),
       ),
       extensions,
     ),
@@ -137,10 +147,16 @@ export function createBar({ root }: LayerHost): Bar {
   async function press({ action }: Drawn): Promise<void> {
     const ending = action.run();
 
-    if (ending) {
-      tell(null);
-      tell(await ending);
+    if (!ending) {
+      summons.leave();
+
+      return;
     }
+
+    summons.hold();
+    tell(null);
+    tell(await ending);
+    summons.release();
   }
 
   function draw(action: BarAction, isStatus: boolean): Drawn {
@@ -250,7 +266,26 @@ export function createBar({ root }: LayerHost): Bar {
     refresh();
   }
 
-  createMovable(box, { grip: () => box, name: "bar" });
+  function offered(): readonly Drawn[] {
+    return groups
+      .flatMap(({ drawn }) => [...drawn.values()])
+      .filter(({ button }) => button.getClientRects().length > 0);
+  }
+
+  const summons = createSummons(host, box, {
+    main() {
+      const actions = offered().filter(({ button }) => {
+        return !button.classList.contains("status");
+      });
+
+      const main = actions.find(({ action }) => action.isMain) ?? actions[0];
+
+      return main?.button ?? null;
+    },
+    isShortcut(code) {
+      return offered().some(({ action }) => code === `Key${action.shortcut}`);
+    },
+  });
 
   root.append(build("style", { textContent: style }), box);
 

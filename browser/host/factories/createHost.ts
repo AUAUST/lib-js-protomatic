@@ -99,7 +99,13 @@ export function createHost(): LayerHost {
   }
 
   function takeKeyUp(event: KeyboardEvent): void {
-    if (kept.delete(event.code) || event.composedPath().includes(element)) {
+    const isKept = kept.delete(event.code);
+
+    if (isKept) {
+      event.preventDefault();
+    }
+
+    if (isKept || event.composedPath().includes(element)) {
       event.stopImmediatePropagation();
     }
   }
