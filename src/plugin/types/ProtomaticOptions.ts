@@ -14,4 +14,10 @@ export interface ProtomaticOptions {
    * of one in use.
    */
   scales?: readonly Scale[];
+
+  /**
+   * The keys of `sessionStorage` and `localStorage` that never leave the page,
+   * such as those signing someone in, each exact or a beginning ending in `*`.
+   */
+  privateStorage?: readonly string[];
 }

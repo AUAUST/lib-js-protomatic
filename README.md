@@ -109,6 +109,7 @@ It starts a session of `protomatic browser` on the step the comment was left on:
 
 - **What comes back** is what the page keeps in its address, `sessionStorage` and `localStorage`, there before any of its scripts run, and the page sees a reload. A page takes part by keeping its step and answers there as they change, and restoring them on a reload. What it writes only as it is left, or keeps nowhere, is not restored.
 - **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment. The paths of the files the page had loaded, which the report ranks the code by, are kept there too; without them, the scripts named in the page's own file stand in.
+- **Storage the project keeps private** is not restored, the keys left out being named.
 - **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
 
 ## Marking comments as handled
@@ -136,6 +137,19 @@ pnpm protomatic handle design/comments/tool mfx1c2-k3j9qa
 - **`protomatic remarks`** prints them for whoever maintains Protomatic, each with its page, window, the build of the layer and what the layer showed just before.
 - **`protomatic handle`**, on the `tool` folder, marks those forwarded, no longer printed nor counted. One changed since it was printed stays open.
 - **A server that does not take remarks** leaves them in the page, the panel and the bar telling so.
+
+## Keeping storage private
+
+Commenting keeps the page's `sessionStorage` and `localStorage`, to reach its step again. Name the keys that must not be kept, such as those signing a customer in:
+
+```ts
+protomatic({
+  folder: "design/comments",
+  privateStorage: ["customer-token", "shop.auth.*"],
+});
+```
+
+Each is an exact key, or a beginning ending in `*`, for both storages. They never leave the page: `wait`, `comments`, `check` and `step` name those a step was kept without, never their values. A page loading the script from elsewhere than the plugin names them itself, as `data-private-storage='["customer-token"]'`. What was kept before a key was named stays, until its comment is removed or the folder `states` of `sources.json` is deleted.
 
 ## Declaring the scales
 
@@ -327,15 +341,15 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 
 ## Saving to another server
 
-| Request                | Does                                                                                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled         |
-| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                             |
-| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                            |
-| `POST states/<id>`     | Keeps `{ session, local, loaded }`, what the page of a comment had in its storages and the paths it had loaded, out of the comments |
-| `… tool/comments`      | The same three requests, for the remarks on Protomatic, kept apart                                                                  |
-| `POST send`            | Tells the agent the author is done                                                                                                  |
-| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                          |
+| Request                | Does                                                                                                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled                                             |
+| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                                                                 |
+| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                                                                |
+| `POST states/<id>`     | Keeps `{ session, local, loaded, leftOut }`, what the page of a comment had in its storages, the paths it had loaded and the private keys left out, out of the comments |
+| `… tool/comments`      | The same three requests, for the remarks on Protomatic, kept apart                                                                                                      |
+| `POST send`            | Tells the agent the author is done                                                                                                                                      |
+| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                                                              |
 
 ## Tests
 

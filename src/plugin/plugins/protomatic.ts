@@ -12,6 +12,7 @@ import { readCodeVersion } from "#code";
 import { createCommentStore } from "#comments";
 import { composeScope, readInjected } from "#injections";
 import { layerAddress } from "#plugin/constants";
+import { composePrivacy } from "#plugin/utils/composePrivacy.ts";
 import { remarksIn } from "#remarks";
 import { answerRequest } from "#requests";
 import { listSteps } from "#scales";
@@ -29,7 +30,11 @@ function isOwn(path: string): boolean {
  * Loads the comment layer in every page using the development server, and saves
  * its comments. A build never holds it.
  */
-export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
+export function protomatic({
+  folder,
+  scales = [],
+  privateStorage = [],
+}: ProtomaticOptions): Plugin {
   let base = "/";
 
   return {
@@ -111,7 +116,7 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
               "text/javascript; charset=utf-8",
             );
 
-            response.end(script);
+            response.end(`${composePrivacy(privateStorage)}${script}`);
           }, next);
         },
       );

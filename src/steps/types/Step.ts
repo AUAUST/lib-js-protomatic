@@ -8,4 +8,8 @@ export interface Step {
    * `null` when none is kept, the page then opened at its address alone.
    */
   state: PageState | null;
+  /**
+   * The storage keys it was kept without.
+   */
+  leftOut: readonly string[];
 }

@@ -12,6 +12,7 @@ import { keys } from "@auaust/toolkit/object";
 import { compareBoxes } from "#checks/utils/compareBoxes.ts";
 import { compareElements } from "#checks/utils/compareElements.ts";
 import { describeSaved } from "#checks/utils/describeSaved.ts";
+import { writeLeftOut } from "#states";
 import type {
   CommentedElement,
   EditCheck,
@@ -202,8 +203,10 @@ function writeAt(
     step,
     measure,
   }: MeasuredStep): readonly string[] {
+    const without = writeLeftOut(step.leftOut);
+
     const place = step.state
-      ? `On a step opened again, at ${step.address}`
+      ? `On a step opened again, at ${step.address}${without === null ? "" : `, ${without}`}`
       : `At ${step.address} alone, the state of the step not being kept`;
 
     if (isString(measure)) {

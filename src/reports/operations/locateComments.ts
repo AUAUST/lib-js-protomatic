@@ -7,18 +7,18 @@ import {
   type SourceFinder,
   type SourceScope,
 } from "#sources";
-import { createStateStore } from "#states";
+import { createStateStore, type KeptPage } from "#states";
 import type { CommentEntry, LocatedComment } from "#reports/types";
 
 async function locate(
   comment: CommentEntry,
   finder: SourceFinder,
-  loaded: readonly string[] | null,
+  kept: KeptPage | null,
 ): Promise<LocatedComment> {
   const { address, source } = comment;
 
   const [markup, rules, parentRules] = await awaitAll([
-    finder.findMarkup(readTraits(comment, loaded), address),
+    finder.findMarkup(readTraits(comment, kept?.loaded ?? null), address),
     source && finder.findRules(source.rules, address),
     source?.parent ? finder.findRules(source.parent.rules, address) : null,
   ]);
@@ -28,6 +28,7 @@ async function locate(
     markup,
     rules,
     parentRules,
+    leftOut: kept?.leftOut ?? [],
   };
 }
 
@@ -47,18 +48,19 @@ export function locateComments(
 
   return awaitAll(
     map(comments, async (comment) => {
+      const kept = states && (await states.read(comment.id));
+
       if (!finder || comment.isWholePage || !URL.canParse(comment.address)) {
         return {
           ...comment,
           markup: null,
           rules: null,
           parentRules: null,
+          leftOut: kept?.leftOut ?? [],
         };
       }
 
-      const kept = states && (await states.read(comment.id));
-
-      return locate(comment, finder, kept?.loaded ?? null);
+      return locate(comment, finder, kept);
     }),
   );
 }

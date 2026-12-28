@@ -8,7 +8,10 @@ import { createPageMovables } from "../../placing/index.ts";
 import { createRemarks } from "../../remarks/index.ts";
 import { createWriting } from "../../writing/index.ts";
 
-export function startLayer(address: string): void {
+export function startLayer(
+  address: string,
+  privateStorage: readonly string[],
+): void {
   const host = createHost();
 
   const pageMovables = createPageMovables();
@@ -17,7 +20,12 @@ export function startLayer(address: string): void {
 
   const writing = createWriting(host);
 
-  const commenting = createCommenting(host, bar, writing, address);
+  const commenting = createCommenting(host, {
+    bar,
+    writing,
+    address,
+    privateStorage,
+  });
 
   const remarks = createRemarks(host, {
     bar,

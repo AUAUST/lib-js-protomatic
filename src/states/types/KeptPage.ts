@@ -10,4 +10,9 @@ export interface KeptPage extends PageState {
    * earlier version saved it.
    */
   loaded?: readonly string[];
+  /**
+   * The keys it held that the project keeps private, missing where an earlier
+   * version saved it.
+   */
+  leftOut?: readonly string[];
 }

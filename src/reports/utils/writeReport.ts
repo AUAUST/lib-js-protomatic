@@ -10,6 +10,7 @@ import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
 import { quote } from "#reports/utils/quote.ts";
 import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
+import { writeLeftOut } from "#states";
 import type { Detail, LocatedComment, Reaction } from "#reports/types";
 import type {
   Declaration,
@@ -160,6 +161,12 @@ function writeGaps({
   ];
 
   return filter(gaps, isString);
+}
+
+function writeKept({ leftOut }: LocatedComment): readonly string[] {
+  const without = writeLeftOut(leftOut);
+
+  return without === null ? [] : [`Its step was kept ${without}`];
 }
 
 function writeTexts(comment: LocatedComment): readonly string[] {
@@ -416,6 +423,7 @@ function writeAt(
       ...map(comment.reactions, writeReaction),
       ...writeTexts(comment),
       writeWhere(comment, previous),
+      ...writeKept(comment),
       ...(markup ? [writeMarkup(markup), ...writeScripts(markup)] : []),
       ...(source && rules ? writeStyled("Element", source, rules) : []),
       ...(source?.parent && parentRules && detail !== "lines"

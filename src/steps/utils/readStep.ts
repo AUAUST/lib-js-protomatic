@@ -39,6 +39,7 @@ export function readStep(
         window: readWindow(comment),
         colorScheme: readColorScheme(comment),
         state: kept && { session: kept.session, local: kept.local },
+        leftOut: kept?.leftOut ?? [],
       }
     : null;
 }

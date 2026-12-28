@@ -92,6 +92,7 @@ afterAll(() => browser.close());
 beforeEach(async () => {
   project = await startProject({
     page: shop,
+    privateStorage: ["token", "shop.auth.*"],
     files: {
       "shop.css": styles,
     },
@@ -2206,7 +2207,11 @@ test(
 
     await open(address);
 
-    await page.evaluate("localStorage.setItem('secret', 'kept-apart')");
+    await page.evaluate(`(() => {
+      localStorage.setItem("secret", "kept-apart");
+      localStorage.setItem("shop.auth.42", "never-kept");
+      sessionStorage.setItem("token", "never-kept");
+    })()`);
 
     await page.click("document.querySelector('button')");
 
@@ -2235,6 +2240,24 @@ test(
     expect(
       await readFile(join(project.folder, "comments.json"), "utf-8"),
     ).not.toContain("kept-apart");
+
+    expect(JSON.parse(await readFile(kept, "utf-8"))).toMatchObject({
+      session: { step: "2" },
+      local: { secret: "kept-apart" },
+      leftOut: ["token", "shop.auth.42"],
+    });
+
+    expect(await readFile(kept, "utf-8")).not.toContain("never-kept");
+
+    const without = "without the storage the project keeps private (token, shop.auth.42)";
+
+    expect((await printOpen()).stdout).toContain(without);
+
+    await waitForSend();
+
+    await page.call("Page.navigate", { url: "about:blank" });
+
+    expect((await checkEdit()).stdout).toContain(without);
 
     expect((await fetch(new URL(`/@fs${kept}`, project.address))).status).toBe(
       403,
@@ -2268,7 +2291,9 @@ test(
       await rm(folder, { recursive: true });
     });
 
-    await protomatic("step", project.folder, id, "-s=steps");
+    expect(
+      (await protomatic("step", project.folder, id, "-s=steps")).stdout,
+    ).toContain(without);
 
     const reached = ["Step 2", address, "kept-apart", size.width, null];
 

@@ -15,6 +15,7 @@ interface ProjectOptions {
   page?: string;
   files?: Readonly<Record<string, string>>;
   scales?: readonly Scale[];
+  privateStorage?: readonly string[];
   server?: InlineConfig["server"];
   css?: InlineConfig["css"];
   /**
@@ -28,6 +29,7 @@ export async function startProject({
   page = defaultPage,
   files = {},
   scales = [],
+  privateStorage = [],
   server = {},
   css = {},
   before,
@@ -48,7 +50,15 @@ export async function startProject({
     configFile: false,
     logLevel: "silent",
     css,
-    plugins: [before, protomatic({ folder: "design/comments", scales }), after],
+    plugins: [
+      before,
+      protomatic({
+        folder: "design/comments",
+        scales,
+        privateStorage,
+      }),
+      after,
+    ],
     server: {
       port: 0,
       watch: null,

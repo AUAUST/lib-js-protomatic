@@ -33,11 +33,22 @@ function count(comments: readonly PageComment[]): string {
   return comments.length === 1 ? "1 comment" : `${comments.length} comments`;
 }
 
+interface CommentingOptions {
+  bar: Bar;
+  writing: Writing;
+  /**
+   * Where the server answers.
+   */
+  address: string;
+  /**
+   * The storage keys never kept.
+   */
+  privateStorage: readonly string[];
+}
+
 export function createCommenting(
   host: LayerHost,
-  bar: Bar,
-  writing: Writing,
-  address: string,
+  { bar, writing, address, privateStorage }: CommentingOptions,
 ): Commenting {
   const tracker = createTracker();
 
@@ -227,7 +238,7 @@ export function createCommenting(
 
     described = {
       id,
-      page: { ...readState(), loaded: readLoaded() },
+      page: { ...readState(privateStorage), loaded: readLoaded() },
     };
 
     if (element) {

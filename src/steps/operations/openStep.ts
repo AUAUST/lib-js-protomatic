@@ -9,7 +9,7 @@ import { createCommentStore } from "#comments";
 import { isRestartable, runBrowser } from "#driver";
 import { composeCall, readInjected } from "#injections";
 import { print } from "#reports";
-import { createStateStore } from "#states";
+import { createStateStore, writeLeftOut } from "#states";
 import { readStep } from "#steps/utils/readStep.ts";
 
 interface StepOptions {
@@ -73,6 +73,8 @@ export async function openStep(
     await rm(temporary, { recursive: true });
   }
 
+  const without = writeLeftOut(step.leftOut);
+
   const command = join(["pnpm protomatic browser", ...named], " ");
 
   await print(
@@ -81,6 +83,9 @@ export async function openStep(
         step.state
           ? `On the step of ${id}, at ${step.address}`
           : `The state of ${id} is missing, kept by no version or cleared since: its page is open at ${step.address} alone, on whatever step that shows`,
+        ...(without === null
+          ? []
+          : [`It was kept ${without}: what needs it does not show`]),
         `Go on with \`${command} snapshot\``,
         "",
       ],

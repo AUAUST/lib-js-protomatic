@@ -37,3 +37,23 @@ entries:
     want: A published contract, drawn from what the internal extensions proved necessary
     done: Interscript, or another project, runs an extension of its own through it
     created: 2026-12-28T19:43:40Z
+  - id: BL-8bb5a5
+    title: A saved comment holds personal data read from the page
+    sites:
+      - browser/visits/operations/readVisit.ts
+      - browser/elements
+    why: "On a signed-in page of a real store, that is a customer: comments.json lies in the project files, where git may take it"
+    want: A project declares what of a page is private, beyond storage keys
+    facts:
+      - readVisit.ts keeps the full address, query and fragment included, and the title; the element text and the facts of window.protomatic are kept too.
+    created: 2026-12-28T22:20:27Z
+  - id: BL-538414
+    title: Node 24.0 to 24.4 does not trust the certificates of the machine
+    sites:
+      - src/calls/operations/trustMachine.ts
+      - package.json
+    why: engines says >=24, engrenage deriving it from the major alone; there, a command only tells the remedy
+    want: The minimum Node states 24.5
+    facts:
+      - tls.setDefaultCACertificates exists from Node 24.5, by the Node documentation.
+    created: 2026-12-28T22:20:28Z
