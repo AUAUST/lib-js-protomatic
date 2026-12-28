@@ -141,12 +141,16 @@ export function startLayer(address: string): void {
 
   function keepPage(id: string): void {
     if (described?.id === id) {
-      keeping = client.keepPage(id, described.page).catch((error: unknown) => {
-        console.error(
-          "protomatic: the page is not kept beside its comment",
-          error,
-        );
-      });
+      const kept = client
+        .keepPage(id, described.page)
+        .catch((error: unknown) => {
+          console.error(
+            "protomatic: the page is not kept beside its comment",
+            error,
+          );
+        });
+
+      keeping = keeping.then(() => kept);
 
       described = null;
     }

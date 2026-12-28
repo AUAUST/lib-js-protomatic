@@ -1,0 +1,19 @@
+entries:
+  - id: PD-6fbaa7
+    subject: designer skill after the Send commands change
+    what: "dispatch one writer: settled looks kept on a Send, a conflict told before the edit, a whole-layout comment designed whole, and the new command use"
+    why: it needs the commands as they land; the user asked for the behavior in the request
+    owner: shape session on slow Sends
+    created: 2026-12-28T00:55:02Z
+  - id: PD-55a591
+    subject: designer wrap-up sequence
+    what: 'same writer dispatch. Consented by the user: "make it so that the wrap up sequence is always collect last comments, stop the server then send the necessary resume prompts: next round, the shaper for the store and/or protomatic where findings make it worth"'
+    why: waits for the command work
+    owner: PD-6fbaa7
+    created: 2026-12-28T01:01:34Z
+  - id: PD-9f9db2
+    subject: engrenage 0.36.0 upgrade
+    what: "dispatch the debugger with the user's brief: upgrade, migration notes, eslint:fix on an absolute path, close FR-cc39b7"
+    why: changes the lockfile and synced files while worker 7 edits the checkout
+    owner: shape session on slow Sends
+    created: 2026-12-28T02:07:52Z
