@@ -145,11 +145,6 @@ entries:
     tried: open a session, the machine under a load near 30
     stopped: hung once, seen again in no later run; bounded at 30 s, cause unknown
     created: 2026-12-28T01:18:13Z
-  - id: FR-cc39b7
-    subject: engrenage eslint:fix never ending on absolute paths
-    tried: pnpm engrenage eslint:fix with absolute file paths, 63 files then one
-    stopped: engrenage 0.35.0 loops in findTsconfig > getFileEnvironment > getDirectoryEnvironment, seen by debugger; killed after 10 min, paths relative to the root given instead
-    created: 2026-12-28T01:55:26Z
   - id: FR-6fa6c9
     subject: tsdown iife file name
     tried: outExtensions to name an iife build .js
@@ -160,3 +155,8 @@ entries:
     tried: lib DOM and vite/client types in the tsconfig of an environment
     stopped: sync rewrites them from its globals; used a globals.d.ts reference
     created: 2026-12-28T02:05:17Z
+  - id: FR-43a292
+    subject: gate failure already committed
+    tried: full gate after the engrenage upgrade
+    stopped: writeReport.ts over 125 lines at 03ab57f, before the upgrade; proved with a scratch worktree, then fixed
+    created: 2026-12-28T02:20:21Z

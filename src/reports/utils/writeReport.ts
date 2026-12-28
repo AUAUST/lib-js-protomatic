@@ -177,6 +177,26 @@ function writeHeading(
 }
 
 /**
+ * What was sent, and how to read the rest.
+ */
+function writeOpening(
+  count: number,
+  { at, savedIn, others }: ReportOptions,
+  named: readonly string[],
+  detail: Detail,
+): readonly string[] {
+  return [
+    `Sent ${at}: ${count} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
+    ...map(named, (folder) => `${basename(folder)}/ is ${folder}/`),
+    ...(detail === "full"
+      ? []
+      : [
+          `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
+        ]),
+  ];
+}
+
+/**
  * The command to run once the edits are in.
  */
 function writeHandling(
@@ -218,9 +238,11 @@ export function writeReport(
 
 function writeAt(
   comments: readonly LocatedComment[],
-  { at, savedIn, others, from, folders, scales }: ReportOptions,
+  options: ReportOptions,
   detail: Detail,
 ): string {
+  const { savedIn, from, folders, scales } = options;
+
   const told = new Set<string>();
 
   const named = new Set<string>();
@@ -371,13 +393,7 @@ function writeAt(
 
   return join(
     [
-      `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
-      ...map([...named], (folder) => `${basename(folder)}/ is ${folder}/`),
-      ...(detail === "full"
-        ? []
-        : [
-            `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
-          ]),
+      ...writeOpening(comments.length, options, [...named], detail),
       ...written,
       ...writeHandling(savedIn, comments),
       "",

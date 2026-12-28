@@ -8,6 +8,8 @@ designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
     - BL-083113
+    - BL-f41580
+    - BL-2130d1
 tests:
   purpose: The reliability of the package test suite, its browser runs included.
   entries:
