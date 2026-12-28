@@ -138,6 +138,8 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
           });
         },
       );
+
+      return watch.listen;
     },
     transformIndexHtml() {
       return [

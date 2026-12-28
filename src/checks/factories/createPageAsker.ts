@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 
-import type { ViteDevServer } from "vite";
+import type { ViteDevServer, WebSocketClient } from "vite";
 
-import { filter, first, some, toSorted } from "@auaust/toolkit/array";
+import { isPlainObject, isString } from "@auaust/toolkit";
+import { filter, first, flatMap, some, toSorted } from "@auaust/toolkit/array";
 import { values } from "@auaust/toolkit/object";
 
 import { checkEvents } from "#checks/constants";
 import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
+import { isReloaded } from "#checks/utils/isReloaded.ts";
 import type { PageAsker } from "#checks/apis";
 import type { MeasureRequest, PageMeasure } from "#checks/types";
 
@@ -28,26 +30,42 @@ const absence = 1500;
  */
 const grace = 400;
 
+/**
+ * How long after an edit a page may take to reload.
+ */
+const delay = 5000;
+
+interface OpenPage {
+  page: string;
+  /**
+   * When it was last to reload, `null` when it is as its files stand.
+   */
+  outdated: number | null;
+}
+
 function countShown({ elements }: PageMeasure): number {
   return filter(values(elements), (element) => element !== null).length;
 }
 
 export function createPageAsker({
-  environments,
+  config: { base },
   ws,
 }: ViteDevServer): PageAsker {
   const answers = new Map<string, PageMeasure[]>();
 
-  const present = new Set<object>();
+  const present = new Map<WebSocketClient, OpenPage>();
 
   let left = -absence;
 
-  ws.on(checkEvents.present, (_, client) => {
+  ws.on(checkEvents.present, (data: unknown, client) => {
     if (present.has(client)) {
       return;
     }
 
-    present.add(client);
+    present.set(client, {
+      page: isPlainObject(data) && isString(data.page) ? data.page : "",
+      outdated: null,
+    });
 
     client.socket.on("close", () => {
       present.delete(client);
@@ -59,13 +77,37 @@ export function createPageAsker({
     return present.size === 0 && performance.now() - left > absence;
   }
 
+  function expectReload(path: string | undefined): void {
+    for (const open of present.values()) {
+      if (isReloaded(open.page, path, base)) {
+        open.outdated = performance.now();
+      }
+    }
+  }
+
+  function isBehind(): boolean {
+    return some([...present.values()], ({ outdated }) => outdated !== null);
+  }
+
+  function isReloading(): boolean {
+    return some([...present.values()], ({ outdated }) => {
+      return outdated !== null && performance.now() - outdated < delay;
+    });
+  }
+
+  function listReady(): readonly WebSocketClient[] {
+    return flatMap([...present], ([client, { outdated }]) => {
+      return outdated === null ? client : [];
+    });
+  }
+
   function answer(id: string, measure: unknown): void {
     if (isPageMeasure(measure)) {
       answers.get(id)?.push(measure);
     }
   }
 
-  async function ask(
+  async function askOnce(
     request: Omit<MeasureRequest, "id">,
   ): Promise<PageMeasure | null> {
     const id = randomUUID();
@@ -81,6 +123,8 @@ export function createPageAsker({
     let said = -interval;
 
     for (let elapsed = 0; elapsed < patience;) {
+      const ready = listReady();
+
       const isShown = (
         request.expected.length > 0 &&
         some(received, (measure) => {
@@ -88,7 +132,7 @@ export function createPageAsker({
         })
       );
 
-      if (isShown || (received.length > 0 && received.length >= present.size)) {
+      if (isShown || (received.length > 0 && received.length >= ready.length)) {
         break;
       }
 
@@ -96,13 +140,21 @@ export function createPageAsker({
 
       const isLate = answered > 0 && elapsed - answered > grace;
 
-      if (isLate || isAbsent()) {
+      if (
+        isLate ||
+        isReloading() ||
+        isAbsent() ||
+        (ready.length === 0 && isBehind())
+      ) {
         break;
       }
 
       if (elapsed - said >= interval) {
         said = elapsed;
-        environments.client.hot.send(checkEvents.measure, { id, ...request });
+
+        for (const client of ready) {
+          client.send(checkEvents.measure, { id, ...request });
+        }
       }
 
       await wait(20);
@@ -121,5 +173,26 @@ export function createPageAsker({
     );
   }
 
-  return { ask, answer };
+  async function ask(
+    request: Omit<MeasureRequest, "id">,
+  ): Promise<PageMeasure | null> {
+    for (;;) {
+      while (isReloading()) {
+        await wait(20);
+      }
+
+      const measure = await askOnce(request);
+
+      if (!isReloading()) {
+        return measure;
+      }
+    }
+  }
+
+  return {
+    ask,
+    answer,
+    expectReload,
+    isBehind,
+  };
 }

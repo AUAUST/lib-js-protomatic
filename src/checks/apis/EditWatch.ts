@@ -5,6 +5,11 @@ import type { EditCheck, EditError, PageError } from "#checks/types";
  */
 export interface EditWatch {
   /**
+   * Hears what the server tells its pages. To call once every plugin is set up,
+   * so as to hear it before one holding it back.
+   */
+  listen(): void;
+  /**
    * Starts over from the files and page as they stand, both read once it resolves.
    */
   start(comments: readonly string[]): Promise<void>;

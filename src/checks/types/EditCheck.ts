@@ -17,6 +17,10 @@ export interface EditCheck {
   thrown: readonly EditError[];
   edited: readonly EditedFile[];
   /**
+   * Whether a page its author has open had not reloaded in time, and was left out.
+   */
+  isBehind: boolean;
+  /**
    * What the page showed at the report, `null` when none was open.
    */
   before: PageMeasure | null;

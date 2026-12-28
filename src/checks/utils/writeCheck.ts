@@ -93,7 +93,7 @@ function writeAround(
 }
 
 function writeAt(
-  { isFollowed, errors, edited, before, after, steps }: WrittenCheck,
+  { isFollowed, isBehind, errors, edited, before, after, steps }: WrittenCheck,
   { comments, edited: properties, pathOf }: CheckOptions,
   listed: number,
 ): readonly string[] {
@@ -209,6 +209,11 @@ function writeAt(
       : isBroken
         ? ["Not measured: the pages cannot take the edit until it is fixed"]
         : [
+            ...(isBehind
+              ? [
+                  "Left out: a page its author has open, not reloaded in time after the edit",
+                ]
+              : []),
             ...(after ? writeOpen(after) : []),
             ...flatMap(steps, writeOpened),
             ...(missing.length > 0

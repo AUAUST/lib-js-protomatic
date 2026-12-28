@@ -18,6 +18,7 @@ import { startsWith } from "@auaust/toolkit/string";
 import { createPageAsker } from "#checks/factories/createPageAsker.ts";
 import { findBuildErrors } from "#checks/operations/findBuildErrors.ts";
 import { findEditedFiles } from "#checks/operations/findEditedFiles.ts";
+import { hearServer } from "#checks/operations/hearServer.ts";
 import { locatePageError } from "#checks/operations/locatePageError.ts";
 import { readText } from "#checks/operations/readText.ts";
 import { describeFailure } from "#checks/utils/describeFailure.ts";
@@ -54,6 +55,18 @@ function shownIn(measure: PageMeasure | null): readonly string[] {
   );
 }
 
+async function readTexts(
+  files: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  return new Map(
+    await awaitAll(
+      map(files, async (file) => {
+        return [file, await readText(file)] as const;
+      }),
+    ),
+  );
+}
+
 /**
  * Listens to the server's errors and files, those of the folder `comments` aside,
  * `listLoaded` telling the files its pages have loaded.
@@ -66,10 +79,6 @@ export function createEditWatch(
   const pages = createPageAsker(server);
 
   const touched = new Set<string>();
-
-  const { hot } = server.environments.client;
-
-  const send: (...message: readonly unknown[]) => void = hot.send.bind(hot);
 
   let report: Report | null = null;
 
@@ -92,32 +101,27 @@ export function createEditWatch(
     sent = null;
   });
 
-  hot.send = (...message: readonly unknown[]) => {
-    const [payload] = message;
-
-    if (isPlainObject(payload) && payload.type === "error") {
-      sent = payload.err;
-    }
-
-    send(...message);
-  };
+  function listen(): void {
+    hearServer(server, {
+      onError(error) {
+        sent = error;
+      },
+      onReload: pages.expectReload,
+    });
+  }
 
   async function start(comments: readonly string[]): Promise<void> {
-    const texts = await awaitAll(
-      map(listLoaded(), async (file) => {
-        return [file, await readText(file)] as const;
-      }),
-    );
+    const texts = await readTexts(listLoaded());
 
     touched.clear();
-    sound = new Map(texts);
+    sound = texts;
 
     const before = comments.length === 0
       ? toPromise(null)
       : pages.ask({ comments, expected: [] });
 
     report = {
-      texts: new Map(texts),
+      texts,
       before,
     };
 
@@ -184,18 +188,13 @@ export function createEditWatch(
       return {
         ...answer,
         thrown: [],
+        isBehind: false,
         before: null,
         after: null,
       };
     }
 
-    sound = new Map(
-      await awaitAll(
-        map(toDeduplicated([...sound.keys(), ...touched]), async (file) => {
-          return [file, await readText(file)] as const;
-        }),
-      ),
-    );
+    sound = await readTexts(toDeduplicated([...sound.keys(), ...touched]));
 
     const before = (await report?.before) ?? null;
 
@@ -211,12 +210,14 @@ export function createEditWatch(
     return {
       ...answer,
       thrown: filter(thrown, (error) => error !== null),
+      isBehind: comments.length > 0 && pages.isBehind(),
       before,
       after,
     };
   }
 
   return {
+    listen,
     start,
     answer: pages.answer,
     check,

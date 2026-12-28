@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { build, createServer, type InlineConfig } from "vite";
+import { build, createServer, type InlineConfig, type Plugin } from "vite";
 
 import { protomatic, type Scale } from "@auaust/protomatic";
 import { entries } from "@auaust/toolkit/object";
@@ -17,6 +17,11 @@ interface ProjectOptions {
   scales?: readonly Scale[];
   server?: InlineConfig["server"];
   css?: InlineConfig["css"];
+  /**
+   * Those of the project itself, set up before and after the package's.
+   */
+  before?: Plugin;
+  after?: Plugin;
 }
 
 export async function startProject({
@@ -25,6 +30,8 @@ export async function startProject({
   scales = [],
   server = {},
   css = {},
+  before,
+  after,
 }: ProjectOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), "protomatic-"));
 
@@ -41,7 +48,7 @@ export async function startProject({
     configFile: false,
     logLevel: "silent",
     css,
-    plugins: [protomatic({ folder: "design/comments", scales })],
+    plugins: [before, protomatic({ folder: "design/comments", scales }), after],
     server: {
       port: 0,
       watch: null,

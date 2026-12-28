@@ -156,6 +156,7 @@ Two kinds of page are measured:
 | The one the author has open | The elements it shows   | What it showed when `protomatic wait` printed the Send, otherwise what the comment saved           |
 | Each step left              | The comments left on it | What the author's page showed then at the same address and width, otherwise what the comment saved |
 
+- After an edit reloading the page its author has open, that page is measured once it has, even where the server holds reloads back. One not reloaded within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
 - A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.
 - A comment saves only the text and box of its element: against it, styles are told as they `now` are, those of the edited lines first.
 - A comment whose state was not kept is measured at its address alone, and the result says so. An element that shows only after some answers is then told as not showing.

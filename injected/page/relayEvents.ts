@@ -1,5 +1,8 @@
 import { checkEvents } from "../../src/checks/constants.ts";
 import { drivenKey } from "../../src/driver/constants.ts";
+import { isReloaded } from "../../src/checks/utils/isReloaded.ts";
+
+const base = new URL("../", import.meta.url).pathname;
 
 /**
  * Tells the layer, a script apart from Vite's modules, what the server says.
@@ -13,7 +16,9 @@ function tell(name: string, detail?: unknown): void {
  */
 function present(): void {
   if (!(drivenKey in globalThis)) {
-    import.meta.hot?.send(checkEvents.present);
+    import.meta.hot?.send(checkEvents.present, {
+      page: decodeURI(location.pathname),
+    });
   }
 }
 
@@ -29,6 +34,8 @@ import.meta.hot?.on("vite:beforeUpdate", () => {
   tell(checkEvents.update);
 });
 
-import.meta.hot?.on("vite:beforeFullReload", () => {
-  tell(checkEvents.leave);
+import.meta.hot?.on("vite:beforeFullReload", ({ path }) => {
+  if (isReloaded(decodeURI(location.pathname), path, base)) {
+    tell(checkEvents.leave);
+  }
 });

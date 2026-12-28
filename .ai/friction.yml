@@ -170,3 +170,8 @@ entries:
     tried: expecting the file and line of index.html in check
     stopped: told as served address and shifted line; test loosened
     created: 2026-12-28T02:41:45Z
+  - id: FR-e05e2e
+    subject: zsh-only expansion in a long command
+    tried: word splitting a file list with ${=C}
+    stopped: the guard hook refused the whole command; resent it with xargs
+    created: 2026-12-28T02:53:31Z
