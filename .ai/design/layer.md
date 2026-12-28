@@ -40,6 +40,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **The designer receives it as any other reaction or comment**, nothing telling it apart.
 - **Protomatic receives, at each Send, the tags used with their counts, those of one's own marked as such**, by the way remarks on the tool already take, and `protomatic remarks` prints them, with the default tags never used.
   - Premise: unused defaults are then trimmed, and names typed often become defaults.
+- **The server counts them itself, from the comments a Send brings, each comment once**, into the folder of the remarks; which are one's own, and which defaults were never used, is told by comparing with the default tags.
+  - Premise: the server already holds the comments, so the page has nothing more to send, or to lose.
 - **Only the tag travels**: never the comment's text, the page or the element.
   - Premise: what a project's comments hold stays in that project.
 
