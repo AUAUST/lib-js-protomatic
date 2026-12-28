@@ -53,7 +53,10 @@ beforeAll(async () => {
     }),
   );
 
-  await writeFile(join(folder, ".playwright/own.js"), "window.own = true;");
+  await writeFile(
+    join(folder, ".playwright/own.js"),
+    "window.own = (window.own ?? 0) + 1;",
+  );
 
   await writeFile(
     join(folder, ".playwright/own.cjs"),
@@ -71,7 +74,7 @@ afterAll(async () => {
   await rm(folder, { recursive: true });
 });
 
-test("a page an agent drives holds no layer, and keeps the project's own scripts", async () => {
+test("a page an agent drives holds no layer, and runs the project's own scripts once", async () => {
   await browser("open", project.address);
 
   await browser("reload");
@@ -80,22 +83,26 @@ test("a page an agent drives holds no layer, and keeps the project's own scripts
     await evaluate(
       "[document.querySelector('script[src*=\"overlay.js\"]') !== null, document.querySelector('protomatic-layer') === null, window.own, window.ownPage]",
     ),
-  ).toEqual([true, true, true, true]);
+  ).toEqual([true, true, 1, true]);
 
   const { stdout } = await browser(
     "--raw",
     "run-code",
     `async (page) => {
+      const second = await page.context().newPage();
+      await second.goto(${JSON.stringify(project.address)});
+      await second.close();
       const context = await page.context().browser().newContext();
       const other = await context.newPage();
       await other.goto(${JSON.stringify(project.address)});
       const layers = await other.locator("protomatic-layer").count();
+      const runs = await other.evaluate("window.own");
       await context.close();
-      return { layers };
+      return { layers, runs };
     }`,
   );
 
-  expect(JSON.parse(stdout)).toEqual({ layers: 0 });
+  expect(JSON.parse(stdout)).toEqual({ layers: 0, runs: 1 });
 
   await browser("click", "getByRole('button', { name: 'Buy' })");
 

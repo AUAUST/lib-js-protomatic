@@ -1,7 +1,7 @@
 /**
  * Writes the function calling a built one with `data`, then with what it is
- * itself given, for a tool taking nothing but code.
+ * itself given. The script is evaluated once, so its state lasts across calls.
  */
 export function composeCall(script: string, data: object): string {
-  return `(...given) => {\n${script}\nreturn injected(${JSON.stringify(data)}, ...given);\n}`;
+  return `(() => {\n${script}\nreturn (...given) => injected(${JSON.stringify(data)}, ...given);\n})()`;
 }

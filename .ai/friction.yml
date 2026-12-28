@@ -3,6 +3,7 @@ taps:
   - {id: FR-9d8b6a, at: 2026-12-27T23:49:55Z}
   - {id: FR-353400, at: 2026-12-28T01:00:35Z, note: tsx on a scratchpad .ts script}
   - {id: FR-894821, at: 2026-12-28T01:29:10Z, note: "cause: open on a live session waits for its previous browser to finish closing, up to 30 s; step now reuses its session"}
+  - {id: FR-359c3b, at: 2026-12-28T02:09:46Z, note: "echo with equal signs before a digit, and --include=*.ts unquoted"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -149,3 +150,13 @@ entries:
     tried: pnpm engrenage eslint:fix with absolute file paths, 63 files then one
     stopped: engrenage 0.35.0 loops in findTsconfig > getFileEnvironment > getDirectoryEnvironment, seen by debugger; killed after 10 min, paths relative to the root given instead
     created: 2026-12-28T01:55:26Z
+  - id: FR-6fa6c9
+    subject: tsdown iife file name
+    tried: outExtensions to name an iife build .js
+    stopped: keeps .iife before it; used outputOptions.entryFileNames
+    created: 2026-12-28T02:05:15Z
+  - id: FR-b4fca3
+    subject: engrenage sync tsconfig lib and types
+    tried: lib DOM and vite/client types in the tsconfig of an environment
+    stopped: sync rewrites them from its globals; used a globals.d.ts reference
+    created: 2026-12-28T02:05:17Z
