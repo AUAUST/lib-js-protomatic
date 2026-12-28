@@ -2,6 +2,7 @@ taps:
   - {id: IL-adb1b1, at: 2026-12-27T21:48:19Z, note: "review of the designer change: three calls past 10k characters, the recipe tables and shared files printed whole"}
   - {id: IL-adb1b1, at: 2026-12-27T22:36:09Z, note: "writer run on the designer skill: four more calls past 10k characters"}
   - {id: IL-adb1b1, at: 2026-12-27T23:11:05Z, note: "writer run on the designer skill: README, skill and recipe printed whole, three outputs past 10k characters"}
+  - {id: IL-adb1b1, at: 2026-12-28T03:00:22Z, note: "designer writer, 2026-12-28: help texts, README, reports and metalbrain sources printed whole"}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

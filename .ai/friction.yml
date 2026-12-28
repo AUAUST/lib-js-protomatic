@@ -4,6 +4,7 @@ taps:
   - {id: FR-353400, at: 2026-12-28T01:00:35Z, note: tsx on a scratchpad .ts script}
   - {id: FR-894821, at: 2026-12-28T01:29:10Z, note: "cause: open on a live session waits for its previous browser to finish closing, up to 30 s; step now reuses its session"}
   - {id: FR-359c3b, at: 2026-12-28T02:09:46Z, note: "echo with equal signs before a digit, and --include=*.ts unquoted"}
+  - {id: FR-c94a6f, at: 2026-12-28T03:00:25Z, note: "a table cell over 25 words failed table-cells too, seen only in a trial project sync"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

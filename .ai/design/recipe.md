@@ -374,3 +374,12 @@ The same four comments, on a copy of a real walk, edited from the Send's report 
   - A comment acted on kept its element, which could take no other.
 - **Set in their place**, decided by the user: the walked page changes only by a Send's edits, together; the existing implementation is looked for before a sketch; the session marks what it acted on as handled, only it knowing its edits are in. Untried in a round.
 - **Left out.** The answers stay in the chat, not on the element: no round has shown the need.
+
+### After round 24: Sends acted on fast
+
+- **Did not work.**
+  - A new fill rule, made as a tweak, removed the grounds of two surfaces settled earlier, whose notes nobody had read. The judge asked for them back.
+  - A comment on a layout was answered by moving one edge on every step, which left one step's button alone, opposite its text.
+  - Agents drove pages by scripts of their own, against their brief, and a session waited for comments never sent.
+- **Set in their place**: one search of the settled files per Send, a conflict told before the edit; a layout designed again as a whole; protomatic's commands, `check` confirming each tweak; a page restored as it stood on a reload. Untried in a round.
+- **The wrap-up set in place of a lone resume prompt.** Consented by the user: "make it so that the wrap up sequence is always collect last comments, stop the server then send the necessary resume prompts: next round, the shaper for the store and/or protomatic where findings make it worth".

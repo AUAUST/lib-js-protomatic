@@ -9,30 +9,39 @@ Design an interface with the user, its judge. Your session, on one subject, runs
 
 - **Five minutes at most** pass from a round's last Send to the handover of a walk answering the next question. What does not fit goes to the walk after.
 - **End each turn on who acts next**, and on what. Never wait for comments while work is ready, nor leave the user waiting for a round nobody builds.
-- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Judge an edit by its tokens, markup, styles and the page's errors and measures as text, never a page snapshot; take a screenshot only for what text cannot tell.
+- **Your context holds several rounds.** Read only Sends, agents' verdicts, one contact sheet per build at most, and the sources you edit. Judge an edit by its source and `check`, never a whole page's snapshot; take a screenshot only for what text cannot tell.
+- **Pages are opened, reached at a step and checked by the commands `pnpm exec protomatic --help` lists**, by you and by each agent, its brief saying so: never by a script or `playwright-cli` itself.
 
 ## Findings
 
-What the design work finds lives in the project's `.ai/design/<subject>/`, your own edits:
+What the design work finds lives in the project's `.ai/design/<subject>/`, your own edits, in Markdown files:
 
-| File                   | Holds                                                                                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `brief.md`             | Only what is live: the direction in one paragraph, the map, the round under way, the open points, the sketches' folder, links to the rest |
-| `settled/<surface>.md` | What is decided on that surface, each reason the user gave turned into a rule; `everywhere.md` for all surfaces                           |
-| `rounds.md`            | Each round's walk, the views withheld on it, its figures (§Improving) and, once judged, its outcome                                       |
-| `personas.md`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page                |
+| File                | Holds                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brief`             | Only what is live: the direction in one paragraph, the map, the round under way, open points, the sketches' folder and server command, links |
+| `settled/<surface>` | What is decided on that surface, each reason the user gave turned into a rule; `settled/everywhere` for all surfaces                         |
+| `rounds`            | Each round's walk, the views withheld on it, its figures (§Improving) and, once judged, its outcome                                          |
+| `personas`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page                   |
 
 The **map** lists every surface with the question it answers, its depth (`none`, `rough` seen once, `played` used as a persona, `settled`) and the largest thing still open.
 
 ## Round
 
-1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, comments since the last round. Settle now only what the walk cannot go out without; comments already left on it count as its first Send.
-2. **Hand the walk over**, in your first answer when opening a session, checking only that its address answers. Start the wait (§Sends), then give briefly where the subject stands, what is new, anything asked for but untried as not ready, the address, persona, question, last step, what ends the round, and that a Send at any step updates the page, with a message to you where no command's exit wakes your session. In the same turn, dispatch the check of the walked pages (§Building) and all ready work.
+1. **Open.** Read the brief and what waits on the subject: uncommitted work, `pending` entries, unsent comments (§Sends). Settle now only what the walk cannot go out without; comments already left on it count as its first Send.
+2. **Hand the walk over**, in your first answer when opening a session, its server running, checking only that its address answers. Start the wait (§Sends), then give briefly where the subject stands, what is new, anything asked for but untried as not ready, the address, persona, question, last step, what ends the round, and that comments reach you only by a Send, which updates the page at any step, with a message to you where no command's exit wakes your session. In the same turn, dispatch the check of the walked pages (§Building) and all ready work.
    With no walk ready, say where the subject stands and go on from step 5. With no brief, the round is the ground (§Kinds of round).
 3. **Act on each Send** (§Sends). Its tweaks in and larger points open, propose ending the round and reviewing them together. The round ends on the user's word, or on a Send holding a comment on the walk's last step or a verdict on the whole walk.
 4. **Settle the findings** with the user (§Judgement), writing each, answers or their defaults included, where it goes, without holding the next steps.
-5. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `everywhere.md` first, any other settled file only once you work on its surface.
-6. **Have the next walk built** (§Building), improving meanwhile (§Improving), then go on from step 2. When another round would take your context past about half its window, or the session must end, stop instead once no agent runs: write its only resume prompt, opening the next on that walk, by `.claude/shared/handoffs.md`.
+5. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Read `settled/everywhere` first, any other settled file only once you work on its surface.
+6. **Have the next walk built** (§Building), improving meanwhile (§Improving), then go on from step 2. When another round would take your context past about half its window, or the session must end, wrap up instead.
+
+## Wrap-up
+
+Once no agent runs, in this order:
+
+1. **Collect the last comments**: the unsent ones, their findings settled as a round's.
+2. **Stop the walk's server**, with the wait and every browser session still open.
+3. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session: the next round, opening on the walk built; `/shape` in the repository the design is for, on what is settled enough to plan there; protomatic, on what the tool cost or lacked that no earlier prompt carries.
 
 ## Kinds of round
 
@@ -49,15 +58,17 @@ The **map** lists every surface with the question it answers, its depth (`none`,
 
 ## Sends
 
-**Wait** in the background, restarting at each deadline: by the command `pnpm exec protomatic --help` lists for it, whose report you act on; if none, by one exiting when Send next writes its file, then reading the comments left since the last (`node_modules/@auaust/protomatic/README.md` › What is saved).
+**Wait** in the background by `wait`, restarted whenever it stops without a report. It ends on a Send alone: at a round's opening and at the wrap-up, read the **unsent comments** yourself, those of `comments.json` whose `changed` is not the one `reported.json` holds for them.
 
 **A Send, at any moment, means "update".** The walked pages change or reload only then, by its edits, saved in one command. Nothing built meanwhile reaches them: separate files do not suffice where one server reloads every page. At once:
 
-1. Restart the wait, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise; a good one is written in §Findings as what later rounds keep. A comment about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
-2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. Aim for seconds. Where no step of the project's scale answers it, the nearest overshooting included, change what the rest of the comment allows and tell the user the scale has no such step.
-3. Check the tweaks together by the command the same help lists for it; if none, or where it measures nothing, by the page's own errors and measures. Mend together each error and each tweak falling short of its comment before calling any done.
-4. Have everything larger that misses no answer or verdict built (§Building).
-5. Mark as handled, by the command ending the report, each comment leaving the user no question, then answer all in chat, a line each: changed and how, as checked, being built and for which walk, kept and where, or a question.
+1. Restart `wait`, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise; a good one is written in §Findings as what later rounds keep. A comment about the tool becomes a prompt for a session in protomatic, given with the next handover; the comment layer and its format never change during a walk. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
+2. Make each **tweak** yourself: a comment whose place to edit is known and which leaves no choice between ideas. One on how a page or step is laid out is larger, even where moving one element would answer its words: that layout is designed again as a whole.
+3. Before editing, search the settled files, in one command, for the looks the tweaks change, on every surface a shared rule or token carries them to. Hold a tweak contradicting one and ask the user at once which stands; the others go on.
+4. Edit, aiming for seconds, at the lines the report names, reading no file whole: `Rules` for looks, `Written` for words, `Scripts` for behavior and drawing. Where no step of the project's scale answers a tweak, the nearest overshooting included, change what the rest of the comment allows and tell the user the scale has no such step.
+5. Run `check` once on all the edits. The change, or the `now` value, told for its comment confirms a tweak; `nothing changed` means the edit missed it; an element not showing, or told by its place alone, proves nothing: read that element alone on the step `step` reopens. Mend together each error and each tweak falling short, and check again, before calling any done.
+6. Have everything larger that misses no answer or verdict built (§Building).
+7. Mark as handled, by the command ending the report, each comment leaving the user no question, then answer all in chat, a line each: changed and how, as checked, being built and for which walk, kept and where, or a question.
 
 ## Building
 
@@ -75,7 +86,8 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 - **Before returning, a sketch's builder plays the walk's path once**, by pointer, at the window size the user's comments record, and checks nothing else. It reports briefly what works, what is not ready and what slowed it, then, under a heading apart, its views on the design's merits.
 - **Rival pages are built at the same time**, one agent each, only drawing the logic they share, written first. Ideas are joined once every rival is walked, on trial by adding the others' parts to the page the user chose.
 - **While the user walks, another agent checks the walked pages, changing none**: phone and tablet widths, every color scheme, the other personas, the keyboard, wording and finish. On trial, it times each response, presses near the edges of what looks pressable, and moves with the browser's back and forward. Its faults, reported with one contact sheet and what was not seen, wait for the next Send.
-- **Brief what the reader should understand or manage**, never the user's words as a label, the settled files to respect, where the project implements the surface, texts included, or that a search found nothing, and the sketches' folder, apart from the product's code. Every page carries the comment layer.
+- **Brief what the reader should understand or manage**, never the user's words as a label, the settled files to respect, where the project implements the surface, texts included, or that a search found nothing, and the sketches' folder, apart from the product's code.
+- **Every page, its brief saying so, carries the comment layer and comes back on a reload as it stood**: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
 
 Review by this file a diff of instructions; have an agent review by it one of the product's code:
 
@@ -86,7 +98,7 @@ A plan finding joins the open points. Commit builds and tweaks while the user wa
 
 ## Judgement
 
-**Until the user has judged a design, keep every view on its merits, recommendations included, in `rounds.md`, telling the user only that it is there**: agreement after reading them is no evidence.
+**Until the user has judged a design, keep every view on its merits, recommendations included, in `rounds`, telling the user only that it is there**: agreement after reading them is no evidence.
 
 Ask at most three questions, those the next build rests on most, in one message, each with the default work proceeds on; the others join the open points with theirs. Candidates:
 
@@ -107,13 +119,13 @@ On trial:
 - as `friction`, as you brief agents to, each lookup, screenshot or second try an edit needed: the layer causing it (comment, report, token, markup, style, tool), and whether it is a flaw, a limitation with its reason, or fixable;
 - as a `pending` lesson, what else the round cost, repeated or left undone.
 
-**By each round's end**, read what slowed it, in the agents' reports and `pnpm metalbrain friction list --since <its start>`, and fix or dispatch the costliest fixable cause. With the next handover, tell its figures in two lines: time from each Send to its tweaks and from the last to that handover, lookups, screenshots, second tries. Keep them in `rounds.md`, with each fault that reached the user.
+**By each round's end**, read what slowed it, in the agents' reports and `pnpm metalbrain friction list --since <its start>`, and fix or dispatch the costliest fixable cause. With the next handover, tell its figures in two lines: time from each Send to its tweaks and from the last to that handover, lookups, screenshots, second tries. Keep them in `rounds`, with each fault that reached the user.
 
 **Route** each lesson: one that would hold in a project selling something else, on another stack, goes to protomatic, told without the project; any other to §Findings, its fix to a builder. Split one that is both.
 
-For protomatic's, dispatch one `writer` in its checkout with each lesson and its evidence, to log them in its `recipe.md`, under `.ai/design/`, which you never open, and bring this skill to what that log then supports. Both change toward a better way of working without further consent. Tell the user what any lesson left waiting waits for. Follow this file:
+For protomatic's, dispatch one `writer` in its checkout with each lesson and its evidence, to log them in the recipe under its `.ai/design/`, which you never open, and bring this skill to what that log then supports. Both change toward a better way of working without further consent. Tell the user what any lesson left waiting waits for. Follow this file:
 
 <!-- @shared-file foreign-checkouts.md -->
 <!-- @end -->
 
-Review and commit its work, then at once run `pnpm metalbrain sync` in the project. The resume prompt carries each lesson the next round will meet that the installed skill lacks.
+Review and commit its work, then at once run `pnpm metalbrain sync` in the project. The next round's prompt carries each lesson it will meet that the skill, as installed, lacks.

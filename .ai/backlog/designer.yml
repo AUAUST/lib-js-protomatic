@@ -8,15 +8,6 @@ entries:
     facts:
       - sent.json holds only its time, and visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
     created: 2026-12-27T02:03:53Z
-  - id: BL-f41580
-    title: Sync refuses the installed designer skill over files it cites
-    sites:
-      - data/metalbrain/skills/designer.md
-    why: It names files of the designed project, such as brief.md, that the citation check looks for beside the skill.
-    want: A project listing protomatic passes its sync with the skill installed.
-    facts:
-      - engrenage 0.35.0 and 0.36.0 both report 9 missing citations once designer is installed, tried in a scratch checkout of 03ab57f.
-    created: 2026-12-28T02:20:16Z
   - id: BL-2130d1
     title: Designer skill contributed in the former form of agents.instructions
     sites:
