@@ -73,7 +73,7 @@ export async function openStep(
     await rm(temporary, { recursive: true });
   }
 
-  const command = join(["pnpm exec protomatic browser", ...named], " ");
+  const command = join(["pnpm protomatic browser", ...named], " ");
 
   await print(
     join(

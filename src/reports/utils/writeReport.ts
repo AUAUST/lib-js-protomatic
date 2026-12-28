@@ -197,7 +197,7 @@ function writeOpening(
     ...(detail === "full"
       ? []
       : [
-          `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
+          `Styles are shortened: \`pnpm protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
         ]),
   ];
 }
@@ -218,7 +218,7 @@ function writeHandling(
   return [
     "",
     "Once the edits are in, mark as handled the comments acted on, leaving out any answered by a question:",
-    `pnpm exec protomatic handle ${join(words, " ")}`,
+    `pnpm protomatic handle ${join(words, " ")}`,
   ];
 }
 

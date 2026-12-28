@@ -1100,9 +1100,7 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   expect(told).toMatch(/Written: \S+\/index\.html:18 \(text “Arzier”\)/u);
 
-  expect(told).toContain(
-    `pnpm exec protomatic handle ${project.folder} ${id}\n`,
-  );
+  expect(told).toContain(`pnpm protomatic handle ${project.folder} ${id}\n`);
 
   expect(told).not.toContain("Larger");
 
@@ -1575,7 +1573,7 @@ test("a handled comment frees its element, and comes back as new only once amend
   expect(first.stdout).toContain(`Id: ${id}\n`);
 
   expect(first.stdout).toContain(
-    `pnpm exec protomatic handle ${project.folder} ${id}\n`,
+    `pnpm protomatic handle ${project.folder} ${id}\n`,
   );
 
   await expect(handle(id, "nowhere")).rejects.toMatchObject({

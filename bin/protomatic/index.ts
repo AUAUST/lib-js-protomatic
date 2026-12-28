@@ -17,8 +17,8 @@ const browser = forwardingCommand({
   description: "Open, read, press and photograph a page in the installed Chrome, by any command of playwright-cli.",
   annotations: [
     helpNotes({
-      consider: "To look at a page: begin, from the project's directory, with `pnpm exec protomatic browser open <url>`.",
-      after: `Then, each after \`pnpm exec protomatic browser\`:
+      consider: "To look at a page: begin, from the project's directory, with `pnpm protomatic browser open <url>`.",
+      after: `Then, each after \`pnpm protomatic browser\`:
 - \`snapshot\` reads the page, a ref beside each element
 - \`click <ref>\` presses one
 - \`resize 390 844\` gives the page the size of a phone
@@ -102,7 +102,7 @@ const step = command({
   annotations: [
     helpNotes({
       consider: "To look at a commented step, or to go on from it with other answers.",
-      after: `Then go on with \`pnpm exec protomatic browser\`, passing the same \`-s=<session>\` if any. An open session of that name starts over.
+      after: `Then go on with \`pnpm protomatic browser\`, passing the same \`-s=<session>\` if any. An open session of that name starts over.
 What the page keeps in its address, session and local storage comes back, as on a reload; what it writes only as it is left, or keeps nowhere, does not.`,
     }),
   ],

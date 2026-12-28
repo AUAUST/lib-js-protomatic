@@ -20,3 +20,8 @@ entries:
     happened: writer printed instruction, lapse list and transcript extracts of 10k to 25k characters
     expected: outputs bounded to the excerpts needed
     created: 2026-12-28T17:29:20Z
+  - id: IL-8116cd
+    subject: changesets rule unread before writing one
+    happened: changeset written with the verb Improve; the commit gate refused it
+    expected: the changesets rule read first
+    created: 2026-12-28T17:37:24Z

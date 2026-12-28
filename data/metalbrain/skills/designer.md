@@ -100,7 +100,7 @@ A plan finding joins the open points.
 
 **Every agent**
 
-- Open, step through and check pages by the commands `pnpm exec protomatic --help` lists, never by a script or `playwright-cli`.
+- Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by a script or `playwright-cli`.
 - Run no gate and commit nothing.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
 - Before returning, stop each server and browser session you started. Report briefly.

@@ -52,11 +52,11 @@ The first sync asks you to approve the skill's word cap. Only you start the skil
 `protomatic browser` opens a page in the installed Chrome, reads it, presses it and photographs it, one command at a time. It downloads no browser.
 
 ```sh
-pnpm exec protomatic browser open http://localhost:5173/
-pnpm exec protomatic browser snapshot
-pnpm exec protomatic browser click "getByRole('button', { name: 'Buy' })"
-pnpm exec protomatic browser screenshot
-pnpm exec protomatic browser close
+pnpm protomatic browser open http://localhost:5173/
+pnpm protomatic browser snapshot
+pnpm protomatic browser click "getByRole('button', { name: 'Buy' })"
+pnpm protomatic browser screenshot
+pnpm protomatic browser close
 ```
 
 Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin, `protomatic browser --help` lists every command.
@@ -68,7 +68,7 @@ Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microso
 ## Waking the agent on a Send
 
 ```sh
-pnpm exec protomatic wait design/comments
+pnpm protomatic wait design/comments
 ```
 
 It ends at the author's next `Send`, printing a report an agent can act on without searching: the comments written or changed since the last one reported, in the order they were written, and how many others there are.
@@ -78,7 +78,7 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
 - **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several. Files the page did not load are named only when none it loaded matches, and said as such.
 - **`Scripts naming it`** are those of the page writing the element's names or those of what holds it, the likeliest to decide it first.
-- **A long report** shortens styles first, to about 9,000 characters: each comment keeps its texts, id, page and places to edit, and `pnpm exec protomatic styles <folder> <id>` prints one with its styles whole.
+- **A long report** shortens styles first, to about 9,000 characters: each comment keeps its texts, id, page and places to edit, and `pnpm protomatic styles <folder> <id>` prints one with its styles whole.
 - **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
 
 - **Part of a text** written at the place named, the rest coming from code, shows the line itself.
@@ -89,7 +89,7 @@ Rules are read when the element is picked, files when the report is printed. Rul
 ## Reading the open comments again
 
 ```sh
-pnpm exec protomatic comments design/comments
+pnpm protomatic comments design/comments
 ```
 
 It prints at once, as often as it is run, every comment not handled, or changed since it was, as `protomatic wait` prints them, their files read anew. A session takes up by it what another one was told.
@@ -101,8 +101,8 @@ It prints at once, as often as it is run, every comment not handled, or changed 
 ## Reaching a commented step again
 
 ```sh
-pnpm exec protomatic step design/comments mfx1c2-k3j9qa -s=mine
-pnpm exec protomatic browser -s=mine snapshot
+pnpm protomatic step design/comments mfx1c2-k3j9qa -s=mine
+pnpm protomatic browser -s=mine snapshot
 ```
 
 It starts a session of `protomatic browser` on the step the comment was left on: its address, the answers the page had kept, its window size and color scheme. Another answer then costs only the presses that differ. `-s=<session>` is optional; an open session of that name starts over.
@@ -114,7 +114,7 @@ It starts a session of `protomatic browser` on the step the comment was left on:
 ## Marking comments as handled
 
 ```sh
-pnpm exec protomatic handle design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt
+pnpm protomatic handle design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt
 ```
 
 Run once the edits are in, with the ids of the comments acted on; the report of `protomatic wait` ends with the command for all of its comments, to run without those answered by a question. An id the folder does not hold fails the command, which then marks none.
@@ -152,7 +152,7 @@ protomatic({
 ## Checking an edit
 
 ```sh
-pnpm exec protomatic check design/comments
+pnpm protomatic check design/comments
 ```
 
 Run after an edit, it tells within seconds, whether a page is open or not, and without a screenshot:
