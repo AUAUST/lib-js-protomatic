@@ -1,6 +1,7 @@
 taps:
   - {id: FR-359c3b, at: 2026-12-27T12:52:12Z}
   - {id: FR-9d8b6a, at: 2026-12-27T23:49:55Z}
+  - {id: FR-353400, at: 2026-12-28T01:00:35Z, note: tsx on a scratchpad .ts script}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -132,8 +133,13 @@ entries:
     tried: vitest:dist beside the worktree gate
     stopped: the page test passed its 30s limit; alone it takes 5s
     created: 2026-12-27T23:51:15Z
-  - id: FR-f0cd86
-    subject: tsx on a scratchpad .ts script
-    tried: a script with top-level await outside the package
-    stopped: transformed as CommonJS; renamed it .mts
-    created: 2026-12-28T00:59:28Z
+  - id: FR-8f6a1e
+    subject: extendo short option written -s=value
+    tried: pass -s=<session>, the form playwright-cli takes
+    stopped: the parser kept the = in the value; stripped by the action, marked debt
+    created: 2026-12-28T01:18:12Z
+  - id: FR-894821
+    subject: playwright-cli open never ending
+    tried: open a session, the machine under a load near 30
+    stopped: hung once, seen again in no later run; bounded at 30 s, cause unknown
+    created: 2026-12-28T01:18:13Z

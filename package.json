@@ -72,6 +72,13 @@
     "#sources/*": "./src/sources/*",
     "#sources/apis": "./src/sources/apis/index.ts",
     "#sources/types": "./src/sources/types/index.ts",
+    "#states": "./src/states/index.ts",
+    "#states/*": "./src/states/*",
+    "#states/apis": "./src/states/apis/index.ts",
+    "#states/constants": "./src/states/constants.ts",
+    "#states/types": "./src/states/types/index.ts",
+    "#steps": "./src/steps/index.ts",
+    "#steps/*": "./src/steps/*",
     "#tests/*": "./tests/*",
     "#tooling/*": "./tooling/*"
   },

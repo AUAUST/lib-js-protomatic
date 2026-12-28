@@ -1,11 +1,8 @@
-import { createRequire } from "node:module";
-
+import { createToolLoader } from "#driver/operations/createToolLoader.ts";
 import type { BrowserTool } from "#driver/types";
 
 export function loadBrowserTool(): BrowserTool {
-  const load = createRequire(
-    createRequire(import.meta.url).resolve("@playwright/cli/package.json"),
-  );
+  const load = createToolLoader();
 
   const { parseArgs } = load("playwright-core/lib/tools/cli-client/program");
 

@@ -10,6 +10,8 @@ import { readCodeVersion } from "#code";
 import { createCommentStore } from "#comments";
 import { answerRequest } from "#requests";
 import { listSteps } from "#scales";
+import { createStateStore, isStateAddress } from "#states";
+import { statesFolder } from "#states/constants";
 import type { ProtomaticOptions } from "#plugin/types";
 
 const address = "@protomatic/";
@@ -79,7 +81,7 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
     },
     configureServer(devServer) {
       const {
-        config: { root, logger, server },
+        config: { root, cacheDir, logger, server },
         environments,
         middlewares,
       } = devServer;
@@ -87,6 +89,10 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
       const comments = resolve(root, folder);
 
       const store = createCommentStore(comments);
+
+      const statesIn = resolve(cacheDir, statesFolder);
+
+      const states = createStateStore(statesIn);
 
       function listLoaded(): readonly string[] {
         return [
@@ -101,6 +107,15 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
       }
 
       const watch = createEditWatch(devServer, comments, listLoaded);
+
+      middlewares.use((request, response, next) => {
+        if (isStateAddress(request.url ?? "")) {
+          response.statusCode = 403;
+          response.end();
+        } else {
+          next();
+        }
+      });
 
       middlewares.use(`${base}${address}overlay.js`, (_, response, next) => {
         const path = createRequire(import.meta.url).resolve(
@@ -119,6 +134,7 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
         (request, response, next) => {
           answerRequest(request, response, {
             store,
+            states,
             watch,
             readVersion: () => readCodeVersion(root, comments),
             readScope: () => {
@@ -128,6 +144,7 @@ export function protomatic({ folder, scales = [] }: ProtomaticOptions): Plugin {
                 base,
                 folders: server.fs.allow.filter(isOwn),
                 loaded: listLoaded(),
+                states: statesIn,
                 scales: scales.map(listSteps),
               };
             },

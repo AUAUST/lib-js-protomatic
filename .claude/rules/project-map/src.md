@@ -17,5 +17,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ reports  Tell an agent what a Send asks, each comment with the places to edit.
 ├─ requests  Answer the requests of the layer, for the origins the development server allows.
 ├─ scales  Tell the neighbours of a value on the scales a project declares.
-└─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
+├─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
+├─ states  Keep what a page kept of its state as each comment was left, out of the folder of the comments.
+└─ steps  Put the browser an agent drives on the step a comment was left on.
 ```

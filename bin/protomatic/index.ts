@@ -1,4 +1,10 @@
-import { argument, command, forwardingCommand, program } from "@auaust/extendo";
+import {
+  argument,
+  command,
+  forwardingCommand,
+  option,
+  program,
+} from "@auaust/extendo";
 import { helpNotes } from "@auaust/extendo/help";
 
 const folder = argument({
@@ -50,6 +56,38 @@ const wait = command({
   },
 });
 
+const step = command({
+  name: "step",
+  description: "Put the browser of `protomatic browser` on the step a comment was left on: its answers, window and color scheme.",
+  annotations: [
+    helpNotes({
+      consider: "To look at a commented step, or to go on from it with other answers.",
+      after: `Then go on with \`pnpm exec protomatic browser\`, passing the same \`-s=<session>\` if any. An open session of that name starts over.
+What the page keeps in its address, session and local storage comes back, as on a reload; what it writes only as it is left, or keeps nowhere, does not.`,
+    }),
+  ],
+  arguments: [
+    folder,
+    argument({
+      name: "id",
+      description: "the id of the comment, as `wait` prints it",
+    }),
+  ],
+  options: [
+    option({
+      name: "session",
+      type: "string",
+      short: "s",
+      description: "the browser session to put there",
+    }),
+  ],
+  async action() {
+    const { openStep } = await import("#steps");
+
+    return openStep;
+  },
+});
+
 const check = command({
   name: "check",
   description: "Tell the errors left by the edits made since the last printed Send, and what they changed in the open page.",
@@ -95,6 +133,6 @@ export const protomatic = program({
   root: command({
     name: "protomatic",
     description: "Design interfaces with agents: the browser an agent looks at the pages with, and the comments their author sends.",
-    subcommands: [browser, wait, check, handle],
+    subcommands: [browser, wait, step, check, handle],
   }),
 });

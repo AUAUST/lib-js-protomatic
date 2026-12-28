@@ -84,6 +84,19 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 
 Rules are read when the element is picked, files when the report is printed. Rules on pseudo-elements are not reported.
 
+## Reaching a commented step again
+
+```sh
+pnpm exec protomatic step design/comments mfx1c2-k3j9qa -s=mine
+pnpm exec protomatic browser -s=mine snapshot
+```
+
+It starts a session of `protomatic browser` on the step the comment was left on: its address, the answers the page had kept, its window size and color scheme. Another answer then costs only the presses that differ. `-s=<session>` is optional; an open session of that name starts over.
+
+- **What comes back** is what the page keeps in its address, `sessionStorage` and `localStorage`, there before any of its scripts run, and the page sees a reload. A page takes part by keeping its step and answers there as they change, and restoring them on a reload. What it writes only as it is left, or keeps nowhere, is not restored.
+- **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment.
+- **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
+
 ## Marking comments as handled
 
 ```sh
@@ -193,13 +206,13 @@ It is dragged by the element marked `data-protomatic-grip`, or without one from 
 
 An agent reads the folder without this package.
 
-| File            | Holds                                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id` |
-| `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                      |
-| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, the files `loaded` and the `scales`     |
-| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place              |
-| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again |
+| File            | Holds                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`       |
+| `sent.json`     | `at`, when the author last pressed Send. An agent waits for it, then deletes it                                                            |
+| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded` and the `scales` |
+| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                    |
+| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again       |
 
 Each comment holds all that was left on one element, its reactions included:
 
@@ -256,6 +269,7 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 | `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled |
 | `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                     |
 | `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                    |
+| `POST states/<id>`     | Keeps `{ session, local }`, what the page of a comment had in its storages, out of the comments                             |
 | `POST send`            | Tells the agent the author is done                                                                                          |
 | `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                  |
 

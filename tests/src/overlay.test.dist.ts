@@ -1,6 +1,14 @@
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { AddressInfo } from "node:net";
@@ -11,6 +19,7 @@ import {
   beforeAll,
   beforeEach,
   expect,
+  onTestFinished,
   test,
   vi,
 } from "vitest";
@@ -1242,3 +1251,113 @@ test("a reload right after typing loses nothing, even while the server saves not
     ).toEqual(["First", "Second"]);
   });
 });
+
+test(
+  "a commented step is reached again in the agent's browser, its state kept out of the comments",
+  { timeout: 30_000 },
+  async () => {
+    await writeFile(
+      join(project.root, "flow.html"),
+      `<!doctype html><title>Flow</title><main></main><script>
+      const [{ type }] = performance.getEntriesByType("navigation");
+      if (type !== "reload") sessionStorage.removeItem("step");
+      const step = () => sessionStorage.getItem("step") ?? "0";
+      const draw = () => { document.querySelector("main").innerHTML = "<p>Step " + step() + "</p><button>Next</button>"; };
+      addEventListener("click", ({ target }) => { if (target.localName === "button") { sessionStorage.setItem("step", Number(step()) + 1); draw(); } });
+      draw();
+    </script>`,
+    );
+
+    const address = new URL("flow.html?plan=a#sum", project.address).href;
+
+    await open(address);
+
+    await page.evaluate("localStorage.setItem('secret', 'kept-apart')");
+
+    await page.click("document.querySelector('button')");
+
+    await page.click("document.querySelector('button')");
+
+    await comment("document.querySelector('p')", "Too small");
+
+    await vi.waitFor(async () => {
+      expect(await page.evaluate(status)).toBe("1 comment");
+    });
+
+    await send();
+
+    const [{ id, window: size }] = await readComments();
+
+    const { states } = JSON.parse(
+      await readFile(join(project.folder, "sources.json"), "utf-8"),
+    );
+
+    const kept = join(states, `${id}.json`);
+
+    await vi.waitFor(async () => {
+      expect((await stat(kept)).mode & 0o077).toBe(0);
+    });
+
+    expect(
+      await readFile(join(project.folder, "comments.json"), "utf-8"),
+    ).not.toContain("kept-apart");
+
+    expect((await fetch(new URL(`/@fs${kept}`, project.address))).status).toBe(
+      403,
+    );
+
+    const folder = await mkdtemp(join(tmpdir(), "protomatic-agent-"));
+
+    function protomatic(...parameters: string[]) {
+      return run(
+        process.execPath,
+        [resolve("dist/bin/protomatic.mjs"), ...parameters],
+        { cwd: folder },
+      );
+    }
+
+    async function readStep(): Promise<unknown> {
+      const { stdout } = await protomatic(
+        "browser",
+        "-s=steps",
+        "--raw",
+        "eval",
+        "() => [document.querySelector('p').textContent, location.href, localStorage.getItem('secret'), innerWidth, document.querySelector('protomatic-layer')]",
+      );
+
+      return JSON.parse(stdout);
+    }
+
+    onTestFinished(async () => {
+      await protomatic("browser", "-s=steps", "close");
+
+      await rm(folder, { recursive: true });
+    });
+
+    await protomatic("step", project.folder, id, "-s=steps");
+
+    const reached = ["Step 2", address, "kept-apart", size.width, null];
+
+    expect(await readStep()).toEqual(reached);
+
+    await protomatic("browser", "-s=steps", "click", "button");
+
+    await protomatic("step", project.folder, id, "-s=steps");
+
+    expect(await readStep()).toEqual(reached);
+
+    await rm(kept);
+
+    const { stdout } = await protomatic("step", project.folder, id, "-s=steps");
+
+    expect(stdout).toContain(`The state of ${id} is missing`);
+
+    expect(await readStep()).toEqual([
+      "Step 0",
+      address,
+      null,
+      size.width,
+      null,
+    ]);
+  },
+);

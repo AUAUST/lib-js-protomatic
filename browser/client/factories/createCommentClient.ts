@@ -1,4 +1,5 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
+import type { PageState } from "../../../src/states/types/PageState.ts";
 import type { CommentClient } from "../apis/CommentClient.ts";
 import type { Saved } from "../types/Saved.ts";
 import type { CodeVersion, Submission } from "../types/Submission.ts";
@@ -51,6 +52,13 @@ export function createCommentClient(address: string): CommentClient {
     await request("comments", "POST", submission);
   }
 
+  /**
+   * Not kept alive past the page either, a state having no limit of size.
+   */
+  async function keepState(id: string, state: PageState): Promise<void> {
+    await request(`states/${encodeURIComponent(id)}`, "POST", state, false);
+  }
+
   async function remove(id: string): Promise<void> {
     await request(`comments/${encodeURIComponent(id)}`, "DELETE");
   }
@@ -77,6 +85,7 @@ export function createCommentClient(address: string): CommentClient {
   return {
     read,
     save,
+    keepState,
     remove,
     readVersion,
     send,

@@ -1,3 +1,4 @@
+import type { PageState } from "../../../src/states/types/PageState.ts";
 import { createCommentBook } from "../../comments/index.ts";
 import {
   createCommentClient,
@@ -16,7 +17,7 @@ import { createPageMovables } from "../../placing/index.ts";
 import { createReactions } from "../../reactions/index.ts";
 import { createTexts } from "../../texts/index.ts";
 import { createTracker } from "../../tracking/index.ts";
-import { completeSubmission } from "../../visits/index.ts";
+import { completeSubmission, readState } from "../../visits/index.ts";
 import { startComment } from "../utils/startComment.ts";
 
 const openKey = "protomatic:open";
@@ -56,6 +57,7 @@ export function startLayer(address: string): void {
         open(existing.id);
       } else {
         started = startComment(element);
+        state = { id: started.comment.id, kept: readState() };
         tracker.place(started.comment.id, element);
         open(started.comment.id);
         void complete(started);
@@ -70,6 +72,8 @@ export function startLayer(address: string): void {
       const submission = submissionOf(id);
 
       if (submission) {
+        keepState(id);
+
         book.write({
           ...submission,
           comment: {
@@ -121,6 +125,21 @@ export function startLayer(address: string): void {
   });
 
   let started: Submission | null = null;
+
+  /**
+   * That of the page as a comment was started, until it is first written in.
+   */
+  let state: { id: string; kept: PageState } | null = null;
+
+  function keepState(id: string): void {
+    if (state?.id === id) {
+      client.keepState(id, state.kept).catch((error: unknown) => {
+        console.error("protomatic: the state of the page is not kept", error);
+      });
+
+      state = null;
+    }
+  }
 
   function shownElementOf(id: string): Element | null {
     const element = tracker.elementOf(id);

@@ -39,6 +39,13 @@
     "#sources/*",
     "#sources/apis",
     "#sources/types",
+    "#states",
+    "#states/*",
+    "#states/apis",
+    "#states/constants",
+    "#states/types",
+    "#steps",
+    "#steps/*",
     "#tests/*",
     "#tooling/*"
   ]

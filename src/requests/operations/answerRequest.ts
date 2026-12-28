@@ -5,12 +5,14 @@ import { isString } from "@auaust/toolkit";
 
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
+import { isPageState, type StateStore } from "#states";
 import type { EditWatch } from "#checks";
 import type { CodeVersion } from "#code";
 import type { SourceScope } from "#sources";
 
 interface RequestContext {
   store: CommentStore;
+  states: StateStore;
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
   watch: EditWatch;
@@ -46,7 +48,7 @@ async function save(
 export async function answerRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  { store, readVersion, readScope, watch }: RequestContext,
+  { store, states, readVersion, readScope, watch }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
     return void reply(response, 403);
@@ -83,8 +85,25 @@ export async function answerRequest(
     watch.answer(pathname.slice("/measures/".length), await json(request));
 
     reply(response, 204);
+  } else if (route.startsWith("POST /states/")) {
+    const state: unknown = await json(request).catch(() => null);
+
+    if (!isPageState(state)) {
+      return void reply(response, 400);
+    }
+
+    await states.save(
+      decodeURIComponent(pathname.slice("/states/".length)),
+      state,
+    );
+
+    reply(response, 204);
   } else if (route.startsWith("DELETE /comments/")) {
-    await store.remove(decodeURIComponent(pathname.slice("/comments/".length)));
+    const id = decodeURIComponent(pathname.slice("/comments/".length));
+
+    await store.remove(id);
+
+    await states.remove(id);
 
     reply(response, 204);
   } else {

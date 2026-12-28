@@ -1,0 +1,105 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+import { isNumber, isPlainObject, isString } from "@auaust/toolkit";
+
+import { createCommentStore, type SavedComment } from "#comments";
+import { runBrowser } from "#driver";
+import { print } from "#reports";
+import { createStateStore } from "#states";
+import { composeStepScript } from "#steps/utils/composeStepScript.ts";
+
+interface StepOptions {
+  session?: string | undefined;
+}
+
+function readWindow(
+  comment: SavedComment,
+): { width: number; height: number } | null {
+  const size = "window" in comment ? comment.window : null;
+
+  return isPlainObject(size) && isNumber(size.width) && isNumber(size.height)
+    ? { width: size.width, height: size.height }
+    : null;
+}
+
+function readColorScheme(comment: SavedComment): "light" | "dark" | null {
+  const scheme = "colorScheme" in comment ? comment.colorScheme : null;
+
+  return scheme === "light" || scheme === "dark" ? scheme : null;
+}
+
+/**
+ * Starts a session of the browser an agent drives on the step a comment was left
+ * on, telling when only its address is known.
+ *
+ * @throws {Error} When the folder does not hold the comment, or its page
+ * does not open.
+ */
+export async function openStep(
+  folder: string,
+  id: string,
+  { session }: StepOptions,
+): Promise<void> {
+  const store = createCommentStore(resolve(folder));
+
+  const [
+    { comments, visits },
+    scope,
+  ] = await Promise.all([store.read(), store.readScope()]);
+
+  const comment = comments.find((saved) => saved.id === id);
+
+  const visit = visits.find((saved) => saved.id === comment?.visit);
+
+  const address = visit && "address" in visit ? visit.address : null;
+
+  if (!comment || !isString(address)) {
+    throw new Error(`${folder} holds no comment ${id} with an address`);
+  }
+
+  const state = scope?.states === undefined
+    ? null
+    : await createStateStore(scope.states).read(id);
+
+  // @debt the option parser keeps the `=` of `-s=<session>`, the form the browser tool takes
+  const named = session === undefined
+    ? []
+    : [`-s=${session.replace(/^=/u, "")}`];
+
+  const temporary = await mkdtemp(join(tmpdir(), "protomatic-step-"));
+
+  try {
+    const script = join(temporary, "step.js");
+
+    await writeFile(
+      script,
+      composeStepScript({
+        address,
+        window: readWindow(comment),
+        colorScheme: readColorScheme(comment),
+        state,
+      }),
+      { mode: 0o600 },
+    );
+
+    await runBrowser([...named, "open"]);
+
+    await runBrowser([...named, "run-code", `--filename=${script}`]);
+  } finally {
+    await rm(temporary, { recursive: true });
+  }
+
+  const command = ["pnpm exec protomatic browser", ...named].join(" ");
+
+  await print(
+    [
+      state
+        ? `On the step of ${id}, at ${address}`
+        : `The state of ${id} is missing, kept by no version or cleared since: its page is open at ${address} alone, on whatever step that shows`,
+      `Go on with \`${command} snapshot\``,
+      "",
+    ].join("\n"),
+  );
+}

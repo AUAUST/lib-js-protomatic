@@ -15,6 +15,11 @@ export interface SourceScope {
   base: string;
   folders: readonly string[];
   /**
+   * The folder keeping the state of the page at each comment, missing where a
+   * version keeping none saved it.
+   */
+  states?: string;
+  /**
    * The files its pages have loaded.
    */
   loaded: readonly string[];
