@@ -1,0 +1,31 @@
+import { isNumber } from "@auaust/toolkit";
+
+import { fieldsOf } from "#notes/utils/fieldsOf.ts";
+import { textOf } from "#notes/utils/textOf.ts";
+import type { Note, SavedNote } from "#notes/types";
+
+/**
+ * What anything written holds, whatever it is about.
+ */
+export function readNote(saved: SavedNote): Note {
+  const { page, draft, window, scroll, colorScheme, dialog } = fieldsOf(saved);
+
+  const { width, height } = fieldsOf(window);
+
+  const { x, y } = fieldsOf(scroll);
+
+  return {
+    id: saved.id,
+    visit: saved.visit,
+    page: textOf(page),
+    draft: draft === true,
+    written: textOf(saved.written),
+    changed: textOf(saved.changed),
+    window: isNumber(width) && isNumber(height) ? { width, height } : null,
+    scroll: isNumber(x) && isNumber(y) ? { x, y } : null,
+    colorScheme: colorScheme === "light" || colorScheme === "dark"
+      ? colorScheme
+      : null,
+    dialog: textOf(dialog) || null,
+  };
+}

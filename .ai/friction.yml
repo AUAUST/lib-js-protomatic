@@ -248,3 +248,8 @@ entries:
     tried: Sharing a type of `steps` with the page through `src/checks/types/PageMeasure.ts`
     stopped: Lint allows only `#steps`, whose index brings `node:` modules to `browser/tsconfig.json`; the three fields are written again in `PageMeasure`
     created: 2026-12-28T22:32:31Z
+  - id: FR-7ecc48
+    subject: engrenage/thrown-errors rule
+    tried: Doc block of an interface holding the word "praise"
+    stopped: Taken as stating a thrown error, likely "raise" within it; reworded
+    created: 2026-12-28T22:41:13Z

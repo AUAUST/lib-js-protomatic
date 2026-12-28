@@ -1,4 +1,4 @@
-import type { ElementNames } from "#sources/types/ElementNames.ts";
+import type { ElementNames } from "#notes";
 
 /**
  * What code may write of an element.

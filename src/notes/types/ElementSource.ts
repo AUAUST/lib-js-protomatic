@@ -1,5 +1,5 @@
-import type { ElementNames } from "#sources/types/ElementNames.ts";
-import type { StyledElement } from "#sources/types/StyledElement.ts";
+import type { ElementNames } from "#notes/types/ElementNames.ts";
+import type { StyledElement } from "#notes/types/StyledElement.ts";
 
 /**
  * What tells where an element is written, read when it is picked.

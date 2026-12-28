@@ -1,7 +1,7 @@
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
-import type { PageComment } from "../types/PageComment.ts";
-import type { CodeVersion } from "../types/Submission.ts";
+import type { PageComment } from "../../../src/notes/index.ts";
+import type { CodeVersion } from "../../../src/notes/index.ts";
 import type { NoteClient } from "./NoteClient.ts";
 
 export interface CommentClient extends NoteClient<PageComment> {

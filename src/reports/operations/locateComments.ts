@@ -50,7 +50,7 @@ export function locateComments(
     map(comments, async (comment) => {
       const kept = states && (await states.read(comment.id));
 
-      if (!finder || comment.isWholePage || !URL.canParse(comment.address)) {
+      if (!finder || !comment.element || !URL.canParse(comment.address)) {
         return {
           ...comment,
           markup: null,

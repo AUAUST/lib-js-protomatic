@@ -1,4 +1,4 @@
-import type { Build } from "../../../src/remarks/types/Build.ts";
+import type { Build } from "../../../src/notes/index.ts";
 import type { KeyHandler, LayerHost } from "../apis/LayerHost.ts";
 import { hostName } from "../constants.ts";
 

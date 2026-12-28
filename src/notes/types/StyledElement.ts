@@ -1,5 +1,5 @@
-import type { Box } from "#sources/types/Box.ts";
-import type { MatchedRule } from "#sources/types/MatchedRule.ts";
+import type { Box } from "#notes/types/Box.ts";
+import type { MatchedRule } from "#notes/types/MatchedRule.ts";
 
 export interface StyledElement {
   /**

@@ -1,3 +1,4 @@
+import { readComment } from "../../../src/notes/index.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 import type { Bar, BarAction, BarOutcome } from "../../bar/index.ts";
 import {
@@ -54,7 +55,7 @@ export function createCommenting(
 
   const client = createCommentClient(address);
 
-  const book = createCommentBook(client, address, refresh);
+  const book = createCommentBook(client, readComment, address, refresh);
 
   const attachments = [createReactions(), createTexts()];
 
@@ -273,7 +274,11 @@ export function createCommenting(
     list.toggle(false);
 
     if (comment.page !== location.pathname) {
-      const { pathname, search, hash } = new URL(visit.address);
+      const {
+        pathname,
+        search,
+        hash,
+      } = new URL(visit.address || comment.page, location.href);
 
       writer.close();
       writer.openLater(id);

@@ -1,4 +1,4 @@
-import type { Build } from "#remarks/types/Build.ts";
+import type { Build } from "#notes/types/Build.ts";
 
 /**
  * The comment layer just before a remark on it was opened.

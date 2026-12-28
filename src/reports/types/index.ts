@@ -3,4 +3,3 @@
 export type * from "#reports/types/CommentEntry.ts";
 export type * from "#reports/types/Detail.ts";
 export type * from "#reports/types/LocatedComment.ts";
-export type * from "#reports/types/Reaction.ts";

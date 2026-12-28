@@ -5,8 +5,9 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 
 import { chooseRules } from "#sources/utils/chooseRules.ts";
 import { createSelectorKey } from "#sources/utils/createSelectorKey.ts";
+import type { MatchedRule } from "#notes";
 import type { SourceReader } from "#sources/apis";
-import type { FoundRule, FoundRules, MatchedRule } from "#sources/types";
+import type { FoundRule, FoundRules } from "#sources/types";
 
 async function findInSheet(
   sheet: string | null,

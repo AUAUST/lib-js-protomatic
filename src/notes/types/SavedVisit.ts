@@ -1,4 +1,4 @@
-import type { SavedEntry } from "#comments/types/SavedEntry.ts";
+import type { SavedEntry } from "#notes/types/SavedEntry.ts";
 
 export interface SavedVisit extends SavedEntry {
   session: string;

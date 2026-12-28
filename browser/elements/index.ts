@@ -3,7 +3,7 @@ export { elementAt } from "./operations/elementAt.ts";
 export { findElement } from "./operations/findElement.ts";
 export { watchPage } from "./operations/watchPage.ts";
 export type { Direction } from "./types/Direction.ts";
-export type { ElementRecord } from "./types/ElementRecord.ts";
+export type { ElementRecord } from "../../src/notes/index.ts";
 export { ancestorsOf } from "./utils/ancestorsOf.ts";
 export { boundsOf } from "./utils/boundsOf.ts";
 export { childrenOf } from "./utils/childrenOf.ts";

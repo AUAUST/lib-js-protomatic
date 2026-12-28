@@ -1,7 +1,7 @@
 import { map, toReversed } from "@auaust/toolkit/array";
 import { fromEntries } from "@auaust/toolkit/object";
 
-import type { ElementNames } from "#sources/types";
+import type { ElementNames } from "#notes";
 
 /**
  * The names each part of a selector gives, from the last to the first.

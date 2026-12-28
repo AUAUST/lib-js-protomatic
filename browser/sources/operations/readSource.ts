@@ -1,5 +1,5 @@
-import type { ElementSource } from "../../../src/sources/types/ElementSource.ts";
-import type { StyledElement } from "../../../src/sources/types/StyledElement.ts";
+import type { ElementSource } from "../../../src/notes/index.ts";
+import type { StyledElement } from "../../../src/notes/index.ts";
 import { ancestorsOf, readLabel, textsIn } from "../../elements/index.ts";
 import { layoutParentOf } from "../utils/layoutParentOf.ts";
 import { isNamed, readNames } from "../utils/readNames.ts";

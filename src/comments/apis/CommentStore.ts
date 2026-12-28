@@ -1,10 +1,5 @@
-import type {
-  CommentFile,
-  Handled,
-  Reported,
-  Sent,
-  Submission,
-} from "#comments/types";
+import type { Handled, Reported, Sent } from "#comments/types";
+import type { NoteFile, SavedSubmission } from "#notes";
 import type { SourceScope } from "#sources";
 
 /**
@@ -14,11 +9,11 @@ export interface CommentStore {
   /**
    * Empty before the first comment.
    */
-  read(): Promise<CommentFile>;
+  read(): Promise<NoteFile>;
   /**
    * Replaces the entries of the same ids.
    */
-  save(submission: Submission): Promise<void>;
+  save(submission: SavedSubmission): Promise<void>;
   /**
    * Takes away the visits and sessions no comment needs any more too.
    */

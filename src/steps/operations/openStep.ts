@@ -62,18 +62,15 @@ export async function openStep(
 ): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [
-    { comments, visits },
-    scope,
-  ] = await awaitAll([store.read(), store.readScope()]);
+  const [file, scope] = await awaitAll([store.read(), store.readScope()]);
 
-  const comment = find(comments, (saved) => saved.id === id);
+  const comment = find(file.comments, (saved) => saved.id === id);
 
   const kept = scope?.states === undefined
     ? null
     : await createStateStore(scope.states).read(id);
 
-  const step = comment ? readStep(comment, visits, kept) : null;
+  const step = comment ? readStep(comment, file, kept) : null;
 
   if (!step) {
     throw new Error(`${folder} holds no comment ${id} with an address`);

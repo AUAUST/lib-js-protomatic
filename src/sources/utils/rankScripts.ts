@@ -12,7 +12,8 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 
 import { createMarkPatterns } from "#sources/utils/createMarkPatterns.ts";
 import { searchFiles } from "#sources/utils/searchFiles.ts";
-import type { ElementNames, NamingScript, TextFile } from "#sources/types";
+import type { ElementNames } from "#notes";
+import type { NamingScript, TextFile } from "#sources/types";
 
 const pages = new Set([".html", ".htm", ".liquid", ".json", ".md"]);
 

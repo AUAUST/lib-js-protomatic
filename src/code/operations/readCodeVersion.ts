@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 
 import { startsWith, trim } from "@auaust/toolkit/string";
 
-import type { CodeVersion } from "#code/types";
+import type { CodeVersion } from "#notes";
 
 const run = promisify(execFile);
 

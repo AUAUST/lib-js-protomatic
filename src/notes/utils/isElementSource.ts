@@ -6,7 +6,7 @@ import type {
   ElementSource,
   MatchedRule,
   StyledElement,
-} from "#sources/types";
+} from "#notes/types";
 
 function areStrings(value: unknown): value is readonly string[] {
   return isArray(value) && every(value, isString);

@@ -1,4 +1,4 @@
-import type { Build } from "../../../src/remarks/types/Build.ts";
+import type { Build } from "../../../src/notes/index.ts";
 
 export type KeyHandler = (event: KeyboardEvent) => boolean;
 

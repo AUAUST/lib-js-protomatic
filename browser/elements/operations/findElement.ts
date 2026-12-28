@@ -1,4 +1,4 @@
-import type { ElementRecord } from "../types/ElementRecord.ts";
+import type { ElementRecord } from "../../../src/notes/index.ts";
 import { queryPath } from "../utils/queryPath.ts";
 import { readAround } from "../utils/readAround.ts";
 import { readCustomElement } from "../utils/readCustomElement.ts";
@@ -31,6 +31,10 @@ export function findElement(
   record: ElementRecord,
   known: Element | null = null,
 ): Element | null {
+  if (record.path === "" || record.tag === "") {
+    return null;
+  }
+
   const placed = [
     known?.isConnected ? known : null,
     queryPath(record.path),

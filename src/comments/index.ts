@@ -1,13 +1,7 @@
 export { createCommentStore } from "#comments/factories/createCommentStore.ts";
 export { handleComments } from "#comments/operations/handleComments.ts";
-export { isOnWholePage } from "#comments/utils/isOnWholePage.ts";
 export { isReported } from "#comments/utils/isReported.ts";
-export { isSubmission } from "#comments/utils/isSubmission.ts";
 export { listOpen } from "#comments/utils/listOpen.ts";
 export { marksOf } from "#comments/utils/marksOf.ts";
 export type { CommentStore } from "#comments/apis/CommentStore.ts";
-export type { CommentFile } from "#comments/types/CommentFile.ts";
 export type { Reported } from "#comments/types/Reported.ts";
-export type { SavedComment } from "#comments/types/SavedComment.ts";
-export type { SavedVisit } from "#comments/types/SavedVisit.ts";
-export type { Submission } from "#comments/types/Submission.ts";

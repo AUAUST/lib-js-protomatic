@@ -1,6 +1,6 @@
-import type { Note } from "../types/Note.ts";
+import type { Note } from "../../../src/notes/index.ts";
 import type { Saved } from "../types/Saved.ts";
-import type { Submission } from "../types/Submission.ts";
+import type { Submission } from "../../../src/notes/index.ts";
 
 /**
  * One store of the server, whatever is written in it.

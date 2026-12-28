@@ -1,4 +1,5 @@
-import { namesIn, type ElementNames, type ElementTraits } from "#sources";
+import { namesIn, type ElementTraits } from "#sources";
+import type { ElementNames } from "#notes";
 import type { CommentEntry } from "#reports/types";
 
 /**
@@ -6,9 +7,16 @@ import type { CommentEntry } from "#reports/types";
  * those around it has them read from its selector and what else it tells.
  */
 export function readTraits(
-  { source, tag, text, path, customElement }: CommentEntry,
+  { source, element }: CommentEntry,
   loaded: readonly string[] | null,
 ): ElementTraits {
+  const {
+    tag = "",
+    text = "",
+    path = "",
+    customElement = null,
+  } = element ?? {};
+
   const [own, ...holders] = namesIn(path);
 
   const around: readonly ElementNames[] = (

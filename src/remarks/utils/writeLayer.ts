@@ -1,6 +1,6 @@
 import { filter, join } from "@auaust/toolkit/array";
 
-import type { LayerState } from "#remarks/types";
+import type { LayerState } from "#notes";
 
 function writeBuild({ version, code }: LayerState["build"]): string {
   return code

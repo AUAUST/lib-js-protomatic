@@ -1,33 +1,16 @@
-import type { Reaction } from "#reports/types/Reaction.ts";
-import type { ElementSource } from "#sources";
+import type { PageComment } from "#notes";
 
 /**
- * A comment as a report reads it, whatever version of the layer saved it.
+ * A comment as a report tells it.
  */
-export interface CommentEntry {
-  id: string;
-  confident: string;
-  unsure: string;
-  remember: string;
-  reactions: readonly Reaction[];
-  isDraft: boolean;
+export interface CommentEntry extends PageComment {
   /**
    * The page and what it showed, in one line each.
    */
   address: string;
   moment: string;
-  facts: readonly string[];
   /**
-   * Whether it is on its whole page, with no element to tell of.
+   * What the project adds of its session, its visit and itself.
    */
-  isWholePage: boolean;
-  name: string;
-  tag: string;
-  /**
-   * Its shortest selector.
-   */
-  path: string;
-  customElement: string | null;
-  text: string;
-  source: ElementSource | null;
+  told: readonly string[];
 }

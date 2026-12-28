@@ -7,10 +7,10 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
 import { isPageError, isReportedSend, type EditWatch } from "#checks";
-import { isSubmission, type CommentStore } from "#comments";
+import { isSubmission, type CodeVersion } from "#notes";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { isKeptPage, type StateStore } from "#states";
-import type { CodeVersion } from "#code";
+import type { CommentStore } from "#comments";
 import type { SourceScope } from "#sources";
 
 interface RequestContext {

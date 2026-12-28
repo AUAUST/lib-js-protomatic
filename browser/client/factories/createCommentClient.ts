@@ -2,12 +2,11 @@ import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 import type { CommentClient } from "../apis/CommentClient.ts";
 import { askServer } from "../operations/askServer.ts";
-import type { CodeVersion } from "../types/Submission.ts";
-import { completeComment } from "../utils/completeComment.ts";
+import { readComment, type CodeVersion } from "../../../src/notes/index.ts";
 import { createNoteClient } from "./createNoteClient.ts";
 
 export function createCommentClient(address: string): CommentClient {
-  const { read, save, remove } = createNoteClient(address, completeComment);
+  const { read, save, remove } = createNoteClient(address, readComment);
 
   /**
    * Not kept alive past the page either, a page having no limit of size.

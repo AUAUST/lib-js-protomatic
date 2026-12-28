@@ -1,30 +1,45 @@
 import type { NoteClient } from "../apis/NoteClient.ts";
 import { askServer } from "../operations/askServer.ts";
-import type { Note } from "../types/Note.ts";
+import {
+  isNoteFile,
+  joinNote,
+  type Note,
+  type NoteFile,
+  type SavedNote,
+  type Submission,
+} from "../../../src/notes/index.ts";
 import type { Saved } from "../types/Saved.ts";
-import type { Submission } from "../types/Submission.ts";
-import { isCommentFile, joinSubmissions } from "../utils/joinSubmissions.ts";
 
 /**
- * `complete` answers a note as this version of the layer writes it, `null` when
- * what is saved is none.
+ * What the agent handled, missing where the server knows of none.
+ */
+function readHandled(
+  file: NoteFile & { handled?: Saved<Note>["handled"] },
+): Saved<Note>["handled"] {
+  return file.handled ?? {};
+}
+
+/**
+ * `readNote` reads a note as this version of the layer writes it.
  */
 export function createNoteClient<Kept extends Note>(
   address: string,
-  complete: (saved: unknown) => Kept | null,
+  readNote: (saved: SavedNote) => Kept,
 ): NoteClient<Kept> {
   async function read(): Promise<Saved<Kept>> {
     const response = await askServer(address, "comments", "GET");
 
     const file: unknown = await response.json();
 
-    if (!isCommentFile(file)) {
+    if (!isNoteFile(file)) {
       throw new Error(`${response.url} holds no list of comments`);
     }
 
     return {
-      submissions: joinSubmissions(file, complete),
-      handled: file.handled ?? {},
+      submissions: file.comments.map((saved) =>
+        joinNote(saved, file, readNote),
+      ),
+      handled: readHandled(file),
     };
   }
 

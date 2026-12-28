@@ -5,15 +5,15 @@ import type { LayerHost } from "../../host/index.ts";
 import { createId, readMoment, readVisit } from "../../visits/index.ts";
 import { createRemarkText } from "../adapters/createRemarkText.ts";
 import type { Remarks, RemarksOptions } from "../apis/Remarks.ts";
-import type { Remark } from "../types/Remark.ts";
-import { completeRemark } from "../utils/completeRemark.ts";
+import { readRemark, type Remark } from "../../../src/notes/index.ts";
 
 export function createRemarks(
   host: LayerHost,
   { bar, writing, address, readLayer, makeRoom }: RemarksOptions,
 ): Remarks {
   const book = createCommentBook(
-    createNoteClient(address, completeRemark),
+    createNoteClient(address, readRemark),
+    readRemark,
     address,
     refresh,
   );

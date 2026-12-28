@@ -1,15 +1,4 @@
-/**
- * What the page showed when its author began to write.
- */
-export interface Moment {
-  window: { width: number; height: number };
-  scroll: { x: number; y: number };
-  colorScheme: "light" | "dark";
-  /**
-   * The dialog or popover open last, by name.
-   */
-  dialog: string | null;
-}
+import type { Moment } from "#notes/types/Moment.ts";
 
 /**
  * What is kept of anything written in the layer, whatever it is about.

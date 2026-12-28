@@ -1,5 +1,4 @@
-import type { Note } from "./Note.ts";
-import type { Submission } from "./Submission.ts";
+import type { Note, Submission } from "../../../src/notes/index.ts";
 
 export interface Saved<Kept extends Note> {
   submissions: readonly Submission<Kept>[];

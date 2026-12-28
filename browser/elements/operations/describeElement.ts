@@ -1,4 +1,4 @@
-import type { ElementRecord } from "../types/ElementRecord.ts";
+import type { ElementRecord } from "../../../src/notes/index.ts";
 import { readAround } from "../utils/readAround.ts";
 import { readCustomElement } from "../utils/readCustomElement.ts";
 import { readHeading } from "../utils/readHeading.ts";

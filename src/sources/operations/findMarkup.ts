@@ -6,9 +6,9 @@ import { rankScripts } from "#sources/utils/rankScripts.ts";
 import { searchFiles } from "#sources/utils/searchFiles.ts";
 import { searchPart } from "#sources/utils/searchPart.ts";
 import { searchWhole } from "#sources/utils/searchWhole.ts";
+import type { ElementNames } from "#notes";
 import type { SourceReader } from "#sources/apis";
 import type {
-  ElementNames,
   ElementTraits,
   FoundMarkup,
   MarkupSearch,

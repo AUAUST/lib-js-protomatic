@@ -1,7 +1,7 @@
 import { isBoolean, isPlainObject, isString } from "@auaust/toolkit";
 import { every } from "@auaust/toolkit/array";
 
-import type { LayerState } from "#remarks/types";
+import type { LayerState } from "#notes/types";
 
 export function isLayerState(value: unknown): value is LayerState {
   return (

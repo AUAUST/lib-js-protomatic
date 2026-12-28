@@ -2035,6 +2035,44 @@ test("a remark on Protomatic is left while picking, apart from the comments, unt
   expect((await waitForSend()).stdout).not.toContain("on Protomatic");
 });
 
+test("an unsent comment that cannot be read stays in the page, others being sent", async () => {
+  await open(project.address);
+
+  const prefix = `protomatic:${new URL("@protomatic/", project.address).href}:`;
+
+  const visit = { id: "visit", session: "session" };
+
+  const older = {
+    comment: {
+      id: "older",
+      visit: "visit",
+      confident: "Said long ago",
+    },
+    visit,
+    session: {
+      id: "session",
+    },
+  };
+
+  await page.evaluate(
+    `localStorage.setItem(${JSON.stringify(`${prefix}broken`)}, "{ words"); localStorage.setItem(${JSON.stringify(`${prefix}older`)}, ${JSON.stringify(JSON.stringify(older))});`,
+  );
+
+  await reload();
+
+  await expect
+    .poll(() => page.evaluate("JSON.stringify(Object.entries(localStorage))"))
+    .toBe(JSON.stringify([[`${prefix}broken`, "{ words"]]));
+
+  expect(await readComments()).toMatchObject([
+    {
+      id: "older",
+      confident: "Said long ago",
+      reactions: [],
+    },
+  ]);
+});
+
 test("a remark the server does not take is told and kept until it does", async () => {
   await mkdir(join(project.folder, "tool"), { recursive: true });
 

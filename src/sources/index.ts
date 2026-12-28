@@ -1,11 +1,8 @@
 export { createSourceFinder } from "#sources/factories/createSourceFinder.ts";
-export { isElementSource } from "#sources/utils/isElementSource.ts";
 export { namesIn } from "#sources/utils/namesIn.ts";
 export { styleTextsIn } from "#sources/utils/styleTextsIn.ts";
 export type { SourceFinder } from "#sources/apis/SourceFinder.ts";
 export type { Declaration } from "#sources/types/Declaration.ts";
-export type { ElementNames } from "#sources/types/ElementNames.ts";
-export type { ElementSource } from "#sources/types/ElementSource.ts";
 export type { ElementTraits } from "#sources/types/ElementTraits.ts";
 export type { FoundMarkup } from "#sources/types/FoundMarkup.ts";
 export type { FoundRules } from "#sources/types/FoundRules.ts";
@@ -14,4 +11,3 @@ export type { MissingRules } from "#sources/types/MissingRules.ts";
 export type { NamingScript } from "#sources/types/NamingScript.ts";
 export type { Place } from "#sources/types/Place.ts";
 export type { SourceScope } from "#sources/types/SourceScope.ts";
-export type { StyledElement } from "#sources/types/StyledElement.ts";

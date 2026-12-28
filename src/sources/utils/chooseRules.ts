@@ -1,7 +1,8 @@
 import { filter, join, map } from "@auaust/toolkit/array";
 import { toLowerCase } from "@auaust/toolkit/string";
 
-import type { AuthoredRule, FoundRule, MatchedRule } from "#sources/types";
+import type { MatchedRule } from "#notes";
+import type { AuthoredRule, FoundRule } from "#sources/types";
 
 function compact(conditions: readonly string[]): string {
   return toLowerCase(join(conditions, " ").replaceAll(/\s+/gu, ""));

@@ -1,4 +1,4 @@
-import type { LayerState } from "../../../src/remarks/types/LayerState.ts";
+import type { LayerState } from "../../../src/notes/index.ts";
 
 export interface Commenting {
   /**

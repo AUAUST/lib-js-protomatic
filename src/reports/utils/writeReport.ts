@@ -6,18 +6,14 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 import { entries } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
 
+import { nameOf, type Reaction, type StyledElement } from "#notes";
 import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
 import { quote } from "#reports/utils/quote.ts";
 import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
 import { writeLeftOut } from "#states";
-import type { Detail, LocatedComment, Reaction } from "#reports/types";
-import type {
-  Declaration,
-  FoundRules,
-  MissingRules,
-  StyledElement,
-} from "#sources";
+import type { Detail, LocatedComment } from "#reports/types";
+import type { Declaration, FoundRules, MissingRules } from "#sources";
 
 interface ReportOptions {
   /**
@@ -120,7 +116,7 @@ function writeCode(
 }
 
 function writeWhere(
-  { address, moment, facts }: LocatedComment,
+  { address, moment, told }: LocatedComment,
   previous?: LocatedComment,
 ): string {
   const [page = "", step = ""] = split(address, "#");
@@ -130,7 +126,7 @@ function writeWhere(
   );
 
   const isSameMoment = (
-    previous?.moment === moment && join(previous.facts) === join(facts)
+    previous?.moment === moment && join(previous.told) === join(told)
   );
 
   if (isSamePage && isSameMoment) {
@@ -139,15 +135,15 @@ function writeWhere(
       : `Same page and window as above, at #${step}`;
   }
 
-  return join([`At ${address}`, moment, ...facts], ", ");
+  return join([`At ${address}`, moment, ...told], ", ");
 }
 
 function writeGaps({
-  isWholePage,
+  element,
   source,
   markup,
 }: LocatedComment): readonly string[] {
-  if (isWholePage) {
+  if (!element) {
     return [];
   }
 
@@ -181,11 +177,15 @@ function writeTexts(comment: LocatedComment): readonly string[] {
 }
 
 function writeHeading(
-  { id, name, customElement, isDraft }: LocatedComment,
+  comment: LocatedComment,
   index: number,
 ): readonly string[] {
+  const { id, element, draft } = comment;
+
+  const customElement = element?.customElement;
+
   return [
-    `## ${index + 1}. ${name}${customElement ? ` in ${customElement}` : ""}${isDraft ? " (draft, may stop short)" : ""}`,
+    `## ${index + 1}. ${nameOf(comment)}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
   ];
 }

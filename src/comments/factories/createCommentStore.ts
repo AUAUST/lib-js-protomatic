@@ -7,13 +7,8 @@ import { isError } from "@auaust/toolkit/error";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import type { CommentStore } from "#comments/apis";
-import type {
-  CommentFile,
-  Handled,
-  Reported,
-  SavedEntry,
-  Submission,
-} from "#comments/types";
+import type { Handled, Reported } from "#comments/types";
+import type { NoteFile, SavedEntry, SavedSubmission } from "#notes";
 import type { SourceScope } from "#sources";
 
 function replace<Entry extends SavedEntry>(
@@ -27,7 +22,7 @@ function replace<Entry extends SavedEntry>(
     : [...entries, entry];
 }
 
-function prune({ sessions, visits, comments }: CommentFile): CommentFile {
+function prune({ sessions, visits, comments }: NoteFile): NoteFile {
   const visited = filter(visits, ({ id }) => {
     return some(comments, ({ visit }) => visit === id);
   });
@@ -76,9 +71,9 @@ export function createCommentStore(folder: string): CommentStore {
     }
   }
 
-  async function read(): Promise<CommentFile> {
+  async function read(): Promise<NoteFile> {
     return (
-      (await readEntry<CommentFile>("comments.json")) ?? {
+      (await readEntry<NoteFile>("comments.json")) ?? {
         sessions: [],
         visits: [],
         comments: [],
@@ -133,7 +128,7 @@ export function createCommentStore(folder: string): CommentStore {
     return done;
   }
 
-  function save({ comment, visit, session }: Submission): Promise<void> {
+  function save({ comment, visit, session }: SavedSubmission): Promise<void> {
     return enqueue(async () => {
       const file = await read();
 

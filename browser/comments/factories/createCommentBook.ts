@@ -5,6 +5,7 @@ import {
   type Saved,
   type Submission,
 } from "../../client/index.ts";
+import type { SavedNote } from "../../../src/notes/index.ts";
 import type { CommentBook } from "../apis/CommentBook.ts";
 import { createUnsaved } from "./createUnsaved.ts";
 
@@ -12,10 +13,11 @@ const pause = 500;
 
 export function createCommentBook<Kept extends Note>(
   client: NoteClient<Kept>,
+  readNote: (saved: SavedNote) => Kept,
   address: string,
   onChange: () => void,
 ): CommentBook<Kept> {
-  const unsaved = createUnsaved<Kept>(address);
+  const unsaved = createUnsaved(address, readNote);
 
   let saved: readonly Submission<Kept>[] = [];
 

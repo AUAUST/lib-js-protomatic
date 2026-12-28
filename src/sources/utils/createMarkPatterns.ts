@@ -7,7 +7,7 @@ import {
   toUpperCase,
 } from "@auaust/toolkit/string";
 
-import type { ElementNames } from "#sources/types";
+import type { ElementNames } from "#notes";
 
 interface MarkPattern {
   trait: string;

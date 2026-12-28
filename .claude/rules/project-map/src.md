@@ -14,6 +14,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ comments  Keep the comments of a project, with the visits and sessions they were left in, in a folder it names.
 ├─ driver  Run the browser an agent drives, the layer kept out of its pages.
 ├─ injections  Give the scripts run outside this process, as built, and call them with their data.
+├─ notes  Define what the author writes in the layer, on the design or on Protomatic, and read it whatever version of the layer saved it.
 ├─ plugin  Load the layer in the pages a development server takes part in.
 ├─ remarks  Keep what the author says of Protomatic itself apart from the comments on the design, and tell it to whoever maintains it.
 ├─ reports  Tell an agent what a Send asks, each comment with the places to edit.

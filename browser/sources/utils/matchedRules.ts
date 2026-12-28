@@ -1,4 +1,4 @@
-import type { MatchedRule } from "../../../src/sources/types/MatchedRule.ts";
+import type { MatchedRule } from "../../../src/notes/index.ts";
 import { rulesAround } from "./rulesAround.ts";
 
 function readProperties(

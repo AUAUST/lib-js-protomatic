@@ -1,4 +1,4 @@
-import type { ElementNames } from "../../../src/sources/types/ElementNames.ts";
+import type { ElementNames } from "../../../src/notes/index.ts";
 
 const longest = 60;
 

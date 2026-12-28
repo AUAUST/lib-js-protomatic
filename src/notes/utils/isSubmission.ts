@@ -1,6 +1,6 @@
 import { isPlainObject, isString } from "@auaust/toolkit";
 
-import type { SavedEntry, Submission } from "#comments/types";
+import type { SavedEntry, SavedSubmission } from "#notes/types";
 
 function isEntry(
   value: unknown,
@@ -8,7 +8,7 @@ function isEntry(
   return isPlainObject(value) && isString(value.id) && value.id !== "";
 }
 
-export function isSubmission(value: unknown): value is Submission {
+export function isSubmission(value: unknown): value is SavedSubmission {
   if (!isPlainObject(value)) {
     return false;
   }

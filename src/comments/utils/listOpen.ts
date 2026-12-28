@@ -1,14 +1,15 @@
 import { filter } from "@auaust/toolkit/array";
 
-import type { CommentFile, Handled, SavedComment } from "#comments/types";
+import type { Handled } from "#comments/types";
+import type { NoteFile, SavedNote } from "#notes";
 
 /**
  * The comments not handled, or changed since they were.
  */
 export function listOpen(
-  { comments }: CommentFile,
+  { comments }: NoteFile,
   handled: Handled,
-): readonly SavedComment[] {
+): readonly SavedNote[] {
   return filter(comments, ({ id, changed = "" }) => {
     return handled.comments[id] !== changed;
   });

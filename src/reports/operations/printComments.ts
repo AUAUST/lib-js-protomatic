@@ -4,7 +4,7 @@ import { locateComments } from "#reports/operations/locateComments.ts";
 import { print } from "#reports/operations/print.ts";
 import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
 import { writeReport } from "#reports/utils/writeReport.ts";
-import type { CommentFile, SavedComment } from "#comments";
+import type { NoteFile, SavedNote } from "#notes";
 import type { SourceScope } from "#sources";
 
 interface PrintedComments {
@@ -12,20 +12,18 @@ interface PrintedComments {
    * The folder of the comments, as the agent named it.
    */
   savedIn: string;
-  file: CommentFile;
+  file: NoteFile;
   scope: SourceScope | null;
   opening: string;
-  comments: readonly SavedComment[];
+  comments: readonly SavedNote[];
   /**
    * Those their author may still be writing.
    */
-  pending?: readonly SavedComment[];
+  pending?: readonly SavedNote[];
   room: number | null;
 }
 
-function sortByWriting(
-  comments: readonly SavedComment[],
-): readonly SavedComment[] {
+function sortByWriting(comments: readonly SavedNote[]): readonly SavedNote[] {
   return toSorted(comments, (one, other) => {
     return (one.written ?? "").localeCompare(other.written ?? "");
   });

@@ -1,9 +1,5 @@
-import type {
-  ElementTraits,
-  FoundRules,
-  MarkupSearch,
-  MatchedRule,
-} from "#sources/types";
+import type { MatchedRule } from "#notes";
+import type { ElementTraits, FoundRules, MarkupSearch } from "#sources/types";
 
 /**
  * Reads each file once, so it answers for the moment it was created.

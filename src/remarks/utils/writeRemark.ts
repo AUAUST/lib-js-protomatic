@@ -1,34 +1,22 @@
-import { isString } from "@auaust/toolkit";
-import { find } from "@auaust/toolkit/array";
-
-import { isLayerState } from "#remarks/utils/isLayerState.ts";
+import { joinNote, readRemark, type NoteFile, type SavedNote } from "#notes";
 import { writeLayer } from "#remarks/utils/writeLayer.ts";
 import { writeMoment } from "#reports";
-import type { CommentFile, SavedComment } from "#comments";
 
 export function writeRemark(
-  remark: SavedComment,
-  { visits }: CommentFile,
+  saved: SavedNote,
+  file: NoteFile,
 ): readonly string[] {
-  const { text, draft, layer } = {
-    text: "",
-    draft: false,
-    layer: null,
-    ...remark,
-  };
+  const { comment, visit } = joinNote(saved, file, readRemark);
 
-  const { address } = {
-    address: "not told",
-    ...find(visits, ({ id }) => id === remark.visit),
-  };
+  const { id, draft, text, layer } = comment;
 
   return [
     "",
-    `## ${remark.id}${draft ? ", its author may still be writing it" : ""}`,
+    `## ${id}${draft ? ", its author may still be writing it" : ""}`,
     "",
-    isString(text) ? text : "",
+    text,
     "",
-    `Page: ${address}, ${writeMoment({ ...remark })}`,
-    ...(isLayerState(layer) ? writeLayer(layer) : ["Layer: not told"]),
+    `Page: ${visit.address || "not told"}, ${writeMoment(comment)}`,
+    ...(layer ? writeLayer(layer) : ["Layer: not told"]),
   ];
 }
