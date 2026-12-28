@@ -7,3 +7,12 @@ entries:
     why: A comment opens with the focus in its text, where Alt+1 to Alt+9 now type characters
     want: The buttons show a shortcut only while it works
     created: 2026-12-27T23:14:08Z
+  - id: BL-97b34a
+    title: A comment is open or handled, with nothing between
+    sites:
+      - src/comments/operations/handleComments.ts
+      - browser/tracking
+    want: A comment acted on in part, awaiting an answer, or being built for a later walk is told apart from both, and its element takes a new one
+    leads:
+      - "Comments half acted on stayed open, those being built for later were marked handled: round 23 of the license design, 2026-12-28"
+    created: 2026-12-28T00:55:08Z

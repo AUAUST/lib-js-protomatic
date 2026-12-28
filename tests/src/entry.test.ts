@@ -135,3 +135,72 @@ test("a production build holds nothing of it", async () => {
   expect(JSON.stringify(result)).not.toContain("protomatic/overlay");
   expect(JSON.stringify(result)).toContain("Ready");
 });
+
+test("a check tells the errors a page holds in itself, at their lines, and none where it is sound", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: "",
+    css: {
+      transformer: "lightningcss",
+    },
+    server: {
+      watch: {},
+    },
+  });
+
+  const path = join(project.root, "index.html");
+
+  function write({ style = "b { color: red }", script = "" } = {}) {
+    return writeFile(
+      path,
+      `<!doctype html>
+<style></style>
+<style>
+${style}
+</style>
+<script type="module">
+${script}
+</script>
+<script src="/main.js"></script>`,
+    );
+  }
+
+  async function check() {
+    const response = await send("check", "GET");
+
+    return JSON.parse(await response.text()).errors;
+  }
+
+  await write();
+
+  await (await fetch(project.address)).text();
+
+  await write({ script: "document.title = 'Edited';" });
+
+  expect(await check()).toEqual([]);
+
+  await write({ style: "b { color: red } } c {" });
+
+  expect(await check()).toEqual([
+    {
+      message: expect.stringContaining("Invalid empty selector"),
+      file: expect.stringMatching(/index\.html$/u),
+      lines: [4],
+    },
+  ]);
+
+  await write({ script: 'import "./nowhere.js";' });
+
+  expect(await check()).toEqual([
+    {
+      message: expect.stringContaining("nowhere.js"),
+      file: expect.stringMatching(/index\.html$/u),
+      lines: [7],
+    },
+  ]);
+
+  await write();
+
+  expect(await check()).toEqual([]);
+});

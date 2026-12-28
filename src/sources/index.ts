@@ -1,5 +1,6 @@
 export { createSourceFinder } from "#sources/factories/createSourceFinder.ts";
 export { isElementSource } from "#sources/utils/isElementSource.ts";
+export { styleTextsIn } from "#sources/utils/styleTextsIn.ts";
 export type { SourceFinder } from "#sources/apis/SourceFinder.ts";
 export type { Declaration } from "#sources/types/Declaration.ts";
 export type { ElementSource } from "#sources/types/ElementSource.ts";

@@ -15,6 +15,7 @@ interface ProjectOptions {
   files?: Readonly<Record<string, string>>;
   scales?: readonly Scale[];
   server?: InlineConfig["server"];
+  css?: InlineConfig["css"];
 }
 
 export async function startProject({
@@ -22,6 +23,7 @@ export async function startProject({
   files = {},
   scales = [],
   server = {},
+  css = {},
 }: ProjectOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), "protomatic-"));
 
@@ -37,6 +39,7 @@ export async function startProject({
     root,
     configFile: false,
     logLevel: "silent",
+    css,
     plugins: [protomatic({ folder: "design/comments", scales })],
     server: {
       port: 0,

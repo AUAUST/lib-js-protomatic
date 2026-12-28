@@ -132,3 +132,8 @@ entries:
     tried: vitest:dist beside the worktree gate
     stopped: the page test passed its 30s limit; alone it takes 5s
     created: 2026-12-27T23:51:15Z
+  - id: FR-f0cd86
+    subject: tsx on a scratchpad .ts script
+    tried: a script with top-level await outside the package
+    stopped: transformed as CommonJS; renamed it .mts
+    created: 2026-12-28T00:59:28Z
