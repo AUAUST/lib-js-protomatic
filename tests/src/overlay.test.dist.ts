@@ -337,7 +337,7 @@ test("keys pick, and Escape leaves the page's dialog open", async () => {
   expect(await page.evaluate("window.reached")).toEqual([]);
 });
 
-test("the wheel picks the layer, one a notch or a swipe, and Alt with it scrolls", async () => {
+test("Alt and the wheel pick the layer, one a notch or a swipe, and the wheel alone scrolls", async () => {
   await open(project.address);
 
   await page.evaluate("document.body.style.height = '4000px'");
@@ -356,27 +356,27 @@ test("the wheel picks the layer, one a notch or a swipe, and Alt with it scrolls
 
   expect(deepest).toContain("span");
 
-  await roll(place, -100, { at: start });
+  await roll(place, -100, { alt: true, at: start });
 
   expect(await page.evaluate(outlined)).toContain("li");
 
-  await roll(place, -100, { at: start + 100 });
+  await roll(place, -100, { alt: true, at: start + 100 });
 
   expect(await page.evaluate(outlined)).toContain("ul");
 
-  await roll(place, 100, { at: start + 200 });
+  await roll(place, 100, { alt: true, at: start + 200 });
 
   expect(await page.evaluate(outlined)).toContain("li");
 
   for (const [index, delta] of [
     4, 0, 30, 90, 60, 40, 20, 9, 3, 0, 1,
   ].entries()) {
-    await roll(place, -delta, { at: start + 400 + index * 16 });
+    await roll(place, -delta, { alt: true, at: start + 400 + index * 16 });
   }
 
   expect(await page.evaluate(outlined)).toContain("ul");
 
-  await roll(place, 100, { at: start + 800 });
+  await roll(place, 100, { alt: true, at: start + 800 });
 
   expect(await page.evaluate("scrollY")).toBe(0);
 
@@ -396,7 +396,7 @@ test("the wheel picks the layer, one a notch or a swipe, and Alt with it scrolls
 
   await page.click(buttonNamed("Pick element"));
 
-  await roll(place, 300, { alt: true, at: start + 2000 });
+  await roll(place, 300, { at: start + 2000 });
 
   await vi.waitFor(async () => {
     expect(await page.evaluate("scrollY")).toBe(300);
@@ -424,6 +424,55 @@ test("the wheel picks the layer, one a notch or a swipe, and Alt with it scrolls
   expect(chosen).toContain("h1");
 
   expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("h1");
+});
+
+test("the wheel scrolls a list of its own under the pointer, then the page once it ends, a swipe keeping to what it began", async () => {
+  await open(project.address);
+
+  await page.evaluate(`(() => {
+    document.body.style.height = "4000px";
+    Object.assign(document.querySelector("ul").style, { height: "60px", overflow: "auto" });
+  })()`);
+
+  const scrolled = "[document.querySelector('ul').scrollTop, scrollY]";
+
+  const end = await page.evaluate<number>(
+    "(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight)(document.querySelector('ul'))",
+  );
+
+  await page.click(buttonNamed("Pick element"));
+
+  const place = await page.centerOf("document.querySelector('ul')");
+
+  const start = Date.now();
+
+  await roll(place, 20, { at: start });
+
+  expect(await page.evaluate(scrolled)).toEqual([20, 0]);
+
+  await roll(place, 20, { alt: true, at: start + 16 });
+
+  await roll(place, 400, { at: start + 32 });
+
+  await roll(place, 40, { at: start + 48 });
+
+  expect(await page.evaluate(scrolled)).toEqual([end, 0]);
+
+  const selected = await page.evaluate(outlined);
+
+  await roll(place, -100, { alt: true, at: start + 200 });
+
+  expect(await page.evaluate(outlined)).not.toBe(selected);
+
+  await roll(place, -60, { at: start + 216 });
+
+  expect(await page.evaluate(scrolled)).toEqual([end, 0]);
+
+  await roll(place, 40, { at: start + 400 });
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(scrolled)).toEqual([end, 40]);
+  });
 });
 
 test("a comment on the whole page is reopened, never marked nor missing, and named in the list, report and check", async () => {

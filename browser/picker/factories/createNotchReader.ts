@@ -1,3 +1,5 @@
+import type { NotchReader } from "../apis/NotchReader.ts";
+
 /**
  * How long the wheel rests between two notches, in milliseconds, longer than
  * between two events of one swipe.
@@ -13,7 +15,7 @@ const surge = 10;
 /**
  * Tells the notches of a wheel, a whole swipe on a trackpad being one.
  */
-export function createNotchReader(): (event: WheelEvent) => boolean {
+export function createNotchReader(): NotchReader {
   let last = -Infinity;
 
   let direction = 0;
@@ -23,10 +25,16 @@ export function createNotchReader(): (event: WheelEvent) => boolean {
   let lowest = 0;
 
   return ({ deltaY, timeStamp }) => {
-    if (deltaY === 0) {
-      last = timeStamp;
+    const isStart = timeStamp - last >= rest;
 
-      return false;
+    last = timeStamp;
+
+    if (isStart) {
+      direction = 0;
+    }
+
+    if (deltaY === 0) {
+      return { isNotch: false, isStart };
     }
 
     const size = Math.abs(deltaY);
@@ -34,16 +42,13 @@ export function createNotchReader(): (event: WheelEvent) => boolean {
     const isFading = lowest < peak / 3;
 
     const isNotch = (
-      timeStamp - last >= rest ||
-      Math.sign(deltaY) !== direction ||
-      (isFading && size > lowest * 2 + surge)
+      Math.sign(deltaY) !== direction || (isFading && size > lowest * 2 + surge)
     );
 
-    last = timeStamp;
     direction = Math.sign(deltaY);
     peak = isNotch ? size : Math.max(peak, size);
     lowest = isNotch || size === peak ? size : Math.min(lowest, size);
 
-    return isNotch;
+    return { isNotch, isStart };
   };
 }

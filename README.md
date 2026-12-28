@@ -183,13 +183,13 @@ A server restarted since the Send still measures, without the edits made before 
 | Pointer                | Selects the element under it, disabled buttons and shadow roots included |
 | `↑` `↓`                | Selects the element around it, or goes back in                           |
 | `←` `→`                | Selects its neighbour                                                    |
-| Wheel                  | Rolled up, selects the element around; down, goes back in                |
-| `Alt` and the wheel    | Scrolls the page                                                         |
+| Wheel                  | Scrolls what is under the pointer, as without the layer                  |
+| `Alt` and the wheel    | Rolled up, selects the element around; down, goes back in                |
 | Click, or `Enter`      | Picks the selected element; the page does not react                      |
 | Touch                  | A tap selects, a second one picks; the arrows are buttons                |
 | `Escape`               | Leaves                                                                   |
 
-A notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element.
+With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
 A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel, until the agent marks the comment as handled: picking then starts a new one.
 

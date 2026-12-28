@@ -7,6 +7,7 @@ import {
 import { createOutline } from "../../outline/index.ts";
 import { readShortcut, type LayerHost } from "../../host/index.ts";
 import { createNotchReader } from "./createNotchReader.ts";
+import { scrollerAround } from "../utils/scrollerAround.ts";
 import type { Picker, PickerEvents } from "../apis/Picker.ts";
 
 const style = `
@@ -60,7 +61,18 @@ export function createPicker(
    */
   let isBrought = false;
 
-  const isNotch = createNotchReader();
+  const readNotch = createNotchReader();
+
+  /**
+   * Whether the swipe under way selects, whatever `Alt` becomes before it ends.
+   */
+  let isSelecting = false;
+
+  /**
+   * What the swipe under way scrolls, `null` for the window, which scrolls by
+   * itself, and `undefined` until it moves.
+   */
+  let scrolled: Element | null | undefined;
 
   function select(element: Element | null): void {
     selected = element;
@@ -145,26 +157,55 @@ export function createPicker(
     selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
+  /**
+   * Scrolls by hand what the shield keeps the wheel from, the window aside.
+   */
+  function scroll(event: WheelEvent): void {
+    const { cancelable, deltaX, deltaY } = event;
+
+    if (scrolled === undefined && pointed && (deltaX !== 0 || deltaY !== 0)) {
+      scrolled = scrollerAround(pointed, event);
+    }
+
+    if (scrolled && cancelable) {
+      event.preventDefault();
+
+      scrolled.scrollBy({
+        left: deltaX,
+        top: deltaY,
+        behavior: "instant",
+      });
+
+      point(event);
+    }
+  }
+
   function takeWheel(event: WheelEvent): void {
     if (event.ctrlKey) {
       return;
     }
 
-    const { altKey, deltaX, deltaY } = event;
+    const { altKey, cancelable, deltaX, deltaY } = event;
 
-    event.preventDefault();
+    const { isNotch, isStart } = readNotch(event);
+
     rest(event);
     follow(event);
 
-    const isStep = isNotch(event);
+    if (isStart || isNotch) {
+      isSelecting = altKey && cancelable;
+      scrolled = undefined;
+    }
 
-    if (altKey) {
-      window.scrollBy({
-        left: deltaX,
-        top: deltaY,
-        behavior: "instant",
-      });
-    } else if (isStep && Math.abs(deltaY) > Math.abs(deltaX)) {
+    if (!isSelecting) {
+      scroll(event);
+
+      return;
+    }
+
+    event.preventDefault();
+
+    if (isNotch && Math.abs(deltaY) > Math.abs(deltaX)) {
       step(deltaY < 0 ? "out" : "in");
     }
   }
