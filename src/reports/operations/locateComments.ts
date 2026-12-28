@@ -47,7 +47,7 @@ export function locateComments(
 
   return awaitAll(
     map(comments, async (comment) => {
-      if (!finder || !URL.canParse(comment.address)) {
+      if (!finder || comment.isWholePage || !URL.canParse(comment.address)) {
         return {
           ...comment,
           markup: null,

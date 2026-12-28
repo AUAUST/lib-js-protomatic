@@ -1,5 +1,6 @@
 export { createCommentStore } from "#comments/factories/createCommentStore.ts";
 export { handleComments } from "#comments/operations/handleComments.ts";
+export { isOnWholePage } from "#comments/utils/isOnWholePage.ts";
 export { isReported } from "#comments/utils/isReported.ts";
 export { isSubmission } from "#comments/utils/isSubmission.ts";
 export { listOpen } from "#comments/utils/listOpen.ts";

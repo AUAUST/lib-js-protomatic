@@ -43,9 +43,13 @@ export interface PageComment extends CommentTexts, Moment {
    * The path of the page it was left on.
    */
   page: string;
-  element: ElementRecord;
   /**
-   * What tells where the element is written, `null` when the page did not say.
+   * `null` when it is on the whole page.
+   */
+  element: ElementRecord | null;
+  /**
+   * What tells where the element is written, `null` when the page did not say
+   * or no element was chosen.
    */
   source: ElementSource | null;
   reactions: readonly Reaction[];

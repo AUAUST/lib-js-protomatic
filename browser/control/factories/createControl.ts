@@ -82,7 +82,7 @@ const arrows: readonly (readonly [string, string, Direction])[] = [
 
 export function createControl(
   root: ShadowRoot,
-  { picker, onList, onSend }: ControlEvents,
+  { picker, onWholePage, onList, onSend }: ControlEvents,
 ): Control {
   const count = buildButton("Comments", onList, {
     className: "count",
@@ -115,7 +115,14 @@ export function createControl(
 
   start.append(buildShortcut("C"));
 
-  const idle = build("div", {}, count, start, send);
+  const idle = build(
+    "div",
+    {},
+    count,
+    start,
+    buildButton("Whole page", onWholePage),
+    send,
+  );
 
   const picking = build(
     "div",

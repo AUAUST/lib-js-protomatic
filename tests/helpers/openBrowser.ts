@@ -172,6 +172,7 @@ async function connect(address: string) {
     point,
     click,
     drag,
+    centerOf,
     tap,
     press,
     async close() {

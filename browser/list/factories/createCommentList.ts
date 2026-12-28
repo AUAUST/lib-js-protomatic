@@ -1,5 +1,5 @@
 import { build, buildButton } from "../../dom/index.ts";
-import type { PageComment } from "../../client/index.ts";
+import { nameOf, type PageComment } from "../../client/index.ts";
 import { createMovable, placeBeside } from "../../placing/index.ts";
 import type { CommentList, CommentListOptions } from "../apis/CommentList.ts";
 
@@ -81,7 +81,7 @@ export function createCommentList(
   let listed: readonly PageComment[] = [];
 
   function buildEntry(comment: PageComment): HTMLElement {
-    const entry = buildButton(comment.element.name, () => onOpen(comment.id));
+    const entry = buildButton(nameOf(comment), () => onOpen(comment.id));
 
     entry.append(
       build("span", {}, summarize(comment)),

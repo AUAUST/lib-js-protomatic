@@ -6,6 +6,7 @@ import {
 } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
 import { readShortcut, type LayerHost } from "../../host/index.ts";
+import { createNotchReader } from "./createNotchReader.ts";
 import type { Picker, PickerEvents } from "../apis/Picker.ts";
 
 const style = `
@@ -42,6 +43,25 @@ export function createPicker(
 
   let left: readonly Element[] = [];
 
+  /**
+   * The deepest element under the pointer, another one selected in its place
+   * holding until it changes.
+   */
+  let pointed: Element | null = null;
+
+  /**
+   * Where a mouse or a pen last was.
+   */
+  let pointer: MouseEvent | null = null;
+
+  /**
+   * Whether the page last scrolled to show the element selected, rather
+   * than by its author.
+   */
+  let isBrought = false;
+
+  const isNotch = createNotchReader();
+
   function select(element: Element | null): void {
     selected = element;
     outline.show(element);
@@ -50,10 +70,26 @@ export function createPicker(
   function point({ clientX, clientY }: MouseEvent): void {
     const element = elementAt(clientX, clientY, host);
 
-    if (element !== selected) {
+    if (element !== pointed) {
+      pointed = element;
       left = [];
       select(element);
     }
+  }
+
+  /**
+   * Holds what the keys selected before the pointer first told where it rests.
+   */
+  function rest({ clientX, clientY }: MouseEvent): void {
+    if (!pointer && selected) {
+      pointed = elementAt(clientX, clientY, host);
+    }
+  }
+
+  function follow(event: MouseEvent): void {
+    pointer = event;
+    isBrought = false;
+    point(event);
   }
 
   function start(): void {
@@ -68,6 +104,8 @@ export function createPicker(
   function stop(): void {
     shield.hidden = true;
     left = [];
+    pointed = null;
+    pointer = null;
     select(null);
     onToggle(false);
   }
@@ -81,7 +119,7 @@ export function createPicker(
     }
   }
 
-  function move(direction: Direction): void {
+  function step(direction: Direction): void {
     const from = selected ?? document.body;
 
     const inner = left.at(-1);
@@ -98,7 +136,51 @@ export function createPicker(
     if (element) {
       left = direction === "out" ? [...left, from] : [];
       select(element);
-      element.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
+
+  function move(direction: Direction): void {
+    step(direction);
+    isBrought = true;
+    selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function takeWheel(event: WheelEvent): void {
+    if (event.ctrlKey) {
+      return;
+    }
+
+    const { altKey, deltaX, deltaY } = event;
+
+    event.preventDefault();
+    rest(event);
+    follow(event);
+
+    const isStep = isNotch(event);
+
+    if (altKey) {
+      window.scrollBy({
+        left: deltaX,
+        top: deltaY,
+        behavior: "instant",
+      });
+    } else if (isStep && Math.abs(deltaY) > Math.abs(deltaX)) {
+      step(deltaY < 0 ? "out" : "in");
+    }
+  }
+
+  /**
+   * Points at what a scroll brought under a pointer that did not move.
+   */
+  function followScroll(): void {
+    if (shield.hidden || !pointer) {
+      return;
+    }
+
+    if (isBrought) {
+      pointed = elementAt(pointer.clientX, pointer.clientY, host);
+    } else {
+      point(pointer);
     }
   }
 
@@ -143,20 +225,27 @@ export function createPicker(
 
   shield.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "touch") {
-      point(event);
+      follow(event);
     }
   });
+
+  shield.addEventListener("wheel", takeWheel, { passive: false });
+  document.addEventListener("scroll", followScroll, { capture: true });
 
   shield.addEventListener("mousedown", (event) => event.preventDefault());
 
   shield.addEventListener("click", (event) => {
     const before = selected;
 
-    point(event);
-
     const isTouch = (
       event instanceof PointerEvent && event.pointerType === "touch"
     );
+
+    if (!isTouch) {
+      rest(event);
+    }
+
+    point(event);
 
     if (!isTouch || before === selected) {
       pick();

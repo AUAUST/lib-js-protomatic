@@ -18,6 +18,7 @@
     "#comments",
     "#comments/*",
     "#comments/apis",
+    "#comments/constants",
     "#comments/types",
     "#driver",
     "#driver/*",

@@ -4,6 +4,10 @@
 export interface CommentedElement {
   name: string;
   /**
+   * Whether the comment is on its whole page, telling of no element.
+   */
+  isWholePage: boolean;
+  /**
    * `null` when the comment holds none.
    */
   text: string | null;

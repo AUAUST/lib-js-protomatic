@@ -3,9 +3,10 @@ import { flatMap, join } from "@auaust/toolkit/array";
 import { round } from "@auaust/toolkit/math";
 
 import { propertiesIn } from "#checks/utils/propertiesIn.ts";
+import { isOnWholePage, type SavedComment } from "#comments";
+import { wholePage } from "#comments/constants";
 import { isElementSource } from "#sources";
 import type { CommentedElement } from "#checks/types";
-import type { SavedComment } from "#comments";
 
 function fieldsOf(value: unknown): Readonly<Record<string, unknown>> {
   return isPlainObject(value) ? value : {};
@@ -26,8 +27,13 @@ export function readCommented(comment: SavedComment): CommentedElement {
 
   const styled = isElementSource(source) ? source : null;
 
+  const isWholePage = isOnWholePage(comment);
+
+  const fallback = isWholePage ? wholePage : comment.id;
+
   return {
-    name: isString(name) ? name : comment.id,
+    name: isString(name) ? name : fallback,
+    isWholePage,
     text: isString(text) ? text : null,
     box: styled && isNumber(x) && isNumber(y)
       ? {

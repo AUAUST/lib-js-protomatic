@@ -3,7 +3,10 @@ import { describeElement } from "../../elements/index.ts";
 import { readSource } from "../../sources/index.ts";
 import { createId, readMoment, readVisit } from "../../visits/index.ts";
 
-export function startComment(element: Element): Submission {
+/**
+ * Starts a comment on `element`, on the whole page when `null`.
+ */
+export function startComment(element: Element | null): Submission {
   const { visit, session } = readVisit();
 
   const now = new Date().toISOString();
@@ -15,8 +18,8 @@ export function startComment(element: Element): Submission {
       id: createId(),
       visit: visit.id,
       page: location.pathname,
-      element: describeElement(element),
-      source: readSource(element),
+      element: element && describeElement(element),
+      source: element && readSource(element),
       confident: "",
       unsure: "",
       remember: "",

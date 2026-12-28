@@ -51,6 +51,7 @@
     "#comments": "./src/comments/index.ts",
     "#comments/*": "./src/comments/*",
     "#comments/apis": "./src/comments/apis/index.ts",
+    "#comments/constants": "./src/comments/constants.ts",
     "#comments/types": "./src/comments/types/index.ts",
     "#driver": "./src/driver/index.ts",
     "#driver/*": "./src/driver/*",

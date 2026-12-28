@@ -183,13 +183,21 @@ A server restarted since the Send still measures, without the edits made before 
 | Pointer                | Selects the element under it, disabled buttons and shadow roots included |
 | `↑` `↓`                | Selects the element around it, or goes back in                           |
 | `←` `→`                | Selects its neighbour                                                    |
+| Wheel                  | Rolled up, selects the element around; down, goes back in                |
+| `Alt` and the wheel    | Scrolls the page                                                         |
 | Click, or `Enter`      | Picks the selected element; the page does not react                      |
 | Touch                  | A tap selects, a second one picks; the arrows are buttons                |
 | `Escape`               | Leaves                                                                   |
 
+A notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element.
+
 A picked element opens one panel, holding all that can be attached to it: reactions and a comment. Picking it again opens the same panel, until the agent marks the comment as handled: picking then starts a new one.
 
 An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the bar counts it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
+
+## Commenting on the whole page
+
+**Whole page**, in the bar, opens the same panel for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
 
 ## Leaving a reaction
 

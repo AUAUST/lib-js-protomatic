@@ -141,7 +141,15 @@ function writeWhere(
   return join([`At ${address}`, moment, ...facts], ", ");
 }
 
-function writeGaps({ source, markup }: LocatedComment): readonly string[] {
+function writeGaps({
+  isWholePage,
+  source,
+  markup,
+}: LocatedComment): readonly string[] {
+  if (isWholePage) {
+    return [];
+  }
+
   const gaps = [
     source &&
       source.unread.length > 0 &&

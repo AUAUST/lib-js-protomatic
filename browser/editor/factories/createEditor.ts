@@ -1,5 +1,6 @@
 import { build, buildButton } from "../../dom/index.ts";
 import type { Attachment } from "../../attachments/index.ts";
+import { nameOf } from "../../client/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import { createOutline } from "../../outline/index.ts";
 import { createMovable, keepInView, placeBeside } from "../../placing/index.ts";
@@ -167,8 +168,8 @@ export function createEditor(
     close();
 
     id = comment.id;
-    title.textContent = `⠿ ${comment.element.name}`;
-    box.ariaLabel = `Comment on ${comment.element.name}`;
+    title.textContent = `⠿ ${nameOf(comment)}`;
+    box.ariaLabel = `Comment on ${nameOf(comment)}`;
     status.textContent = "Saves as you type";
 
     for (const { fill } of attachments) {

@@ -32,8 +32,8 @@ export function isCommentFile(value: unknown): value is CommentFile {
 function isComplete(comment: SavedComment): boolean {
   return (
     isString(comment.page) &&
-    isPlainObject(comment.element) &&
-    isString(comment.element.path)
+    (comment.element === null ||
+      (isPlainObject(comment.element) && isString(comment.element.path)))
   );
 }
 

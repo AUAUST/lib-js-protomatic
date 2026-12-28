@@ -1,8 +1,9 @@
 import { isArray, isPlainObject, isString } from "@auaust/toolkit";
 import { filter, find, join, map } from "@auaust/toolkit/array";
 
+import { isOnWholePage, type CommentFile, type SavedComment } from "#comments";
+import { wholePage } from "#comments/constants";
 import { isElementSource } from "#sources";
-import type { CommentFile, SavedComment } from "#comments";
 import type { CommentEntry, Reaction } from "#reports/types";
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -55,6 +56,8 @@ export function readCommentEntry(
 
   const element = fieldsOf(fields.element);
 
+  const isWholePage = isOnWholePage(comment);
+
   return {
     id: comment.id,
     confident: textOf(fields.confident),
@@ -73,7 +76,8 @@ export function readCommentEntry(
       ),
       (facts) => JSON.stringify(facts),
     ),
-    name: textOf(element.name),
+    isWholePage,
+    name: isWholePage ? wholePage : textOf(element.name),
     tag: textOf(element.tag),
     path: textOf(element.path),
     customElement: textOf(element.customElement) || null,

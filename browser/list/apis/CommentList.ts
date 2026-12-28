@@ -2,7 +2,7 @@ import type { PageComment } from "../../client/index.ts";
 
 export interface CommentListOptions {
   /**
-   * Whether a comment's element does not show in this page, where it was left.
+   * Whether a comment has an element, not showing in this page where it was left.
    */
   isAway: (comment: PageComment) => boolean;
   /**

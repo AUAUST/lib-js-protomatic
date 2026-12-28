@@ -17,6 +17,10 @@ export interface CommentEntry {
   address: string;
   moment: string;
   facts: readonly string[];
+  /**
+   * Whether it is on its whole page, with no element to tell of.
+   */
+  isWholePage: boolean;
   name: string;
   tag: string;
   /**

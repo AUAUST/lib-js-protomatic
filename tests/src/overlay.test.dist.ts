@@ -175,6 +175,24 @@ async function comment(element: string, text: string): Promise<void> {
   await page.call("Input.insertText", { text });
 }
 
+/**
+ * Rolls the wheel by `deltaY`, `at` being when, in milliseconds.
+ */
+async function roll(
+  place: { x: number; y: number },
+  deltaY: number,
+  { alt = false, at }: { alt?: boolean; at: number },
+): Promise<void> {
+  await page.call("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    ...place,
+    deltaX: 0,
+    deltaY,
+    modifiers: alt ? 1 : 0,
+    timestamp: at / 1000,
+  });
+}
+
 async function redraw(names: readonly string[]): Promise<void> {
   await page.evaluate(`draw(${JSON.stringify(names)})`);
 }
@@ -317,6 +335,168 @@ test("keys pick, and Escape leaves the page's dialog open", async () => {
   );
 
   expect(await page.evaluate("window.reached")).toEqual([]);
+});
+
+test("the wheel picks the layer, one a notch or a swipe, and Alt with it scrolls", async () => {
+  await open(project.address);
+
+  await page.evaluate("document.body.style.height = '4000px'");
+
+  const target = "document.querySelector('li span')";
+
+  await page.click(buttonNamed("Pick element"));
+
+  await page.point(target);
+
+  const place = await page.centerOf(target);
+
+  const start = Date.now();
+
+  const deepest = await page.evaluate(outlined);
+
+  expect(deepest).toContain("span");
+
+  await roll(place, -100, { at: start });
+
+  expect(await page.evaluate(outlined)).toContain("li");
+
+  await roll(place, -100, { at: start + 100 });
+
+  expect(await page.evaluate(outlined)).toContain("ul");
+
+  await roll(place, 100, { at: start + 200 });
+
+  expect(await page.evaluate(outlined)).toContain("li");
+
+  for (const [index, delta] of [
+    4, 0, 30, 90, 60, 40, 20, 9, 3, 0, 1,
+  ].entries()) {
+    await roll(place, -delta, { at: start + 400 + index * 16 });
+  }
+
+  expect(await page.evaluate(outlined)).toContain("ul");
+
+  await roll(place, 100, { at: start + 800 });
+
+  expect(await page.evaluate("scrollY")).toBe(0);
+
+  await page.call("Input.dispatchMouseEvent", {
+    type: "mouseMoved",
+    x: place.x + 1,
+    y: place.y,
+  });
+
+  expect(await page.evaluate(outlined)).toContain("li");
+
+  await page.click(target);
+
+  expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("li");
+
+  await page.press("Escape");
+
+  await page.click(buttonNamed("Pick element"));
+
+  await roll(place, 300, { alt: true, at: start + 2000 });
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate("scrollY")).toBe(300);
+
+    expect(await page.evaluate(outlined)).toContain("body");
+  });
+
+  await page.press("Escape");
+
+  await page.press("KeyC", { alt: true });
+
+  await page.press("ArrowDown");
+
+  const chosen = await page.evaluate(outlined);
+
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await page.call("Input.dispatchMouseEvent", {
+      type,
+      ...place,
+      button: "left",
+      clickCount: 1,
+    });
+  }
+
+  expect(chosen).toContain("h1");
+
+  expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("h1");
+});
+
+test("a comment on the whole page is reopened, never marked nor missing, and named in the list, report and check", async () => {
+  await open(project.address);
+
+  const whole = "The whole page";
+
+  await page.click(buttonNamed("Whole page"));
+
+  await page.call("Input.insertText", { text: "Approved" });
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        confident: "Approved",
+        element: null,
+        source: null,
+        page: "/",
+      },
+    ]);
+  });
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("1 comment");
+  });
+
+  expect(
+    await page.evaluate(`${layer}.shadowRoot.querySelectorAll('.mark').length`),
+  ).toBe(0);
+
+  await page.click(buttonNamed("Whole page"));
+
+  expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
+    `Comment on ${whole}`,
+  );
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Approved");
+
+  await page.press("Escape");
+
+  await page.click(buttonNamed("1 comment"));
+
+  expect(
+    await page.evaluate(`${layer}.shadowRoot.querySelector('.list').innerText`),
+  ).toMatch(/This page\s+The whole page\s+Approved/u);
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain(`## 1. ${whole}\n`);
+
+  expect(stdout).not.toContain("not found");
+
+  expect((await checkEdit()).stdout).toMatch(
+    /On a step opened again.+\n- \S+ The whole page: opened, with no element/u,
+  );
+
+  await handle((await readComments())[0].id);
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("0 comments");
+  });
+
+  await page.click(buttonNamed("Whole page"));
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
 });
 
 test("a first tap selects and a second one picks", async () => {

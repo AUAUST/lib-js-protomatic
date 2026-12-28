@@ -22,3 +22,10 @@ entries:
       - src/checks/operations/locatePageError.ts
     want: The file and line it is written at
     created: 2026-12-28T02:42:14Z
+  - id: BL-1d8e8f
+    title: The output limit of a command is stated twice
+    sites:
+      - src/checks/operations/checkEdit.ts:34
+      - src/reports/constants.ts
+    want: One constant shared by check and the reports
+    created: 2026-12-28T15:59:35Z

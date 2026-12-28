@@ -124,6 +124,10 @@ function writeAt(
 
     const start = `- ${id} ${shorten(saved?.name ?? "", most.name)}${doubt}:`;
 
+    if (saved?.isWholePage) {
+      return `${start} opened, with no element of its own to measure`;
+    }
+
     if (!is || !saved) {
       return `${start} does not show there now`;
     }

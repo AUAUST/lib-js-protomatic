@@ -54,20 +54,7 @@ export function startLayer(address: string): void {
         .commentsOn(element)
         .find((comment) => !book.isHandled(comment));
 
-      if (existing) {
-        open(existing.id);
-      } else {
-        started = startComment(element);
-
-        described = {
-          id: started.comment.id,
-          page: { ...readState(), loaded: readLoaded() },
-        };
-
-        tracker.place(started.comment.id, element);
-        open(started.comment.id);
-        void complete(started);
-      }
+      openOrStart(existing, element);
     },
   });
 
@@ -126,6 +113,7 @@ export function startLayer(address: string): void {
 
   const control = createControl(host.root, {
     picker: () => picker,
+    onWholePage: commentPage,
     onList: () => list.toggle(!list.isOpen()),
     onSend: send,
   });
@@ -162,8 +150,12 @@ export function startLayer(address: string): void {
     return element && isShown(element) ? element : null;
   }
 
-  function isAway({ id, page }: PageComment): boolean {
-    return page === location.pathname && shownElementOf(id) === null;
+  function isAway({ id, page, element }: PageComment): boolean {
+    return (
+      element !== null &&
+      page === location.pathname &&
+      shownElementOf(id) === null
+    );
   }
 
   function isBlank(comment: PageComment): boolean {
@@ -248,6 +240,44 @@ export function startLayer(address: string): void {
     } else {
       started = completed;
     }
+  }
+
+  function openOrStart(
+    existing: PageComment | undefined,
+    element: Element | null,
+  ): void {
+    if (existing) {
+      open(existing.id);
+
+      return;
+    }
+
+    started = startComment(element);
+
+    const { id } = started.comment;
+
+    described = {
+      id,
+      page: { ...readState(), loaded: readLoaded() },
+    };
+
+    if (element) {
+      tracker.place(id, element);
+    }
+
+    open(id);
+    void complete(started);
+  }
+
+  function commentPage(): void {
+    editor.close();
+    control.forgetOutcome();
+
+    const existing = openComments().find(({ page, element }) => {
+      return page === location.pathname && element === null;
+    });
+
+    openOrStart(existing, null);
   }
 
   function forget(): void {

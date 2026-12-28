@@ -19,7 +19,7 @@ export function createTracker(): Tracker {
     here = comments.filter(({ page }) => page === location.pathname);
 
     const found = here.map(({ id, element }) => {
-      return [id, findElement(element, elements.get(id))] as const;
+      return [id, element && findElement(element, elements.get(id))] as const;
     });
 
     elements.clear();

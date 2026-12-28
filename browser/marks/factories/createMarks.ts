@@ -1,4 +1,5 @@
 import { build, buildButton } from "../../dom/index.ts";
+import { nameOf } from "../../client/index.ts";
 import { boundsOf, isReachable, isShown } from "../../elements/index.ts";
 import type { Mark, Marks, MarksEvents } from "../apis/Marks.ts";
 
@@ -113,7 +114,7 @@ export function createMarks(
           kept?.button ??
           buildButton("", () => onOpen(comment.id), {
             className: "mark",
-            ariaLabel: `Comment on ${comment.element.name}`,
+            ariaLabel: `Comment on ${nameOf(comment)}`,
           })
         ),
       };

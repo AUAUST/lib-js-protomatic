@@ -13,6 +13,7 @@ export interface ControlEvents {
    * What the picking buttons act on, asked for once one is pressed.
    */
   picker: () => Picker;
+  onWholePage: () => void;
   onList: () => void;
   onSend: () => Promise<SendOutcome>;
 }
