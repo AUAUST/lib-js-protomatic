@@ -5,6 +5,8 @@ taps:
   - {id: FR-894821, at: 2026-12-28T01:29:10Z, note: "cause: open on a live session waits for its previous browser to finish closing, up to 30 s; step now reuses its session"}
   - {id: FR-359c3b, at: 2026-12-28T02:09:46Z, note: "echo with equal signs before a digit, and --include=*.ts unquoted"}
   - {id: FR-c94a6f, at: 2026-12-28T03:00:25Z, note: "a table cell over 25 words failed table-cells too, seen only in a trial project sync"}
+  - {id: FR-ab3885, at: 2026-12-28T20:14:57Z, note: "not reproduced at 9bf991f: 14 opens with --layer on Vite, output discarded or piped, 8 at once, each 1 to 2 s; FR-6bb2ec shows a 30 s hang without the layer"}
+  - {id: FR-ab3885, at: 2026-12-28T20:15:09Z, note: "correction to the last note: five opens one at a time ended in 1 to 2 s, eight at once all within 25 s"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -221,3 +223,13 @@ entries:
     tried: vitest:dist tests/bin right after a build
     stopped: first browser open hung 30 s once; passed when run again
     created: 2026-12-28T19:48:52Z
+  - id: FR-ab3885
+    subject: protomatic browser open --layer hangs
+    tried: open a page of a scratch Vite server with --layer, session named, output discarded
+    stopped: no answer in 170 s, cause unread; killed it and photographed with headless Chrome
+    created: 2026-12-28T20:02:48Z
+  - id: FR-787919
+    subject: browser types through src index
+    tried: typing a src type read by browser/ from another src domain
+    stopped: lint wants the index, whose node code fails the browser typecheck; wrote the shape in the domain itself
+    created: 2026-12-28T20:28:16Z

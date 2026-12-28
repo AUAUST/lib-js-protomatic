@@ -25,6 +25,9 @@ const style = `
   z-index: 2;
   box-shadow: 0 6px 24px #0004;
 }
+.bar.passed {
+  pointer-events: none;
+}
 .bar:focus {
   outline: none;
 }

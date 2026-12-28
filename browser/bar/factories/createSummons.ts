@@ -3,6 +3,11 @@ import { createMovable } from "../../placing/index.ts";
 import type { Summons, SummonsOptions } from "../apis/Summons.ts";
 import { createSightReader } from "./createSightReader.ts";
 
+/**
+ * What a touch may take to become a click once lifted, in milliseconds.
+ */
+const clickDelay = 300;
+
 function readFocused(): Element | null {
   let focused = document.activeElement;
 
@@ -22,7 +27,7 @@ export function createSummons(
 
   const readSight = createSightReader();
 
-  let stage: "resting" | "brought" | "leaving" = "resting";
+  let stage: "resting" | "brought" | "held" = "resting";
 
   let before: Element | null = null;
 
@@ -73,14 +78,41 @@ export function createSummons(
 
   function hold(): void {
     if (stage !== "resting") {
-      stage = "brought";
+      stage = "held";
       box.focus({ preventScroll: true });
     }
   }
 
   function release(): void {
+    if (stage === "held") {
+      stage = "brought";
+    }
+  }
+
+  /**
+   * Keeps the bar, back at its place, from taking the press that sent it there.
+   */
+  function letThrough(): void {
+    const ended = new AbortController();
+
+    function end(): void {
+      ended.abort();
+      setTimeout(() => box.classList.remove("passed"), clickDelay);
+    }
+
+    box.classList.add("passed");
+
+    for (const type of ["pointerup", "pointercancel"]) {
+      window.addEventListener(type, end, {
+        capture: true,
+        signal: ended.signal,
+      });
+    }
+  }
+
+  function leaveOutside(): void {
     if (stage === "brought") {
-      stage = "leaving";
+      leave();
     }
   }
 
@@ -122,12 +154,22 @@ export function createSummons(
   window.addEventListener(
     "pointerdown",
     (event) => {
-      if (stage === "leaving" && !event.composedPath().includes(box)) {
-        leave();
+      if (!event.composedPath().includes(box)) {
+        if (stage === "brought") {
+          letThrough();
+        }
+
+        leaveOutside();
       }
     },
     { capture: true },
   );
+
+  window.addEventListener("blur", () => {
+    if (document.activeElement instanceof HTMLIFrameElement) {
+      leaveOutside();
+    }
+  });
 
   return {
     leave,

@@ -18,7 +18,7 @@ export interface Summons {
    */
   leave: () => void;
   /**
-   * Keeps the bar brought while an action runs.
+   * Keeps the bar brought while an action runs, wherever its author presses.
    */
   hold: () => void;
   /**
