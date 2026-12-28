@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { isNumber, isPlainObject, isString } from "@auaust/toolkit";
 
 import { createCommentStore, type SavedComment } from "#comments";
-import { runBrowser } from "#driver";
+import { isRestartable, runBrowser } from "#driver";
 import { print } from "#reports";
 import { createStateStore } from "#states";
 import { composeStepScript } from "#steps/utils/composeStepScript.ts";
@@ -31,8 +31,9 @@ function readColorScheme(comment: SavedComment): "light" | "dark" | null {
 }
 
 /**
- * Starts a session of the browser an agent drives on the step a comment was left
- * on, telling when only its address is known.
+ * Puts a session of the browser an agent drives on the step a comment was left
+ * on, telling when only its address is known. One already open is emptied, never
+ * closed: closing waits for its browser to end, for half a minute at worst.
  *
  * @throws {Error} When the folder does not hold the comment, or its page
  * does not open.
@@ -64,9 +65,9 @@ export async function openStep(
     : await createStateStore(scope.states).read(id);
 
   // @debt the option parser keeps the `=` of `-s=<session>`, the form the browser tool takes
-  const named = session === undefined
-    ? []
-    : [`-s=${session.replace(/^=/u, "")}`];
+  const name = session?.replace(/^=/u, "");
+
+  const named = name === undefined ? [] : [`-s=${name}`];
 
   const temporary = await mkdtemp(join(tmpdir(), "protomatic-step-"));
 
@@ -84,7 +85,9 @@ export async function openStep(
       { mode: 0o600 },
     );
 
-    await runBrowser([...named, "open"]);
+    if (!(await isRestartable(name))) {
+      await runBrowser([...named, "open"]);
+    }
 
     await runBrowser([...named, "run-code", `--filename=${script}`]);
   } finally {
