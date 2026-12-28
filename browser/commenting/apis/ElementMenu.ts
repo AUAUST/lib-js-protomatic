@@ -1,3 +1,4 @@
+import type { Tag } from "../../../src/notes/index.ts";
 import type { Reaction } from "../../client/index.ts";
 import type { Point } from "../../placing/index.ts";
 
@@ -10,6 +11,10 @@ export interface ElementMenuOptions {
    * The reactions a comment holds now.
    */
   reactionsOf: (id: string) => readonly Reaction[];
+  /**
+   * The tags to offer, in order.
+   */
+  listTags: () => readonly Tag[];
   onReact: (id: string, reactions: readonly Reaction[]) => void;
   /**
    * Opens the panel of a comment, on one of its fields alone when it is named.

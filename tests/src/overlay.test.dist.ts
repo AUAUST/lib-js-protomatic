@@ -25,7 +25,7 @@ import {
 } from "vitest";
 import type { Plugin } from "vite";
 
-import { isPlainObject } from "@auaust/toolkit";
+import { isPlainObject, sleep } from "@auaust/toolkit";
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { hypot, max } from "@auaust/toolkit/math";
@@ -1030,6 +1030,122 @@ test("a reaction takes a text of its own, and one field opens alone, by keys too
 
   expect((await printOpen()).stdout).toContain(
     "bad › Size › Too big: Twice the rest",
+  );
+});
+
+test("a name of one's own is typed in a menu, offered again to another browser, and counted once a comment", async () => {
+  await open(project.address);
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.click(buttonNamed("Bad"));
+
+  await page.click(buttonNamed("Spacing"));
+
+  await page.click(
+    `[...${layer}.shadowRoot.querySelectorAll('.menu')].at(-1).querySelector('.item:last-child button')`,
+  );
+
+  await page.call("Input.insertText", { text: "  Off   the grid " });
+
+  await page.point("document.querySelector('h1')");
+
+  await sleep(600);
+
+  await page.press("Enter");
+
+  expect(
+    await page.evaluate(`${buttonNamed("Off the grid")}.ariaChecked`),
+  ).toBe("true");
+
+  await page.point(buttonNamed("Comment"));
+
+  await page.click(buttonNamed("Other…"));
+
+  await page.press("Escape");
+
+  await page.click(buttonNamed("Other…"));
+
+  await page.call("Input.insertText", { text: "Question" });
+
+  await page.press("Enter");
+
+  expect(await page.evaluate(`${field("Confident")}.checkVisibility()`)).toBe(
+    false,
+  );
+
+  await page.call("Input.insertText", { text: "Is it a title?" });
+
+  await page.press("Escape");
+
+  await send();
+
+  const [saved] = await readComments();
+
+  expect(saved).toMatchObject({
+    confident: "",
+    kinds: [{ name: "Question", text: "Is it a title?" }],
+    reactions: [{ subject: "Spacing", point: "Off the grid" }],
+  });
+
+  const report = (await printOpen()).stdout;
+
+  expect(report).toContain("Question: Is it a title?");
+
+  expect(report).toContain("bad › Spacing › Off the grid");
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.point(buttonNamed("Comment"));
+
+  await page.click(buttonNamed("Confident"));
+
+  await page.call("Input.insertText", { text: "Yes" });
+
+  await page.press("Escape");
+
+  await send();
+
+  const { stdout } = await runIn(project.root)("remarks", project.folder);
+
+  expect(stdout).toContain("- Comment · Question *: 1\n");
+
+  expect(stdout).toContain("- Bad · Spacing · Off the grid *: 1\n");
+
+  expect(stdout).toContain("- Comment · Confident: 1\n");
+
+  expect(stdout).toMatch(/never used: Comment · Unsure, .*Bad · Idea/u);
+
+  expect(stdout).not.toMatch(/never used: .*Bad · Spacing,/u);
+
+  const counts = join(project.folder, "tool/tags.json");
+
+  expect(JSON.parse(await readFile(counts, "utf-8"))).toEqual({
+    comments: { [saved.id]: expect.any(Array) },
+  });
+
+  await rm(join(project.folder, "comments.json"));
+
+  await page.evaluate("localStorage.clear()");
+
+  await reload();
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.point(buttonNamed("Comment"));
+
+  expect(await page.evaluate(`${buttonNamed("Question")}?.role`)).toBe(
+    "menuitem",
+  );
+
+  expect(await page.evaluate(`${buttonNamed("Unsure")}?.role`)).toBe(
+    "menuitem",
   );
 });
 

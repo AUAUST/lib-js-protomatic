@@ -1,3 +1,4 @@
+import type { Tag } from "../../../src/notes/index.ts";
 import type { Note, Submission } from "../../client/index.ts";
 
 /**
@@ -18,6 +19,10 @@ export interface CommentBook<Kept extends Note> {
    */
   isWaiting: (comment: Kept) => boolean;
   submission: (id: string) => Submission<Kept> | null;
+  /**
+   * The tags of the comments sent so far, the most used first.
+   */
+  tags: () => readonly Tag[];
   /**
    * Whether the server lacks what is written here.
    */

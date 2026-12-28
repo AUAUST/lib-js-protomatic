@@ -34,6 +34,11 @@ export interface MenuEntry {
    */
   run?: () => void;
   /**
+   * Turns it into a field once pressed, told what is typed there, its blanks
+   * settled, when it is not empty.
+   */
+  onType?: (text: string) => void;
+  /**
    * What a small button at its right does, `label` naming it.
    */
   aside?: { text: string; label: string; run: () => void };

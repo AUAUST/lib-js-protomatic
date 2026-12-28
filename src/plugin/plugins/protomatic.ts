@@ -18,6 +18,7 @@ import { answerRequest } from "#requests";
 import { listSteps } from "#scales";
 import { createStateStore, isStateAddress } from "#states";
 import { statesFolder } from "#states/constants";
+import { createTagStore } from "#tags";
 import type { ProtomaticOptions } from "#plugin/types";
 
 const relayId = "\0protomatic:relay";
@@ -72,6 +73,8 @@ export function protomatic({
       const store = createCommentStore(comments);
 
       const remarks = createCommentStore(remarksIn(comments));
+
+      const tags = createTagStore(remarksIn(comments));
 
       const statesIn = resolve(cacheDir, statesFolder);
 
@@ -128,6 +131,7 @@ export function protomatic({
             store,
             remarks,
             states,
+            tags,
             watch,
             readVersion: () => readCodeVersion(root, comments),
             readScope: () => {

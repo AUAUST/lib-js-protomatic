@@ -1,3 +1,4 @@
+import { commentName } from "../../../src/notes/constants.ts";
 import type { Reaction } from "../../client/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import type { LayerHost } from "../../host/index.ts";
@@ -9,7 +10,8 @@ import {
   listReactionEntries,
   writeReactionName,
 } from "../../reactions/index.ts";
-import { textLabels } from "../../texts/index.ts";
+import { listTagEntries } from "../../tags/index.ts";
+import { nameField } from "../../texts/index.ts";
 import type { ElementMenu, ElementMenuOptions } from "../apis/ElementMenu.ts";
 
 function centerOf(element: Element): Point {
@@ -20,7 +22,14 @@ function centerOf(element: Element): Point {
 
 export function createElementMenu(
   host: LayerHost,
-  { elementOf, reactionsOf, onReact, onOpen, onClose }: ElementMenuOptions,
+  {
+    elementOf,
+    reactionsOf,
+    listTags,
+    onReact,
+    onOpen,
+    onClose,
+  }: ElementMenuOptions,
 ): ElementMenu {
   const outline = createOutline(host.root);
 
@@ -64,21 +73,29 @@ export function createElementMenu(
   }
 
   function listEntries(id: string): readonly MenuEntry[] {
+    const known = listTags();
+
     return [
       {
         id: "comment",
-        text: "Comment",
+        text: commentName,
         run: () => write(id),
         entries: () => {
-          return Object.entries(textLabels).map(([field, text]) => ({
-            id: field,
-            text,
-            run: () => write(id, field),
-          }));
+          return listTagEntries({
+            under: [commentName],
+            known,
+            toEntry: (name) => ({
+              id: name,
+              text: name,
+              run: () => write(id, nameField(name)),
+            }),
+            onName: (name) => write(id, nameField(name)),
+          });
         },
       },
       ...listReactionEntries({
         chosen: reactionsOf(id),
+        known,
         onChoose: (reaction) => react(id, reaction),
         onWrite(reaction) {
           react(id, reaction);

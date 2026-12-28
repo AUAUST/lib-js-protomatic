@@ -250,7 +250,9 @@ Press **Good** or **Bad**, or go on to a subject, then a precise point: `Bad` �
 - **The pencil**, at the right of each choice, leaves the reaction and opens a text of its own. `Tab` reaches it by keys.
 - **To take one back**, open the comment and press its `×`.
 
-The choices offered are one declaration, `presets` in `browser/reactions/constants.ts`.
+- **Other…**, last in each menu of Comment, Good and Bad, takes a name of your own, `Enter` keeping it: a subject, a point, or a kind of text beside Confident, Unsure and Later. Once on a comment, it is offered again on every page of the project.
+
+The names offered before any of your own are one declaration, `defaultPoints` in `src/notes/constants.ts`.
 
 ## Writing a comment
 
@@ -310,6 +312,7 @@ Each comment holds all that was left on one element, its reactions included:
 | Key                               | Holds                                                                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                                        |
+| `kinds`                           | A list of `{ name, text }`, the texts under a name of its author's own                                                         |
 | `reactions`                       | A list of `{ verdict, subject, point, text }`, empty when there is none                                                        |
 | `draft`                           | `true` until its author closes it: it may stop short                                                                           |
 | `page`                            | The path of the page it was left on                                                                                            |
@@ -317,7 +320,7 @@ Each comment holds all that was left on one element, its reactions included:
 | `source`                          | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
 | `written`, `changed`              | When it was first written, and last changed                                                                                    |
 
-In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
+In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before `kinds` existed lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
 
 ```json
 { "verdict": "bad", "subject": "Spacing", "point": "Too close", "text": "" }

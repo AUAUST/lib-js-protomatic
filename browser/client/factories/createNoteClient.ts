@@ -10,16 +10,21 @@ import {
 } from "../../../src/notes/index.ts";
 import type { Saved } from "../types/Saved.ts";
 
-type Progress = Pick<Saved<Note>, "handled" | "sent">;
+type Progress = Pick<Saved<Note>, "handled" | "sent" | "tags">;
 
 /**
- * What was sent and handled, missing where the server knows of none.
+ * What was sent, handled and named, missing where the server knows of none.
  */
 function readProgress({
   handled = {},
   sent = {},
+  tags = [],
 }: NoteFile & Partial<Progress>): Progress {
-  return { handled, sent };
+  return {
+    handled,
+    sent,
+    tags,
+  };
 }
 
 /**

@@ -69,6 +69,18 @@ const style = `
 .menu .bad {
   color: light-dark(#b83505, #ff9d78);
 }
+.menu input {
+  box-sizing: border-box;
+  width: 160px;
+  min-height: 25px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid light-dark(#0004, #fff6);
+  border-radius: 6px;
+  background: light-dark(#fff, #111);
+  color: inherit;
+  font: inherit;
+}
 .menu.row button {
   min-height: 32px;
 }
@@ -85,6 +97,9 @@ const style = `
 .menu button:focus-visible {
   outline-offset: -2px;
 }
+.menu button[hidden] {
+  display: none;
+}
 .menu button:disabled {
   cursor: default;
   opacity: .4;
@@ -100,6 +115,10 @@ const style = `
   }
   .menu .aside {
     min-width: 44px;
+  }
+  .menu input {
+    min-height: 44px;
+    font-size: 16px;
   }
 }
 `;
@@ -150,6 +169,11 @@ export function createMenu(
 ): Menu {
   let levels: readonly Level[] = [];
 
+  /**
+   * The entry its author types in, which keeps every menu as it is.
+   */
+  let typing: { drawn: Drawn; input: HTMLInputElement } | null = null;
+
   let placed: MenuPlace | null = null;
 
   let before: Element | null = null;
@@ -193,6 +217,10 @@ export function createMenu(
 
     const hadFocus = levelFocused() >= depth;
 
+    if (closing.some(({ box }) => typing && box.contains(typing.input))) {
+      typing = null;
+    }
+
     const last = levels[depth - 1];
 
     levels = levels.slice(0, depth);
@@ -225,7 +253,62 @@ export function createMenu(
   }
 
   function retreat(): void {
-    closeFrom(levels.findLastIndex(({ isPinned }) => isPinned) + 1);
+    if (!typing) {
+      closeFrom(levels.findLastIndex(({ isPinned }) => isPinned) + 1);
+    }
+  }
+
+  function stopTyping(): void {
+    if (typing) {
+      const { drawn, input } = typing;
+
+      const hadFocus = root.activeElement === input;
+
+      typing = null;
+      drawn.button.hidden = false;
+
+      if (hadFocus) {
+        focus(drawn.button);
+      }
+
+      input.remove();
+    }
+  }
+
+  function startTyping(level: Level, drawn: Drawn): void {
+    const { button, item } = drawn;
+
+    closeFrom(levels.indexOf(level) + 1);
+
+    const input = build("input", {
+      type: "text",
+      ariaLabel: button.ariaLabel ?? drawn.entry.text,
+      placeholder: "A name of your own",
+    });
+
+    for (const each of levels) {
+      each.isPinned = true;
+    }
+
+    button.hidden = true;
+    item.prepend(input);
+    typing = { drawn, input };
+    focus(input);
+    refresh();
+  }
+
+  function takeTyped(): void {
+    if (typing) {
+      const { drawn, input } = typing;
+
+      const text = input.value.trim().replaceAll(/\s+/gu, " ");
+
+      stopTyping();
+
+      if (text !== "") {
+        drawn.entry.onType?.(text);
+      }
+    }
   }
 
   function draw(level: Level, entry: MenuEntry): Drawn {
@@ -426,6 +509,14 @@ export function createMenu(
   }
 
   function press(level: Level, drawn: Drawn, isByKey: boolean): void {
+    stopTyping();
+
+    if (drawn.entry.onType) {
+      startTyping(level, drawn);
+
+      return;
+    }
+
     drawn.entry.run?.();
 
     if (!levels.includes(level)) {
@@ -454,6 +545,10 @@ export function createMenu(
 
     mouse = to;
     clearTimeout(opening);
+
+    if (typing) {
+      return;
+    }
 
     if (next && isHeading(from, to, next, depth === 0)) {
       opening = window.setTimeout(() => {
@@ -524,6 +619,16 @@ export function createMenu(
 
     if (levels.length === 0 || isComposing || altKey || ctrlKey || metaKey) {
       return false;
+    }
+
+    if (typing && root.activeElement === typing.input) {
+      if (key === "Enter") {
+        takeTyped();
+      } else if (key === "Escape") {
+        stopTyping();
+      }
+
+      return key === "Enter" || key === "Escape";
     }
 
     if (key === "Escape") {

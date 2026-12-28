@@ -168,7 +168,7 @@ function writeKept({ leftOut }: LocatedComment): readonly string[] {
 }
 
 function writeTexts(comment: LocatedComment): readonly string[] {
-  return map(
+  const texts = map(
     filter(["confident", "unsure", "remember"] as const, (name) => {
       return comment[name] !== "";
     }),
@@ -176,6 +176,10 @@ function writeTexts(comment: LocatedComment): readonly string[] {
       return `${name}: ${comment[name]}`;
     },
   );
+
+  const own = map(comment.kinds, ({ name, text }) => `${name}: ${text}`);
+
+  return [...texts, ...own];
 }
 
 function writeHeading(

@@ -1,4 +1,4 @@
-import type { Note, Submission } from "../../../src/notes/index.ts";
+import type { Note, Submission, Tag } from "../../../src/notes/index.ts";
 
 export interface Saved<Kept extends Note> {
   submissions: readonly Submission<Kept>[];
@@ -10,4 +10,8 @@ export interface Saved<Kept extends Note> {
    * When each comment the last Send held had last changed, by its id.
    */
   sent: Readonly<Record<string, string>>;
+  /**
+   * The tags of the comments sent so far, the most used first.
+   */
+  tags: readonly Tag[];
 }

@@ -2,7 +2,7 @@ import { json } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { isArray, isString } from "@auaust/toolkit";
-import { filter } from "@auaust/toolkit/array";
+import { filter, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
@@ -12,6 +12,7 @@ import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { isKeptPage, type StateStore } from "#states";
 import type { CommentStore } from "#comments";
 import type { SourceScope } from "#sources";
+import type { TagStore } from "#tags";
 
 interface RequestContext {
   store: CommentStore;
@@ -20,9 +21,18 @@ interface RequestContext {
    */
   remarks: CommentStore;
   states: StateStore;
+  tags: TagStore;
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
   watch: EditWatch;
+}
+
+interface CommentRoutes {
+  /**
+   * The names to offer again.
+   */
+  listTags?: TagStore["list"];
+  onRemove?(id: string): Promise<void>;
 }
 
 function reply(response: ServerResponse, status: number, body?: unknown): void {
@@ -35,17 +45,20 @@ function reply(response: ServerResponse, status: number, body?: unknown): void {
 async function read(
   response: ServerResponse,
   store: CommentStore,
+  listTags: CommentRoutes["listTags"],
 ): Promise<void> {
-  const [
-    file,
-    { comments: handled },
-    sent,
-  ] = await awaitAll([store.read(), store.readHandled(), store.readSent()]);
+  const [file, { comments: handled }, sent, tags] = await awaitAll([
+    store.read(),
+    store.readHandled(),
+    store.readSent(),
+    listTags?.() ?? [],
+  ]);
 
   reply(response, 200, {
     ...file,
     handled,
     sent: sent?.comments ?? {},
+    tags: map(tags, ({ tag }) => tag),
   });
 }
 
@@ -77,12 +90,12 @@ async function answerComments(
   response: ServerResponse,
   path: string,
   store: CommentStore,
-  onRemove?: (id: string) => Promise<void>,
+  { listTags, onRemove }: CommentRoutes = {},
 ): Promise<void> {
   const route = `${request.method} ${path}`;
 
   if (route === "GET /comments") {
-    await read(response, store);
+    await read(response, store, listTags);
   } else if (route === "POST /comments") {
     await save(request, response, store);
   } else if (startsWith(route, "DELETE /comments/")) {
@@ -101,7 +114,15 @@ async function answerComments(
 export async function answerRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  { store, remarks, states, readVersion, readScope, watch }: RequestContext,
+  {
+    store,
+    remarks,
+    states,
+    tags,
+    readVersion,
+    readScope,
+    watch,
+  }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
     return void reply(response, 403);
@@ -112,7 +133,10 @@ export async function answerRequest(
   const route = `${request.method} ${pathname}`;
 
   if (startsWith(pathname, "/comments")) {
-    await answerComments(request, response, pathname, store, states.remove);
+    await answerComments(request, response, pathname, store, {
+      listTags: tags.list,
+      onRemove: states.remove,
+    });
   } else if (startsWith(pathname, "/tool/")) {
     await answerComments(
       request,
@@ -123,6 +147,10 @@ export async function answerRequest(
   } else if (route === "GET /version") {
     reply(response, 200, await readVersion());
   } else if (route === "POST /send") {
+    const { comments } = await store.read();
+
+    await tags.count(comments);
+
     await store.send(readScope());
 
     reply(response, 204);

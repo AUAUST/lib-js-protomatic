@@ -3,6 +3,7 @@
 export type * from "#notes/types/Box.ts";
 export type * from "#notes/types/Build.ts";
 export type * from "#notes/types/CodeVersion.ts";
+export type * from "#notes/types/CommentKind.ts";
 export type * from "#notes/types/CommentTexts.ts";
 export type * from "#notes/types/ElementNames.ts";
 export type * from "#notes/types/ElementRecord.ts";
@@ -22,4 +23,5 @@ export type * from "#notes/types/SavedVisit.ts";
 export type * from "#notes/types/Session.ts";
 export type * from "#notes/types/StyledElement.ts";
 export type * from "#notes/types/Submission.ts";
+export type * from "#notes/types/Tag.ts";
 export type * from "#notes/types/Visit.ts";

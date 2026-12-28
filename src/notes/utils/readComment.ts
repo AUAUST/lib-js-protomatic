@@ -1,11 +1,12 @@
 import { isArray } from "@auaust/toolkit";
-import { flatMap } from "@auaust/toolkit/array";
+import { filter, flatMap, map } from "@auaust/toolkit/array";
 
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
 import { isElementSource } from "#notes/utils/isElementSource.ts";
 import { readNote } from "#notes/utils/readNote.ts";
 import { textOf } from "#notes/utils/textOf.ts";
 import type {
+  CommentKind,
   ElementRecord,
   PageComment,
   Reaction,
@@ -51,6 +52,19 @@ function readReactions(value: unknown): readonly Reaction[] {
   });
 }
 
+function readKinds(value: unknown): readonly CommentKind[] {
+  return filter(
+    map(isArray(value) ? value : [], (kind) => {
+      const { name, text } = fieldsOf(kind);
+
+      return { name: textOf(name), text: textOf(text) };
+    }),
+    ({ name, text }) => {
+      return name !== "" && text !== "";
+    },
+  );
+}
+
 /**
  * Reads a comment as this version writes it, what its own did not write empty.
  */
@@ -61,6 +75,7 @@ export function readComment(saved: SavedNote): PageComment {
     confident,
     unsure,
     remember,
+    kinds,
     reactions,
     facts,
   } = fieldsOf(saved);
@@ -72,6 +87,7 @@ export function readComment(saved: SavedNote): PageComment {
     confident: textOf(confident),
     unsure: textOf(unsure),
     remember: textOf(remember),
+    kinds: readKinds(kinds),
     reactions: readReactions(reactions),
     facts: facts ?? null,
   };

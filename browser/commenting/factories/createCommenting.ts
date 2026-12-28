@@ -1,4 +1,8 @@
-import { readComment } from "../../../src/notes/index.ts";
+import {
+  listDefaultTags,
+  readComment,
+  tagsOf,
+} from "../../../src/notes/index.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 import type {
   Bar,
@@ -139,6 +143,11 @@ export function createCommenting(
   const elementMenu = createElementMenu(host, {
     elementOf: shownElementOf,
     reactionsOf: (id) => writer.submission(id)?.comment.reactions ?? [],
+    listTags: () => [
+      ...listDefaultTags(),
+      ...book.tags(),
+      ...book.all().flatMap(tagsOf),
+    ],
     onReact: (id, reactions) => writer.write(id, { reactions }),
     onOpen: writer.open,
     onClose: writer.drop,

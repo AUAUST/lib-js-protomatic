@@ -1,47 +1,80 @@
+import { textNames } from "../../../src/notes/constants.ts";
+import type { CommentKind } from "../../../src/notes/index.ts";
 import type { Attachment } from "../../attachments/index.ts";
-import type { CommentTexts } from "../../client/index.ts";
+import type { PageComment } from "../../client/index.ts";
 import { build } from "../../dom/index.ts";
-import { textLabels } from "../constants.ts";
+import { nameField } from "../utils/nameField.ts";
+import { readField } from "../utils/readField.ts";
 
-function writtenIn({ confident, unsure, remember }: CommentTexts): string {
-  return [confident, unsure, remember].find((text) => text.trim()) ?? "";
+interface Written {
+  name: string;
+  label: HTMLElement;
+  area: HTMLTextAreaElement;
+}
+
+type Texts = Pick<PageComment, "confident" | "unsure" | "remember" | "kinds">;
+
+function writtenIn({ confident, unsure, remember, kinds }: Texts): string {
+  const texts = [confident, unsure, remember, ...kinds.map(({ text }) => text)];
+
+  return texts.find((text) => text.trim()) ?? "";
+}
+
+function draw({ name, text }: CommentKind): Written {
+  const area = build("textarea", { rows: 1, value: text });
+
+  return {
+    name,
+    label: build("label", {}, name, area),
+    area,
+  };
 }
 
 export function createTexts(): Attachment {
-  const areas = {
-    confident: build("textarea", { rows: 1 }),
-    unsure: build("textarea", { rows: 1 }),
-    remember: build("textarea", { rows: 1 }),
-  };
+  const confident = draw({ name: textNames.confident, text: "" });
 
-  const labels = {
-    confident: build("label", {}, textLabels.confident, areas.confident),
-    unsure: build("label", {}, textLabels.unsure, areas.unsure),
-    remember: build("label", {}, textLabels.remember, areas.remember),
-  };
+  const unsure = draw({ name: textNames.unsure, text: "" });
+
+  const remember = draw({ name: textNames.remember, text: "" });
+
+  const own = [confident, unsure, remember];
+
+  const element = build("div", { className: "texts" });
+
+  let named: readonly Written[] = [];
 
   return {
-    element: build(
-      "div",
-      { className: "texts" },
-      labels.confident,
-      labels.unsure,
-      labels.remember,
-    ),
+    element,
     style: "",
-    fill({ confident, unsure, remember }, field) {
-      areas.confident.value = confident;
-      areas.unsure.value = unsure;
-      areas.remember.value = remember;
+    fill(comment, field) {
+      confident.area.value = comment.confident;
+      unsure.area.value = comment.unsure;
+      remember.area.value = comment.remember;
+      named = comment.kinds.map(draw);
 
-      for (const [name, label] of Object.entries(labels)) {
-        label.hidden = field !== null && field !== name;
+      const started = field === null ? null : readField(field);
+
+      const isHeld = [...own, ...named].some(({ name }) => name === started);
+
+      if (started !== null && !isHeld) {
+        named = [...named, draw({ name: started, text: "" })];
       }
+
+      const shown = [...own, ...named];
+
+      for (const { name, label } of shown) {
+        label.hidden = field !== null && field !== nameField(name);
+      }
+
+      element.replaceChildren(...shown.map(({ label }) => label));
     },
     read: () => ({
-      confident: areas.confident.value,
-      unsure: areas.unsure.value,
-      remember: areas.remember.value,
+      confident: confident.area.value,
+      unsure: unsure.area.value,
+      remember: remember.area.value,
+      kinds: named
+        .map(({ name, area }) => ({ name, text: area.value }))
+        .filter(({ text }) => text !== ""),
     }),
     isBlank: (comment) => writtenIn(comment) === "",
     summarize: writtenIn,

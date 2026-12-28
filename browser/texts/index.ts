@@ -1,2 +1,2 @@
 export { createTexts } from "./adapters/createTexts.ts";
-export { textLabels } from "./constants.ts";
+export { nameField } from "./utils/nameField.ts";

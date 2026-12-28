@@ -13,6 +13,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ code  Tell which version of its code a project runs.
 ├─ comments  Keep the comments of a project, with the visits and sessions they were left in, in a folder it names.
 ├─ driver  Run the browser an agent drives, the layer kept out of its pages.
+├─ files  Keep the JSON files of a folder, each written whole or not at all.
 ├─ injections  Give the scripts run outside this process, as built, and call them with their data.
 ├─ notes  Define what the author writes in the layer, on the design or on Protomatic, and read it whatever version of the layer saved it.
 ├─ plugin  Load the layer in the pages a development server takes part in.
@@ -22,5 +23,6 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ scales  Tell the neighbours of a value on the scales a project declares.
 ├─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
 ├─ states  Keep the state of a page and the files it had loaded as each comment was left, out of the folder of the comments.
-└─ steps  Put the browser an agent drives on the step a comment was left on.
+├─ steps  Put the browser an agent drives on the step a comment was left on.
+└─ tags  Count the tags of the comments sent, never what a comment says.
 ```

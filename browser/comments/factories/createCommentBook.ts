@@ -25,6 +25,8 @@ export function createCommentBook<Kept extends Note>(
 
   let sent: Saved<Kept>["sent"] = {};
 
+  let tags: Saved<Kept>["tags"] = [];
+
   let queue: Promise<void> = Promise.resolve();
 
   let timer = 0;
@@ -121,6 +123,7 @@ export function createCommentBook<Kept extends Note>(
       saved = read.submissions;
       handled = read.handled;
       sent = read.sent;
+      tags = read.tags;
     });
   }
 
@@ -135,6 +138,7 @@ export function createCommentBook<Kept extends Note>(
     isHandled,
     isWaiting,
     submission,
+    tags: () => tags,
     isBehind: () => unsaved.all().size > 0,
     unsaved: () => {
       return all().filter(({ id }) => unsaved.all().has(id));

@@ -1,6 +1,8 @@
+import { verdictNames } from "../../../src/notes/constants.ts";
+import { tagOf, type Tag } from "../../../src/notes/index.ts";
 import type { Reaction } from "../../client/index.ts";
 import type { MenuEntry } from "../../menus/index.ts";
-import { presets, verdicts } from "../constants.ts";
+import { listTagEntries } from "../../tags/index.ts";
 import { writeReactionName } from "./writeReactionName.ts";
 
 interface ReactionEntriesOptions {
@@ -8,6 +10,10 @@ interface ReactionEntriesOptions {
    * Those held now.
    */
   chosen: readonly Reaction[];
+  /**
+   * The tags to offer the names of.
+   */
+  known: readonly Tag[];
   onChoose: (reaction: Reaction) => void;
   /**
    * Its author wants to say more of one, chosen or not.
@@ -21,25 +27,19 @@ interface ReactionEntriesOptions {
  */
 export function listReactionEntries({
   chosen,
+  known,
   onChoose,
   onWrite,
 }: ReactionEntriesOptions): readonly MenuEntry[] {
   const names = chosen.map(writeReactionName);
 
   function toEntry(
-    verdict: Reaction["verdict"],
-    subject: string | null,
-    point: string | null,
+    reaction: Reaction,
     entries?: () => readonly MenuEntry[],
   ): MenuEntry {
-    const reaction = {
-      verdict,
-      subject,
-      point,
-      text: "",
-    };
+    const { verdict, subject, point } = reaction;
 
-    const text = point ?? subject ?? verdicts[verdict];
+    const text = point ?? subject ?? verdictNames[verdict];
 
     return {
       id: text,
@@ -56,13 +56,46 @@ export function listReactionEntries({
     };
   }
 
+  /**
+   * What makes `around` more precise, `precise` naming one.
+   */
+  function listUnder(
+    around: Reaction,
+    precise: (name: string) => Reaction,
+    toNested: (reaction: Reaction) => MenuEntry,
+  ): readonly MenuEntry[] {
+    return listTagEntries({
+      under: tagOf(around),
+      known,
+      toEntry: (name) => toNested(precise(name)),
+      onName: (name) => onChoose(precise(name)),
+    });
+  }
+
+  function toSubject(reaction: Reaction): MenuEntry {
+    return toEntry(reaction, () => {
+      return listUnder(
+        reaction,
+        (point) => ({ ...reaction, point }),
+        (each) => toEntry(each),
+      );
+    });
+  }
+
   return (["good", "bad"] as const).map((verdict) => {
-    return toEntry(verdict, null, null, () => {
-      return Object.entries(presets[verdict]).map(([subject, points]) => {
-        return toEntry(verdict, subject, null, () => {
-          return points.map((point) => toEntry(verdict, subject, point));
-        });
-      });
+    const reaction = {
+      verdict,
+      subject: null,
+      point: null,
+      text: "",
+    };
+
+    return toEntry(reaction, () => {
+      return listUnder(
+        reaction,
+        (subject) => ({ ...reaction, subject }),
+        toSubject,
+      );
     });
   });
 }
