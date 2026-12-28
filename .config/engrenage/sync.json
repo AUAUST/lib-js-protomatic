@@ -33,6 +33,7 @@
     "#plugin/types",
     "#reports",
     "#reports/*",
+    "#reports/constants",
     "#reports/types",
     "#requests",
     "#requests/*",

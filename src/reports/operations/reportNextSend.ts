@@ -1,23 +1,22 @@
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
-import { filter, map, toSorted } from "@auaust/toolkit/array";
+import { filter, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import { askServer } from "#calls";
-import { createCommentStore, listOpen, type CommentStore } from "#comments";
-import { locateComments } from "#reports/operations/locateComments.ts";
-import { print } from "#reports/operations/print.ts";
-import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
-import { writeReport } from "#reports/utils/writeReport.ts";
+import {
+  createCommentStore,
+  isReported,
+  listOpen,
+  type CommentStore,
+} from "#comments";
+import { room } from "#reports/constants";
+import { printComments } from "#reports/operations/printComments.ts";
+import { writeSent } from "#reports/utils/writeSent.ts";
 
 const interval = 100;
-
-/**
- * What an agent reads of a command at once.
- */
-const room = 9000;
 
 async function nextSend(
   store: CommentStore,
@@ -53,31 +52,16 @@ export async function reportNextSend(folder: string): Promise<void> {
 
   const open = listOpen(file, handled);
 
-  const fresh = toSorted(
-    filter(open, ({ id, changed = "" }) => {
-      return reported?.comments[id] !== changed;
-    }),
-    (one, other) => {
-      return (one.written ?? "").localeCompare(other.written ?? "");
-    },
-  );
+  const fresh = filter(open, (comment) => !isReported(comment, reported));
 
-  const comments = await locateComments(
-    map(fresh, (comment) => readCommentEntry(comment, file)),
+  await printComments({
+    savedIn: folder,
+    file,
     scope,
-  );
-
-  await print(
-    writeReport(comments, {
-      at,
-      savedIn: folder,
-      others: file.comments.length - fresh.length,
-      from: process.cwd(),
-      folders: scope?.folders ?? [],
-      scales: scope?.scales ?? [],
-      room,
-    }),
-  );
+    opening: writeSent(at, fresh.length, file.comments.length - fresh.length),
+    comments: fresh,
+    room,
+  });
 
   await store.saveReported({
     at,

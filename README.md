@@ -86,6 +86,18 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 
 Rules are read when the element is picked, files when the report is printed. Rules on pseudo-elements are not reported.
 
+## Reading the open comments again
+
+```sh
+pnpm exec protomatic comments design/comments
+```
+
+It prints at once, as often as it is run, every comment not handled, or changed since it was, as `protomatic wait` prints them, their files read anew. A session takes up by it what another one was told.
+
+- **Those no `wait` printed as they stand** come last, apart: their author may still be writing them. They are left out of the command marking the others as handled.
+- **It changes nothing**: the next `protomatic wait` prints what it would have.
+- **It needs no development server.** Before the first `Send`, it cannot tell the places to edit.
+
 ## Reaching a commented step again
 
 ```sh

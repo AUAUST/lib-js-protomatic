@@ -26,7 +26,7 @@ import {
 import type { Plugin } from "vite";
 
 import { isPlainObject } from "@auaust/toolkit";
-import { raw } from "@auaust/toolkit/string";
+import { raw, split } from "@auaust/toolkit/string";
 
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
@@ -157,6 +157,14 @@ function waitForSend(signal?: AbortSignal) {
     [resolve("dist/bin/protomatic.mjs"), "wait", project.folder],
     { signal },
   );
+}
+
+function printOpen(folder = project.folder) {
+  return run(process.execPath, [
+    resolve("dist/bin/protomatic.mjs"),
+    "comments",
+    folder,
+  ]);
 }
 
 async function comment(element: string, text: string): Promise<void> {
@@ -862,6 +870,79 @@ test("a Send stays to be reported until a wait has printed it", async () => {
   expect(stdout).toContain("confident: Bolder");
 
   expect(stdout).not.toContain("Larger");
+});
+
+test("open comments are printed again at will, those no report told apart, leaving the next wait as it was", async () => {
+  expect((await printOpen()).stdout).toContain("No comment is saved");
+
+  await open(project.address);
+
+  await comment("document.querySelectorAll('li')[1]", "Too tight");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([{ confident: "Too tight" }]);
+  });
+
+  const unsent = (await printOpen()).stdout;
+
+  expect(unsent).toContain("Open: 0 already reported by `wait`, 1 not");
+
+  expect(unsent).toContain("Places not found: no Send told");
+
+  expect(unsent).not.toContain("protomatic handle");
+
+  await send();
+
+  await waitForSend();
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Too tight" },
+      { confident: "Larger" },
+    ]);
+  });
+
+  await writeFile(join(project.root, "index.html"), `\n\n${shop}`);
+
+  const [{ id }] = await readComments();
+
+  const { stdout } = await printOpen();
+
+  expect((await printOpen()).stdout).toBe(stdout);
+
+  const [told, untold] = split(stdout, "Not reported yet");
+
+  expect(told).toMatch(/Written: \S+\/index\.html:18 \(text “Arzier”\)/u);
+
+  expect(told).toContain(
+    `pnpm exec protomatic handle ${project.folder} ${id}\n`,
+  );
+
+  expect(told).not.toContain("Larger");
+
+  expect(untold).toContain("confident: Larger");
+
+  await send();
+
+  const next = (await waitForSend()).stdout;
+
+  expect(next).toContain("1 written or changed, 1 other unchanged");
+
+  expect(next).toContain("confident: Larger");
+
+  await handle(
+    ...(await readComments()).map((saved: { id: string }) => {
+      return saved.id;
+    }),
+  );
+
+  expect((await printOpen()).stdout).toContain("all 2 saved are handled");
 });
 
 test("a comment saved without its source is reported, saying what is missing", async () => {

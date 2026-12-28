@@ -176,3 +176,13 @@ entries:
     tried: word splitting a file list with ${=C}
     stopped: the guard hook refused the whole command; resent it with xargs
     created: 2026-12-28T02:53:31Z
+  - id: FR-376436
+    subject: designer skill source path in a resume prompt
+    tried: opening metalbrain/skills/designer.md as the prompt names it
+    stopped: source is data/metalbrain/skills/designer.md; found by search
+    created: 2026-12-28T15:38:16Z
+  - id: FR-e160c4
+    subject: engrenage vitest skips dist tests
+    tried: pnpm engrenage vitest on a .test.dist.ts file
+    stopped: ran none of it and passed without a word; vitest:dist runs them
+    created: 2026-12-28T15:56:27Z

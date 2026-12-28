@@ -4,10 +4,8 @@ import { find } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore } from "#comments";
-import { locateComments } from "#reports/operations/locateComments.ts";
-import { print } from "#reports/operations/print.ts";
-import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
-import { writeReport } from "#reports/utils/writeReport.ts";
+import { printComments } from "#reports/operations/printComments.ts";
+import { writeSent } from "#reports/utils/writeSent.ts";
 
 /**
  * Prints a comment whatever its length, reading nothing but what is saved.
@@ -29,20 +27,12 @@ export async function reportStyles(folder: string, id: string): Promise<void> {
     throw new Error(`${folder} holds no comment ${id}`);
   }
 
-  const located = await locateComments(
-    [readCommentEntry(comment, file)],
+  await printComments({
+    savedIn: folder,
+    file,
     scope,
-  );
-
-  await print(
-    writeReport(located, {
-      at: sent?.at ?? "never",
-      savedIn: folder,
-      others: file.comments.length - 1,
-      from: process.cwd(),
-      folders: scope?.folders ?? [],
-      scales: scope?.scales ?? [],
-      room: null,
-    }),
-  );
+    opening: writeSent(sent?.at ?? "never", 1, file.comments.length - 1),
+    comments: [comment],
+    room: null,
+  });
 }

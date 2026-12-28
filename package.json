@@ -66,6 +66,7 @@
     "#plugin/types": "./src/plugin/types/index.ts",
     "#reports": "./src/reports/index.ts",
     "#reports/*": "./src/reports/*",
+    "#reports/constants": "./src/reports/constants.ts",
     "#reports/types": "./src/reports/types/index.ts",
     "#requests": "./src/requests/index.ts",
     "#requests/*": "./src/requests/*",

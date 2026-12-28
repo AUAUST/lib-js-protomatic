@@ -45,7 +45,7 @@ const wait = command({
   annotations: [
     helpNotes({
       consider: "Run in the background, whenever the author may comment.",
-      after: "A Send no run printed yet counts as the next.",
+      after: "A Send no run printed yet counts as the next. For a report already printed, run `comments`.",
     }),
   ],
   arguments: [folder],
@@ -53,6 +53,24 @@ const wait = command({
     const { reportNextSend } = await import("#reports");
 
     return reportNextSend;
+  },
+});
+
+const comments = command({
+  name: "comments",
+  description: "Print the comments still open, each with the files and lines to edit as they stand now, then end.",
+  annotations: [
+    helpNotes({
+      consider: "To take up comments `wait` already printed: in a new session, or once their report is lost.",
+      after: `Those \`wait\` has not printed as they stand come last, apart: their author may still be writing them.
+It needs no development server, and changes nothing: the next \`wait\` prints what it would have.`,
+    }),
+  ],
+  arguments: [folder],
+  async action() {
+    const { reportOpen } = await import("#reports");
+
+    return reportOpen;
   },
 });
 
@@ -157,6 +175,6 @@ export const protomatic = program({
   root: command({
     name: "protomatic",
     description: "Design interfaces with agents: the browser an agent looks at the pages with, and the comments their author sends.",
-    subcommands: [browser, wait, styles, step, check, handle],
+    subcommands: [browser, wait, comments, styles, step, check, handle],
   }),
 });

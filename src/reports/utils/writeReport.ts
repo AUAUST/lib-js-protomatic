@@ -1,7 +1,7 @@
 import { basename } from "node:path";
 
 import { isString } from "@auaust/toolkit";
-import { filter, flatMap, join, map } from "@auaust/toolkit/array";
+import { filter, flat, flatMap, join, map } from "@auaust/toolkit/array";
 import { groupByToMap } from "@auaust/toolkit/iterable";
 import { entries } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
@@ -20,17 +20,17 @@ import type {
 
 interface ReportOptions {
   /**
-   * When it was sent.
+   * What the comments are, in one line.
    */
-  at: string;
+  opening: string;
+  /**
+   * Those told apart, their author maybe still writing them.
+   */
+  pending: readonly LocatedComment[];
   /**
    * The folder of the comments, as the agent named it.
    */
   savedIn: string;
-  /**
-   * How many saved comments it leaves out.
-   */
-  others: number;
   /**
    * The folder its paths start from.
    */
@@ -148,8 +148,7 @@ function writeGaps({ source, markup }: LocatedComment): readonly string[] {
       `Style sheets not read, of another origin: ${join(source.unread, ", ")}`,
     !source &&
       "Rules not found: the page recorded none, or an earlier version saved this",
-    !markup &&
-      "Places not found: the server that saved this told no folder of its files",
+    !markup && "Places not found: no Send told where the files are",
   ];
 
   return filter(gaps, isString);
@@ -177,16 +176,15 @@ function writeHeading(
 }
 
 /**
- * What was sent, and how to read the rest.
+ * What the comments are, and how to read the rest.
  */
 function writeOpening(
-  count: number,
-  { at, savedIn, others }: ReportOptions,
+  { opening, savedIn }: ReportOptions,
   named: readonly string[],
   detail: Detail,
 ): readonly string[] {
   return [
-    `Sent ${at}: ${count} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
+    opening,
     ...map(named, (folder) => `${basename(folder)}/ is ${folder}/`),
     ...(detail === "full"
       ? []
@@ -216,8 +214,36 @@ function writeHandling(
   ];
 }
 
+function writePendingNotice(
+  pending: readonly LocatedComment[],
+): readonly string[] {
+  return pending.length > 0
+    ? [
+        "",
+        "Not reported yet, new or changed since: their author may still be writing them. Act on them once `wait` reports them, or their author is done.",
+      ]
+    : [];
+}
+
 /**
- * Writes the report of a Send for an agent, each rule in full once.
+ * Puts what each comment tells in order, those pending apart, after the
+ * command leaving them out.
+ */
+function arrange(
+  written: readonly (readonly string[])[],
+  comments: readonly LocatedComment[],
+  { savedIn, pending }: ReportOptions,
+): readonly string[] {
+  return [
+    ...flat(written.slice(0, comments.length)),
+    ...writeHandling(savedIn, comments),
+    ...writePendingNotice(pending),
+    ...flat(written.slice(comments.length)),
+  ];
+}
+
+/**
+ * Writes comments for an agent, each rule in full once.
  */
 export function writeReport(
   comments: readonly LocatedComment[],
@@ -241,7 +267,9 @@ function writeAt(
   options: ReportOptions,
   detail: Detail,
 ): string {
-  const { savedIn, from, folders, scales } = options;
+  const { pending, from, folders, scales } = options;
+
+  const all = [...comments, ...pending];
 
   const told = new Set<string>();
 
@@ -372,7 +400,7 @@ function writeAt(
   ): readonly string[] {
     const { source, rules, parentRules, markup } = comment;
 
-    const previous = comments[index - 1];
+    const previous = all[index - 1];
 
     return [
       "",
@@ -389,13 +417,12 @@ function writeAt(
     ];
   }
 
-  const written = flatMap(comments, writeComment);
+  const written = map(all, writeComment);
 
   return join(
     [
-      ...writeOpening(comments.length, options, [...named], detail),
-      ...written,
-      ...writeHandling(savedIn, comments),
+      ...writeOpening(options, [...named], detail),
+      ...arrange(written, comments, options),
       "",
     ],
     "\n",
