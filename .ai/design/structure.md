@@ -38,17 +38,20 @@ Layers run from top to bottom in each directory.
 - **`ProjectFacts` becomes `ProjectDeclaration`**: personas and actions are declared beside its three keys and are no facts.
 - **Strict: the keys of unsent comments keep their values.** `protomatic:<address>:<id>` in `localStorage`, the address holding `@protomatic/`, and `tool/` for remarks: changing either loses comments not yet sent.
 
+- **The model of its configuration is the Interscript shop's `.config/engrenage.ts`**, in `/Users/aurianaubert/Developer/AUAUST/clients/INTSCR/web/shopify.interscript.ch`: one environment per runtime, each with its own `execution`, under one `src` whose `layers` are `["src", "*"]` and `relation` is `isolated`, all linted. Premise: it already covers more runtimes than Protomatic has.
+
 ## Order
 
 1. The menus of `layer.md`.
 2. `browser/` and `injected/` under `src.dirs`, linted and mapped.
 3. `shared/`, routes stated once, a malformed body answered 400 on every route.
-4. Personas and actions (`layer.md` › Next), landing on what 2 and 3 set.
-5. Upgrade of engrenage and metalbrain, `publish.yml` created by `pnpm engrenage init`.
-6. Public entries closed, one changeset, the packed package tried in an empty project: before 0.1.0.
-7. `printing`, then the namespaces of `src/` and `browser/`: may follow the release.
+4. What a comment holds of the machine and of the person signed in, then the live loop (`rounds.md`). Before personas: quick iterations are where the user expects most of the gain.
+5. Personas and actions (`layer.md` › Next), landing on what 2 and 3 set.
+6. Upgrade of engrenage and metalbrain, `publish.yml` created by `pnpm engrenage init`.
+7. Public entries closed, one changeset, the packed package tried in an empty project: before 0.1.0.
+8. `printing`, then the namespaces of `src/` and `browser/`: may follow the release.
 
 ## Release
 
 - The repository stays public, its tracked files naming a client included. Decided by the user: "Public is fine", answering "Should the Protomatic repository become private before the next push?"
-- Waits on the user: npm's trusted publisher for `@auaust/protomatic`, repository `AUAUST/lib-js-protomatic`, workflow `publish.yml`.
+- In the user's hands: npm's trusted publisher for `@auaust/protomatic`, repository `AUAUST/lib-js-protomatic`, workflow `publish.yml`.
