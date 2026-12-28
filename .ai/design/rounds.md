@@ -19,7 +19,9 @@ Basis: `.ai/reports/live-loop-analyser.md`, on 33 Sends and 109 comments of roun
   - By Protomatic, at the Send: a good reaction alone is acknowledged; "Floating" is passed on; Later alone is kept.
   - By the live agent, passed on when it cannot state the change as one sentence with one result, or the change moves a step's layout, adds a pattern, contradicts a settled look or a rule of the business, or needs a rule, token or logic other surfaces share.
   - A check it cannot mend in one try: undone and passed on.
-- **Provisional: the small model does the sorting and the editing.** Probed by a replay of ten past comments; Haiku if it edits the quick ones right and passes on the redesigns, Sonnet if it only fails to pass on, otherwise the fallback.
+- **The live agent runs on Sonnet 5.6. Provisional**, until it has served one real round. Premise: over ten past comments, one run each, judged on diffs alone, it answered the five quick ones in 19 to 32 s, where Haiku 5.5 answered one and half-answered another, no faster. Its one miss drew a sign its author had suggested. Haiku, about 30 times cheaper, is worth a second trial only if the price matters.
+- **Its instructions start from the draft and the corrected wordings of `.ai/reports/live-loop-trial-analyser.md`**: an element a shared rule draws may be overridden for itself; the size or spacing of one element is no layout.
+- **Untried: that an agent is woken by the end of its own background `wait`.** To try before the loop rests on it; otherwise the session holds `wait` and forwards each Send unsorted.
 - **Each comment is edited and answered before the next**, its change undone on its own.
 - **A comment is open, taken, done, passed on or awaiting the author**, each with a short note and its time, replacing handled or not (BL-97b34a). An element whose comment is passed on or awaits an answer takes a new one.
 - **`protomatic answer <folder> <id>` sets a state and its note**; the page shows both on the mark and in the list at once, told by a stream of the layer's own address. Premise: pages with no build have no client of Vite's.
