@@ -1,3 +1,4 @@
+import type { CodeVersion } from "../../../src/code/types/CodeVersion.ts";
 import type { KeyHandler, LayerHost } from "../apis/LayerHost.ts";
 import { hostName } from "../constants.ts";
 
@@ -44,8 +45,16 @@ const heldEvents = [
   "focusout",
 ];
 
+/**
+ * What the layer was built from, written in its script as it is bundled: no page
+ * can ask it later. `code` is `null` when built out of any repository.
+ */
+declare const protomaticBuild: { version: string; code: CodeVersion | null };
+
 export function createHost(): LayerHost {
   const element = document.createElement(hostName);
+
+  element.dataset.build = JSON.stringify(protomaticBuild);
 
   const root = element.attachShadow({ mode: "open" });
 

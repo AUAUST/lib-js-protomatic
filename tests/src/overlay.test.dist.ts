@@ -243,6 +243,18 @@ test("a page Vite serves holds the layer once and sends", async () => {
   await send();
 });
 
+test("the layer tells the version and the commit it was built from", async () => {
+  await open(project.address);
+
+  expect(await page.evaluate(`JSON.parse(${layer}.dataset.build)`)).toEqual({
+    version: expect.stringMatching(/^\d+\.\d+\.\d+/u),
+    code: {
+      commit: expect.stringMatching(/^[0-9a-f]{40}$/u),
+      changed: expect.any(Boolean),
+    },
+  });
+});
+
 test("the layer outlives a replaced body and works inside a modal dialog", async () => {
   await open(project.address);
 

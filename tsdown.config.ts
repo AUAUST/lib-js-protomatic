@@ -1,11 +1,24 @@
 import { globSync } from "node:fs";
+import { join } from "node:path";
 
 import type { UserConfig } from "tsdown";
 
 import { defineTsdownConfig } from "@auaust/engrenage/tsdown";
 import { map } from "@auaust/toolkit/array";
 
+import { readCodeVersion } from "#code";
+
+import manifest from "#package.json" with { type: "json" };
+
 const definePackage = defineTsdownConfig.at(import.meta.url)();
+
+const build = {
+  version: manifest.version,
+  code: await readCodeVersion(
+    import.meta.dirname,
+    join(import.meta.dirname, "dist"),
+  ),
+};
 
 const overlay: UserConfig = {
   entry: { overlay: "browser/entry.ts" },
@@ -14,6 +27,7 @@ const overlay: UserConfig = {
   target: "baseline-widely-available",
   outDir: "dist/browser",
   minify: true,
+  define: { protomaticBuild: JSON.stringify(build) },
   dts: false,
   deps: { alwaysBundle: [/./] },
 };
