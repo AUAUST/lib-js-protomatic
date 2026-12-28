@@ -1,6 +1,7 @@
 purpose: The reliability of the package test suite, its browser runs included.
 taps:
   - {id: BL-387016, at: 2026-12-28T22:32:33Z, note: '"a remark on Protomatic is left while picking" timed out at 5 s in a whole run, passed alone'}
+  - {id: BL-387016, at: 2026-12-28T23:34:25Z, note: '"a check tells an edit to a focus style" failed at once in a whole build with "Inspected target navigated or closed", passed alone, load average 21, 2026-12-29'}
 entries:
   - id: BL-387016
     title: Browser tests of the layer fail at random

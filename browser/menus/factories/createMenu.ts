@@ -15,8 +15,8 @@ const style = `
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100dvh - 16px);
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
   overflow: auto;
   padding: 4px;
   border: 1px solid light-dark(#0003, #fff4);
@@ -144,6 +144,7 @@ export function createMenu(
     around = [],
     isHeld = () => false,
     isLasting = false,
+    onMove,
     onClose,
   }: MenuOptions = {},
 ): Menu {
@@ -207,6 +208,8 @@ export function createMenu(
     if (last) {
       mark(last, null);
     }
+
+    onMove?.();
   }
 
   function close(): void {
@@ -385,6 +388,7 @@ export function createMenu(
     levels = [...levels, level];
     show(level);
     put(level, depth);
+    onMove?.();
 
     return level;
   }
@@ -616,6 +620,6 @@ export function createMenu(
     open,
     refresh,
     close,
-    bounds: () => levels[0]?.box.getBoundingClientRect() ?? null,
+    bounds: () => levels.map(({ box }) => box.getBoundingClientRect()),
   };
 }

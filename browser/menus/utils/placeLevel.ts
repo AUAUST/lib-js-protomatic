@@ -1,4 +1,4 @@
-import { keepInView, type Point } from "../../placing/index.ts";
+import { keepInView, readView, type Point } from "../../placing/index.ts";
 import type { MenuPlace } from "../types/MenuPlace.ts";
 
 const gap = 8;
@@ -46,15 +46,17 @@ export function placeNested(
 
   const { left, right, top, bottom } = opener.getBoundingClientRect();
 
+  const view = readView();
+
   const place = isInRow
     ? {
         x: left - inset,
-        y: bottom + gap + height > innerHeight
+        y: bottom + gap + height > view.height
           ? top - height - gap
           : bottom + gap,
       }
     : {
-        x: right + inset + width > innerWidth
+        x: right + inset + width > view.width
           ? left - width - inset
           : right + inset,
         y: top - inset,

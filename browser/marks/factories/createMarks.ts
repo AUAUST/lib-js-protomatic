@@ -1,6 +1,7 @@
 import { build, buildButton } from "../../dom/index.ts";
 import { nameOf } from "../../client/index.ts";
 import { boundsOf, isReachable, isShown } from "../../elements/index.ts";
+import { readView } from "../../placing/index.ts";
 import type { Mark, Marks, MarksEvents } from "../apis/Marks.ts";
 
 const size = 22;
@@ -39,8 +40,10 @@ interface Point {
 function placeOf(element: Element, taken: readonly Point[]): Point | null {
   const { left, right, top, bottom } = boundsOf(element);
 
+  const view = readView();
+
   const isInView = (
-    right > 0 && left < innerWidth && bottom > 0 && top < innerHeight
+    right > 0 && left < view.width && bottom > 0 && top < view.height
   );
 
   if (!isInView || !isReachable(element)) {
@@ -49,7 +52,7 @@ function placeOf(element: Element, taken: readonly Point[]): Point | null {
 
   const y = Math.max(top - size / 2, 2);
 
-  let x = Math.min(right - size / 2, innerWidth - size - 2);
+  let x = Math.min(right - size / 2, view.width - size - 2);
 
   while (
     taken.some((point) => {

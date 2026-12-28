@@ -1,6 +1,13 @@
 import { build } from "../../dom/index.ts";
 import { readAltKey, type LayerHost } from "../../host/index.ts";
 import { createMenu, type MenuEntry } from "../../menus/index.ts";
+import {
+  keepInView,
+  placeBeside,
+  readView,
+  type Point,
+  type Size,
+} from "../../placing/index.ts";
 import type { Bar } from "../apis/Bar.ts";
 import type { BarExtension } from "../ports/BarExtension.ts";
 import type { BarAction } from "../types/BarAction.ts";
@@ -41,7 +48,7 @@ kbd {
   z-index: 3;
   box-sizing: border-box;
   width: max-content;
-  max-width: min(320px, 100vw - 16px);
+  max-width: min(320px, 100% - 16px);
   margin: 0;
   padding: 7px 11px;
   border-radius: 8px;
@@ -58,6 +65,12 @@ kbd {
   display: none;
 }
 `;
+
+const gap = 8;
+
+function middleOf({ width, height }: Size): Point {
+  return { x: width / 2, y: height / 2 };
+}
 
 export function createBar(host: LayerHost): Bar {
   const { root, onKey } = host;
@@ -81,6 +94,7 @@ export function createBar(host: LayerHost): Bar {
   const menu = createMenu(host, {
     around: [handle.element, outcome],
     isHeld: () => isRunning,
+    onMove: placeOutcome,
     onClose: () => tell(null),
   });
 
@@ -90,17 +104,36 @@ export function createBar(host: LayerHost): Bar {
     return handle.element.getBoundingClientRect();
   }
 
+  /**
+   * Puts the outcome beside the menus, away from all they cover.
+   */
   function placeOutcome(): void {
-    const row = menu.bounds();
+    const menus = menu.bounds();
 
-    if (row && !outcome.hidden) {
-      const { width, height } = outcome.getBoundingClientRect();
+    const [row] = menus;
 
-      const above = row.top - height - 8;
-
-      outcome.style.left = `${Math.max(Math.min(row.left, innerWidth - width - 8), 8)}px`;
-      outcome.style.top = `${above < 8 ? row.bottom + 8 : above}px`;
+    if (!row || outcome.hidden) {
+      return;
     }
+
+    const top = Math.min(...menus.map((box) => box.top));
+
+    const right = Math.max(...menus.map((box) => box.right));
+
+    const bottom = Math.max(...menus.map((box) => box.bottom));
+
+    const covered = new DOMRect(row.left, top, right - row.left, bottom - top);
+
+    const size = outcome.getBoundingClientRect();
+
+    const above = top - size.height - gap;
+
+    const { x, y } = above < gap
+      ? placeBeside(covered, size)
+      : keepInView({ x: row.left, y: above }, size);
+
+    outcome.style.left = `${x}px`;
+    outcome.style.top = `${y}px`;
   }
 
   function tell(told: BarOutcome | null): void {
@@ -265,7 +298,7 @@ export function createBar(host: LayerHost): Bar {
         menu.close();
       } else {
         menu.open(listEntries, {
-          under: readSight() ?? { x: innerWidth / 2, y: innerHeight / 2 },
+          under: readSight() ?? middleOf(readView()),
         });
       }
 

@@ -19,8 +19,8 @@ entries:
     created: 2026-12-28T22:12:34Z
   - id: PD-acc4c7
     subject: Menus of the layer
-    what: Worker on the element menu, tags, lint of browser/ and shared/ in flight; then personas and actions, BL-710ca1
-    why: The handle, bar and menus are committed
+    what: "Worker 5 in flight: tags, scrollbar, lint, shared/, private data and paths, live loop, personas and actions"
+    why: The element menu is committed
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:28:02Z
   - id: PD-70088e
@@ -35,15 +35,9 @@ entries:
     why: Follows the engrenage upgrade
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:58:29Z
-  - id: PD-b92f55
-    subject: Menus under the page scrollbar
-    what: "The nested menu and the outcome of a Send, placed by innerWidth, run under a classic scrollbar beside the handle: placeLevel.ts, createBar.ts placeOutcome; the open menu also covers that outcome"
-    why: Seen while the element menu worker edits these files
-    owner: "shape session: invisible layer"
-    created: 2026-12-28T23:09:41Z
   - id: PD-0eda96
     subject: Live loop and rounds inside the project
-    what: Take the live agent’s model from .ai/reports/live-loop-trial-analyser.md into .ai/design/rounds.md; keep live-loop-analyser.md until the shop’s session has moved the sketches
-    why: Trial in flight; the user got the shop’s resume prompt
+    what: Try that an agent is woken by its own background wait; then a writer turns the draft in .ai/reports/live-loop-trial-analyser.md into the live agent’s skill; keep live-loop-analyser.md until the shop has moved the sketches
+    why: The user stops on a low quota
     owner: "shape session: invisible layer"
     created: 2026-12-28T23:14:24Z

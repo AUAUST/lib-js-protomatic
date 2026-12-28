@@ -14,6 +14,10 @@ export interface MenuOptions {
    * Whether it leaves the keys and the focus alone, and only its owner closes it.
    */
   isLasting?: boolean;
+  /**
+   * Told once a menu of it opened or closed, what it covers having changed.
+   */
+  onMove?: () => void;
   onClose?: () => void;
 }
 
@@ -36,5 +40,8 @@ export interface Menu {
    * Closes it with all it opened, the focus back where it was unless taken.
    */
   close: () => void;
-  bounds: () => DOMRect | null;
+  /**
+   * What each of its open menus covers, the row first.
+   */
+  bounds: () => readonly DOMRect[];
 }

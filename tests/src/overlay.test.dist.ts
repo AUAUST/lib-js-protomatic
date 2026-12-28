@@ -26,7 +26,9 @@ import {
 import type { Plugin } from "vite";
 
 import { isPlainObject } from "@auaust/toolkit";
-import { hypot } from "@auaust/toolkit/math";
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { hypot, max } from "@auaust/toolkit/math";
 import { includes, raw, split } from "@auaust/toolkit/string";
 
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
@@ -1087,6 +1089,55 @@ test("a Send whose bar was closed tells its outcome, the focus staying in the pa
   expect(await page.evaluate("document.activeElement.tagName")).toBe("INPUT");
 });
 
+test("nothing of the layer runs under the scrollbar of its page, nor a menu over the outcome of a Send", async () => {
+  function edgesOf(
+    expression: string,
+  ): Promise<{ top: number; right: number; bottom: number }> {
+    return page.evaluate(`${expression}.getBoundingClientRect().toJSON()`);
+  }
+
+  await open(project.address);
+
+  await page.evaluate(`document.head.insertAdjacentHTML(
+    "beforeend",
+    "<style>html::-webkit-scrollbar { width: 40px } body { height: 300vh }</style>",
+  )`);
+
+  const edge = await page.evaluate<number>(
+    "document.documentElement.clientWidth",
+  );
+
+  expect(edge).toBe(await page.evaluate("innerWidth - 40"));
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await page.press("Escape");
+
+  await page.drag(handle, { x: 500, y: 500 });
+
+  await send();
+
+  await page.point(buttonNamed("More"));
+
+  await expect.poll(() => page.evaluate(`Boolean(${nested})`)).toBe(true);
+
+  const told = `${layer}.shadowRoot.querySelector('.outcome')`;
+
+  const parts = await awaitAll(
+    map([handle, bar, nested, told], (part) => {
+      return edgesOf(part);
+    }),
+  );
+
+  expect(max(...map(parts, ({ right }) => right))).toBeLessThanOrEqual(
+    edge - 8,
+  );
+
+  const [menu, outcomeBox] = parts.slice(2);
+
+  expect(outcomeBox?.bottom).toBeLessThanOrEqual(menu?.top ?? 0);
+});
+
 test("a comment saved before reactions existed takes one", async () => {
   await open(project.address);
 
@@ -1985,7 +2036,7 @@ test("the bar opens where the author is looking, by keys alone too, and gives th
   const rest = await page.centerOf(handle);
 
   const middle = await page.evaluate<typeof rest>(
-    "({ x: innerWidth / 2, y: innerHeight / 2 })",
+    "(({ clientWidth, clientHeight }) => ({ x: clientWidth / 2, y: clientHeight / 2 }))(document.documentElement)",
   );
 
   function call() {

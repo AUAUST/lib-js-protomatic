@@ -258,3 +258,8 @@ entries:
     tried: writing an ElementTraits and MatchedRule fixture from their use
     stopped: four typechecks to match the types; read the type files
     created: 2026-12-28T22:49:55Z
+  - id: FR-7cf1da
+    subject: zsh modifier read from an unbraced variable before a colon
+    tried: a list of runs written as $id:haiku
+    stopped: zsh read :h as a modifier, bad substitution; braces around the name
+    created: 2026-12-28T23:30:11Z

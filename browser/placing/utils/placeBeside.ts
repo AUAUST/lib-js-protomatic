@@ -1,18 +1,16 @@
 import { clamp } from "@auaust/toolkit/math";
 
 import type { Point } from "./readPoint.ts";
+import { readView, type Size } from "./readView.ts";
 
 const gap = 8;
 
-interface Size {
-  width: number;
-  height: number;
-}
-
 export function keepInView({ x, y }: Point, { width, height }: Size): Point {
+  const view = readView();
+
   return {
-    x: clamp(x, gap, Math.max(gap, innerWidth - width - gap)),
-    y: clamp(y, gap, Math.max(gap, innerHeight - height - gap)),
+    x: clamp(x, gap, Math.max(gap, view.width - width - gap)),
+    y: clamp(y, gap, Math.max(gap, view.height - height - gap)),
   };
 }
 
@@ -25,9 +23,11 @@ export function placeBeside(
   { width, height }: Size,
   reserve = 0,
 ): Point {
+  const view = readView();
+
   if (!element) {
     return keepInView(
-      { x: innerWidth, y: (innerHeight - height) / 2 },
+      { x: view.width, y: (view.height - height) / 2 },
       { width, height },
     );
   }
@@ -41,17 +41,17 @@ export function placeBeside(
       {
         x,
         y: Math.max(bottom + gap, gap),
-        fits: bottom + gap + tall + gap <= innerHeight,
+        fits: bottom + gap + tall + gap <= view.height,
       },
       {
         x,
-        y: Math.min(top - gap, innerHeight - gap) - tall,
+        y: Math.min(top - gap, view.height - gap) - tall,
         fits: top - gap - tall >= gap,
       },
       {
         x: right + gap,
         y,
-        fits: right + gap + width + gap <= innerWidth,
+        fits: right + gap + width + gap <= view.width,
       },
       {
         x: left - gap - width,

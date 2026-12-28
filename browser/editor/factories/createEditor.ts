@@ -11,8 +11,8 @@ const style = `
   position: fixed;
   z-index: 1;
   box-sizing: border-box;
-  width: min(320px, 100vw - 16px);
-  max-height: calc(100dvh - 16px);
+  width: min(320px, 100% - 16px);
+  max-height: calc(100% - 16px);
   overflow: auto;
   padding: 0 12px 12px;
   border: 1px solid light-dark(#0003, #fff4);

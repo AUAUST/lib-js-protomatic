@@ -1,5 +1,6 @@
 import { build } from "../../dom/index.ts";
 import { boundsOf, readName } from "../../elements/index.ts";
+import { readView } from "../../placing/index.ts";
 import type { Outline } from "../apis/Outline.ts";
 
 const style = `
@@ -17,7 +18,7 @@ const style = `
 }
 .outline span {
   position: absolute;
-  max-width: min(320px, 100vw);
+  max-width: 320px;
   overflow: hidden;
   padding: 2px 6px;
   border-radius: 3px;
@@ -45,17 +46,21 @@ export function createOutline(root: ShadowRoot): Outline {
 
     const { left, top, bottom, width, height } = boundsOf(shown);
 
+    const view = readView();
+
+    const labelLeft = Math.min(left, view.width - label.offsetWidth);
+
     const above = top >= labelHeight;
 
     const labelTop = above
       ? top - labelHeight
-      : Math.min(bottom + 2, innerHeight - labelHeight);
+      : Math.min(bottom + 2, view.height - labelHeight);
 
     box.style.translate = `${left}px ${top}px`;
     box.style.width = `${width}px`;
     box.style.height = `${height}px`;
 
-    label.style.left = `${Math.max(left, 0) - left - 2}px`;
+    label.style.left = `${Math.max(labelLeft, 0) - left - 2}px`;
     label.style.top = `${labelTop - top - 2}px`;
 
     requestAnimationFrame(follow);
