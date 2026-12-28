@@ -14,3 +14,8 @@ entries:
     happened: "writer printed skills, help texts, README and settings whole: five outputs past 10k characters"
     expected: output bounded to the relevant excerpts
     created: 2026-12-27T21:44:07Z
+  - id: IL-b1332f
+    subject: command output not bounded
+    happened: writer printed instruction, lapse list and transcript extracts of 10k to 25k characters
+    expected: outputs bounded to the excerpts needed
+    created: 2026-12-28T17:29:20Z

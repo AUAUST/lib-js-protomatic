@@ -17,3 +17,12 @@ entries:
     facts:
       - "metalbrain 0.5.0 changelog: a bare list is still read, with a notice; version 2.0 needs that release as peer."
     created: 2026-12-28T02:20:19Z
+  - id: BL-f4a0ad
+    title: A Send report gives the designing session lines only its tweaking agent edits
+    sites:
+      - src/reports/operations
+    why: "The session sorts and answers, an agent edits: the Written, Scripts and style lines fill the wrong context."
+    want: wait prints what sorting needs, comments the lines to edit.
+    facts:
+      - The report of 18 comments took 5,700 tokens of a session on 2026-12-28, by its transcript.
+    created: 2026-12-28T17:30:17Z
