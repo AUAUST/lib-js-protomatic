@@ -23,3 +23,9 @@ entries:
     why: Instruction changes go at the work end
     owner: "shape session: invisible layer"
     created: 2026-12-28T22:12:34Z
+  - id: PD-acc4c7
+    subject: Menus of the layer
+    what: Dispatch a worker on .ai/design/layer.md, its section Next aside, then one on that section, BL-710ca1
+    why: Both change the comment format, now being given one owner by the agent in flight
+    owner: "shape session: invisible layer"
+    created: 2026-12-28T22:28:02Z

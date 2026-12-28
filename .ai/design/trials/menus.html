@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>Trial: handle, bar and menus</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+      font:
+        17px/1.55 Georgia,
+        serif;
+      background: light-dark(#faf8f4, #161514);
+      color: light-dark(#222, #e9e6e0);
+    }
+    main {
+      max-width: 860px;
+      margin: auto;
+      padding: 56px 28px 140px;
+    }
+    h1 {
+      font-size: 52px;
+      line-height: 1.05;
+      margin: 0 0 14px;
+    }
+    .lead {
+      max-width: 34em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 36px 0;
+    }
+    .card {
+      padding: 20px;
+      border: 1px solid light-dark(#0002, #fff3);
+      border-radius: 10px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+    .card p {
+      margin: 0 0 14px;
+    }
+    .buy {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #20455e;
+      color: #fff;
+      font: inherit;
+    }
+    .hint {
+      padding: 12px 16px;
+      border-left: 3px solid #c43d0a;
+      font:
+        14px/1.6 system-ui,
+        sans-serif;
+    }
+
+    #layer {
+      font:
+        500 13px/1.3 system-ui,
+        sans-serif;
+      color: light-dark(#222, #eee);
+    }
+    #layer * {
+      box-sizing: border-box;
+    }
+    #handle {
+      position: fixed;
+      z-index: 90;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid light-dark(#0004, #fff6);
+      border-radius: 50%;
+      background: light-dark(#fff, #222);
+      color: inherit;
+      font-size: 12px;
+      line-height: 1;
+      opacity: 0.55;
+      cursor: grab;
+      touch-action: none;
+    }
+    #handle:hover,
+    #handle:focus-visible,
+    #handle.busy {
+      opacity: 1;
+    }
+    #handle.busy {
+      background: #c43d0a;
+      color: #fff;
+    }
+    .menu {
+      position: fixed;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px;
+      border: 1px solid light-dark(#0003, #fff4);
+      border-radius: 9px;
+      background: light-dark(#fff, #1c1c1c);
+      box-shadow: 0 6px 24px #0003;
+      max-height: calc(100vh - 16px);
+      overflow: auto;
+    }
+    .menu.root {
+      flex-direction: row;
+      overflow: visible;
+    }
+    .row {
+      display: flex;
+      border-radius: 6px;
+    }
+    .row button {
+      min-height: 32px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .row .do {
+      flex: 1;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      text-align: start;
+      white-space: nowrap;
+    }
+    .menu:not(.root) {
+      gap: 0;
+    }
+    .menu:not(.root) button,
+    .row input {
+      min-height: 25px;
+    }
+    .row button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .row input {
+      width: 150px;
+      padding: 0 11px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      outline: none;
+    }
+    .row.other .do {
+      opacity: 0.55;
+      font-weight: 400;
+    }
+    @media (any-pointer: coarse) {
+      .menu:not(.root) button,
+      .row button {
+        min-height: 44px;
+      }
+    }
+    .row small {
+      font-weight: 400;
+      opacity: 0.6;
+    }
+    .row .say {
+      width: 32px;
+      padding: 0;
+      opacity: 0.55;
+    }
+    .row:hover,
+    .row.open {
+      background: light-dark(#ededed, #353535);
+    }
+    .row .say:hover,
+    .row .say:focus-visible {
+      opacity: 1;
+      background: light-dark(#d5d5d5, #505050);
+    }
+    .row.good {
+      color: light-dark(#1c6b2c, #8fe0a0);
+    }
+    .row.bad {
+      color: light-dark(#b83505, #ff9d78);
+    }
+    .row.on .do {
+      background: light-dark(#222, #eee);
+      color: light-dark(#fff, #111);
+    }
+    #layer button:focus-visible {
+      outline: 2px solid light-dark(#c43d0a, #ff7a47);
+      outline-offset: -2px;
+    }
+    #ring {
+      position: fixed;
+      z-index: 80;
+      border: 2px solid #c43d0a;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .mark {
+      position: fixed;
+      z-index: 85;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 10px;
+      background: #c43d0a;
+      color: #fff;
+      font: 600 11px/20px system-ui;
+      cursor: pointer;
+    }
+    #editor {
+      position: fixed;
+      z-index: 101;
+      width: 330px;
+      padding: 10px;
+      border: 1px solid light-dark(#0003, #fff4);
+      border-radius: 10px;
+      background: light-dark(#fff, #1c1c1c);
+      box-shadow: 0 6px 24px #0003;
+    }
+    #editor label {
+      display: block;
+      margin-bottom: 8px;
+    }
+    #editor textarea {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 8px;
+      border: 1px solid light-dark(#0003, #fff4);
+      border-radius: 6px;
+      background: none;
+      color: inherit;
+      font: 400 14px/1.4 system-ui;
+      resize: vertical;
+    }
+    #editor footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #editor footer button {
+      min-height: 30px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      background: light-dark(#ececec, #333);
+      color: inherit;
+      font: inherit;
+    }
+    #toast {
+      position: fixed;
+      z-index: 110;
+      left: 50%;
+      bottom: 24px;
+      translate: -50% 0;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #222;
+      color: #fff;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body.picking,
+    body.picking * {
+      cursor: crosshair !important;
+    }
+  </style>
+
+  <main>
+    <h1>Plasma Display</h1>
+    <p class="lead">
+      Eighteen styles, drawn for the largest sizes. Choose who uses it, and pay
+      for that alone.
+    </p>
+    <div class="grid">
+      <section class="card">
+        <h2>For yourself</h2>
+        <p>One person, any number of projects.</p>
+        <button class="buy">Choose, CHF 60</button>
+      </section>
+      <section class="card">
+        <h2>For a studio</h2>
+        <p>Everyone who works with the files.</p>
+        <button class="buy">Choose, CHF 240</button>
+      </section>
+      <section class="card">
+        <h2>For a trial</h2>
+        <p>All the styles, until you decide.</p>
+        <button class="buy">Try it</button>
+      </section>
+    </div>
+    <div class="hint">
+      <b>Alt+Space</b> opens the bar under the pointer, and closes it. Without a
+      keyboard, click the small round handle, or drag it.<br />
+      Click <b>Pick</b>, click an element, then hover or click your way through.
+      While picking, the arrows, or Alt and the wheel, change the depth.
+      <b>Other…</b> names a tag of your own. Press outside, or Escape, to leave.
+    </div>
+  </main>
+
+  <div id="layer"></div>
+
+  <script>
+    const layer = document.getElementById("layer");
+    const at = { x: innerWidth / 2, y: innerHeight / 2 };
+
+    const el = (tag, props = {}, ...kids) => {
+      const e = Object.assign(document.createElement(tag), props);
+
+      e.append(...kids);
+
+      return e;
+    };
+
+    const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+
+    /* What was said, by element. */
+    const said = new Map();
+
+    const recordOf = (target) => {
+      if (!said.has(target))
+        said.set(target, {
+          confident: "",
+          unsure: "",
+          later: "",
+          reactions: [],
+        });
+
+      return said.get(target);
+    };
+
+    const countOf = (r) =>
+      ["confident", "unsure", "later"].filter((k) => r[k].trim()).length +
+      r.reactions.filter((x) => !x.isKind || x.text.trim()).length;
+
+    const total = () => [...said.values()].reduce((n, r) => n + countOf(r), 0);
+
+    /* Reactions offered. */
+    const presets = {
+      good: {
+        Spacing: ["Breathes", "Groups well", "Well aligned"],
+        Text: ["Clear", "Right tone", "Right size", "Right length"],
+        Color: ["Right contrast", "Right emphasis", "Fits the whole"],
+        Size: ["Well proportioned", "Easy to press"],
+        Place: ["Where I expect it", "Right order"],
+        Behavior: ["As expected", "Clear feedback", "Quick"],
+        Idea: ["Keep it", "Use it elsewhere"],
+      },
+      bad: {
+        Spacing: ["Too close", "Too far", "Uneven", "Misaligned"],
+        Text: ["Too small", "Too big", "Too long", "Unclear", "Wrong tone"],
+        Color: ["Too faint", "Too loud", "Clashes"],
+        Size: ["Too small", "Too big", "Badly proportioned"],
+        Place: [
+          "Hard to find",
+          "Wrong order",
+          "Belongs elsewhere",
+          "In the way",
+          "Floating",
+        ],
+        Behavior: ["Unexpected", "No feedback", "Too slow", "Broken"],
+        Idea: ["Not needed", "Repeats", "Something is missing"],
+      },
+    };
+
+    /* Tags of one's own: offered again from then on, and told to Protomatic at Send, never to the designer as anything special. */
+    const kinds = [];
+
+    let newTags = [];
+
+    const other = (path, keep, use) => ({
+      text: "Other…",
+      tone: "other",
+      write: (name) => {
+        keep(name);
+        newTags.push([...path, name].join(" · "));
+        use(name);
+      },
+    });
+
+    /* Menus: a chain,
+     its first a row, the others hanging from the entry that opened them. */
+    let chain = [],
+      timer,
+      closing,
+      last = { ...at };
+
+    function closeFrom(depth) {
+      for (const { box } of chain.splice(depth)) box.remove();
+
+      chain
+        .at(-1)
+        ?.box.querySelectorAll(".open")
+        .forEach((r) => r.classList.remove("open"));
+    }
+
+    function closeAll() {
+      clearTimeout(timer);
+      clearTimeout(closing);
+      closeFrom(0);
+    }
+
+    function show(items, depth, place) {
+      closeFrom(depth);
+
+      const box = el("div", { className: depth ? "menu" : "menu root" });
+
+      box.setAttribute("role", "menu");
+
+      const level = { box, pinned: depth === 0 };
+
+      for (const item of items) {
+        const row = el("div", { className: `row ${item.tone ?? ""}` });
+        const main = el("button", { className: "do" }, item.text);
+
+        main.setAttribute("role", "menuitem");
+
+        if (item.items) main.setAttribute("aria-haspopup", "menu");
+
+        main.disabled = !!item.isDisabled;
+
+        if (item.hint) main.append(el("small", {}, item.hint));
+
+        row.append(main);
+        row.item = item;
+
+        if (item.write) row.classList.add("other");
+
+        main.onclick = () => {
+          if (item.write) return write(row, item, depth);
+
+          item.run?.();
+
+          if (!box.isConnected) return;
+
+          if (item.items) {
+            open(row, depth);
+
+            if (chain[depth + 1]) chain[depth + 1].pinned = true;
+          } else closeAll();
+
+          if (item.picked) {
+            box
+              .querySelectorAll(".on")
+              .forEach((r) => r.classList.remove("on"));
+            row.classList.add("on");
+          }
+        };
+
+        if (item.say) {
+          const say = el(
+            "button",
+            {
+              className: "say",
+              title: `${item.text}, with a comment`,
+              ariaLabel: `${item.text}, with a comment`,
+            },
+            "✎",
+          );
+
+          say.onclick = item.say;
+          row.append(say);
+        }
+
+        row.onpointermove = (e) => {
+          if (e.pointerType === "mouse") aim(row, depth, e);
+        };
+
+        box.append(row);
+      }
+
+      box.onpointerenter = () => clearTimeout(closing);
+
+      box.onpointerleave = (e) => {
+        if (e.pointerType === "mouse") {
+          clearTimeout(closing);
+          closing = setTimeout(retreat, 450);
+        }
+      };
+
+      layer.append(box);
+      chain.push(level);
+
+      const { width, height } = box.getBoundingClientRect();
+      const { x, y } = place(width, height);
+
+      box.style.left = `${clamp(x, 8, innerWidth - width - 8)}px`;
+      box.style.top = `${clamp(y, 8, innerHeight - height - 8)}px`;
+
+      return box;
+    }
+
+    /* An entry turned into the field naming a tag. */
+    function write(row, item, depth) {
+      closeFrom(depth + 1);
+
+      chain.forEach((l) => {
+        l.pinned = true;
+      });
+
+      const input = el("input", {
+        placeholder: "Name it, then Enter",
+        ariaLabel: "A tag of your own",
+      });
+
+      row.replaceChildren(input);
+
+      input.onkeydown = (e) => {
+        e.stopPropagation();
+
+        if (e.key === "Escape") closeAll();
+
+        if (e.key === "Enter" && input.value.trim()) {
+          closeAll();
+          item.write(input.value.trim());
+        }
+      };
+
+      input.focus();
+    }
+
+    /* The mouse gone from
+     every menu: what hovering opened closes, what a click opened stays. */
+    function retreat() {
+      closeFrom(chain.findLastIndex((l) => l.pinned) + 1);
+    }
+
+    function open(row, depth) {
+      clearTimeout(timer);
+
+      if (row.classList.contains("open")) return;
+
+      closeFrom(depth + 1);
+
+      if (!row.item.items) return;
+
+      const r = row.getBoundingClientRect();
+
+      show(row.item.items(), depth + 1, (w, h) =>
+        depth
+          ? {
+              x: r.right + w + 6 > innerWidth ? r.left - w - 6 : r.right + 6,
+              y: r.top - 5,
+            }
+          : {
+              x: r.left - 5,
+              y: r.bottom + h + 8 > innerHeight ? r.top - h - 8 : r.bottom + 8,
+            },
+      );
+
+      row.classList.add("open");
+    }
+
+    /* A mouse heading to the open menu crosses other entries without opening them. */
+    function aim(row, depth, e) {
+      const from = last,
+        to = { x: e.clientX, y: e.clientY };
+
+      last = to;
+
+      if (layer.querySelector(".row input")) return;
+
+      if (row.classList.contains("open")) {
+        clearTimeout(timer);
+
+        return;
+      }
+
+      const next = chain[depth + 1]?.box.getBoundingClientRect();
+
+      clearTimeout(timer);
+
+      let heading = false;
+
+      if (next) {
+        const [a, b] = depth
+          ? next.left >= to.x
+            ? [
+                { x: next.left, y: next.top },
+                { x: next.left, y: next.bottom },
+              ]
+            : [
+                { x: next.right, y: next.top },
+                { x: next.right, y: next.bottom },
+              ]
+          : next.top >= to.y
+            ? [
+                { x: next.left, y: next.top },
+                { x: next.right, y: next.top },
+              ]
+            : [
+                { x: next.left, y: next.bottom },
+                { x: next.right, y: next.bottom },
+              ];
+
+        // Moving along the menu is choosing in it; only moving across it heads to the next.
+        const dx = Math.abs(to.x - from.x),
+          dy = Math.abs(to.y - from.y),
+          toward = depth ? dx > dy : dy > dx;
+
+        const side = (p, q, r) =>
+          (p.x - r.x) * (q.y - r.y) - (q.x - r.x) * (p.y - r.y);
+
+        const s = [side(to, from, a), side(to, a, b), side(to, b, from)];
+
+        heading = toward && (s.every((n) => n >= 0) || s.every((n) => n <= 0));
+      }
+
+      if (heading) timer = setTimeout(() => open(row, depth), 120);
+      else open(row, depth);
+    }
+
+    /* The bar. */
+    const personas = [
+      "Vera, alone",
+      "Lou, in a studio",
+      "Mira, buying for a client",
+    ];
+
+    let persona = personas[0],
+      brought = false;
+
+    function barItems() {
+      const n = total();
+
+      return [
+        {
+          text: "Pick",
+          hint: "Alt+C",
+          run: startPicking,
+        },
+        {
+          text: n ? `Send ${n}` : "Send",
+          isDisabled: !n,
+          run: () => {
+            said.clear();
+            marks();
+            closeAll();
+
+            toast(
+              `${n} sent${newTags.length ? `. New tags told to Protomatic: ${newTags.join(", ")}` : ""}`,
+            );
+
+            newTags = [];
+          },
+        },
+
+        {
+          text: "⋯",
+          items: () => [
+            {
+              text: "Persona",
+              hint: persona.split(",")[0],
+              items: () =>
+                personas.map((name) => ({
+                  text: name,
+                  hint: name === persona ? "now" : "",
+                  run: () => {
+                    persona = name;
+                    toast(`You are ${name}`);
+                  },
+                })),
+            },
+            {
+              text: "Page",
+              items: () => [
+                { text: "Who am I?", run: () => toast(`You are ${persona}`) },
+                { text: "Restart", run: () => toast("Back to the first step") },
+              ],
+            },
+            {
+              text: "Comment the whole page",
+              run: () => {
+                closeAll();
+
+                edit(document.querySelector("main"), [
+                  "confident",
+                  "unsure",
+                  "later",
+                ]);
+              },
+            },
+            {
+              text: "On Protomatic",
+              run: () => toast("A remark on the tool itself"),
+            },
+            {
+              text: "Turn off",
+              hint: "Alt+Space returns",
+              run: turnOff,
+            },
+          ],
+        },
+      ];
+    }
+
+    function bringBar() {
+      stopPicking();
+      shut();
+      handle.hidden = false;
+      marks();
+      underPointer(show(barItems(), 0, () => ({ x: at.x, y: at.y })));
+    }
+
+    function underPointer(box) {
+      const first = box.querySelector(".do"),
+        r = first.getBoundingClientRect(),
+        b = box.getBoundingClientRect();
+
+      box.style.left = `${clamp(at.x - (r.x + r.width / 2 - b.x), 8, innerWidth - b.width - 8)}px`;
+      box.style.top = `${clamp(at.y - (r.y + r.height / 2 - b.y), 8, innerHeight - b.height - 8)}px`;
+      first.focus({ preventScroll: true });
+    }
+
+    function openAtHandle() {
+      const r = handle.getBoundingClientRect();
+
+      show(barItems(), 0, (w, h) => ({
+        x: r.right - w,
+        y: r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8,
+      }));
+    }
+
+    function turnOff() {
+      closeAll();
+      handle.hidden = true;
+      marks();
+      toast("Protomatic is off. Alt+Space brings it back.");
+    }
+
+    /* The handle: all there is until called. */
+    const handle = el(
+      "button",
+      {
+        id: "handle",
+        title: "Protomatic: click to open, drag to move",
+        ariaLabel: "Protomatic",
+      },
+      "◦",
+    );
+
+    layer.append(handle);
+    handle.style.left = `${innerWidth - 36}px`;
+    handle.style.top = `${innerHeight - 36}px`;
+
+    let drag = null;
+
+    handle.onpointerdown = (e) => {
+      drag = {
+        x: e.clientX,
+        y: e.clientY,
+        left: handle.offsetLeft,
+        top: handle.offsetTop,
+        moved: false,
+        wasOpen: chain.length > 0,
+      };
+
+      handle.setPointerCapture(e.pointerId);
+    };
+
+    handle.onpointermove = (e) => {
+      if (!drag) return;
+
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+
+      if (!drag.moved) closeAll();
+
+      drag.moved = true;
+      handle.style.left = `${clamp(drag.left + dx, 4, innerWidth - 26)}px`;
+      handle.style.top = `${clamp(drag.top + dy, 4, innerHeight - 26)}px`;
+    };
+
+    handle.onpointercancel = () => {
+      drag = null;
+    };
+
+    handle.onclick = () => {
+      const { moved, wasOpen } = drag ?? {};
+
+      drag = null;
+
+      if (moved) return;
+
+      if (picking) return stopPicking();
+
+      wasOpen ? closeAll() : openAtHandle();
+    };
+
+    /* Picking. */
+    let picking = false,
+      target = null;
+
+    const ring = el("div", { id: "ring", hidden: true });
+
+    layer.append(ring);
+
+    function ringOn(t) {
+      target = t;
+      ring.hidden = !t;
+
+      if (!t) return;
+
+      const r = t.getBoundingClientRect();
+
+      Object.assign(ring.style, {
+        left: `${r.x - 3}px`,
+        top: `${r.y - 3}px`,
+        width: `${r.width + 6}px`,
+        height: `${r.height + 6}px`,
+      });
+    }
+
+    function startPicking() {
+      closeAll();
+      shut();
+      picking = true;
+      pointed = null;
+      document.body.classList.add("picking");
+      handle.classList.add("busy");
+      look();
+    }
+
+    function stopPicking() {
+      picking = false;
+      document.body.classList.remove("picking");
+      handle.classList.remove("busy");
+      ringOn(null);
+    }
+
+    function look() {
+      const t = document.elementFromPoint(at.x, at.y);
+
+      if (t && !layer.contains(t) && t !== pointed) {
+        pointed = t;
+        ringOn(t);
+      }
+    }
+
+    /* The menu of an element. */
+    function elementMenu(t) {
+      const record = recordOf(t);
+
+      let added = null; // what this visit of the menu added: a deeper choice refines it
+
+      const put = (reaction) => {
+        if (added) record.reactions.splice(record.reactions.indexOf(added), 1);
+
+        const same = record.reactions.find(
+          (r) => nameOf(r) === nameOf(reaction),
+        );
+
+        added = same ? null : reaction;
+
+        if (!same) record.reactions.push(reaction);
+
+        marks();
+
+        return same ?? reaction;
+      };
+
+      const entry = (text, path, more = {}) => ({
+        text,
+        picked: true,
+        ...more,
+        run: () => put({ path, text: "" }),
+        say: () => {
+          const r = put({ path, text: "" });
+
+          closeAll();
+          edit(t, [r]);
+        },
+      });
+
+      const verdict = (key, text) =>
+        entry(text, [text], {
+          tone: key,
+          items: () => [
+            ...Object.entries(presets[key]).map(([subject, points]) =>
+              entry(subject, [text, subject], {
+                items: () => [
+                  ...points.map((p) => entry(p, [text, subject, p])),
+                  other(
+                    [text, subject],
+                    (name) => points.push(name),
+                    (name) => put({ path: [text, subject, name], text: "" }),
+                  ),
+                ],
+              }),
+            ),
+            other(
+              [text],
+              (name) => {
+                presets[key][name] = [];
+              },
+              (name) => put({ path: [text, name], text: "" }),
+            ),
+          ],
+        });
+
+      const ofKind = (name) => {
+        let c = record.reactions.find((x) => x.isKind && x.path[0] === name);
+
+        if (!c)
+          record.reactions.push(
+            (c = {
+              path: [name],
+              text: "",
+              isKind: true,
+            }),
+          );
+
+        closeAll();
+        edit(t, [c]);
+      };
+
+      const field = (text, key) => ({
+        text,
+        run: () => {
+          closeAll();
+          edit(t, [key]);
+        },
+      });
+
+      underPointer(
+        show(
+          [
+            {
+              text: "Comment",
+              run: () => {
+                closeAll();
+                edit(t, ["confident", "unsure", "later", ...record.reactions]);
+              },
+              items: () => [
+                field("Confident", "confident"),
+                field("Unsure", "unsure"),
+                field("Later", "later"),
+                ...kinds.map((name) => ({
+                  text: name,
+                  run: () => ofKind(name),
+                })),
+                other(["Comment"], (name) => kinds.push(name), ofKind),
+              ],
+            },
+            verdict("good", "Good"),
+            verdict("bad", "Bad"),
+          ],
+          0,
+          () => ({ x: at.x, y: at.y }),
+        ),
+      );
+
+      ringOn(t);
+    }
+
+    const nameOf = (r) => r.path.join(" · ");
+
+    /* The editor: only the fields asked for. */
+    const labels = {
+      confident: "Confident",
+      unsure: "Unsure",
+      later: "Later",
+    };
+
+    let editor = null;
+
+    function edit(t, fields) {
+      shut();
+
+      const record = recordOf(t);
+
+      editor = el("div", { id: "editor" });
+
+      for (const f of fields) {
+        const own = typeof f === "string";
+
+        const area = el("textarea", {
+          rows: fields.length > 1 ? 2 : 3,
+          value: own ? record[f] : f.text,
+        });
+
+        area.oninput = () => {
+          own ? (record[f] = area.value) : (f.text = area.value);
+          marks();
+        };
+
+        editor.append(el("label", {}, own ? labels[f] : nameOf(f), area));
+      }
+
+      const del = el(
+        "button",
+        {
+          onclick: () => {
+            said.delete(t);
+            shut();
+          },
+        },
+        "Delete",
+      );
+
+      const done = el("button", { onclick: shut }, "Done");
+
+      editor.append(el("footer", {}, del, done));
+      layer.append(editor);
+
+      const r = editor.getBoundingClientRect();
+
+      editor.style.left = `${clamp(at.x - 40, 8, innerWidth - r.width - 8)}px`;
+      editor.style.top = `${clamp(at.y + 12, 8, innerHeight - r.height - 8)}px`;
+      ringOn(t);
+      editor.querySelector("textarea").focus({ preventScroll: true });
+    }
+
+    function shut() {
+      editor?.remove();
+      editor = null;
+
+      if (!picking) ringOn(null);
+
+      for (const [t, r] of said) {
+        r.reactions = r.reactions.filter((x) => !x.isKind || x.text.trim());
+
+        if (!countOf(r)) said.delete(t);
+      }
+
+      marks();
+    }
+
+    function marks() {
+      document.querySelectorAll(".mark").forEach((m) => m.remove());
+
+      if (handle.hidden) return;
+
+      for (const [t, r] of said) {
+        if (!countOf(r)) continue;
+
+        const b = t.getBoundingClientRect();
+
+        const m = el(
+          "button",
+          { className: "mark", title: r.reactions.map(nameOf).join(", ") },
+          String(countOf(r)),
+        );
+
+        m.style.left = `${clamp(b.right - 10, 4, innerWidth - 26)}px`;
+        m.style.top = `${clamp(b.top - 10, 4, innerHeight - 24)}px`;
+
+        m.onclick = () => {
+          closeAll();
+          edit(t, ["confident", "unsure", "later", ...r.reactions]);
+        };
+
+        layer.append(m);
+      }
+    }
+
+    let toasting;
+
+    function toast(text) {
+      document.getElementById("toast")?.remove();
+
+      const t = el("div", { id: "toast", role: "status" }, text);
+
+      layer.append(t);
+      clearTimeout(toasting);
+      toasting = setTimeout(() => t.remove(), 2600);
+    }
+
+    /* Depth: arrows, or Alt and the wheel; what was chosen holds until the mouse reaches another element. */
+    let pointed = null,
+      notch = 0;
+
+    function go(way) {
+      if (!target) return;
+
+      const next = {
+        out: target === document.body ? null : target.parentElement,
+        in: target.firstElementChild,
+        previous: target.previousElementSibling,
+        next: target.nextElementSibling,
+      }[way];
+
+      if (
+        next &&
+        next !== layer &&
+        next !== document.documentElement &&
+        !next.matches("script")
+      )
+        ringOn(next);
+    }
+
+    addEventListener(
+      "wheel",
+      (e) => {
+        if (!picking || !e.altKey) return;
+
+        e.preventDefault();
+
+        if (e.timeStamp - notch > 120) go(e.deltaY < 0 ? "out" : "in");
+
+        notch = e.timeStamp;
+      },
+      { passive: false, capture: true },
+    );
+
+    /* The page. */
+
+    addEventListener(
+      "pointermove",
+      (e) => {
+        at.x = e.clientX;
+        at.y = e.clientY;
+
+        if (picking) look();
+      },
+      true,
+    );
+
+    addEventListener(
+      "pointerdown",
+      (e) => {
+        at.x = e.clientX;
+        at.y = e.clientY;
+
+        if (layer.contains(e.target)) return;
+
+        if (picking) {
+          e.preventDefault();
+          look();
+
+          return;
+        }
+
+        if (chain.length || editor) {
+          closeAll();
+          shut();
+        }
+      },
+      true,
+    );
+
+    addEventListener(
+      "click",
+      (e) => {
+        if (!picking || layer.contains(e.target)) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const t = target;
+
+        stopPicking();
+
+        if (t) elementMenu(t);
+      },
+      true,
+    );
+
+    addEventListener(
+      "scroll",
+      () => {
+        marks();
+
+        if (picking) look();
+        else if (target) ringOn(target);
+      },
+      true,
+    );
+
+    addEventListener("resize", () => {
+      closeAll();
+      handle.style.left = `${clamp(handle.offsetLeft, 4, innerWidth - 26)}px`;
+      handle.style.top = `${clamp(handle.offsetTop, 4, innerHeight - 26)}px`;
+      marks();
+    });
+
+    addEventListener(
+      "keydown",
+      (e) => {
+        if (e.altKey && e.code === "Space") {
+          e.preventDefault();
+
+          if (e.repeat) return;
+
+          if (chain.length || picking || editor) {
+            closeAll();
+            stopPicking();
+            shut();
+          } else bringBar();
+
+          return;
+        }
+
+        if (e.altKey && e.code === "KeyC") {
+          e.preventDefault();
+          picking ? stopPicking() : startPicking();
+
+          return;
+        }
+
+        if (
+          e.key === "Escape" ||
+          (e.key === "Enter" && editor && (e.metaKey || e.ctrlKey))
+        ) {
+          if (chain.length > 1 && e.key === "Escape")
+            closeFrom(chain.length - 1);
+          else {
+            closeAll();
+            stopPicking();
+            shut();
+          }
+
+          return;
+        }
+
+        const way = {
+          ArrowUp: "out",
+          ArrowDown: "in",
+          ArrowLeft: "previous",
+          ArrowRight: "next",
+        }[e.key];
+
+        if (picking && way) {
+          e.preventDefault();
+          go(way);
+
+          return;
+        }
+
+        if (picking && e.key === "Enter" && target) {
+          e.preventDefault();
+
+          const t = target;
+
+          stopPicking();
+          elementMenu(t);
+
+          return;
+        }
+
+        const row = document.activeElement?.closest?.(".row");
+
+        if (!row) return;
+
+        const depth = chain.findIndex((l) => l.box.contains(row)),
+          across = depth === 0;
+
+        const step = {
+          [across ? "ArrowRight" : "ArrowDown"]: 1,
+          [across ? "ArrowLeft" : "ArrowUp"]: -1,
+        }[e.key];
+
+        const focus = (r) => r?.querySelector(".do").focus();
+
+        if (step) {
+          e.preventDefault();
+
+          const rows = [...row.parentNode.children];
+
+          focus(rows.at((rows.indexOf(row) + step) % rows.length));
+        } else if (
+          e.key === (across ? "ArrowDown" : "ArrowRight") &&
+          row.item.items
+        ) {
+          e.preventDefault();
+          open(row, depth);
+          chain[depth + 1].pinned = true;
+          focus(chain[depth + 1].box.firstChild);
+        } else if (e.key === "ArrowLeft" && !across) {
+          e.preventDefault();
+          closeFrom(depth);
+          focus([...chain[depth - 1].box.children].find((r) => r.item.items));
+        }
+      },
+      true,
+    );
+  </script>
+</html>

@@ -243,3 +243,8 @@ entries:
     tried: load the system authorities before every HTTPS call
     stopped: takes 2 to 3 s on this Mac; loaded only once a certificate is refused
     created: 2026-12-28T22:16:13Z
+  - id: FR-a95ee5
+    subject: Domain index pulls Node code into the browser typecheck
+    tried: Sharing a type of `steps` with the page through `src/checks/types/PageMeasure.ts`
+    stopped: Lint allows only `#steps`, whose index brings `node:` modules to `browser/tsconfig.json`; the three fields are written again in `PageMeasure`
+    created: 2026-12-28T22:32:31Z

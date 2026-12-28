@@ -1,4 +1,6 @@
 purpose: The reliability of the package test suite, its browser runs included.
+taps:
+  - {id: BL-387016, at: 2026-12-28T22:32:33Z, note: '"a remark on Protomatic is left while picking" timed out at 5 s in a whole run, passed alone'}
 entries:
   - id: BL-387016
     title: Browser tests of the layer fail at random
