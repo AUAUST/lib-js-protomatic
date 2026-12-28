@@ -263,3 +263,8 @@ entries:
     tried: a list of runs written as $id:haiku
     stopped: zsh read :h as a modifier, bad substitution; braces around the name
     created: 2026-12-28T23:30:11Z
+  - id: FR-8dbf9e
+    subject: commit gate refusing over files another session writes
+    tried: committing by path while another session edited .ai/issues in the same checkout
+    stopped: gate reported files changed while verifying, and an outdated planning sheet; synced and committed again
+    created: 2026-12-28T23:54:27Z

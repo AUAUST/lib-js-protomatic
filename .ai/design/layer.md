@@ -46,6 +46,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **Every nested menu of Comment, Good and Bad ends in "Other…"**, where a name typed adds a subject, a point, or a kind of comment beside Confident, Unsure and Later. It is offered again in that project from then on.
 - **The server answers the names to offer again**, from its counts.
   - Premise: they then outlive a cleared browser and serve each browser of the project.
+- **The panel shows a kind of one's own only on a comment holding it, or once its entry is chosen**, though Comment opens every other field.
+  - Premise: names are kept for good, so showing all would lengthen every panel at each name typed.
 - **The designer receives it as any other reaction or comment**, nothing telling it apart.
 - **Protomatic receives, at each Send, the tags used with their counts, those of one's own marked as such**, by the way remarks on the tool already take, and `protomatic remarks` prints them, with the default tags never used.
   - Premise: unused defaults are then trimmed, and names typed often become defaults.

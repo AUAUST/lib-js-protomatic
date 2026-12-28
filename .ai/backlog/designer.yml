@@ -8,15 +8,6 @@ entries:
     facts:
       - sent.json holds its time and the comments sent, not the address open at the Send; visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
     created: 2026-12-27T02:03:53Z
-  - id: BL-2130d1
-    title: Designer skill contributed in the former form of agents.instructions
-    sites:
-      - src/agents/constants.ts
-    why: metalbrain 0.5 still reads it, but each sync of a project listing protomatic asks to update protomatic; version 2.0 fails the sync of projects on an older metalbrain.
-    want: Contributed in version 2.0, with metalbrain ^0.5 as peer.
-    facts:
-      - "metalbrain 0.5.0 changelog: a bare list is still read, with a notice; version 2.0 needs that release as peer."
-    created: 2026-12-28T02:20:19Z
   - id: BL-f4a0ad
     title: A Send report gives the designing session lines only its tweaking agent edits
     sites:
