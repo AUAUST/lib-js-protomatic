@@ -7,7 +7,7 @@ description: Work in progress. Design an interface with the user in a live loop,
 
 Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question; any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
-- **Your context is for the user's comments, over several Sends.** Read only Sends, agents' reports, the brief's map and open points and, at the round's end, the friction list and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
+- **Your context is for the user's comments, over several Sends.** Read only Sends, agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
 - **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **End each turn on who acts next**, and on what, never waiting while work is ready.
@@ -41,12 +41,12 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
 
 ## Wrap-up
 
-Once the findings are written and no agent runs, a ready prototype's prompt alone never waiting for either:
+Once the findings are written, the open remarks printed by `remarks` and no agent runs, a ready prototype's prompt alone never waiting for these:
 
 1. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session:
    - the next round: all step 2 tells of a ready prototype, with its server command and comments' folder, or only the work left to make one ready;
    - `/shape` in the repository the design is for, on what is settled enough to plan;
-   - protomatic, on what the tool cost or lacked.
+   - protomatic, on what the tool cost or lacked and on each remark, told without the project; then mark those remarks as handled.
 2. **Then commit**, take up `pending` entries and have protomatic's lessons logged (§Improving).
 
 ## Kinds of round
@@ -64,7 +64,7 @@ Once the findings are written and no agent runs, a ready prototype's prompt alon
 
 ## Sends
 
-**Wait** in the background by `wait`, on your prototype alone, restarted whenever it stops without a report. It prints each Send once: `comments` prints every comment still open, those not reported yet apart.
+**Wait** in the background by `wait`, on your prototype alone, restarted whenever it stops without a report.
 
 **A Send, at any moment, means "update".** The pages being tried change or reload only then, by its edits. At once:
 
@@ -101,16 +101,17 @@ A plan finding joins the open points.
 **Every agent**
 
 - Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by a script or `playwright-cli`.
+- What serves trying a prototype, not its design, is worked by a `<button data-protomatic-control>`, nothing drawn around it: Protomatic's bar offers it to the user in the page's place; your browser shows it in the page.
 - Run no gate and commit nothing.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
 - Before returning, stop each server and browser session you started. Report briefly.
 
 **Tweaking** the pages being tried
 
-1. Print the comments and lines to edit by `comments`; find those it does not name, as for the whole page.
+1. Print the comments and lines to edit by `comments`; find those it does not name.
 2. Search the settled files, in one command, for the looks the tweaks change, on every surface a shared rule or token carries them to. Hold a tweak contradicting one; the others go on.
 3. Save all the edits in one command, as each save reloads the page: `Rules` for looks, `Written` for words, `Scripts` for behavior and drawing. Where no step of the project's scale answers a tweak, the nearest overshooting included, change what the rest of the comment allows and report it.
-4. Run `check` once on all of them. The change, or the `now` value, told for its comment confirms a tweak; `nothing changed` means the edit missed it. An element not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens. Mend errors and tweaks falling short, then check again.
+4. After each save, run `check` once, before opening any step. The change, or the `now` value, told for its comment confirms a tweak; `nothing changed` means the edit missed it. An element not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens. Mend errors and tweaks falling short.
 5. Report a line per comment: changed, as checked, or held against which look.
 
 **Building**

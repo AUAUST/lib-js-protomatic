@@ -233,3 +233,8 @@ entries:
     tried: typing a src type read by browser/ from another src domain
     stopped: lint wants the index, whose node code fails the browser typecheck; wrote the shape in the domain itself
     created: 2026-12-28T20:28:16Z
+  - id: FR-cc3135
+    subject: commit gate
+    tried: committing staged work
+    stopped: refused once, cause cut from my view by tail; the same commit passed unchanged on retry
+    created: 2026-12-28T20:30:19Z
