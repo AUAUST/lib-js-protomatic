@@ -163,10 +163,10 @@ Run after an edit, it tells within seconds, whether a page is open or not, and w
 
 Two kinds of page are measured:
 
-| Page                        | Answers for             | Compared with                                                                                      |
-| --------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
-| The one the author has open | The elements it shows   | What it showed when `protomatic wait` printed the Send, otherwise what the comment saved           |
-| Each step left              | The comments left on it | What the author's page showed then at the same address and width, otherwise what the comment saved |
+| Page                        | Answers for             | Compared with                                                                                                          |
+| --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| The one the author has open | The elements it shows   | What it showed when `protomatic wait` first printed the comment as it is now written, otherwise what the comment saved |
+| Each step left              | The comments left on it | What the author's page showed then at the same address and width, otherwise what the comment saved                     |
 
 - After an edit reloading the page its author has open, that page is measured once it has, even where the server holds reloads back. One not reloaded within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
 - A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.

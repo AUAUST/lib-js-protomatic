@@ -1289,11 +1289,27 @@ test(
 
     const { stdout } = await checkEdit();
 
-    expect(stdout).toMatch(/Edited since the report: \S+shop\.css:3\n/u);
+    expect(stdout).toMatch(/Edited since the Send of \S+: \S+shop\.css:3\n/u);
 
     expect(stdout).toMatch(/li “Arzier Buy”: size .+padding-top 12px → 20px/u);
 
     expect(stdout).toMatch(/Also moved 0,\d+: li/u);
+
+    await comment("document.querySelector('h1')", "Shorter");
+
+    await page.press("Escape");
+
+    await send();
+
+    await waitForSend();
+
+    const later = (await checkEdit()).stdout;
+
+    expect(later).toMatch(/li “Arzier Buy”: size .+padding-top 12px → 20px/u);
+
+    expect(later).toMatch(/h1 “Families”, since \S+: nothing changed/u);
+
+    expect(later).toMatch(/Edited since the Send of \S+: \S+shop\.css:3\n/u);
 
     await writeFile(sheet, `@import "./nowhere.css";\n${marked}`);
 

@@ -11,6 +11,8 @@ import {
   isReported,
   listOpen,
   type CommentStore,
+  type Reported,
+  type SavedComment,
 } from "#comments";
 import { room } from "#reports/constants";
 import { printComments } from "#reports/operations/printComments.ts";
@@ -31,6 +33,17 @@ async function nextSend(
 
     await wait(interval);
   }
+}
+
+/**
+ * When each comment had last changed, by its id.
+ */
+function marksOf(comments: readonly SavedComment[]): Reported["comments"] {
+  return fromEntries(
+    map(comments, ({ id, changed = "" }) => {
+      return [id, changed];
+    }),
+  );
 }
 
 /**
@@ -63,19 +76,12 @@ export async function reportNextSend(folder: string): Promise<void> {
     room,
   });
 
-  await store.saveReported({
-    at,
-    comments: fromEntries(
-      map(file.comments, ({ id, changed = "" }) => {
-        return [id, changed];
-      }),
-    ),
-  });
+  await store.saveReported({ at, comments: marksOf(file.comments) });
 
   if (scope?.server) {
     await askServer(scope.server, "reported", {
       method: "POST",
-      body: map(open, ({ id }) => id),
+      body: { at, comments: marksOf(open) },
       patience: 6000,
     }).catch((error: unknown) => void console.error(String(error)));
   }

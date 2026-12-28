@@ -1,4 +1,9 @@
-import type { EditCheck, EditError, PageError } from "#checks/types";
+import type {
+  EditCheck,
+  EditError,
+  PageError,
+  ReportedSend,
+} from "#checks/types";
 
 /**
  * Follows the edits made since comments were reported.
@@ -10,9 +15,11 @@ export interface EditWatch {
    */
   listen(): void;
   /**
-   * Starts over from the files and page as they stand, both read once it resolves.
+   * Has the comments the Send reports new or rewritten start from the files
+   * and page as they stand, both read once it resolves. The others keep
+   * the start they had.
    */
-  start(comments: readonly string[]): Promise<void>;
+  start(send: ReportedSend): Promise<void>;
   /**
    * Takes what a page measured for the request of this id.
    */

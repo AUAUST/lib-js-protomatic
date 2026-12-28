@@ -100,8 +100,8 @@ async function locateErrors(
 }
 
 /**
- * Prints what the edits made since the last report did to each step its comments
- * name, the process ending as failed when they left an error.
+ * Prints what the edits made since its comments were reported did to each step
+ * its comments name, the process ending as failed when they left an error.
  *
  * @throws {Error} When the server the comments came from does not answer, or no
  * browser starts for the steps to open.

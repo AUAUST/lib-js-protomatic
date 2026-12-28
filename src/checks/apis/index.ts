@@ -2,3 +2,4 @@
 
 export type * from "#checks/apis/EditWatch.ts";
 export type * from "#checks/apis/PageAsker.ts";
+export type * from "#checks/apis/ReportLog.ts";

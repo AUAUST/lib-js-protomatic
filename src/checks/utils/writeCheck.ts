@@ -1,5 +1,12 @@
 import { isString, toBoolean } from "@auaust/toolkit";
-import { filter, flatMap, join, map } from "@auaust/toolkit/array";
+import {
+  filter,
+  find,
+  flatMap,
+  includes,
+  join,
+  map,
+} from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { compareBoxes } from "#checks/utils/compareBoxes.ts";
@@ -8,6 +15,8 @@ import { describeSaved } from "#checks/utils/describeSaved.ts";
 import type {
   CommentedElement,
   EditCheck,
+  EditedFile,
+  EditStart,
   MeasuredStep,
   PageMeasure,
   StepError,
@@ -66,7 +75,8 @@ function writeFiles(files: readonly string[]): string {
 }
 
 /**
- * What changed around the elements since the report, when both show one page.
+ * What changed around the elements since an earlier measure, when both
+ * show one page.
  */
 function writeAround(
   before: PageMeasure,
@@ -92,11 +102,57 @@ function writeAround(
   ];
 }
 
+/**
+ * The files edited, and what they and the pages are compared with.
+ */
+function writeEdited(
+  starts: readonly EditStart[],
+  edited: readonly EditedFile[],
+  pathOf: CheckOptions["pathOf"],
+): readonly string[] {
+  const [oldest] = starts;
+
+  const files = writeFiles(
+    map(edited, ({ file, lines }) => {
+      return `${pathOf(file)}${lines.length > 0 ? `:${writeList(lines)}` : ""}`;
+    }),
+  );
+
+  if (!oldest) {
+    return [
+      `Edited since the server started: ${files}`,
+      "No Send was reported since the server started, so edits made before it are not known",
+    ];
+  }
+
+  return [
+    `Edited since the Send of ${oldest.sent}: ${files}`,
+    ...(starts.length > 1
+      ? [
+          "Each comment is compared with the page as it was first reported: at that Send, or at the later one it names",
+        ]
+      : []),
+  ];
+}
+
 function writeAt(
-  { isFollowed, isBehind, errors, edited, before, after, steps }: WrittenCheck,
+  { starts, isBehind, errors, edited, after, steps }: WrittenCheck,
   { comments, edited: properties, pathOf }: CheckOptions,
   listed: number,
 ): readonly string[] {
+  const [oldest] = starts;
+
+  function startOf(id: string): EditStart | undefined {
+    return find(starts, ({ comments: ids }) => includes(ids, id));
+  }
+
+  /**
+   * What the page showed when a comment was first reported as it stands.
+   */
+  function beforeOf(id: string): PageMeasure | null {
+    return startOf(id)?.before ?? null;
+  }
+
   function writeError({ message, file, lines, comment }: StepError): string {
     const place = file === null ? "no file told" : pathOf(file);
 
@@ -122,7 +178,11 @@ function writeAt(
 
     const doubt = is?.isByPlace ? " (told by its place alone)" : "";
 
-    const start = `- ${id} ${shorten(saved?.name ?? "", most.name)}${doubt}:`;
+    const from = startOf(id);
+
+    const since = from && from !== oldest ? `, since ${from.sent}` : "";
+
+    const start = `- ${id} ${shorten(saved?.name ?? "", most.name)}${doubt}${since}:`;
 
     if (saved?.isWholePage) {
       return `${start} opened, with no element of its own to measure`;
@@ -152,19 +212,28 @@ function writeAt(
       ];
     }
 
-    const isSame = (
-      before?.address === step.address &&
-      before.window.width === measure.window.width
-    );
+    const { width } = measure.window;
+
+    function earlierOf(id: string): PageMeasure | null {
+      const before = beforeOf(id);
+
+      const isSame = (
+        before?.address === step.address && before.window.width === width
+      );
+
+      return isSame ? before : null;
+    }
 
     return [
       `${place}:`,
-      ...map(ids, (id) => writeElement(id, measure, isSame ? before : null)),
+      ...map(ids, (id) => writeElement(id, measure, earlierOf(id))),
     ];
   }
 
   function writeOpen(page: PageMeasure): readonly string[] {
     const shown = filter(keys(comments), (id) => toBoolean(page.elements[id]));
+
+    const before = oldest?.before ?? null;
 
     const around = before ? writeAround(before, page) : [];
 
@@ -177,14 +246,10 @@ function writeAt(
                 `The window went from ${before.window.width} to ${page.window.width} wide, which may explain changes`,
               ]
             : []),
-          ...map(shown, (id) => writeElement(id, page, before)),
+          ...map(shown, (id) => writeElement(id, page, beforeOf(id))),
           ...around,
         ];
   }
-
-  const files = map(edited, ({ file, lines }) => {
-    return `${pathOf(file)}${lines.length > 0 ? `:${writeList(lines)}` : ""}`;
-  });
 
   const told = new Set([
     ...filter(keys(comments), (id) => toBoolean(after?.elements[id])),
@@ -202,12 +267,7 @@ function writeAt(
           `${errors.length - most.errors} more errors, which may follow from these`,
         ]
       : []),
-    `Edited since the report: ${writeFiles(files)}`,
-    ...(isFollowed
-      ? []
-      : [
-          "No Send was reported since the server started, so edits made before it are not known",
-        ]),
+    ...writeEdited(starts, edited, pathOf),
     ...(keys(comments).length === 0
       ? ["No comment is left to handle, so none was measured"]
       : isBroken

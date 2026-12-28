@@ -138,11 +138,11 @@ The session has no history before that step: to try back and forward, walk there
 
 const check = command({
   name: "check",
-  description: "Tell the errors left by the edits made since the last printed Send, and what they changed on every step still commented.",
+  description: "Tell the errors left by the edits, and what they changed on every step still commented since its comment was printed.",
   annotations: [
     helpNotes({
       consider: "After each edit.",
-      after: `An error left fails the command. The changes told are those of the elements of each comment printed and not handled yet.
+      after: `An error left fails the command. The changes told are those of the elements of each comment printed and not handled yet, since the first Send that printed it as it is now written; a later Send changes nothing to it.
 The page the author has open answers for those it shows; each other step is opened out of sight, as \`step\` restores it.
 "since the comment" compares with the text and box the comment saved; what follows "now" is only how the element stands.`,
     }),

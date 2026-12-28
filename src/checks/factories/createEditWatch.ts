@@ -12,23 +12,26 @@ import {
   toDeduplicated,
 } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
-import { entries } from "@auaust/toolkit/object";
+import { entries, keys } from "@auaust/toolkit/object";
 import { startsWith } from "@auaust/toolkit/string";
 
 import { createPageAsker } from "#checks/factories/createPageAsker.ts";
+import { createReportLog } from "#checks/factories/createReportLog.ts";
 import { findBuildErrors } from "#checks/operations/findBuildErrors.ts";
 import { findEditedFiles } from "#checks/operations/findEditedFiles.ts";
 import { hearServer } from "#checks/operations/hearServer.ts";
 import { locatePageError } from "#checks/operations/locatePageError.ts";
 import { readText } from "#checks/operations/readText.ts";
 import { describeFailure } from "#checks/utils/describeFailure.ts";
-import type { EditWatch } from "#checks/apis";
+import type { EditWatch, ReportLog } from "#checks/apis";
 import type {
   EditCheck,
   EditedFile,
   EditError,
+  EditStart,
   PageError,
   PageMeasure,
+  ReportedSend,
 } from "#checks/types";
 
 /**
@@ -38,14 +41,6 @@ const notice = 250;
 
 const quiet = 150;
 
-interface Report {
-  /**
-   * What each file held.
-   */
-  texts: ReadonlyMap<string, string>;
-  before: Promise<PageMeasure | null>;
-}
-
 function shownIn(measure: PageMeasure | null): readonly string[] {
   return map(
     filter(entries(measure?.elements ?? {}), ([, element]) => {
@@ -53,6 +48,17 @@ function shownIn(measure: PageMeasure | null): readonly string[] {
     }),
     ([id]) => id,
   );
+}
+
+async function describeStart({
+  report: { sent, before },
+  comments,
+}: ReturnType<ReportLog["keep"]>[number]): Promise<EditStart> {
+  return {
+    sent,
+    comments,
+    before: await before,
+  };
 }
 
 async function readTexts(
@@ -80,7 +86,7 @@ export function createEditWatch(
 
   const touched = new Set<string>();
 
-  let report: Report | null = null;
+  const reports = createReportLog();
 
   /**
    * What the files held when no error was left.
@@ -97,6 +103,8 @@ export function createEditWatch(
     }
 
     touched.add(file);
+
+    reports.touch(file);
     last = performance.now();
     sent = null;
   });
@@ -110,7 +118,9 @@ export function createEditWatch(
     });
   }
 
-  async function start(comments: readonly string[]): Promise<void> {
+  async function start(send: ReportedSend): Promise<void> {
+    const comments = keys(send.comments);
+
     const texts = await readTexts(listLoaded());
 
     touched.clear();
@@ -120,10 +130,7 @@ export function createEditWatch(
       ? toPromise(null)
       : pages.ask({ comments, expected: [] });
 
-    report = {
-      texts,
-      before,
-    };
+    reports.add(send, texts, before);
 
     await before;
   }
@@ -154,7 +161,7 @@ export function createEditWatch(
   async function locate(
     errors: readonly PageError[],
   ): Promise<readonly (EditError | null)[]> {
-    const shown = await report?.before;
+    const shown = await reports.oldest()?.before;
 
     const known = new Set(map(shown?.errors ?? [], ({ message }) => message));
 
@@ -174,12 +181,19 @@ export function createEditWatch(
       await wait(20);
     }
 
-    const edited = await findEditedFiles(report?.texts ?? new Map(), touched);
+    const starts = reports.keep(comments);
+
+    const oldest = starts[0]?.report;
+
+    const edited = await findEditedFiles(
+      oldest?.texts ?? new Map(),
+      oldest?.touched ?? touched,
+    );
 
     const failures = await findErrors(await findEditedFiles(sound, touched));
 
     const answer = {
-      isFollowed: report !== null,
+      starts: await awaitAll(map(starts, describeStart)),
       failures,
       edited,
     };
@@ -189,20 +203,19 @@ export function createEditWatch(
         ...answer,
         thrown: [],
         isBehind: false,
-        before: null,
         after: null,
       };
     }
 
     sound = await readTexts(toDeduplicated([...sound.keys(), ...touched]));
 
-    const before = (await report?.before) ?? null;
+    const shown = (await reports.latest()?.before) ?? null;
 
     const after = comments.length === 0
       ? null
       : await pages.ask({
           comments,
-          expected: filter(shownIn(before), (id) => includes(comments, id)),
+          expected: filter(shownIn(shown), (id) => includes(comments, id)),
         });
 
     const thrown = await locate(after?.errors ?? []);
@@ -211,7 +224,6 @@ export function createEditWatch(
       ...answer,
       thrown: filter(thrown, (error) => error !== null),
       isBehind: comments.length > 0 && pages.isBehind(),
-      before,
       after,
     };
   }

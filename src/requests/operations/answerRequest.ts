@@ -6,7 +6,7 @@ import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
-import { isPageError, type EditWatch } from "#checks";
+import { isPageError, isReportedSend, type EditWatch } from "#checks";
 import { isSubmission, type CommentStore } from "#comments";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { isKeptPage, type StateStore } from "#states";
@@ -93,9 +93,13 @@ export async function answerRequest(
       await watch.locate(isArray(errors) ? filter(errors, isPageError) : []),
     );
   } else if (route === "POST /reported") {
-    const comments: unknown = await json(request);
+    const send: unknown = await json(request).catch(() => null);
 
-    await watch.start(isArray(comments) ? filter(comments, isString) : []);
+    if (!isReportedSend(send)) {
+      return void reply(response, 400);
+    }
+
+    await watch.start(send);
 
     reply(response, 204);
   } else if (startsWith(route, "POST /measures/")) {
