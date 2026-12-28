@@ -7,6 +7,7 @@ import {
 import { createOutline } from "../../outline/index.ts";
 import { readShortcut, type LayerHost } from "../../host/index.ts";
 import { createNotchReader } from "./createNotchReader.ts";
+import { isStepped } from "../utils/isStepped.ts";
 import { scrollerAround } from "../utils/scrollerAround.ts";
 import type { Picker, PickerEvents } from "../apis/Picker.ts";
 
@@ -163,13 +164,19 @@ export function createPicker(
   function scroll(event: WheelEvent): void {
     const { cancelable, deltaX, deltaY } = event;
 
-    if (scrolled === undefined && pointed && (deltaX !== 0 || deltaY !== 0)) {
+    const isFirst = scrolled === undefined && (deltaX !== 0 || deltaY !== 0);
+
+    if (isFirst && pointed) {
       scrolled = scrollerAround(pointed, event);
     }
 
-    if (scrolled && cancelable) {
-      event.preventDefault();
+    if (!scrolled || !cancelable) {
+      return;
+    }
 
+    event.preventDefault();
+
+    if (isFirst || !isStepped(scrolled)) {
       scrolled.scrollBy({
         left: deltaX,
         top: deltaY,

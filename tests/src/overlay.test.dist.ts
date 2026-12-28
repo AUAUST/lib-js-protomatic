@@ -485,6 +485,22 @@ test("the wheel scrolls a list of its own under the pointer, then the page once 
   await vi.waitFor(async () => {
     expect(await page.evaluate(scrolled)).toEqual([end, 40]);
   });
+
+  await page.evaluate(`(() => {
+    scrollTo(0, 0);
+    const list = document.querySelector("ul");
+    list.scrollTop = 0;
+    list.style.scrollSnapType = "y mandatory";
+    for (const { style } of list.children) {
+      Object.assign(style, { height: "60px", scrollSnapAlign: "start" });
+    }
+  })()`);
+
+  for (const index of [0, 1, 2]) {
+    await roll(place, 15, { at: start + 1000 + index * 16 });
+  }
+
+  expect(await page.evaluate(scrolled)).toEqual([60, 0]);
 });
 
 test("a comment on the whole page is reopened, never marked nor missing, and named in the list, report and check", async () => {
