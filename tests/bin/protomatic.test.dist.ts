@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
-import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
@@ -109,6 +109,27 @@ test("a page an agent drives holds no layer, and runs the project's own scripts 
   expect(await evaluate("document.title")).toBe("Pressed");
 
   await expect(readdir(project.folder)).rejects.toThrow("ENOENT");
+});
+
+test("a session holds the layer on request only, the request kept from the browser tool", async () => {
+  onTestFinished(async () => {
+    await browser("-s=layer", "close");
+  });
+
+  await browser("-s=layer", "open", project.address, "--layer");
+
+  const { stdout } = await browser(
+    "-s=layer",
+    "--raw",
+    "eval",
+    "() => document.querySelectorAll('protomatic-layer').length",
+  );
+
+  expect(JSON.parse(stdout)).toBe(1);
+
+  await expect(
+    browser("-s=layer", "goto", project.address, "--layer"),
+  ).rejects.toThrow("--layer goes with open or attach");
 });
 
 test("help leads to the browser", async () => {

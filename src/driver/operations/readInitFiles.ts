@@ -1,6 +1,7 @@
-import type { BrowserTool, InitFiles } from "#driver/types";
+import { includes } from "@auaust/toolkit/array";
 
-const starting = new Set(["open", "attach"]);
+import { startingCommands } from "#driver/constants";
+import type { BrowserTool, InitFiles } from "#driver/types";
 
 /**
  * Reads the project's own files for the pages of the session the parameters
@@ -20,7 +21,7 @@ export async function readInitFiles(
 
     if (
       command === undefined ||
-      !starting.has(command) ||
+      !includes(startingCommands, command) ||
       help ||
       h ||
       version ||

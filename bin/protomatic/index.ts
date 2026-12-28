@@ -29,7 +29,14 @@ const browser = forwardingCommand({
 
 Agents at work at once each pass a name of their own, \`-s=<session>\`, to every command.
 Files go to \`.playwright-cli/\`, which git ignores.
-The comment layer stays out of each page opened; after \`attach\`, \`reload\` the page.`,
+The comment layer stays out of each page opened; after \`attach\`, \`reload\` the page.
+
+To try the layer itself, \`open <url> --layer\` keeps it for the whole session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
+
+What may surprise:
+- \`screenshot --full-page\` draws sticky and fixed elements where the page was scrolled: scroll to its top first, or photograph the window or one element
+- \`clear-color-scheme\` follows the system, where a new session opens light: go back with \`set-color-scheme light\`
+- \`console error\` keeps every error since the page loaded, steps changed by script included, and may place logged ones at \`@vite/client\`, which relays them: run \`console error --clear\` before each step, and find a logged one by its text`,
     }),
   ],
   async action() {
@@ -103,7 +110,8 @@ const step = command({
     helpNotes({
       consider: "To look at a commented step, or to go on from it with other answers.",
       after: `Then go on with \`pnpm protomatic browser\`, passing the same \`-s=<session>\` if any. An open session of that name starts over.
-What the page keeps in its address, session and local storage comes back, as on a reload; what it writes only as it is left, or keeps nowhere, does not.`,
+What the page keeps in its address, session and local storage comes back, as on a reload; what it writes only as it is left, or keeps nowhere, does not.
+The session has no history before that step: to try back and forward, walk there from the first one.`,
     }),
   ],
   arguments: [

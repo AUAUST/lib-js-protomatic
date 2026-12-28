@@ -59,9 +59,9 @@ pnpm protomatic browser screenshot
 pnpm protomatic browser close
 ```
 
-Whatever follows `browser` reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin, `protomatic browser --help` lists every command.
+Whatever follows `browser`, `--layer` aside, reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin, `protomatic browser --help` lists every command.
 
-- **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`.
+- **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`. `open <url> --layer` lets it in for the whole session, to try the layer itself: what is commented there is saved in the folder the server of the page names, and the page answers `check` as its author's would, so do it only on a server with a folder of its own.
 - **Several agents at once** each pass a name of their own, `-s=<session>`, to every command.
 - **Its files** go to `.playwright-cli/`, which git ignores. One saved elsewhere with `--filename` counts as a change of the code in the visits.
 
