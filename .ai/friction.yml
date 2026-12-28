@@ -238,3 +238,8 @@ entries:
     tried: committing staged work
     stopped: refused once, cause cut from my view by tail; the same commit passed unchanged on retry
     created: 2026-12-28T20:30:19Z
+  - id: FR-645fc8
+    subject: reading the machine certificates in Node
+    tried: load the system authorities before every HTTPS call
+    stopped: takes 2 to 3 s on this Mac; loaded only once a certificate is refused
+    created: 2026-12-28T22:16:13Z

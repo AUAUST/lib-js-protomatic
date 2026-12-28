@@ -1,3 +1,7 @@
+import { trustMachine } from "#calls/operations/trustMachine.ts";
+import { describeRefusal } from "#calls/utils/describeRefusal.ts";
+import { isCertificateRefused } from "#calls/utils/isCertificateRefused.ts";
+
 interface Call {
   method: "GET" | "POST";
   body?: unknown;
@@ -10,7 +14,8 @@ interface Call {
 /**
  * Answers what the server says, `null` when it says nothing.
  *
- * @throws {Error} When no server answers there, or it refuses.
+ * @throws {Error} When the server is not reached, does not answer in time or
+ * refuses, telling which.
  */
 export async function askServer(
   address: string,
@@ -19,20 +24,44 @@ export async function askServer(
 ): Promise<unknown> {
   const url = new URL(path, address);
 
-  const response = await fetch(url, {
-    method,
-    headers: { "origin": url.origin, "content-type": "application/json" },
-    signal: AbortSignal.timeout(patience),
-    ...(body !== undefined && { body: JSON.stringify(body) }),
-  }).catch((error: unknown) => {
-    throw new Error(`No server answers at ${address}: is it running?`, {
-      cause: error,
+  async function ask(): Promise<{
+    isOk: boolean;
+    status: number;
+    text: string;
+  }> {
+    const response = await fetch(url, {
+      method,
+      headers: { "origin": url.origin, "content-type": "application/json" },
+      signal: AbortSignal.timeout(patience),
+      ...(body !== undefined && { body: JSON.stringify(body) }),
     });
-  });
 
-  if (!response.ok) {
-    throw new Error(`${url.href} answered ${response.status}`);
+    return {
+      isOk: response.ok,
+      status: response.status,
+      text: await response.text(),
+    };
   }
 
-  return response.status === 204 ? null : response.json();
+  const { isOk, status, text } = await ask()
+    .catch((error: unknown) => {
+      if (!isCertificateRefused(error)) {
+        throw error;
+      }
+
+      trustMachine();
+
+      return ask();
+    })
+    .catch((error: unknown) => {
+      throw new Error(describeRefusal(error, address, patience), {
+        cause: error,
+      });
+    });
+
+  if (!isOk) {
+    throw new Error(`${url.href} answered ${status}`);
+  }
+
+  return text === "" ? null : JSON.parse(text);
 }

@@ -189,6 +189,8 @@ Two kinds of page are measured:
 
 A server restarted since the Send still measures, without the edits made before it started.
 
+A server over HTTPS is asked with every certificate the machine trusts, one of `mkcert` included, from Node 24.5. One still refused is told as such, with what to do.
+
 ## Picking an element
 
 | Input                  | Does                                                                                        |
