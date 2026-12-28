@@ -7,9 +7,9 @@ description: Work in progress. Design an interface with the user in a live loop,
 
 Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question; any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
-- **Your context is for the user's comments, over several Sends.** Read only Sends, agents' reports, the brief's map and open points and, wrapping up, a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
+- **Your context is for the user's comments, over several Sends.** Read only Sends, agents' reports, the brief's map and open points and, at the round's end, the friction list and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
-- **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it. Commits follow.
+- **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **End each turn on who acts next**, and on what, never waiting while work is ready.
 
 ## Findings
@@ -41,8 +41,10 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
 
 ## Wrap-up
 
+Once the findings are written and no agent runs, a ready prototype's prompt alone never waiting for either:
+
 1. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session:
-   - the next round: all step 2 tells of a ready prototype, with its server command, or only the work left to make one ready;
+   - the next round: all step 2 tells of a ready prototype, with its server command and comments' folder, or only the work left to make one ready;
    - `/shape` in the repository the design is for, on what is settled enough to plan;
    - protomatic, on what the tool cost or lacked.
 2. **Then commit**, take up `pending` entries and have protomatic's lessons logged (§Improving).
@@ -68,7 +70,7 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
 
 1. Restart `wait`, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise. Approval asks no edit: later rounds keep what it names. `The whole page` judges the page it was left on, not the prototype. A comment about the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
 2. Send every **tweak**, a comment leaving no choice between ideas, to one tweaking agent (§Agents), resumed at each Send, messaged while it runs, replaced only when it can take no more. Give it the comments' folder and IDs, and the faults checking the pages found.
-3. Have everything else that misses no answer or verdict built (§Building). A comment on how a page or step is laid out is no tweak, even where moving one element would answer its words: that layout is designed again as a whole. `Floating` is one: it asks where the element belongs.
+3. Have everything else that misses no answer or verdict built (§Building). A comment on how a page or step is laid out is no tweak, even where moving one element would answer its words: that layout is designed again as a whole. `Floating` is such a comment, asking where the element belongs.
 4. Once the tweaks are back, mark as handled, by the command ending the report, each comment leaving the user no question, then answer all in chat, a line each: changed, as checked, being built and for which prototype, kept and where, or a question, as which look stands where a tweak was held.
 
 ## Building
@@ -114,7 +116,7 @@ A plan finding joins the open points.
 **Building**
 
 - First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included.
-- Serve it by a server of your own: the tried prototype's would reload its pages.
+- Serve it by a server of your own, its comments saved in a folder of their own. Change no file the tried prototype loads: its pages would reload.
 - Every page carries the comment layer and comes back on a reload as it stood: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
 - Before returning, play the path once, by pointer, at the window size the user's comments record, and check nothing else. Report what works and what is not ready, then, under a heading apart, your views on the design's merits.
 
