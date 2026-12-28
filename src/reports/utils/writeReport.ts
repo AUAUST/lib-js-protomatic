@@ -2,17 +2,15 @@ import { basename } from "node:path";
 
 import { isString } from "@auaust/toolkit";
 
+import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
 import { quote } from "#reports/utils/quote.ts";
 import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
-import type { LocatedComment, Reaction } from "#reports/types";
+import type { Detail, LocatedComment, Reaction } from "#reports/types";
 import type {
   Declaration,
-  FoundMarkup,
   FoundRules,
-  MarkupSearch,
   MissingRules,
-  Place,
   StyledElement,
 } from "#sources";
 
@@ -38,11 +36,12 @@ interface ReportOptions {
    */
   folders: readonly string[];
   scales: readonly ScaleSteps[];
+  /**
+   * How many characters it may take before its styles, alone, give way,
+   * `null` for any.
+   */
+  room: number | null;
 }
-
-const listed = 3;
-
-const countedOnly = 10;
 
 function writeReaction({ verdict, subject, point }: Reaction): string {
   return [verdict, subject, point].filter((part) => part !== null).join(" › ");
@@ -105,7 +104,24 @@ function writeCode(
   ].join(" ");
 }
 
-function writeWhere({ address, moment, facts }: LocatedComment): string {
+function writeWhere(
+  { address, moment, facts }: LocatedComment,
+  previous?: LocatedComment,
+): string {
+  const [page = "", step = ""] = address.split("#");
+
+  const isSamePage = previous?.address.split("#")[0] === page;
+
+  const isSameMoment = (
+    previous?.moment === moment && previous.facts.join() === facts.join()
+  );
+
+  if (isSamePage && isSameMoment) {
+    return previous.address === address
+      ? "Same page and window as above"
+      : `Same page and window as above, at #${step}`;
+  }
+
   return [`At ${address}`, moment, ...facts].join(", ");
 }
 
@@ -164,11 +180,31 @@ function writeHandling(
  */
 export function writeReport(
   comments: readonly LocatedComment[],
+  options: ReportOptions,
+): string {
+  const { room } = options;
+
+  const full = writeAt(comments, options, "full");
+
+  if (room === null || full.length <= room) {
+    return full;
+  }
+
+  const placed = writeAt(comments, options, "places");
+
+  return placed.length <= room ? placed : writeAt(comments, options, "lines");
+}
+
+function writeAt(
+  comments: readonly LocatedComment[],
   { at, savedIn, others, from, folders, scales }: ReportOptions,
+  detail: Detail,
 ): string {
   const told = new Set<string>();
 
   const named = new Set<string>();
+
+  const isShort = detail === "lines";
 
   function pathOf(file: string): string {
     const { path, folder } = shortenPath(file, from, folders);
@@ -180,44 +216,7 @@ export function writeReport(
     return path;
   }
 
-  function writePlaces(places: readonly Place[]): string {
-    const shown = places
-      .slice(0, listed)
-      .map(({ file, line }) => `${pathOf(file)}:${line}`)
-      .join(", ");
-
-    return places.length > listed
-      ? `${shown} and ${places.length - listed} more`
-      : shown;
-  }
-
-  function writeCount({ trait, places }: FoundMarkup): string {
-    if (places.length === 0) {
-      return `${trait} not found`;
-    }
-
-    return places.length > countedOnly
-      ? `${trait} in ${places.length} places`
-      : `${trait} in ${places.length} places, ${writePlaces(places)}`;
-  }
-
-  function writeMarkup({ found, others: rest }: MarkupSearch): string {
-    if (!found) {
-      return `Written: not told: ${rest.map(writeCount).join(", ")}`;
-    }
-
-    const several = found.places.length > 1
-      ? `one of ${found.places.length}: `
-      : "";
-
-    const why = [found.trait, ...rest.slice(0, 1).map(writeCount)].join("; ");
-
-    const lines = found.isPart
-      ? found.places.map(({ text }) => `\n  written there: ${text}`)
-      : [];
-
-    return `Written: ${several}${writePlaces(found.places)} (${why})${lines.join("")}`;
-  }
+  const { writeMarkup, writeScripts } = createPlaceWriter(pathOf, detail);
 
   /**
    * Those not told yet, and a word for the rest.
@@ -263,12 +262,46 @@ export function writeReport(
     ];
   }
 
+  /**
+   * The lines of the rules, by file.
+   */
+  function writeBriefly({ found }: FoundRules): readonly string[] {
+    const files = [
+      ...Map.groupBy(found, ({ file }) => {
+        return file;
+      }),
+    ].map(([file, rules]) => {
+      const places = rules.map(({ selector, declarations }) => {
+        const line = declarations[0]?.line ?? 1;
+
+        return detail === "places" ? `${line} ${selector}` : String(line);
+      });
+
+      return `${pathOf(file)}:${places.join(detail === "places" ? " | " : ",")}`;
+    });
+
+    return files.length > 0
+      ? [`${isShort ? "" : "  "}Rules: ${keepNew(files).join("; ")}`]
+      : [];
+  }
+
   function writeStyled(
     title: string,
     element: StyledElement,
     found: FoundRules,
   ): readonly string[] {
     const { x, y, width, height } = element.box;
+
+    if (isShort) {
+      return writeBriefly(found);
+    }
+
+    if (detail !== "full") {
+      return [
+        `${title}: ${element.label}, ${width}×${height} at ${x},${y}`,
+        ...writeBriefly(found),
+      ];
+    }
 
     const properties = keepNew(writeProperties(element, found));
 
@@ -295,19 +328,15 @@ export function writeReport(
 
     const previous = comments[index - 1];
 
-    const where = writeWhere(comment);
-
     return [
       "",
       ...writeHeading(comment, index),
       ...comment.reactions.map(writeReaction),
       ...writeTexts(comment),
-      previous && writeWhere(previous) === where
-        ? "Same page and window as above"
-        : where,
-      ...(markup ? [writeMarkup(markup)] : []),
+      writeWhere(comment, previous),
+      ...(markup ? [writeMarkup(markup), ...writeScripts(markup)] : []),
       ...(source && rules ? writeStyled("Element", source, rules) : []),
-      ...(source?.parent && parentRules
+      ...(source?.parent && parentRules && detail !== "lines"
         ? writeStyled("Parent", source.parent, parentRules)
         : []),
       ...writeGaps(comment),
@@ -319,6 +348,11 @@ export function writeReport(
   return [
     `Sent ${at}: ${comments.length} written or changed, ${others} other${others === 1 ? "" : "s"} unchanged.`,
     ...[...named].map((folder) => `${basename(folder)}/ is ${folder}/`),
+    ...(detail === "full"
+      ? []
+      : [
+          `Styles are shortened: \`pnpm exec protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
+        ]),
     ...written,
     ...writeHandling(savedIn, comments),
     "",

@@ -2,6 +2,7 @@ taps:
   - {id: FR-359c3b, at: 2026-12-27T12:52:12Z}
   - {id: FR-9d8b6a, at: 2026-12-27T23:49:55Z}
   - {id: FR-353400, at: 2026-12-28T01:00:35Z, note: tsx on a scratchpad .ts script}
+  - {id: FR-894821, at: 2026-12-28T01:29:10Z, note: "cause: open on a live session waits for its previous browser to finish closing, up to 30 s; step now reuses its session"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

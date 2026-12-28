@@ -1,12 +1,23 @@
 import type { ElementSource } from "../../../src/sources/types/ElementSource.ts";
 import type { StyledElement } from "../../../src/sources/types/StyledElement.ts";
-import { readLabel, textsIn } from "../../elements/index.ts";
+import { ancestorsOf, readLabel, textsIn } from "../../elements/index.ts";
 import { layoutParentOf } from "../utils/layoutParentOf.ts";
+import { readLoaded } from "../utils/readLoaded.ts";
+import { isNamed, readNames } from "../utils/readNames.ts";
 import { readBox } from "../utils/readBox.ts";
 import { rulesIn, sheetsOf } from "../utils/rulesIn.ts";
 import { matchedRules } from "../utils/matchedRules.ts";
 
-const kept = { texts: 5, length: 200 };
+const kept = {
+  texts: 5,
+  length: 200,
+  around: 5,
+};
+
+/**
+ * Those holding every element alike.
+ */
+const unnamed = new Set(["html", "body"]);
 
 function readTexts(element: Element): readonly string[] {
   const texts: string[] = [];
@@ -44,11 +55,20 @@ export function readSource(element: Element): ElementSource | null {
   try {
     const parent = layoutParentOf(element);
 
+    const { id, classes, attributes } = readNames(element);
+
     return {
       ...readStyled(element),
-      id: element.id,
-      classes: [...element.classList],
+      id,
+      classes,
+      attributes,
       texts: readTexts(element),
+      around: ancestorsOf(element)
+        .filter((holder) => !unnamed.has(holder.localName))
+        .map(readNames)
+        .filter(isNamed)
+        .slice(0, kept.around),
+      loaded: readLoaded(),
       parent: parent ? readStyled(parent) : null,
       unread: sheetsOf(element)
         .filter((sheet) => rulesIn(sheet) === null)

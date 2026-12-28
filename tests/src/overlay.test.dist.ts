@@ -741,6 +741,48 @@ test("the panels of the layer and those the page marks are moved, and kept in vi
   expect(await placeOf(bar)).toEqual({ x: 8, y: 8 });
 });
 
+test("a report leads from an element with no name of its own to the script drawing it", async () => {
+  await writeFile(
+    join(project.root, "draw.js"),
+    `const holder = document.createElement("div");
+holder.dataset.part = "count";
+holder.append(document.createElement("i"));
+holder.firstChild.textContent = String(6 * 7);
+document.body.append(holder);
+`,
+  );
+
+  await writeFile(
+    join(project.root, "unloaded.js"),
+    `export const holder = '<div data-part="count"><i>42</i></div>';\n`,
+  );
+
+  await open(project.address);
+
+  await page.evaluate(
+    `new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "/draw.js";
+      script.onload = () => resolve(true);
+      document.head.append(script);
+    })`,
+  );
+
+  const waiting = waitForSend();
+
+  await comment("document.querySelector('[data-part] > i')", "Too small");
+
+  await send();
+
+  const { stdout } = await waiting;
+
+  expect(stdout).toMatch(/Written: \S+\/draw\.js:2 \(data-part, around it/u);
+
+  expect(stdout).toMatch(/Scripts naming it, [^\n]*?: \S+\/draw\.js:2 /u);
+
+  expect(stdout).not.toContain("unloaded.js");
+});
+
 test("a Send ends the wait with the comments not reported yet, each with the places to edit", async () => {
   await open(project.address);
 

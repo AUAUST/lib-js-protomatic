@@ -14,9 +14,13 @@ export interface SourceReader {
    */
   rulesOf(file: string): Promise<readonly AuthoredRule[]>;
   /**
-   * The files the page at `address` may have loaded, style sheets aside.
+   * The files the page at `address` loaded, in order and style sheets aside,
+   * from their paths, or without these from what the page and server tell.
    */
-  readLoaded(address: string): Promise<readonly TextFile[]>;
+  readLoaded(
+    address: string,
+    paths: readonly string[] | null,
+  ): Promise<readonly TextFile[]>;
   /**
    * The files of every folder of the project, style sheets aside.
    */

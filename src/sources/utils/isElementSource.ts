@@ -1,6 +1,11 @@
 import { isPlainObject, isString } from "@auaust/toolkit";
 
-import type { ElementSource, MatchedRule, StyledElement } from "#sources/types";
+import type {
+  ElementNames,
+  ElementSource,
+  MatchedRule,
+  StyledElement,
+} from "#sources/types";
 
 function areStrings(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(isString);
@@ -28,6 +33,21 @@ function isStyled(
   );
 }
 
+function areNames(value: unknown): value is readonly ElementNames[] {
+  return (
+    Array.isArray(value) &&
+    value.every((names: unknown) => {
+      return (
+        isPlainObject(names) &&
+        isString(names.tag) &&
+        isString(names.id) &&
+        areStrings(names.classes) &&
+        isPlainObject(names.attributes)
+      );
+    })
+  );
+}
+
 export function isElementSource(value: unknown): value is ElementSource {
   return (
     isStyled(value) &&
@@ -35,6 +55,9 @@ export function isElementSource(value: unknown): value is ElementSource {
     areStrings(value.classes) &&
     areStrings(value.texts) &&
     areStrings(value.unread) &&
+    (value.attributes === undefined || isPlainObject(value.attributes)) &&
+    (value.around === undefined || areNames(value.around)) &&
+    (value.loaded === undefined || areStrings(value.loaded)) &&
     (value.parent === null || isStyled(value.parent))
   );
 }

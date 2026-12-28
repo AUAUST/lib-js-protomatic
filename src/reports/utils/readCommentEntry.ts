@@ -68,6 +68,7 @@ export function readCommentEntry(
       .map((facts) => JSON.stringify(facts)),
     name: textOf(element.name),
     tag: textOf(element.tag),
+    path: textOf(element.path),
     customElement: textOf(element.customElement) || null,
     text: textOf(element.text),
     source: isElementSource(fields.source) ? fields.source : null,

@@ -19,6 +19,10 @@ export interface CommentEntry {
   facts: readonly string[];
   name: string;
   tag: string;
+  /**
+   * Its shortest selector.
+   */
+  path: string;
   customElement: string | null;
   text: string;
   source: ElementSource | null;

@@ -3,6 +3,7 @@
 export type * from "#sources/types/AuthoredRule.ts";
 export type * from "#sources/types/Box.ts";
 export type * from "#sources/types/Declaration.ts";
+export type * from "#sources/types/ElementNames.ts";
 export type * from "#sources/types/ElementSource.ts";
 export type * from "#sources/types/ElementTraits.ts";
 export type * from "#sources/types/FoundMarkup.ts";
@@ -11,6 +12,7 @@ export type * from "#sources/types/FoundRules.ts";
 export type * from "#sources/types/MarkupSearch.ts";
 export type * from "#sources/types/MatchedRule.ts";
 export type * from "#sources/types/MissingRules.ts";
+export type * from "#sources/types/NamingScript.ts";
 export type * from "#sources/types/Place.ts";
 export type * from "#sources/types/SourceScope.ts";
 export type * from "#sources/types/StyledElement.ts";

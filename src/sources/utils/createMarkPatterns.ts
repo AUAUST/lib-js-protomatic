@@ -1,8 +1,4 @@
-interface Marks {
-  tag: string;
-  id: string;
-  classes: readonly string[];
-}
+import type { ElementNames } from "#sources/types";
 
 interface MarkPattern {
   trait: string;
@@ -13,38 +9,56 @@ function whole(name: string): string {
   return String.raw`(?<![\w-])${RegExp.escape(name)}(?![\w-])`;
 }
 
+function camel(name: string): string {
+  return name
+    .replace(/^data-/u, "")
+    .replaceAll(/-(\w)/gu, (_, letter: string) => letter.toUpperCase());
+}
+
 /**
- * How code writes the id, classes and tag of an element, the most telling first.
+ * How code writes the names of an element, or selects it by them, the most
+ * telling first. A plain tag names none.
  */
 export function createMarkPatterns({
   tag,
   id,
   classes,
-}: Marks): readonly MarkPattern[] {
-  return [
+  attributes,
+}: ElementNames): readonly MarkPattern[] {
+  const patterns = [
     ...(id === ""
       ? []
       : [
-          {
-            trait: `id ${id}`,
-            pattern: new RegExp(
-              String.raw`\bid\s*[=:]\s*\{?["'\x60]${RegExp.escape(id)}["'\x60]`,
-              "gu",
-            ),
-          },
+          [
+            `id ${id}`,
+            String.raw`\bid\s*[=:]\s*\{?["'\x60]${RegExp.escape(id)}["'\x60]|["'\x60][^"'\x60\n]{0,80}#${RegExp.escape(id)}(?![\w-])|getElementById\(["'\x60]${RegExp.escape(id)}["'\x60]`,
+          ],
         ]),
-    ...classes.map((name) => {
-      return {
-        trait: `class ${name}`,
-        pattern: new RegExp(
-          String.raw`(?<=class[^\n]{0,300})${whole(name)}`,
-          "gu",
-        ),
-      };
+    ...Object.entries(attributes).flatMap(([name, value]) => {
+      const written = whole(name);
+
+      return [
+        ...(value === ""
+          ? []
+          : [
+              [
+                `${name}="${value}"`,
+                String.raw`${written}\s*[=:]\s*\{?\\?["'\x60]?${RegExp.escape(value)}(?![\w-])`,
+              ],
+            ]),
+        [name, String.raw`${written}|\bdataset\.${camel(name)}\b`],
+      ];
     }),
-    {
-      trait: `tag ${tag}`,
-      pattern: new RegExp(String.raw`<${RegExp.escape(tag)}(?![\w-])`, "gu"),
-    },
+    ...classes.map((name) => {
+      return [
+        `class ${name}`,
+        String.raw`(?<=class[^\n]{0,300})${whole(name)}|(?<=["'\x60][^"'\x60\n]{0,80}\.)${RegExp.escape(name)}(?![\w(-])`,
+      ];
+    }),
+    ...(tag.includes("-") ? [[`element ${tag}`, whole(tag)]] : []),
   ];
+
+  return patterns.map(([trait = "", pattern = ""]) => {
+    return { trait, pattern: new RegExp(pattern, "gu") };
+  });
 }

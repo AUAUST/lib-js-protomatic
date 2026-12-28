@@ -4,6 +4,7 @@ export { findElement } from "./operations/findElement.ts";
 export { watchPage } from "./operations/watchPage.ts";
 export type { Direction } from "./types/Direction.ts";
 export type { ElementRecord } from "./types/ElementRecord.ts";
+export { ancestorsOf } from "./utils/ancestorsOf.ts";
 export { boundsOf } from "./utils/boundsOf.ts";
 export { childrenOf } from "./utils/childrenOf.ts";
 export { elementBeside } from "./utils/elementBeside.ts";

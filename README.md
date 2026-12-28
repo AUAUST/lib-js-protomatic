@@ -76,7 +76,9 @@ It ends at the author's next `Send`, printing a report an agent can act on witho
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
-- **`Written`** is where the text of the element is in the code, or else its id, class or tag. Several places are said to be several.
+- **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several. Files the page did not load are named only when none it loaded matches, and said as such.
+- **`Scripts naming it`** are those of the page writing the element's names or those of what holds it, the likeliest to decide it first.
+- **A long report** shortens styles first, to about 9,000 characters: each comment keeps its texts, id, page and places to edit, and `pnpm exec protomatic styles <folder> <id>` prints one with its styles whole.
 - **`Not found`** gives the cause: styles generated or rewritten by a build, built by a script, or served from elsewhere.
 
 - **Part of a text** written at the place named, the rest coming from code, shows the line itself.

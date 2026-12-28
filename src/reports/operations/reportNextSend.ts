@@ -11,6 +11,11 @@ import { createSourceFinder } from "#sources";
 
 const interval = 100;
 
+/**
+ * What an agent reads of a command at once.
+ */
+const room = 9000;
+
 async function nextSend(
   store: CommentStore,
   reported: string | undefined,
@@ -69,6 +74,7 @@ export async function reportNextSend(folder: string): Promise<void> {
       from: process.cwd(),
       folders: scope?.folders ?? [],
       scales: scope?.scales ?? [],
+      room,
     }),
   );
 

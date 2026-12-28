@@ -56,6 +56,28 @@ const wait = command({
   },
 });
 
+const styles = command({
+  name: "styles",
+  description: "Print a saved comment with all the styles of its element, whole.",
+  annotations: [
+    helpNotes({
+      consider: "When `wait` says it shortened them.",
+    }),
+  ],
+  arguments: [
+    folder,
+    argument({
+      name: "id",
+      description: "the id of the comment, as `wait` prints it",
+    }),
+  ],
+  async action() {
+    const { reportStyles } = await import("#reports");
+
+    return reportStyles;
+  },
+});
+
 const step = command({
   name: "step",
   description: "Put the browser of `protomatic browser` on the step a comment was left on: its answers, window and color scheme.",
@@ -133,6 +155,6 @@ export const protomatic = program({
   root: command({
     name: "protomatic",
     description: "Design interfaces with agents: the browser an agent looks at the pages with, and the comments their author sends.",
-    subcommands: [browser, wait, step, check, handle],
+    subcommands: [browser, wait, styles, step, check, handle],
   }),
 });

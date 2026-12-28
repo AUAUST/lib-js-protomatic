@@ -4,6 +4,7 @@ import { dirname, extname, join } from "node:path";
 import { listFiles } from "#sources/operations/listFiles.ts";
 import { parseRules } from "#sources/utils/parseRules.ts";
 import { resolveSource } from "#sources/utils/resolveSource.ts";
+import { scriptsIn } from "#sources/utils/scriptsIn.ts";
 import { styleTextsIn } from "#sources/utils/styleTextsIn.ts";
 import type { SourceReader } from "#sources/apis";
 import type { AuthoredRule, SourceScope, TextFile } from "#sources/types";
@@ -87,10 +88,25 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     return rules;
   }
 
-  async function readLoaded(address: string): Promise<readonly TextFile[]> {
+  async function readLoaded(
+    address: string,
+    paths: readonly string[] | null,
+  ): Promise<readonly TextFile[]> {
     const page = await fileOf(address, address);
 
-    return readMarkup([...scope.loaded, ...(page === null ? [] : [page])]);
+    const named = paths ?? scriptsIn((page && (await read(page))) ?? "");
+
+    const files = await Promise.all(
+      named
+        .filter((path) => URL.canParse(path, address))
+        .map((path) => fileOf(new URL(path, address).href, address)),
+    );
+
+    return readMarkup(
+      [page, ...(paths ? [] : scope.loaded), ...files]
+        .filter((file) => file !== null)
+        .filter((file) => !file.includes("/node_modules/")),
+    );
   }
 
   async function readFolders(): Promise<readonly TextFile[]> {
