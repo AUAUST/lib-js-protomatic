@@ -26,7 +26,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 
 - **One menu component serves the bar and the element**, each a row whose entries open nested menus. No mark tells an entry has children: hovering shows it at once.
 - **A menu opens and switches on hover without delay**; only a mouse moving across, towards the open menu, keeps it, for about 120 ms. Moving along a menu chooses in it.
-- **What a click opened stays until a press outside or Escape**; what hovering opened closes shortly after the mouse leaves.
+- **What a click opened stays once the mouse left, until a press outside, Escape, or another entry of its menu hovered**; what hovering opened closes shortly after the mouse leaves.
+  - Premise: the trial the user approved switches on hover whatever opened the menu.
 - **Every entry can be clicked, and reached by the arrows, Enter and Escape**; touch gets targets of 44 px. Nested menus are denser than the two rows.
 
 ## Element menu
