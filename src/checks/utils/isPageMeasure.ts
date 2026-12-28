@@ -1,11 +1,12 @@
-import { isArray, isNumber, isPlainObject, isString } from "@auaust/toolkit";
+import { isArray, isNumber, isPlainObject } from "@auaust/toolkit";
 
+import { isReached } from "#steps";
 import type { PageMeasure } from "#checks/types";
 
 export function isPageMeasure(value: unknown): value is PageMeasure {
   return (
     isPlainObject(value) &&
-    isString(value.address) &&
+    isReached(value) &&
     isPlainObject(value.window) &&
     isNumber(value.window.width) &&
     isPlainObject(value.elements) &&

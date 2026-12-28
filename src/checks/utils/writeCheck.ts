@@ -1,4 +1,4 @@
-import { isString, toBoolean } from "@auaust/toolkit";
+import { isNotString, isString, toBoolean } from "@auaust/toolkit";
 import {
   filter,
   find,
@@ -13,6 +13,7 @@ import { compareBoxes } from "#checks/utils/compareBoxes.ts";
 import { compareElements } from "#checks/utils/compareElements.ts";
 import { describeSaved } from "#checks/utils/describeSaved.ts";
 import { writeLeftOut } from "#states";
+import { comparePage, writePage } from "#steps";
 import type {
   CommentedElement,
   EditCheck,
@@ -136,6 +137,50 @@ function writeEdited(
   ];
 }
 
+/**
+ * The page a step reopens on, `null` when it is its own.
+ */
+function otherPageOf({ step, measure }: MeasuredStep): PageMeasure | null {
+  return isNotString(measure) && comparePage(step.address, measure) === "other"
+    ? measure
+    : null;
+}
+
+/**
+ * Where a step was opened, and where that led.
+ */
+function writePlace({ step, measure }: MeasuredStep): string {
+  const without = writeLeftOut(step.leftOut);
+
+  const place = step.state
+    ? `On a step opened again, at ${step.address}${without === null ? "" : `, ${without}`}`
+    : `At ${step.address} alone, the state of the step not being kept`;
+
+  if (isString(measure)) {
+    return place;
+  }
+
+  const page = comparePage(step.address, measure);
+
+  if (page === "other") {
+    return `${place}, which reopens on another page, ${writePage(measure)}, cookies never being kept: the page its author has open can answer for`;
+  }
+
+  return page === "rewritten"
+    ? `${place}, which the page then made ${writePage(measure)}`
+    : place;
+}
+
+function writeMetOn(comment: string, steps: readonly MeasuredStep[]): string {
+  const opened = find(steps, ({ comments }) => includes(comments, comment));
+
+  const other = opened && otherPageOf(opened);
+
+  return other
+    ? `at ${other.address}, where the step of ${comment} reopens`
+    : `on the step of ${comment}`;
+}
+
 function writeAt(
   { starts, isBehind, errors, edited, after, steps }: WrittenCheck,
   { comments, edited: properties, pathOf }: CheckOptions,
@@ -161,7 +206,9 @@ function writeAt(
 
     const among = lines.length > 1 ? ` (edited lines ${writeList(lines)})` : "";
 
-    const met = comment === undefined ? "" : `, met on the step of ${comment}`;
+    const met = comment === undefined
+      ? ""
+      : `, met ${writeMetOn(comment, steps)}`;
 
     return `Error in ${place}${at}${among}${met}: ${shorten(message, most.message)}`;
   }
@@ -198,21 +245,30 @@ function writeAt(
       : `${start} ${describeSaved(saved, { element: is, width: measure.window.width }, properties, listed)}`;
   }
 
-  function writeOpened({
-    comments: ids,
-    step,
-    measure,
-  }: MeasuredStep): readonly string[] {
-    const without = writeLeftOut(step.leftOut);
+  /**
+   * Only an element known for certain is told of on another page.
+   */
+  function writeElsewhere(id: string, measure: PageMeasure): string {
+    const is = measure.elements[id];
 
-    const place = step.state
-      ? `On a step opened again, at ${step.address}${without === null ? "" : `, ${without}`}`
-      : `At ${step.address} alone, the state of the step not being kept`;
+    return is && !is.isByPlace
+      ? writeElement(id, measure, null)
+      : `- ${id} ${shorten(comments[id]?.name ?? "", most.name)}: not measured, its own page did not open`;
+  }
+
+  function writeOpened(opened: MeasuredStep): readonly string[] {
+    const { comments: ids, step, measure } = opened;
+
+    const place = writePlace(opened);
 
     if (isString(measure)) {
       return [
         `${place}: not measured, ${shorten(measure, most.message)}: ${join(ids, ", ")}`,
       ];
+    }
+
+    if (otherPageOf(opened)) {
+      return [`${place}:`, ...map(ids, (id) => writeElsewhere(id, measure))];
     }
 
     const { width } = measure.window;

@@ -10,10 +10,41 @@ import { isRestartable, runBrowser } from "#driver";
 import { composeCall, readInjected } from "#injections";
 import { print } from "#reports";
 import { createStateStore, writeLeftOut } from "#states";
+import { comparePage } from "#steps/utils/comparePage.ts";
+import { isReached } from "#steps/utils/isReached.ts";
 import { readStep } from "#steps/utils/readStep.ts";
+import { writePage } from "#steps/utils/writePage.ts";
+import type { Reached, Step } from "#steps/types";
 
 interface StepOptions {
   session?: string | undefined;
+}
+
+function writeOpened(
+  id: string,
+  { address, state }: Step,
+  reached: Reached,
+): readonly string[] {
+  const missing = `The state of ${id} is missing, kept by no version or cleared since`;
+
+  const page = comparePage(address, reached);
+
+  if (page === "other") {
+    return [
+      ...(state ? [] : [missing]),
+      `The step of ${id}, at ${address}, reopens on another page: ${writePage(reached)}`,
+      "Cookies are never kept, one signing its author in included: the page its author has open can answer for the step",
+    ];
+  }
+
+  return [
+    state
+      ? `On the step of ${id}, at ${address}`
+      : `${missing}: its page is open at ${address} alone, on whatever step that shows`,
+    ...(page === "rewritten"
+      ? [`The page then made its address ${writePage(reached)}`]
+      : []),
+  ];
 }
 
 /**
@@ -55,12 +86,14 @@ export async function openStep(
 
   const temporary = await mkdtemp(joinPath(tmpdir(), "protomatic-step-"));
 
+  let reached: Reached;
+
   try {
     const script = joinPath(temporary, "step.js");
 
     await writeFile(
       script,
-      composeCall(await readInjected("restoreStep"), step),
+      composeCall(await readInjected("reopenStep"), step),
       { mode: 0o600 },
     );
 
@@ -68,7 +101,15 @@ export async function openStep(
       await runBrowser([...named, "open"]);
     }
 
-    await runBrowser([...named, "run-code", `--filename=${script}`]);
+    const told: unknown = JSON.parse(
+      await runBrowser([...named, "--raw", "run-code", `--filename=${script}`]),
+    );
+
+    if (!isReached(told)) {
+      throw new Error(`the page at ${step.address} told nothing`);
+    }
+
+    reached = told;
   } finally {
     await rm(temporary, { recursive: true });
   }
@@ -80,9 +121,7 @@ export async function openStep(
   await print(
     join(
       [
-        step.state
-          ? `On the step of ${id}, at ${step.address}`
-          : `The state of ${id} is missing, kept by no version or cleared since: its page is open at ${step.address} alone, on whatever step that shows`,
+        ...writeOpened(id, step, reached),
         ...(without === null
           ? []
           : [`It was kept ${without}: what needs it does not show`]),

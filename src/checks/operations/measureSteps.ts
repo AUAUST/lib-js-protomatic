@@ -42,10 +42,18 @@ async function measureStep(
 
     const [page] = context.pages();
 
-    const measure: unknown = await page?.evaluate(
-      ([key, commented]) => Reflect.get(globalThis, key)(commented),
-      [measurerKey, elements] as const,
-    );
+    function measureNow(): Promise<unknown> | undefined {
+      return page?.evaluate(
+        ([key, commented]) => Reflect.get(globalThis, key)(commented),
+        [measurerKey, elements] as const,
+      );
+    }
+
+    const measure = await measureNow()?.catch(async () => {
+      await page?.waitForLoadState();
+
+      return measureNow();
+    });
 
     if (!isPageMeasure(measure)) {
       throw new Error("its page told nothing");
@@ -58,7 +66,8 @@ async function measureStep(
 }
 
 /**
- * Opens each step in `browser`, apart from the others, and measures its elements.
+ * Opens each step in `browser`, apart from the others, and measures its elements,
+ * once more on the page it leaves for.
  */
 export async function measureSteps(
   browser: OwnBrowser,

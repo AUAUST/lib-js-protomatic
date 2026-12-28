@@ -27,7 +27,7 @@ import type { Plugin } from "vite";
 
 import { isPlainObject } from "@auaust/toolkit";
 import { hypot } from "@auaust/toolkit/math";
-import { raw, split } from "@auaust/toolkit/string";
+import { includes, raw, split } from "@auaust/toolkit/string";
 
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
@@ -151,6 +151,19 @@ function handle(...ids: readonly string[]) {
     project.folder,
     ...ids,
   ]);
+}
+
+/**
+ * Runs the commands of an agent working in `folder`.
+ */
+function runIn(folder: string) {
+  return (...parameters: readonly string[]) => {
+    return run(
+      process.execPath,
+      [resolve("dist/bin/protomatic.mjs"), ...parameters],
+      { cwd: folder },
+    );
+  };
 }
 
 function waitForSend(signal?: AbortSignal) {
@@ -2265,13 +2278,7 @@ test(
 
     const folder = await mkdtemp(join(tmpdir(), "protomatic-agent-"));
 
-    function protomatic(...parameters: string[]) {
-      return run(
-        process.execPath,
-        [resolve("dist/bin/protomatic.mjs"), ...parameters],
-        { cwd: folder },
-      );
-    }
+    const protomatic = runIn(folder);
 
     async function readStep(): Promise<unknown> {
       const { stdout } = await protomatic(
@@ -2317,6 +2324,122 @@ test(
       null,
       size.width,
       null,
+    ]);
+  },
+);
+
+test(
+  "a step reopening on another page says so, and one whose address the page rewrites does not",
+  { timeout: 60_000 },
+  async () => {
+    const askSignIn: Plugin = {
+      name: "ask-sign-in",
+      configureServer({ middlewares }) {
+        middlewares.use("/account.html", (request, response, next) => {
+          if (includes(request.headers.cookie ?? "", "customer=")) {
+            next();
+          } else {
+            response.writeHead(302, { location: "/login.html" }).end();
+          }
+        });
+      },
+    };
+
+    function guarded(leave: string): string {
+      return `<!doctype html><title>Guarded</title><h1>Orders</h1><script>if (!document.cookie.includes("customer=")) ${leave}</script>`;
+    }
+
+    await project.stop();
+
+    project = await startProject({
+      page: shop,
+      files: {
+        "account.html": "<!doctype html><title>Account</title><h1>Orders</h1>",
+        "late.html": guarded(
+          "{ document.querySelector('h1').remove(); setTimeout(() => location.replace('/login.html'), 200); }",
+        ),
+        "routed.html": guarded("history.replaceState(null, '', '/sign-in')"),
+        "login.html": "<!doctype html><title>Sign in</title><p>Email</p>",
+      },
+      server: {
+        cors: {},
+      },
+      before: askSignIn,
+    });
+
+    await page.call("Page.navigate", { url: project.address });
+
+    await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+
+    await page.evaluate("document.cookie = 'customer=42'");
+
+    for (const name of ["account", "late", "routed"]) {
+      const url = new URL(`${name}.html`, project.address).href;
+
+      await page.call("Page.navigate", { url });
+
+      await expect
+        .poll(() => page.evaluate(`location.href + ' ' + ${status}`))
+        .toMatch(new RegExp(raw`${name}\.html \d comments?$`, "u"));
+
+      await comment("document.querySelector('h1')", name);
+
+      await page.press("Escape");
+
+      await vi.waitFor(async () => {
+        expect((await readComments()).at(-1)).toMatchObject({
+          confident: name,
+          draft: false,
+        });
+      });
+    }
+
+    await send();
+
+    await waitForSend();
+
+    await page.call("Page.navigate", { url: "about:blank" });
+
+    const login = `${new URL("login.html", project.address).href} (“Sign in”)`;
+
+    const signIn = `${new URL("sign-in", project.address).href} (“Guarded”)`;
+
+    const { stdout } = await checkEdit();
+
+    expect(split(stdout, "reopens on another page")).toHaveLength(3);
+
+    expect(split(stdout, login)).toHaveLength(3);
+
+    expect(stdout).toContain(`which the page then made ${signIn}`);
+
+    expect(stdout).not.toContain("does not show there now");
+
+    const ids = (await readComments()).map(({ id }: { id: string }) => id);
+
+    const folder = await mkdtemp(join(tmpdir(), "protomatic-agent-"));
+
+    const protomatic = runIn(folder);
+
+    onTestFinished(async () => {
+      await protomatic("browser", "-s=elsewhere", "close");
+
+      await rm(folder, { recursive: true });
+    });
+
+    const told: string[] = [];
+
+    for (const id of ids) {
+      const step = await protomatic("step", project.folder, id, "-s=elsewhere");
+
+      told.push(step.stdout);
+    }
+
+    expect(told).toEqual([
+      expect.stringContaining(`reopens on another page: ${login}`),
+      expect.stringContaining(`reopens on another page: ${login}`),
+      expect.stringMatching(
+        /^On the step of .+\nThe page then made its address \S+sign-in /u,
+      ),
     ]);
   },
 );

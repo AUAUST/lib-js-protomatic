@@ -110,6 +110,7 @@ It starts a session of `protomatic browser` on the step the comment was left on:
 - **What comes back** is what the page keeps in its address, `sessionStorage` and `localStorage`, there before any of its scripts run, and the page sees a reload. A page takes part by keeping its step and answers there as they change, and restoring them on a reload. What it writes only as it is left, or keeps nowhere, is not restored.
 - **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment. The paths of the files the page had loaded, which the report ranks the code by, are kept there too; without them, the scripts named in the page's own file stand in.
 - **Storage the project keeps private** is not restored, the keys left out being named.
+- **A step reopening on another page**, a sign-in for instance, cookies never being kept, is told with the address and title reached: the page its author has open can then answer for it. An address the page rewrites itself is told as such.
 - **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
 
 ## Marking comments as handled
@@ -199,6 +200,7 @@ Two kinds of page are measured:
 - After an edit reloading the page its author has open, that page is measured once it has, even where the server holds reloads back. One not reloaded within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
 - A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.
 - A comment saves only the text and box of its element: against it, styles are told as they `now` are, those of the edited lines first.
+- A step reopening on another page is told so, with that page's address and title. Of its elements, only those found there for certain are measured.
 - A comment whose state was not kept is measured at its address alone, and the result says so. An element that shows only after some answers is then told as not showing.
 
 A server restarted since the Send still measures, without the edits made before it started.

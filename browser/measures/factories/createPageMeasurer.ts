@@ -6,6 +6,7 @@ import type { PageMeasurer } from "../apis/PageMeasurer.ts";
 import { settle } from "../operations/settle.ts";
 import { measureBoxes } from "../utils/measureBoxes.ts";
 import { measureElement } from "../utils/measureElement.ts";
+import { readReached } from "../utils/readReached.ts";
 import { createPageErrors } from "./createPageErrors.ts";
 import { createPassingReader } from "./createPassingReader.ts";
 
@@ -54,7 +55,7 @@ export function createPageMeasurer({
     const passing = createPassingReader();
 
     return {
-      address: location.href,
+      ...readReached(),
       window: { width: innerWidth, height: innerHeight },
       elements: Object.fromEntries(
         found.map(({ id, place }) => {
