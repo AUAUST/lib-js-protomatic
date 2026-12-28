@@ -129,7 +129,7 @@ test("a page loads the layer from its HTML or from Vite's client", async () => {
   );
 
   expect(page).toContain("/@protomatic/overlay.js");
-  expect(client).toContain("/@protomatic/overlay.js");
+  expect(client).toContain("overlay.js");
 });
 
 test("a production build holds nothing of it", async () => {

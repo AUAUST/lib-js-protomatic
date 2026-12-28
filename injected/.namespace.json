@@ -1,0 +1,3 @@
+{
+  "purpose": "The scripts run outside the package's own process, each built alone: those of a page, and those of the session of the browser tool."
+}

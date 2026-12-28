@@ -23,9 +23,12 @@
     "#driver/*",
     "#driver/constants",
     "#driver/types",
+    "#injections",
+    "#injections/*",
     "#package.json",
     "#plugin",
     "#plugin/*",
+    "#plugin/constants",
     "#plugin/types",
     "#reports",
     "#reports/*",
@@ -46,6 +49,7 @@
     "#states/types",
     "#steps",
     "#steps/*",
+    "#steps/types",
     "#tests/*",
     "#tooling/*"
   ]

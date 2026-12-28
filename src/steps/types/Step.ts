@@ -1,0 +1,11 @@
+import type { PageState } from "#states";
+
+export interface Step {
+  address: string;
+  window: { width: number; height: number } | null;
+  colorScheme: "light" | "dark" | null;
+  /**
+   * `null` when none is kept, the page then opened at its address alone.
+   */
+  state: PageState | null;
+}

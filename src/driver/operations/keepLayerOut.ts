@@ -2,12 +2,11 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { map } from "@auaust/toolkit/array";
+import { join as joinTexts, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
-import { composeInitPage } from "#driver/utils/composeInitPage.ts";
-import { composeInitScript } from "#driver/utils/composeInitScript.ts";
-import type { InitFiles } from "#driver/types";
+import { composeCall, composeScope, readInjected } from "#injections";
+import type { InitFiles, SessionInit } from "#driver/types";
 
 /**
  * Has the session about to start mark its pages as driven, in every context. The
@@ -26,9 +25,16 @@ export async function keepLayerOut({
 
   const page = join(folder, "page.cjs");
 
-  await writeFile(script, composeInitScript(texts));
+  const init: SessionInit = { script, pages };
 
-  await writeFile(page, composeInitPage(script, pages));
+  const mark = await readInjected("markDriven");
+
+  await writeFile(script, joinTexts(map([mark, ...texts], composeScope), ""));
+
+  await writeFile(
+    page,
+    `exports.default = ${composeCall(await readInjected("initPage"), init)};\n`,
+  );
 
   process.env.PLAYWRIGHT_MCP_INIT_SCRIPT = script;
   process.env.PLAYWRIGHT_MCP_INIT_PAGE = page;

@@ -56,9 +56,12 @@
     "#driver/*": "./src/driver/*",
     "#driver/constants": "./src/driver/constants.ts",
     "#driver/types": "./src/driver/types/index.ts",
+    "#injections": "./src/injections/index.ts",
+    "#injections/*": "./src/injections/*",
     "#package.json": "./package.json",
     "#plugin": "./src/plugin/index.ts",
     "#plugin/*": "./src/plugin/*",
+    "#plugin/constants": "./src/plugin/constants.ts",
     "#plugin/types": "./src/plugin/types/index.ts",
     "#reports": "./src/reports/index.ts",
     "#reports/*": "./src/reports/*",
@@ -79,6 +82,7 @@
     "#states/types": "./src/states/types/index.ts",
     "#steps": "./src/steps/index.ts",
     "#steps/*": "./src/steps/*",
+    "#steps/types": "./src/steps/types/index.ts",
     "#tests/*": "./tests/*",
     "#tooling/*": "./tooling/*"
   },
@@ -87,6 +91,7 @@
     "./agents": "./dist/agents.mjs",
     "./agents/constants": "./dist/agents/constants.mjs",
     "./overlay.js": "./dist/browser/overlay.iife.js",
+    "./injected/*.js": "./dist/injected/*.js",
     "./metalbrain/skills/*.md": "./data/metalbrain/skills/*.md"
   },
   "files": [
@@ -115,6 +120,7 @@
     "jscpd": "^5.0.0",
     "lefthook": "^2.0.0",
     "node-releases": "^2.0.0",
+    "playwright-core": "1.67.0-alpha-2026-12-17",
     "prettier": "^3.9.0",
     "tsdown": "^0.23.5",
     "tsx": "^4.0.0",

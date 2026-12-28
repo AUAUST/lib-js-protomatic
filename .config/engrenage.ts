@@ -21,6 +21,16 @@ export default defineConfig({
       dirs: ["browser"],
       execution: { globals: "browser", syntax: "2026-12" },
     },
+    injectedPage: {
+      preset: "src",
+      dirs: ["injected/page"],
+      execution: { globals: "browser", syntax: "2026-12" },
+    },
+    injectedSession: {
+      preset: "src",
+      dirs: ["injected/session"],
+      execution: { globals: "node", syntax: 24 },
+    },
   },
   src: {
     roles: [plugins],
@@ -47,6 +57,7 @@ export default defineConfig({
   data: {
     exports: {
       "./overlay.js": "dist/browser/overlay.iife.js",
+      "./injected/*.js": "dist/injected/*.js",
       "./metalbrain/skills/*.md": "data/metalbrain/skills/*.md",
     },
   },

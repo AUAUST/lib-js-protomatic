@@ -8,9 +8,10 @@ import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore, type SavedComment } from "#comments";
 import { isRestartable, runBrowser } from "#driver";
+import { composeCall, readInjected } from "#injections";
 import { print } from "#reports";
 import { createStateStore } from "#states";
-import { composeStepScript } from "#steps/utils/composeStepScript.ts";
+import type { Step } from "#steps/types";
 
 interface StepOptions {
   session?: string | undefined;
@@ -76,14 +77,16 @@ export async function openStep(
   try {
     const script = joinPath(temporary, "step.js");
 
+    const step: Step = {
+      address,
+      window: readWindow(comment),
+      colorScheme: readColorScheme(comment),
+      state,
+    };
+
     await writeFile(
       script,
-      composeStepScript({
-        address,
-        window: readWindow(comment),
-        colorScheme: readColorScheme(comment),
-        state,
-      }),
+      composeCall(await readInjected("restoreStep"), step),
       { mode: 0o600 },
     );
 

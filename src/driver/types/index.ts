@@ -2,4 +2,5 @@
 
 export type * from "#driver/types/BrowserTool.ts";
 export type * from "#driver/types/InitFiles.ts";
+export type * from "#driver/types/SessionInit.ts";
 export type * from "#driver/types/ToolParameters.ts";

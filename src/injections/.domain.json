@@ -1,0 +1,3 @@
+{
+  "purpose": "Give the scripts run outside this process, as built, and call them with their data."
+}
