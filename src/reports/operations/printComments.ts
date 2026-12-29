@@ -1,7 +1,7 @@
 import { map, toSorted } from "@auaust/toolkit/array";
 
+import { print } from "#printing";
 import { locateComments } from "#reports/operations/locateComments.ts";
-import { print } from "#reports/operations/print.ts";
 import { readCommentEntry } from "#reports/utils/readCommentEntry.ts";
 import { writeReport } from "#reports/utils/writeReport.ts";
 import type { NoteFile, SavedNote } from "#notes";

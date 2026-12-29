@@ -12,7 +12,7 @@ import {
   marksOf,
   type CommentStore,
 } from "#comments";
-import { room } from "#reports/constants";
+import { room } from "#printing/constants";
 import { printComments } from "#reports/operations/printComments.ts";
 import { writeSent } from "#reports/utils/writeSent.ts";
 

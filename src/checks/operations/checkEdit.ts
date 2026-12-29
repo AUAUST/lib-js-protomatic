@@ -15,7 +15,8 @@ import { readCommented } from "#checks/utils/readCommented.ts";
 import { writeCheck } from "#checks/utils/writeCheck.ts";
 import { createCommentStore, listOpen } from "#comments";
 import { launchBrowser } from "#driver";
-import { print, shortenPath } from "#reports";
+import { print, shortenPath } from "#printing";
+import { room } from "#printing/constants";
 import { createStateStore } from "#states";
 import { readStep } from "#steps";
 import type {
@@ -27,11 +28,6 @@ import type {
 } from "#checks/types";
 
 const patience = 15_000;
-
-/**
- * What an agent reads of a command at once.
- */
-const room = 9000;
 
 function isEditCheck(value: unknown): value is EditCheck {
   return (

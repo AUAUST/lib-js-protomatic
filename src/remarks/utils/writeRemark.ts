@@ -1,7 +1,7 @@
 import { joinNote, readRemark, type NoteFile, type SavedNote } from "#notes";
+import { writeMoment } from "#printing";
 import { writePrivate } from "#privacy";
 import { writeLayer } from "#remarks/utils/writeLayer.ts";
-import { writeMoment } from "#reports";
 
 export function writeRemark(
   saved: SavedNote,

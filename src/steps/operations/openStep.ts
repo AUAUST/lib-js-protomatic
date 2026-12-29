@@ -8,7 +8,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { createCommentStore } from "#comments";
 import { isRestartable, runBrowser } from "#driver";
 import { composeCall, readInjected } from "#injections";
-import { print } from "#reports";
+import { print } from "#printing";
 import { createStateStore, writeLeftOut } from "#states";
 import { comparePage } from "#steps/utils/comparePage.ts";
 import { isReached } from "#steps/utils/isReached.ts";
