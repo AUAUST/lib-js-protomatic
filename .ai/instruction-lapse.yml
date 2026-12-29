@@ -41,3 +41,8 @@ entries:
     happened: used the shared temporary directory; a script wrote a file in another session's folder, then removed
     expected: temporary files only in the session scratchpad
     created: 2026-12-29T00:14:06Z
+  - id: IL-9ba9b3
+    subject: change to a dependency recommended before its intent was checked
+    happened: A worker blamed engrenage for refusing two runtimes in one build; I recommended changing it to the user, neither the rule reason nor other consumers read
+    expected: "Suspect the issue premise first: a check refusing the code binds the code"
+    created: 2026-12-29T00:24:39Z

@@ -23,3 +23,15 @@ entries:
     why: Only the user knows it; look first for it in the notes of the upgrade, issue 3
     owner: plan, issue 1
     created: 2026-12-28T23:54:36Z
+  - id: PD-98f21a
+    subject: issue 8 rests on a wrong structure
+    what: "Analyse a private workspace per page runtime, as the shop does, against environments beside src; rewrite #8 Decision 1, #9 before it; reuse .ai/reports/plan-worker-1-issue-8.patch"
+    why: "engrenage rightly refuses two runtimes in one build; #3 and #10 come first"
+    owner: AUAUST/lib-js-protomatic#8
+    created: 2026-12-29T00:26:21Z
+  - id: PD-46c2d9
+    subject: main checkout kept linkable
+    what: agents work in worktrees; main receives only finished work, then is built at once; state it for later sessions
+    why: the shop links this checkout; user asked for it on 2026-12-29
+    owner: plan AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T00:26:23Z

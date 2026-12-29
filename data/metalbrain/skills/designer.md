@@ -1,8 +1,3 @@
----
-title: Designer
-description: Work in progress. Design an interface with the user in a live loop, each round giving them something to try and judge, and improve this way of working each round. Use only when the user invokes it.
----
-
 # Designer
 
 Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question; any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
@@ -77,11 +72,9 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 
 Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K, in place of the cap of two agents in flight, as many as have files of their own:
 
-<!-- @shared-file dispatching.md -->
-<!-- @end -->
+{{dispatching}}
 
-<!-- @shared-file worktree-dispatch.md -->
-<!-- @end -->
+{{worktree-dispatch}}
 
 - **Every agent works in the main checkout.** The files its brief gives it alone are its work, held or dropped by path, other commits kept, only once no other agent runs.
 - **A brief names this skill's file and the parts of §Agents to read there**, never repeating them, for an agent type without a stop gate: `general-purpose` in Claude Code.
@@ -91,8 +84,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
 
-<!-- @shared-file review.md -->
-<!-- @end -->
+{{review}}
 
 A plan finding joins the open points.
 
@@ -152,7 +144,6 @@ On trial:
 
 For protomatic's, at the wrap-up, dispatch one `writer` in its checkout with each lesson and its evidence, to log them in the recipe under its `.ai/design/` and bring this skill to what that log then supports. Both change toward a better way of working without further consent. Follow this file:
 
-<!-- @shared-file foreign-checkouts.md -->
-<!-- @end -->
+{{foreign-checkouts}}
 
 Review and commit its work, then run `pnpm metalbrain sync` in the project. The next round's prompt carries each lesson it will meet that the skill, as installed, lacks.

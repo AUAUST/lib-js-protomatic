@@ -1,19 +1,19 @@
-import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vitest";
 
-import contributions from "@auaust/protomatic/agents";
+import { findContributionViolations } from "@auaust/metalbrain/instructions/check";
 
-test.each(contributions.instructions)(
-  "ships the text of the $name $kind",
-  async ({ kind, name }) => {
-    const text = import.meta.resolve(
-      `@auaust/protomatic/metalbrain/${kind}s/${name}.md`,
-    );
-
-    await expect(readFile(fileURLToPath(text), "utf-8")).resolves.toContain(
-      "description: ",
-    );
-  },
-);
+test("the instructions contributed agree with their texts and with what they read of metalbrain", async () => {
+  await expect(
+    findContributionViolations({
+      name: "@auaust/protomatic",
+      root: fileURLToPath(new URL("../../..", import.meta.url)),
+      locateExport(_name, path) {
+        return path === "agents"
+          ? fileURLToPath(import.meta.resolve("#agents/entry.ts"))
+          : undefined;
+      },
+    }),
+  ).resolves.toEqual([]);
+});

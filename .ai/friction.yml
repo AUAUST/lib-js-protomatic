@@ -274,3 +274,13 @@ entries:
     tried: remark test alone, 5 s limit, load 30 to 76
     stopped: over 5 s on base and changed layer alike; passes at 30 s
     created: 2026-12-29T00:14:04Z
+  - id: FR-8beb73
+    subject: browser tests past their 5 s limit under load
+    tried: the built suite at load 18 to 27, twice
+    stopped: other tests failed each run; the failed ones passed alone, all 68 passed with --testTimeout 30000
+    created: 2026-12-29T00:30:20Z
+  - id: FR-b7a8c1
+    subject: metalbrain 0.6.2 notice under engrenage 0.37.0
+    tried: each engrenage and metalbrain command
+    stopped: asks to update engrenage, already at its latest release; left as is
+    created: 2026-12-29T00:30:22Z
