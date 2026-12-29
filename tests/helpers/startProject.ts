@@ -2,7 +2,14 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { build, createServer, type InlineConfig, type Plugin } from "vite";
+import {
+  build,
+  createServer,
+  type InlineConfig,
+  type Plugin,
+  type ViteDevServer,
+} from "vite";
+import { vi } from "vitest";
 
 import { protomatic, type Scale } from "@auaust/protomatic";
 import { entries } from "@auaust/toolkit/object";
@@ -29,6 +36,38 @@ interface ProjectOptions {
    */
   before?: Plugin;
   after?: Plugin;
+}
+
+/**
+ * Waits for the watcher to tell a file written last: until then it may tell those
+ * written before it started, reloading the page.
+ */
+async function outlastWrites({
+  watcher,
+  config,
+}: ViteDevServer): Promise<void> {
+  const last = join(config.root, ".started");
+
+  let isTold = false;
+
+  function listen(_: string, path: string): void {
+    isTold ||= path === last;
+  }
+
+  watcher.on("all", listen);
+
+  await vi.waitFor(
+    async () => {
+      await writeFile(last, String(performance.now()));
+
+      if (!isTold) {
+        throw new Error("The watcher tells no file written");
+      }
+    },
+    { timeout: 5000 },
+  );
+
+  watcher.off("all", listen);
 }
 
 export async function startProject({
@@ -82,6 +121,10 @@ export async function startProject({
 
   await vite.listen();
 
+  if (vite.config.server.watch) {
+    await outlastWrites(vite);
+  }
+
   const address = vite.resolvedUrls?.local[0];
 
   if (address === undefined) {
@@ -98,6 +141,7 @@ export async function startProject({
         build: { outDir: "out" },
       });
     },
+    close: () => vite.close(),
     async stop() {
       await vite.close();
 

@@ -17,7 +17,3 @@ designer:
     - BL-f4a0ad
     - BL-8a9e48
     - BL-fc2337
-tests:
-  purpose: The reliability of the package test suite, its browser runs included.
-  entries:
-    - BL-bdef2e

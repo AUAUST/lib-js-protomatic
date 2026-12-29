@@ -1,17 +1,36 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { createInterface } from "node:readline";
+import { createRequire } from "node:module";
 
-const installed: Partial<Record<NodeJS.Platform, string>> = {
-  darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  linux: "/usr/bin/google-chrome",
-};
+import { takeStep } from "#tests/helpers/takeStep.ts";
 
-interface Answer {
-  result: never;
-  error?: { message: string };
+interface Session {
+  send(method: string, params: object): Promise<unknown>;
+}
+
+interface Context {
+  newPage(): Promise<Page>;
+  newCDPSession(page: Page): Promise<Session>;
+}
+
+interface Page {
+  context(): Context;
+  evaluate<Result>(expression: string): Promise<Result>;
+  close(): Promise<void>;
+}
+
+/**
+ * What the tests use of Playwright, whose own types need those of a page, which
+ * the built package is checked without.
+ */
+interface Playwright {
+  chromium: {
+    launchServer(options: object): Promise<{
+      wsEndpoint(): string;
+      kill(): Promise<void>;
+    }>;
+    connect(address: string): Promise<{
+      newContext(options: object): Promise<Context>;
+    }>;
+  };
 }
 
 interface PressOptions {
@@ -23,67 +42,18 @@ interface PressOptions {
   text?: string;
 }
 
-interface Evaluation<Result> {
-  result: { value: Result };
-  exceptionDetails?: { exception?: { description?: string } };
-}
+async function control(page: Page) {
+  const session = await page.context().newCDPSession(page);
 
-async function connect(address: string) {
-  const socket = new WebSocket(address);
-
-  const answers = new Map<number, (message: Answer) => void>();
-
-  let last = 0;
-
-  await new Promise((resolve) => {
-    socket.addEventListener("open", resolve, { once: true });
-  });
-
-  socket.addEventListener("message", ({ data }) => {
-    const message = JSON.parse(data);
-
-    answers.get(message.id)?.(message);
-  });
-
-  function call<Result>(method: string, params: object = {}): Promise<Result> {
-    last += 1;
-
-    const id = last;
-
-    socket.send(
-      JSON.stringify({
-        id,
-        method,
-        params,
-      }),
+  function call(method: string, params: object = {}): Promise<unknown> {
+    return takeStep(
+      `${method} ${JSON.stringify(params)}`,
+      session.send(method, params),
     );
-
-    return new Promise((resolve, reject) => {
-      answers.set(id, ({ result, error }) => {
-        if (error) {
-          reject(new Error(error.message));
-        } else {
-          resolve(result);
-        }
-      });
-    });
   }
 
-  async function evaluate<Result>(expression: string): Promise<Result> {
-    const {
-      result,
-      exceptionDetails,
-    } = await call<Evaluation<Result>>("Runtime.evaluate", {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-
-    if (exceptionDetails) {
-      throw new Error(exceptionDetails.exception?.description);
-    }
-
-    return result.value;
+  function evaluate<Result>(expression: string): Promise<Result> {
+    return takeStep(expression, page.evaluate<Result>(expression));
   }
 
   function centerOf(expression: string): Promise<{ x: number; y: number }> {
@@ -175,75 +145,35 @@ async function connect(address: string) {
     centerOf,
     tap,
     press,
-    async close() {
-      await call("Page.close");
-
-      socket.close();
-    },
+    close: () => takeStep("closing the page", page.close()),
   };
 }
 
 export async function openBrowser() {
-  const path = process.env.CHROME_PATH ?? installed[process.platform];
+  const {
+    chromium,
+  }: Playwright = createRequire(import.meta.url)("playwright-core");
 
-  if (path === undefined) {
-    throw new Error("Set CHROME_PATH to a Chrome executable");
-  }
+  const path = process.env.CHROME_PATH;
 
-  const profile = await mkdtemp(join(tmpdir(), "protomatic-chrome-"));
-
-  const chrome = spawn(
-    path,
-    [
-      "--headless=new",
-      "--remote-debugging-port=0",
-      "--ignore-certificate-errors",
-      "--no-first-run",
-      "--disable-features=OverlayScrollbar",
-      "--no-sandbox",
-      `--user-data-dir=${profile}`,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-
-  const closed = new Promise((resolve) => {
-    chrome.once("exit", resolve);
+  const server = await chromium.launchServer({
+    ...(path === undefined ? { channel: "chrome" } : { executablePath: path }),
+    args: ["--disable-features=OverlayScrollbar"],
+    ignoreDefaultArgs: ["--hide-scrollbars", "--disable-back-forward-cache"],
   });
 
-  let address = "";
+  const browser = await chromium.connect(server.wsEndpoint());
 
-  for await (const line of createInterface({ input: chrome.stderr })) {
-    address = /ws:\/\/\S+/u.exec(line)?.[0] ?? "";
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    viewport: null,
+  });
 
-    if (address) {
-      break;
-    }
-  }
-
-  const endpoint = new URL("/json/new", address.replace("ws", "http"));
-
-  async function openPage() {
-    const response = await fetch(endpoint, { method: "PUT" });
-
-    const { webSocketDebuggerUrl } = (await response.json()) as {
-      webSocketDebuggerUrl: string;
-    };
-
-    return connect(webSocketDebuggerUrl);
-  }
-
-  async function close(): Promise<void> {
-    chrome.kill();
-
-    await closed;
-
-    await rm(profile, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-    });
-  }
-
-  return { openPage, close };
+  return {
+    openPage: async () => control(await context.newPage()),
+    /**
+     * Killed, as Chrome takes about 5 s to close by itself.
+     */
+    close: () => server.kill(),
+  };
 }

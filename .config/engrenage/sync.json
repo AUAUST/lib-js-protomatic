@@ -48,6 +48,7 @@
     "#reports/types",
     "#requests",
     "#requests/*",
+    "#requests/apis",
     "#scales",
     "#scales/*",
     "#scales/types",

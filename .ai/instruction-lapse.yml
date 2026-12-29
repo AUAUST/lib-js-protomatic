@@ -51,3 +51,23 @@ entries:
     happened: four structure rounds and a local extension worked around one engrenage check, already filed there as a defect
     expected: the defect raised for a fix at its root, siblings compared first
     created: 2026-12-29T01:33:50Z
+  - id: IL-ae4c4e
+    subject: a debugger briefed with tasks beside a problem
+    happened: "briefed #14 to #11 to one debugger, as one brief takes all ready work; the dispatch hook refused every Task and a parent with sub-issues"
+    expected: issues split by the agent their type goes to, a parent replaced by its sub-issues, before the first dispatch
+    created: 2026-12-29T12:36:23Z
+  - id: IL-24a978
+    subject: shape pointing to a skill not installed
+    happened: the boundary that calls a reviewer is defined in the walking skill, absent from .claude/skills; found in the metalbrain package
+    expected: the definition held by a file the project has
+    created: 2026-12-29T12:50:50Z
+  - id: IL-bca42d
+    subject: Loading the machine the user works on
+    happened: a debugger ran suites beside 30 busy loops, load up to 190, blocking every other session and gate; began again after a stop notice
+    expected: a timing defect forced by control in its test, never by artificial load; a stopped run holds the next
+    created: 2026-12-29T13:38:59Z
+  - id: IL-f55ecd
+    subject: Unbounded command output
+    happened: whole files and diffs printed past 10k characters, seven times
+    expected: excerpts only
+    created: 2026-12-29T13:39:00Z

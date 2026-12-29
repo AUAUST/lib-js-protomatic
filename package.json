@@ -81,6 +81,7 @@
     "#reports/types": "./src/reports/types/index.ts",
     "#requests": "./src/requests/index.ts",
     "#requests/*": "./src/requests/*",
+    "#requests/apis": "./src/requests/apis/index.ts",
     "#scales": "./src/scales/index.ts",
     "#scales/*": "./src/scales/*",
     "#scales/types": "./src/scales/types/index.ts",

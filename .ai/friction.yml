@@ -326,3 +326,23 @@ entries:
     tried: commands in two checkouts in one message
     stopped: the shell stayed in the other checkout, so git told its state and reviews were refused; ran again with a cd each
     created: 2026-12-29T12:25:33Z
+  - id: FR-62fa67
+    subject: Vite watcher replaying files written before it started
+    tried: opening a page right after starting a watched server
+    stopped: reload sent about 0.1 s later; startProject waits for a file written last
+    created: 2026-12-29T13:38:53Z
+  - id: FR-baf7fb
+    subject: macOS temporary folder behind a symlink
+    tried: comparing a watched path with one under tmpdir()
+    stopped: Vite tells real paths; compared under its resolved root
+    created: 2026-12-29T13:38:55Z
+  - id: FR-4ad7e7
+    subject: Playwright types needing the DOM library
+    tried: importing playwright-core in a test helper
+    stopped: typecheck:dist runs without DOM types; declared the calls used instead
+    created: 2026-12-29T13:38:56Z
+  - id: FR-2b15b2
+    subject: Chrome keeping the socket of a page left
+    tried: a check after its page left
+    stopped: back/forward cache keeps the connection open; the page now tells it leaves
+    created: 2026-12-29T13:38:57Z

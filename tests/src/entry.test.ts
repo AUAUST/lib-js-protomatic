@@ -3,8 +3,8 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { map } from "@auaust/toolkit/array";
-import { awaitAll } from "@auaust/toolkit/async";
+import { from, map } from "@auaust/toolkit/array";
+import { awaitAll, awaitAllSettled } from "@auaust/toolkit/async";
 
 import { allowedOrigin, foreignOrigin } from "#tests/constants.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
@@ -88,6 +88,52 @@ test("comments are saved once each, with the visits and session they need", asyn
     visits: [{ id: "visit-b" }],
     comments: [{ id: "b" }],
   });
+});
+
+test("comments being saved as the server closes are all kept", async () => {
+  await project.stop();
+
+  const ids = from({ length: 30 }, (_, index) => String(index));
+
+  const {
+    promise: received,
+    resolve: tellReceived,
+  } = Promise.withResolvers<true>();
+
+  let count = 0;
+
+  project = await startProject({
+    before: {
+      name: "count-received",
+      configureServer({ middlewares }) {
+        middlewares.use((request, _, next) => {
+          request.once("end", () => {
+            count += 1;
+
+            if (count === ids.length) {
+              tellReceived(true);
+            }
+          });
+
+          next();
+        });
+      },
+    },
+  });
+
+  const saving = awaitAllSettled(
+    map(ids, (id) => send("comments", "POST", submission(id))),
+  );
+
+  await received;
+
+  await project.close();
+
+  const { comments } = await readComments();
+
+  expect(comments).toHaveLength(ids.length);
+
+  await saving;
 });
 
 test("sending tells the agent waiting on the folder, and the page what it held", async () => {

@@ -10,9 +10,9 @@ import { split } from "@auaust/toolkit/string";
 
 import { measurerKey } from "#checks/constants";
 import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
+import { readLasting, type OwnBrowser } from "#driver";
 import { readInjected, runInjected } from "#injections";
 import type { MeasuredStep, OpenedStep, PageMeasure } from "#checks/types";
-import type { OwnBrowser } from "#driver";
 
 /**
  * How long a step may take to open and be measured.
@@ -42,20 +42,17 @@ async function measureStep(
 
     const [page] = context.pages();
 
-    function measureNow(): Promise<unknown> | undefined {
-      return page?.evaluate(
-        ([key, commented, privacy]) => {
-          return Reflect.get(globalThis, key)(commented, privacy);
-        },
-        [measurerKey, elements, step.privacy] as const,
-      );
-    }
-
-    const measure = await measureNow()?.catch(async () => {
-      await page?.waitForLoadState();
-
-      return measureNow();
-    });
+    const measure = (
+      page &&
+      (await readLasting(page, (shown) => {
+        return shown.evaluate(
+          ([key, commented, privacy]) => {
+            return Reflect.get(globalThis, key)(commented, privacy);
+          },
+          [measurerKey, elements, step.privacy] as const,
+        );
+      }))
+    );
 
     if (!isPageMeasure(measure)) {
       throw new Error("its page told nothing");
@@ -68,8 +65,8 @@ async function measureStep(
 }
 
 /**
- * Opens each step in `browser`, apart from the others, and measures its elements,
- * once more on the page it leaves for.
+ * Opens each step in `browser`, apart from the others, and measures its elements
+ * on the page it stays on.
  */
 export async function measureSteps(
   browser: OwnBrowser,

@@ -6,6 +6,7 @@ export const checkEvents = {
   update: "protomatic:update",
   leave: "protomatic:leave",
   present: "protomatic:present",
+  absent: "protomatic:absent",
 } as const;
 
 /**

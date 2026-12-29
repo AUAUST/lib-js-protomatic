@@ -19,13 +19,13 @@ entries:
     created: 2026-12-28T23:14:24Z
   - id: PD-fa492c
     subject: Reach of the rewrite pass
-    what: Confirm what the rewrite pass covers beyond issues 2 and 6
+    what: Settle with the user the three questions of .ai/reports/instruction-changes.md, then bring its points in no issue into issues; keep that file until then
     why: Only the user knows it; look first for it in the notes of the upgrade, issue 3
     owner: plan, issue 1
     created: 2026-12-28T23:54:36Z
   - id: PD-224a24
-    subject: issue 9 waits on the engrenage release
-    what: "once engrenage after 0.37.0 is on npm: remove Awaiting others from #9; its worker starts from the working configuration .ai/reports/structure-trial/engrenage-plain.ts, tsdown.config.ts beside it"
-    why: the user releases engrenage
+    subject: "worker brief for #15, #17 to #19, #9, #8, #7, #11"
+    what: "after #14 and the user lifting their hold on dispatches: one worker, effort high, these issues in order; it starts #9 from .ai/reports/structure-trial/engrenage-plain.ts, tsdown.config.ts beside it, by absolute path"
+    why: the user investigates the machine load first
     owner: AUAUST/lib-js-protomatic#9
     created: 2026-12-29T02:39:39Z

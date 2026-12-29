@@ -1,6 +1,7 @@
 import type { Page } from "playwright-core";
 
 import { readReached } from "../../browser/measures/index.ts";
+import { readLasting } from "../../src/driver/operations/readLasting.ts";
 import { leaveOutParameters } from "../../src/privacy/utils/leaveOutParameters.ts";
 import type { Reached } from "../../src/steps/types/Reached.ts";
 import type { Step } from "../../src/steps/types/Step.ts";
@@ -30,7 +31,12 @@ export default async function reopenStep(
     ?.waitForLoadState("networkidle", { timeout: patience })
     .catch(() => null);
 
-  const reached = await page?.evaluate(readReached, step.privacy.elements);
+  const reached = (
+    page &&
+    (await readLasting(page, (shown) => {
+      return shown.evaluate(readReached, step.privacy.elements);
+    }))
+  );
 
   return leaveOutParameters(reached, step.privacy.parameters);
 }

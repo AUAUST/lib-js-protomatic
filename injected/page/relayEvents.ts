@@ -26,6 +26,19 @@ present();
 
 import.meta.hot?.on("vite:ws:connect", present);
 
+/**
+ * A page left may be kept to come back to, its connection open meanwhile.
+ */
+window.addEventListener("pagehide", () => {
+  import.meta.hot?.send(checkEvents.absent);
+});
+
+window.addEventListener("pageshow", ({ persisted }) => {
+  if (persisted) {
+    present();
+  }
+});
+
 import.meta.hot?.on(checkEvents.measure, (request: unknown) => {
   tell(checkEvents.measure, request);
 });

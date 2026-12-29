@@ -16,7 +16,7 @@ import { layerAddress } from "#plugin/constants";
 import { composePrivacy } from "#plugin/utils/composePrivacy.ts";
 import { readPrivacy } from "#plugin/utils/readPrivacy.ts";
 import { remarksIn } from "#remarks";
-import { answerRequest } from "#requests";
+import { answerRequest, createOpenAnswers } from "#requests";
 import { listSteps } from "#scales";
 import { createStateStore, isStateAddress } from "#states";
 import { statesFolder } from "#states/constants";
@@ -54,6 +54,8 @@ export function protomatic({
   const privacy = readPrivacy(declared);
 
   let base = "/";
+
+  const answers = createOpenAnswers();
 
   return {
     name: "protomatic",
@@ -137,7 +139,7 @@ export function protomatic({
       middlewares.use(
         `${base}${layerAddress.slice(0, -1)}`,
         (request, response, next) => {
-          answerRequest(request, response, {
+          const answered = answerRequest(request, response, {
             store,
             remarks,
             states,
@@ -161,11 +163,17 @@ export function protomatic({
             logger.error(`protomatic: ${String(error)}`);
             next(error);
           });
+
+          answers.add(answered);
         },
       );
 
       return watch.listen;
     },
+    /**
+     * Lets what is being saved be, as the process may end next.
+     */
+    closeBundle: answers.settle,
     transformIndexHtml() {
       return [
         {

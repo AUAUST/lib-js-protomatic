@@ -1,5 +1,12 @@
 import { execFile } from "node:child_process";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -216,15 +223,24 @@ test.each([
 );
 
 test("an existing .gitignore is kept", async () => {
-  const path = join(project.folder, ".gitignore");
+  const folder = join(keys, "kept");
+
+  const path = join(folder, ".gitignore");
+
+  await mkdir(folder);
 
   await writeFile(path, "sent.json\n");
 
-  const { comments } = JSON.parse(
-    await readFile(join(project.folder, "comments.json"), "utf-8"),
+  await writeFile(
+    join(folder, "comments.json"),
+    JSON.stringify({
+      sessions: [],
+      visits: [],
+      comments: [{ id: "a", visit: "visit" }],
+    }),
   );
 
-  await command("handle", project.folder, comments[0].id);
+  await command("handle", folder, "a");
 
   expect(await readFile(path, "utf-8")).toBe("sent.json\n");
 });

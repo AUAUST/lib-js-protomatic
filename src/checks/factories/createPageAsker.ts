@@ -57,6 +57,12 @@ export function createPageAsker({
 
   let left = -absence;
 
+  function forget(_: unknown, client: WebSocketClient): void {
+    if (present.delete(client)) {
+      left = performance.now();
+    }
+  }
+
   ws.on(checkEvents.present, (data: unknown, client) => {
     if (present.has(client)) {
       return;
@@ -66,12 +72,11 @@ export function createPageAsker({
       page: isPlainObject(data) && isString(data.page) ? data.page : "",
       outdated: null,
     });
-
-    client.socket.on("close", () => {
-      present.delete(client);
-      left = performance.now();
-    });
   });
+
+  ws.on(checkEvents.absent, forget);
+
+  ws.on("vite:client:disconnect", forget);
 
   function isAbsent(): boolean {
     return present.size === 0 && performance.now() - left > absence;

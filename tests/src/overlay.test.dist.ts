@@ -31,6 +31,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { hypot, max } from "@auaust/toolkit/math";
 import { includes, raw, split } from "@auaust/toolkit/string";
 
+import { closingLimit, longLimit } from "#tests/constants.ts";
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -575,78 +576,86 @@ test("the wheel scrolls a list of its own under the pointer, then the page once 
   expect(await page.evaluate(scrolled)).toEqual([60, 0]);
 });
 
-test("a comment on the whole page is reopened, never marked nor missing, and named in the list, report and check", async () => {
-  await open(project.address);
+test(
+  "a comment on the whole page is reopened, never marked nor missing, and named in the list, report and check",
+  { timeout: longLimit },
+  async () => {
+    await open(project.address);
 
-  const whole = "The whole page";
+    const whole = "The whole page";
 
-  await choose("Whole page");
+    await choose("Whole page");
 
-  await page.call("Input.insertText", { text: "Approved" });
+    await page.call("Input.insertText", { text: "Approved" });
 
-  await page.press("Escape");
+    await page.press("Escape");
 
-  await vi.waitFor(async () => {
-    expect(await readComments()).toMatchObject([
-      {
-        confident: "Approved",
-        element: null,
-        source: null,
-        page: "/",
-      },
-    ]);
-  });
+    await vi.waitFor(async () => {
+      expect(await readComments()).toMatchObject([
+        {
+          confident: "Approved",
+          element: null,
+          source: null,
+          page: "/",
+        },
+      ]);
+    });
 
-  await reload();
+    await reload();
 
-  await vi.waitFor(async () => {
-    expect(await page.evaluate(status)).toBe("1 comment");
-  });
+    await vi.waitFor(async () => {
+      expect(await page.evaluate(status)).toBe("1 comment");
+    });
 
-  expect(
-    await page.evaluate(`${layer}.shadowRoot.querySelectorAll('.mark').length`),
-  ).toBe(0);
+    expect(
+      await page.evaluate(
+        `${layer}.shadowRoot.querySelectorAll('.mark').length`,
+      ),
+    ).toBe(0);
 
-  await choose("Whole page");
+    await choose("Whole page");
 
-  expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
-    `Comment on ${whole}`,
-  );
+    expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
+      `Comment on ${whole}`,
+    );
 
-  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Approved");
+    expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Approved");
 
-  await page.press("Escape");
+    await page.press("Escape");
 
-  await toggleList();
+    await toggleList();
 
-  expect(
-    await page.evaluate(`${layer}.shadowRoot.querySelector('.list').innerText`),
-  ).toMatch(/This page\s+The whole page\s+Approved/u);
+    expect(
+      await page.evaluate(
+        `${layer}.shadowRoot.querySelector('.list').innerText`,
+      ),
+    ).toMatch(/This page\s+The whole page\s+Approved/u);
 
-  await send();
+    await send();
 
-  const { stdout } = await waitForSend();
+    const { stdout } = await waitForSend();
 
-  expect(stdout).toContain(`## 1. ${whole}\n`);
+    expect(stdout).toContain(`## 1. ${whole}\n`);
 
-  expect(stdout).not.toContain("not found");
+    expect(stdout).not.toContain("not found");
 
-  expect((await checkEdit()).stdout).toMatch(
-    /On a step opened again.+\n- \S+ The whole page: opened, with no element/u,
-  );
+    expect((await checkEdit()).stdout).toMatch(
+      /On a step opened again.+\n- \S+ The whole page: opened, with no element/u,
+    );
 
-  await markHandled((await readComments())[0].id);
+    await markHandled((await readComments())[0].id);
 
-  await reload();
+    await reload();
 
-  await vi.waitFor(async () => {
-    expect(await page.evaluate(status)).toBe("0 comments");
-  });
+    await vi.waitFor(async () => {
+      expect(await page.evaluate(status)).toBe("0 comments");
+    });
 
-  await choose("Whole page");
+    await choose("Whole page");
 
-  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
-});
+    expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
+  },
+);
 
 test("a first tap selects and a second one picks, the row of a touch screen choosing the depth", async () => {
   await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -1827,7 +1836,11 @@ test(
 
     await page.call("Page.navigate", { url: "about:blank" });
 
+    await writeFile(join(project.root, "index.html"), `${steps}\n`);
+
     const closed = (await checkEdit()).stdout;
+
+    expect(closed).not.toContain("a page its author has open");
 
     expect(closed).toMatch(/h1 “Who”: since the comment, .+padding 20px/u);
 
@@ -2244,7 +2257,10 @@ test("the bar tells how its Send went, then closes at a press outside, which rea
 
   expect(await page.evaluate("window.pressed")).toBe(true);
 
-  expect(await page.evaluate(`[${bar}, ${outcome}]`)).toEqual([null, null]);
+  expect(await page.evaluate(`[${bar}, ${outcome}]`)).toEqual([
+    null,
+    undefined,
+  ]);
 
   await openBar();
 
@@ -2339,110 +2355,121 @@ async function readRemarks() {
   return JSON.parse(file).comments;
 }
 
-test("a remark on Protomatic is left while picking, apart from the comments, until it is forwarded", async () => {
-  await open(project.address);
+test(
+  "a remark on Protomatic is left while picking, apart from the comments, until it is forwarded",
+  { timeout: longLimit },
+  async () => {
+    await open(project.address);
 
-  await comment("document.querySelector('h1')", "Larger");
+    await comment("document.querySelector('h1')", "Larger");
 
-  await pick();
+    await pick();
 
-  await page.point("document.querySelector('li span')");
+    await page.point("document.querySelector('li span')");
 
-  await page.press("Space", { key: " ", alt: true });
+    await page.press("Space", { key: " ", alt: true });
 
-  for (const key of [
-    "ArrowRight",
-    "ArrowRight",
-    "ArrowDown",
-    "ArrowDown",
-    "ArrowDown",
-  ]) {
-    await page.press(key);
-  }
+    for (const key of [
+      "ArrowRight",
+      "ArrowRight",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowDown",
+    ]) {
+      await page.press(key);
+    }
 
-  await page.press("Enter", { text: "\r" });
+    await page.press("Enter", { text: "\r" });
 
-  await page.call("Input.insertText", { text: "The wheel jumps" });
+    await page.call("Input.insertText", { text: "The wheel jumps" });
 
-  await expect.poll(readRemarks).toMatchObject([
-    {
-      text: "The wheel jumps",
-      layer: {
-        isPicking: true,
-        selected: "span “Citadel”",
-        commented: null,
-        isServerUnreachable: false,
+    await expect.poll(readRemarks).toMatchObject([
+      {
+        text: "The wheel jumps",
+        layer: {
+          isPicking: true,
+          selected: "span “Citadel”",
+          commented: null,
+          isServerUnreachable: false,
+        },
       },
-    },
-  ]);
+    ]);
 
-  expect(await readComments()).toHaveLength(1);
+    expect(await readComments()).toHaveLength(1);
 
-  expect(await page.evaluate(status)).toBe("1 comment");
+    expect(await page.evaluate(status)).toBe("1 comment");
 
-  await reload();
+    await reload();
 
-  await expect.poll(() => page.evaluate(panel)).toContain("On Protomatic");
+    await expect.poll(() => page.evaluate(panel)).toContain("On Protomatic");
 
-  await comment("document.querySelector('h1')", " Bold");
+    await comment("document.querySelector('h1')", " Bold");
 
-  expect(await page.evaluate(panel)).toContain("h1");
+    expect(await page.evaluate(panel)).toContain("h1");
 
-  await choose("On Protomatic");
+    await choose("On Protomatic");
 
-  expect(await page.evaluate(panel)).toContain("On Protomatic");
+    expect(await page.evaluate(panel)).toContain("On Protomatic");
 
-  await page.call("Input.insertText", { text: "The bar hides" });
+    await page.call("Input.insertText", { text: "The bar hides" });
 
-  await expect.poll(readRemarks).toHaveLength(2);
+    await expect.poll(readRemarks).toHaveLength(2);
 
-  const [first, second] = await readRemarks();
+    const [first, second] = await readRemarks();
 
-  expect(second.layer).toMatchObject({
-    isPicking: false,
-    commented: "h1 “Families”",
-  });
+    expect(second.layer).toMatchObject({
+      isPicking: false,
+      commented: "h1 “Families”",
+    });
 
-  await send();
+    await send();
 
-  const sent = (await waitForSend()).stdout;
+    const sent = (await waitForSend()).stdout;
 
-  expect(sent).toMatch(/1 written or changed, 0 others/u);
+    expect(sent).toMatch(/1 written or changed, 0 others/u);
 
-  expect(sent).toMatch(/\n.*2 remarks on Protomatic.*protomatic remarks.*\n$/u);
+    expect(sent).toMatch(
+      /\n.*2 remarks on Protomatic.*protomatic remarks.*\n$/u,
+    );
 
-  expect(sent).not.toContain("wheel");
+    expect(sent).not.toContain("wheel");
 
-  const printed = (await protomatic("remarks", project.folder)).stdout;
+    const printed = (await protomatic("remarks", project.folder)).stdout;
 
-  expect(printed).toMatch(
-    /The wheel jumps\n\nPage: http.+, window \d+×\d+, .+\nBuild: \d.+\nLayer just before: picking, `span “Citadel”` selected/u,
-  );
+    expect(printed).toMatch(
+      /The wheel jumps\n\nPage: http.+, window \d+×\d+, .+\nBuild: \d.+\nLayer just before: picking, `span “Citadel”` selected/u,
+    );
 
-  await page.click(buttonNamed("The wheel jumps"));
+    await page.click(buttonNamed("The wheel jumps"));
 
-  await page.call("Input.insertText", { text: " twice" });
+    await page.call("Input.insertText", { text: " twice" });
 
-  await expect
-    .poll(async () => (await readRemarks())[0].text)
-    .toContain("twice");
+    await expect
+      .poll(async () => (await readRemarks())[0].text)
+      .toContain("twice");
 
-  await protomatic("handle", join(project.folder, "tool"), first.id, second.id);
+    await protomatic(
+      "handle",
+      join(project.folder, "tool"),
+      first.id,
+      second.id,
+    );
 
-  const amended = (await protomatic("remarks", project.folder)).stdout;
+    const amended = (await protomatic("remarks", project.folder)).stdout;
 
-  expect(amended).toContain("twice");
+    expect(amended).toContain("twice");
 
-  expect(amended).not.toContain("The bar hides");
+    expect(amended).not.toContain("The bar hides");
 
-  await protomatic("handle", join(project.folder, "tool"), first.id);
+    await protomatic("handle", join(project.folder, "tool"), first.id);
 
-  await comment("document.querySelector('h1')", " Italic");
+    await comment("document.querySelector('h1')", " Italic");
 
-  await send();
+    await send();
 
-  expect((await waitForSend()).stdout).not.toContain("on Protomatic");
-});
+    expect((await waitForSend()).stdout).not.toContain("on Protomatic");
+  },
+);
 
 test("an unsent comment that cannot be read stays in the page, others being sent", async () => {
   await open(project.address);
@@ -2747,7 +2774,7 @@ test(
       await protomatic("browser", "-s=steps", "close");
 
       await rm(folder, { recursive: true });
-    });
+    }, closingLimit);
 
     expect(
       (await protomatic("step", project.folder, id, "-s=steps")).stdout,
@@ -2786,6 +2813,10 @@ test(
     const askSignIn: Plugin = {
       name: "ask-sign-in",
       configureServer({ middlewares }) {
+        middlewares.use("/held.png", (_, response) => {
+          setTimeout(() => response.writeHead(404).end(), 1000);
+        });
+
         middlewares.use("/account.html", (request, response, next) => {
           if (includes(request.headers.cookie ?? "", "customer=")) {
             next();
@@ -2795,6 +2826,10 @@ test(
         });
       },
     };
+
+    function leaveFor(address: string): string {
+      return `{ document.querySelector("h1")?.remove(); setTimeout(() => location.replace("${address}"), 200); }`;
+    }
 
     function guarded(leave: string): string {
       return `<!doctype html><title>Guarded</title><h1>Orders</h1><script>if (!document.cookie.includes("customer=")) ${leave}</script>`;
@@ -2806,9 +2841,9 @@ test(
       page: shop,
       files: {
         "account.html": "<!doctype html><title>Account</title><h1>Orders</h1>",
-        "late.html": guarded(
-          "{ document.querySelector('h1').remove(); setTimeout(() => location.replace('/login.html'), 200); }",
-        ),
+        "late.html": guarded(leaveFor("/hop.html")),
+        "hop.html": `<!doctype html><title>Hop</title><script>${leaveFor("/login.html")}</script>`,
+        "loading.html": `${guarded(leaveFor("/login.html"))}<img src="/held.png">`,
         "routed.html": guarded("history.replaceState(null, '', '/sign-in')"),
         "login.html": "<!doctype html><title>Sign in</title><p>Email</p>",
       },
@@ -2824,7 +2859,7 @@ test(
 
     await page.evaluate("document.cookie = 'customer=42'");
 
-    for (const name of ["account", "late", "routed"]) {
+    for (const name of ["account", "late", "loading", "routed"]) {
       const url = new URL(`${name}.html`, project.address).href;
 
       await page.call("Page.navigate", { url });
@@ -2857,9 +2892,9 @@ test(
 
     const { stdout } = await checkEdit();
 
-    expect(split(stdout, "reopens on another page")).toHaveLength(3);
+    expect(split(stdout, "reopens on another page")).toHaveLength(4);
 
-    expect(split(stdout, login)).toHaveLength(3);
+    expect(split(stdout, login)).toHaveLength(4);
 
     expect(stdout).toContain(`which the page then made ${signIn}`);
 
@@ -2875,7 +2910,7 @@ test(
       await protomatic("browser", "-s=elsewhere", "close");
 
       await rm(folder, { recursive: true });
-    });
+    }, closingLimit);
 
     const told: string[] = [];
 
@@ -2886,6 +2921,7 @@ test(
     }
 
     expect(told).toEqual([
+      expect.stringContaining(`reopens on another page: ${login}`),
       expect.stringContaining(`reopens on another page: ${login}`),
       expect.stringContaining(`reopens on another page: ${login}`),
       expect.stringMatching(

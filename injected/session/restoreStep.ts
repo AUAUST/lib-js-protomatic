@@ -41,7 +41,8 @@ async function restoreState({ session, local }: PageState): Promise<void> {
 
 /**
  * Puts the session of `held` on a step, in a page of its own. A blank page takes
- * the state first, so no script runs before it.
+ * the state first, so no script runs before it. Waits for whichever page has
+ * loaded last, the step's own being free to leave before it has.
  */
 export default async function restoreStep(
   { address, window: size, colorScheme, state }: Step,
@@ -86,10 +87,12 @@ export default async function restoreStep(
   }
 
   if (state) {
-    await page.reload();
+    await page.reload({ waitUntil: "commit" });
   } else {
     await page.goto("about:blank");
 
-    await page.goto(address);
+    await page.goto(address, { waitUntil: "commit" });
   }
+
+  await page.waitForLoadState();
 }
