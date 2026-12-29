@@ -113,7 +113,7 @@ const remarks = command({
   annotations: [
     helpNotes({
       consider: "To tell whoever maintains Protomatic, once `wait` says some are open.",
-      after: `None asks anything of the design. Mark those forwarded with \`handle\`, on the folder the last line names: they are no longer printed nor counted.
+      after: `None asks anything of the design. Mark those forwarded with \`answer\`, on the folder the last line names: they are no longer printed nor counted.
 One its author changed since it was printed stays open.`,
     }),
   ],
