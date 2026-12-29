@@ -346,3 +346,13 @@ entries:
     tried: a check after its page left
     stopped: back/forward cache keeps the connection open; the page now tells it leaves
     created: 2026-12-29T13:38:57Z
+  - id: FR-c08706
+    subject: entry.test needs a built dist
+    tried: gate --worktree in a fresh worktree
+    stopped: tests/src/entry.test.ts got an Internal Server Error page naming no cause; passed after pnpm build
+    created: 2026-12-29T16:00:17Z
+  - id: FR-621a3e
+    subject: lint limits on code outside lint
+    tried: measuring browser/ against the file, function and complexity limits
+    stopped: no command lints an unmapped directory; wrote a scratch ESLint config with the three rules
+    created: 2026-12-29T16:00:18Z
