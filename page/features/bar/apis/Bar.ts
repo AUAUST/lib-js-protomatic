@@ -13,6 +13,10 @@ export interface Bar {
    */
   refresh(): void;
   /**
+   * Does nothing when only its handle shows.
+   */
+  close(): void;
+  /**
    * Hides the outcome told last, no longer true of what the author does since.
    */
   forgetOutcome(): void;

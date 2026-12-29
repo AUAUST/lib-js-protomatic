@@ -3,6 +3,7 @@ import type { CommentBook } from "#page/authoring/comments";
 import type {
   CommentPicking,
   CommentPlaces,
+  Draft,
   Sending,
 } from "#page/features/commenting/apis";
 import type { CommentList } from "#page/features/list";
@@ -16,6 +17,7 @@ export interface CommentingBarOptions {
   places: CommentPlaces;
   list: CommentList;
   sending: Sending;
+  draft: Draft;
   /**
    * Comments on the whole page.
    */

@@ -21,7 +21,7 @@ function mark(level: MenuLevel, opened: DrawnEntry | null): void {
 
 export function createMenuLevels(
   root: ShadowRoot,
-  { onAdd, onRemove, onMove, ...events }: MenuLevelsOptions,
+  { foot, onAdd, onRemove, onMove, ...events }: MenuLevelsOptions,
 ): MenuLevels {
   let levels: readonly MenuLevel[] = [];
 
@@ -84,6 +84,7 @@ export function createMenuLevels(
       box,
       read,
       drawn: new Map(),
+      foot: depth === 0 ? foot() : null,
       opened: null,
       isPinned,
     };

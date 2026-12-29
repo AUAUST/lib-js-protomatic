@@ -10,18 +10,12 @@ import { listTagEntries } from "#page/authoring/tags";
 import { nameField } from "#page/authoring/texts";
 import { createMenu, type MenuEntry } from "#page/interface/menus";
 import { createOutline } from "#page/interface/outline";
-import { boundsOf } from "#page/reading/elements";
+import { centerOf } from "#page/reading/elements";
 import type { Reaction } from "#page/authoring/client";
 import type { ElementMenu } from "#page/features/commenting/apis";
 import type { ElementMenuOptions } from "#page/features/commenting/types";
 import type { Point } from "#page/interface/placing";
 import type { LayerHost } from "#page/reading/host";
-
-function centerOf(element: Element): Point {
-  const { left, top, width, height } = boundsOf(element);
-
-  return { x: left + width / 2, y: top + height / 2 };
-}
 
 export function createElementMenu(
   host: LayerHost,

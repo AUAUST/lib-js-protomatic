@@ -289,6 +289,7 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 | Input                           | Does                                                                                         |
 | ------------------------------- | -------------------------------------------------------------------------------------------- |
 | `Alt+Space`                     | Opens the bar, Pick under the pointer, or closes it                                          |
+| `Cmd+Enter` or `Ctrl+Enter`     | From the field of the bar, starts picking what its text is on                                |
 | `Alt+C`, or **Pick** in the bar | Starts picking; `Alt+C` again, or a click on the handle, leaves it                           |
 | Pointer                         | Selects the element under it, disabled buttons and shadow roots included                     |
 | `↑` `↓`                         | Selects the element around it, or goes back in                                               |
@@ -304,6 +305,14 @@ With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a tr
 A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done, passed on or awaiting its author: picking then starts a new one. The mark of a comment opens the comment itself.
 
 An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
+
+## Writing before picking
+
+The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later** and the kinds of text of your own show there, and `Enter` leaves it as Confident. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
+
+- **Leaving the choice** keeps the text as Confident. Leaving before it, or closing the bar, keeps it in the field, across a reload too.
+- **`Alt+C`** picks without the text, which stays in the field.
+- **A menu of the page** closing by script when it loses the focus stays open meanwhile; one shown by CSS alone, as by `:focus-within`, closes.
 
 ## Commenting on the whole page
 

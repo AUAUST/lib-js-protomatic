@@ -6,6 +6,7 @@ taps:
   - {id: IL-b1332f, at: 2026-12-28T17:33:42Z, note: "reviewer printed skills, diffs and a source file past the limit"}
   - {id: IL-b1332f, at: 2026-12-28T20:32:24Z, note: "designer writer, 2026-12-28: skill, README, help texts and lapse list printed whole, two outputs past 10k characters"}
   - {id: IL-adb1b1, at: 2026-12-29T13:39:51Z, note: Unbounded command output}
+  - {id: IL-ae3ec0, at: 2026-12-29T22:39:33Z, note: reading whole files in batches before editing}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

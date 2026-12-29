@@ -6,3 +6,4 @@ export type * from "#page/features/commenting/types/CommentPickingOptions.ts";
 export type * from "#page/features/commenting/types/CommentPlacesOptions.ts";
 export type * from "#page/features/commenting/types/ElementMenuOptions.ts";
 export type * from "#page/features/commenting/types/SendingOptions.ts";
+export type * from "#page/features/commenting/types/TextMenuOptions.ts";

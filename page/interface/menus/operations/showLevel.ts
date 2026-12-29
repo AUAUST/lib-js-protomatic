@@ -33,7 +33,10 @@ export function showLevel(
     }),
   );
 
-  const items = map([...level.drawn.values()], ({ item }) => item);
+  const items = [
+    ...map([...level.drawn.values()], ({ item }) => item),
+    ...(level.foot ? [level.foot] : []),
+  ];
 
   for (const child of toArray(box.children)) {
     if (!some(items, (item) => item === child)) {

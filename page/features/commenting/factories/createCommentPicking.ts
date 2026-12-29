@@ -1,7 +1,9 @@
 import { find, flatMap } from "@auaust/toolkit/array";
 
-import { listDefaultTags, tagsOf } from "#notes";
+import { listDefaultTags, tagsOf, type Tag } from "#notes";
 import { createElementMenu } from "#page/features/commenting/factories/createElementMenu.ts";
+import { createTextMenu } from "#page/features/commenting/factories/createTextMenu.ts";
+import { addText } from "#page/features/commenting/utils/addText.ts";
 import { createPicker } from "#page/interface/picker";
 import type { CommentPicking } from "#page/features/commenting/apis";
 import type { CommentPickingOptions } from "#page/features/commenting/types";
@@ -14,6 +16,7 @@ export function createCommentPicking(
     writer,
     tracker,
     opening,
+    draft,
     elementOf,
     onStart,
     onChange,
@@ -21,13 +24,25 @@ export function createCommentPicking(
 ): CommentPicking {
   let isPicking = false;
 
+  let isTextHeld = false;
+
+  function listTags(): readonly Tag[] {
+    return [
+      ...listDefaultTags(),
+      ...book.tags(),
+      ...flatMap(book.all(), tagsOf),
+    ];
+  }
+
   const picker = createPicker(host, {
     onToggle(picking) {
       isPicking = picking;
 
       if (picking) {
+        isTextHeld = false;
         onStart();
         menu.close();
+        textMenu.close();
       }
 
       onChange();
@@ -39,7 +54,9 @@ export function createCommentPicking(
         );
       });
 
-      menu.open(existing?.id ?? opening.start(element), element, at);
+      const id = existing?.id ?? opening.start(element);
+
+      (isTextHeld ? textMenu : menu).open(id, element, at);
     },
   });
 
@@ -48,17 +65,31 @@ export function createCommentPicking(
     reactionsOf: (id) => {
       return writer.submission(id)?.comment.reactions ?? [];
     },
-    listTags: () => {
-      return [
-        ...listDefaultTags(),
-        ...book.tags(),
-        ...flatMap(book.all(), tagsOf),
-      ];
-    },
+    listTags,
     onReact: (id, reactions) => void writer.write(id, { reactions }),
     onOpen: writer.open,
     onClose: writer.drop,
   });
+
+  const textMenu = createTextMenu(host, {
+    elementOf,
+    listTags,
+    onChoose(id, name) {
+      const comment = writer.submission(id)?.comment;
+
+      if (comment) {
+        writer.write(id, addText(comment, name, draft.text()));
+        draft.clear();
+      }
+
+      writer.drop();
+    },
+  });
+
+  function start(): void {
+    picker.start();
+    isTextHeld = draft.text() !== "";
+  }
 
   function leave(): void {
     if (isPicking) {
@@ -66,12 +97,17 @@ export function createCommentPicking(
     }
 
     menu.close();
+    textMenu.close();
   }
 
   return {
     ...picker,
+    start,
     isPicking: () => isPicking,
-    refresh: menu.refresh,
+    refresh() {
+      menu.refresh();
+      textMenu.refresh();
+    },
     leave,
   };
 }

@@ -51,9 +51,13 @@ const signs = {
 } as const;
 
 export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
-  const element = buildButton(signs.resting, onPress, {
+  const element = buildButton(signs.resting, () => {}, {
     className: "handle",
     ariaLabel: "Protomatic",
+  });
+
+  element.addEventListener("click", (event) => {
+    onPress(event instanceof PointerEvent && event.pointerType === "touch");
   });
 
   createMovable(element, {

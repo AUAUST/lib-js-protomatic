@@ -9,6 +9,10 @@ export interface MenuLevel {
   read(): readonly MenuEntry[];
   drawn: ReadonlyMap<string, DrawnEntry>;
   /**
+   * What stands under its entries, `null` when nothing.
+   */
+  foot: HTMLElement | null;
+  /**
    * What the next level hangs from.
    */
   opened: DrawnEntry | null;

@@ -3,6 +3,10 @@ import type { MenuLevel } from "#page/interface/menus/types";
 
 export interface MenuLevelsOptions extends EntryEvents {
   /**
+   * What stands under the entries of the row, `null` when nothing.
+   */
+  foot(): HTMLElement | null;
+  /**
    * Told each level before it shows, for its box to be listened to.
    */
   onAdd(level: MenuLevel): void;

@@ -36,6 +36,7 @@ interface Playwright {
 interface PressOptions {
   key?: string;
   alt?: boolean;
+  ctrl?: boolean;
   /**
    * What the key types, nothing when empty.
    */
@@ -122,7 +123,7 @@ async function control(page: Page) {
 
   async function press(
     code: string,
-    { key = code, alt = false, text = "" }: PressOptions = {},
+    { key = code, alt = false, ctrl = false, text = "" }: PressOptions = {},
   ): Promise<void> {
     for (const type of [text ? "keyDown" : "rawKeyDown", "keyUp"]) {
       await call("Input.dispatchKeyEvent", {
@@ -131,7 +132,7 @@ async function control(page: Page) {
         key,
         ...(type === "keyDown" && { text }),
         windowsVirtualKeyCode: { Escape: 27, Enter: 13 }[code] ?? 0,
-        modifiers: alt ? 1 : 0,
+        modifiers: (alt ? 1 : 0) + (ctrl ? 2 : 0),
       });
     }
   }

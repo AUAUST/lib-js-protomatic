@@ -1,3 +1,5 @@
+taps:
+  - {id: PD-514ce7, at: 2026-12-29T22:39:45Z, note: "#24: a comment can be written in the bar before its element is picked, which the designer skill never tells"}
 entries:
   - id: PD-6cf31f
     subject: Code review of the layer work
@@ -83,3 +85,9 @@ entries:
     why: "Review of 602ff6d to fc443a5: needs a decision, #6 Decision 6 on trial"
     owner: AUAUST/lib-js-protomatic#6
     created: 2026-12-29T22:19:53Z
+  - id: PD-681ec2
+    subject: "Build main for #24, the rest after the linked round"
+    what: "Once #24 is committed: pnpm build in main, then tell the user, with a prompt for the designer on what to update or restart. #25 to #27: build once the user says the round ended"
+    why: "User wants #24 tested; the linked page loads this dist/"
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T22:23:51Z

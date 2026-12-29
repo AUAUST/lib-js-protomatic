@@ -480,3 +480,13 @@ entries:
     tried: read and search without NODE_USE_ENV_PROXY=1
     stopped: getaddrinfo ENOTFOUND api.github.com
     created: 2026-12-29T22:17:43Z
+  - id: FR-efb310
+    subject: jscpd report missing in a fresh worktree
+    tried: gate --worktree printed ENOENT for node_modules/.cache/jscpd/jscpd-report.json
+    stopped: gate passed all the same, clones not told
+    created: 2026-12-29T22:39:32Z
+  - id: FR-af4f64
+    subject: layer suite needs Chrome alone and outside the sandbox
+    tried: vitest:dist in the sandbox, then beside the gate
+    stopped: Chrome refused to launch, then its launch passed the 10 s hook limit
+    created: 2026-12-29T22:39:46Z

@@ -1,4 +1,4 @@
 export interface HandleOptions {
-  onPress(): void;
+  onPress(isTouch: boolean): void;
   onDrag(): void;
 }

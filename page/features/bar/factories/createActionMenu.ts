@@ -1,8 +1,12 @@
-import { filter, flatMap, map, some } from "@auaust/toolkit/array";
+import { filter, find, flatMap, map, some } from "@auaust/toolkit/array";
 
 import { createMenu, type MenuEntry } from "#page/interface/menus";
 import type { ActionMenu } from "#page/features/bar/apis";
-import type { ActionMenuOptions, BarAction } from "#page/features/bar/types";
+import type {
+  ActionMenuOptions,
+  BarAction,
+  BarField,
+} from "#page/features/bar/types";
 import type { LayerHost } from "#page/reading/host";
 
 export function createActionMenu(
@@ -11,7 +15,14 @@ export function createActionMenu(
 ): ActionMenu {
   let isRunning = false;
 
+  function readField(): BarField | null {
+    return find(extensions, ({ field }) => field !== undefined)?.field ?? null;
+  }
+
   const menu = createMenu(host, {
+    foot: () => {
+      return readField()?.element ?? null;
+    },
     around,
     isHeld: () => isRunning,
     onMove,
@@ -78,11 +89,15 @@ export function createActionMenu(
   }
 
   return {
-    toggle(place) {
+    toggle(place, isWriting) {
       if (menu.isOpen()) {
-        menu.close();
-      } else {
-        menu.open(listEntries, place);
+        return void menu.close();
+      }
+
+      menu.open(listEntries, place);
+
+      if (isWriting) {
+        readField()?.focus();
       }
     },
     close: menu.close,

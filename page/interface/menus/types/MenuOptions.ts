@@ -1,5 +1,10 @@
 export interface MenuOptions {
   /**
+   * What stands under its row, a text field there keeping its keys once written
+   * in, `Escape` aside.
+   */
+  foot?(): HTMLElement | null;
+  /**
    * What is pressed without closing the menu, besides its entries.
    */
   around?: readonly Element[];

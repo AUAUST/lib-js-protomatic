@@ -1,6 +1,7 @@
 import { filter, includes, last, some } from "@auaust/toolkit/array";
 
 import { hostName } from "#page/reading/host/constants";
+import { keepFocusLoss } from "#page/reading/host/operations/keepFocusLoss.ts";
 import { readAltKey } from "#page/reading/host/utils/readAltKey.ts";
 import type { Build } from "#notes";
 import type { LayerHost } from "#page/reading/host/apis";
@@ -151,6 +152,8 @@ export function createHost(): LayerHost {
   for (const type of heldEvents) {
     element.addEventListener(type, (event) => void event.stopPropagation());
   }
+
+  keepFocusLoss(element);
 
   globalThis.addEventListener("keydown", takeKeyDown, { capture: true });
   globalThis.addEventListener("keyup", takeKeyUp, { capture: true });

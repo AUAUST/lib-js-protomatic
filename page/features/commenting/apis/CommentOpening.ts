@@ -12,9 +12,10 @@ export interface CommentOpening {
    */
   open(id: string): void;
   /**
-   * Opens the comment on the whole page, starting it when none is open.
+   * Opens the comment on the whole page, starting it when none is open, `text`
+   * added to it unless empty.
    */
-  openPage(): void;
+  openPage(text: string): void;
   /**
    * Opens again the one a load of the page closed, if any.
    */

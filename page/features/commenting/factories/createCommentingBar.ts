@@ -29,6 +29,7 @@ export function createCommentingBar({
   places: { isAway, listOpen },
   list,
   sending,
+  draft,
   onPage,
 }: CommentingBarOptions): BarExtension {
   function status(): BarStatus {
@@ -122,6 +123,7 @@ export function createCommentingBar({
   }
 
   return {
+    field: draft.field,
     status,
     actions,
     mode,

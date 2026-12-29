@@ -4,6 +4,8 @@ export type * from "#page/features/commenting/apis/Commenting.ts";
 export type * from "#page/features/commenting/apis/CommentOpening.ts";
 export type * from "#page/features/commenting/apis/CommentPicking.ts";
 export type * from "#page/features/commenting/apis/CommentPlaces.ts";
+export type * from "#page/features/commenting/apis/Draft.ts";
 export type * from "#page/features/commenting/apis/ElementMenu.ts";
 export type * from "#page/features/commenting/apis/PageKeeper.ts";
 export type * from "#page/features/commenting/apis/Sending.ts";
+export type * from "#page/features/commenting/apis/TextMenu.ts";

@@ -21,6 +21,7 @@ import type { LayerHost } from "#page/reading/host";
 export function createMenu(
   { root, onKey }: LayerHost,
   {
+    foot = () => null,
     around = [],
     isHeld = () => false,
     isLasting = false,
@@ -29,6 +30,7 @@ export function createMenu(
   }: MenuOptions = {},
 ): Menu {
   const levels = createMenuLevels(root, {
+    foot,
     onAdd: listen,
     onRemove: (closing) => {
       typing.leave(closing);

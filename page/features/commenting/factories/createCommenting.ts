@@ -12,11 +12,12 @@ import { createCommentingBar } from "#page/features/commenting/factories/createC
 import { createCommentOpening } from "#page/features/commenting/factories/createCommentOpening.ts";
 import { createCommentPicking } from "#page/features/commenting/factories/createCommentPicking.ts";
 import { createCommentPlaces } from "#page/features/commenting/factories/createCommentPlaces.ts";
+import { createDraft } from "#page/features/commenting/factories/createDraft.ts";
 import { createPageKeeper } from "#page/features/commenting/factories/createPageKeeper.ts";
 import { createSending } from "#page/features/commenting/factories/createSending.ts";
+import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
-import { readName } from "#page/reading/elements";
 import { answerChecks } from "#page/reading/measures";
 import type { Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
@@ -36,6 +37,8 @@ export function createCommenting(
   host: LayerHost,
   { bar, writing, address }: CommentingOptions,
 ): Commenting {
+  const draft = createDraft(host, () => void picking.start());
+
   const tracker = createTracker();
 
   const client = createCommentClient(address);
@@ -85,8 +88,10 @@ export function createCommenting(
     writer,
     tracker,
     opening,
+    draft,
     elementOf,
     onStart() {
+      bar.close();
       writing.close();
       list.toggle(false);
       bar.forgetOutcome();
@@ -130,20 +135,6 @@ export function createCommenting(
     }
   }
 
-  function readLayer(): ReturnType<Commenting["readLayer"]> {
-    const selected = picking.selected();
-
-    const opened = writer.submission(writer.opened() ?? "");
-
-    return {
-      isPicking: picking.isPicking(),
-      selected: selected && readName(selected),
-      commented: opened && nameOf(opened.comment),
-      isListOpen: list.isOpen(),
-      isServerUnreachable: book.failure() !== null,
-    };
-  }
-
   bar.extend(
     createCommentingBar({
       book,
@@ -151,10 +142,12 @@ export function createCommenting(
       places,
       list,
       sending,
+      draft,
       onPage() {
         writer.close();
         bar.forgetOutcome();
-        opening.openPage();
+        opening.openPage(draft.text());
+        draft.clear();
       },
     }),
   );
@@ -170,7 +163,7 @@ export function createCommenting(
   return {
     refresh,
     reread: () => void reread(),
-    readLayer,
+    readLayer: () => readLayer(picking, writer, list, book),
     makeRoom() {
       picking.leave();
       list.toggle(false);

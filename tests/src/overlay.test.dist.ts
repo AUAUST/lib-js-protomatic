@@ -137,6 +137,10 @@ function field(name: string): string {
   return `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].find((label) => label.textContent === '${name}')?.querySelector('textarea')`;
 }
 
+const draft = `${layer}.shadowRoot.querySelector('.draft textarea')`;
+
+const isDrafting = `${draft} !== null && ${layer}.shadowRoot.activeElement === ${draft}`;
+
 const outcome = `${layer}.shadowRoot.querySelector('.outcome:not([hidden])')?.textContent`;
 
 const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
@@ -675,6 +679,10 @@ test("a first tap selects and a second one picks, the row of a touch screen choo
   await open(project.address);
 
   await page.tap(handle);
+
+  expect(await page.evaluate(`${draft}.checkVisibility()`)).toBe(true);
+
+  expect(await page.evaluate(isDrafting)).toBe(false);
 
   await page.tap(buttonNamed("Pick"));
 
@@ -2536,7 +2544,7 @@ test("the bar opens where the author is looking, by keys alone too, and gives th
 
   await expectAt(buttonNamed("Pick"), middle);
 
-  expect(await page.evaluate(focused)).toBe("Pick");
+  expect(await page.evaluate(isDrafting)).toBe(true);
 
   await page.press("ArrowRight");
 
@@ -3290,3 +3298,130 @@ test(
     ]);
   },
 );
+
+test("a text written first is kept until its element is picked, the page not told of the focus it lost", async () => {
+  await open(project.address);
+
+  const openMenu = `(() => {
+    const menu = document.createElement("nav");
+    menu.innerHTML = "<button>Sizes</button><button>Colors</button>";
+    document.querySelector("h1").after(menu);
+    menu.addEventListener("focusout", ({ relatedTarget }) => {
+      if (!menu.contains(relatedTarget)) menu.remove();
+    });
+    menu.firstChild.focus();
+  })()`;
+
+  const menuItem = "document.querySelector('nav button')";
+
+  function call() {
+    return page.press("Space", { key: " ", alt: true });
+  }
+
+  function submit() {
+    return page.press("Enter", { key: "Enter", ctrl: true });
+  }
+
+  const focused = `${layer}.shadowRoot.activeElement?.firstChild?.data`;
+
+  await page.evaluate(openMenu);
+
+  await call();
+
+  expect(await page.evaluate(isDrafting)).toBe(true);
+
+  await page.call("Input.insertText", { text: "Too many" });
+
+  await submit();
+
+  expect(await page.evaluate(isPicking)).toBe(true);
+
+  expect(await page.evaluate(bar)).toBeNull();
+
+  await page.press("Escape");
+
+  await reload();
+
+  await page.evaluate(openMenu);
+
+  await call();
+
+  expect(await page.evaluate(`${draft}.value`)).toBe("Too many");
+
+  await page.click(buttonNamed("Pick"));
+
+  await page.click(menuItem);
+
+  expect(await page.evaluate(focused)).toBe("Confident");
+
+  await page.press("Enter", { text: "\r" });
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        element: { tag: "button", text: "Sizes" },
+        confident: "Too many",
+        draft: false,
+      },
+    ]);
+  });
+
+  expect(await page.evaluate(editor)).toBeNull();
+
+  expect(await page.evaluate("window.reached")).not.toContain("click");
+
+  await page.evaluate("document.querySelector('li button').focus()");
+
+  expect(await page.evaluate("document.querySelector('nav')")).toBeNull();
+
+  await page.evaluate(`
+    globalThis.losses = 0;
+    document.querySelector("li button").addEventListener("blur", () => losses++);
+  `);
+
+  await call();
+
+  await call();
+
+  await page.evaluate("document.querySelector('li button').focus()");
+
+  await page.evaluate("document.querySelector('a').focus()");
+
+  expect(await page.evaluate("losses")).toBe(1);
+
+  await call();
+
+  expect(await page.evaluate(`${draft}.value`)).toBe("");
+
+  await page.call("Input.insertText", { text: "Left" });
+
+  await submit();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.press("Escape");
+
+  await call();
+
+  await page.call("Input.insertText", { text: "Whole" });
+
+  await page.click(buttonNamed("Page"));
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Whole");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        confident: "Too many",
+      },
+      {
+        element: { tag: "h1" },
+        confident: "Left",
+      },
+      {
+        element: null,
+        confident: "Whole",
+      },
+    ]);
+  });
+});

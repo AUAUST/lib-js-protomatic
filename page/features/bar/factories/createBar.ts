@@ -7,7 +7,7 @@ import { createOutcomePanel } from "#page/features/bar/factories/createOutcomePa
 import { createSightReader } from "#page/features/bar/factories/createSightReader.ts";
 import { build } from "#page/interface/dom";
 import { readView, type Point, type Size } from "#page/interface/placing";
-import { readAltKey, type LayerHost } from "#page/reading/host";
+import { readAltKey, readShortcut, type LayerHost } from "#page/reading/host";
 import type { Bar } from "#page/features/bar/apis";
 import type { BarExtension } from "#page/features/bar/ports";
 import type { BarMode } from "#page/features/bar/types";
@@ -80,13 +80,13 @@ export function createBar(host: LayerHost): Bar {
     }, null);
   }
 
-  function pressHandle(): void {
+  function pressHandle(isTouch: boolean): void {
     const mode = readMode();
 
     if (mode) {
       mode.leave();
     } else {
-      menu.toggle({ beside: bounds });
+      menu.toggle({ beside: bounds }, !isTouch);
     }
   }
 
@@ -133,15 +133,15 @@ export function createBar(host: LayerHost): Bar {
   }
 
   function takeKey(event: KeyboardEvent): boolean {
-    const code = readAltKey(event);
-
-    if (code === "Space") {
+    if (readAltKey(event) === "Space") {
       if (!event.repeat) {
-        menu.toggle({ under: readSight() ?? middleOf(readView()) });
+        menu.toggle({ under: readSight() ?? middleOf(readView()) }, true);
       }
 
       return true;
     }
+
+    const code = readShortcut(event);
 
     if (code !== null && menu.hasShortcut(code)) {
       menu.close();
@@ -164,6 +164,7 @@ export function createBar(host: LayerHost): Bar {
   return {
     extend,
     refresh,
+    close: menu.close,
     forgetOutcome: () => void outcome.tell(null),
     bounds,
   };

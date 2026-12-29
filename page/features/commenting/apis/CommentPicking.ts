@@ -1,7 +1,8 @@
 import type { Picker } from "#page/interface/picker";
 
 /**
- * Picking an element, then choosing in its menu what to say of it.
+ * Picking an element, then choosing in its menu what to say of it, or what the
+ * text its author wrote before is, unless picking began by the keys of the picker.
  */
 export interface CommentPicking extends Picker {
   /**

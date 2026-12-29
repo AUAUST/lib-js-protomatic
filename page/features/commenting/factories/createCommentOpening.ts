@@ -1,7 +1,9 @@
 import { find } from "@auaust/toolkit/array";
 
+import { textNames } from "#notes/constants";
 import { completeSubmission } from "#page/authoring/visits";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
+import { addText } from "#page/features/commenting/utils/addText.ts";
 import type { Submission } from "#page/authoring/client";
 import type { CommentOpening } from "#page/features/commenting/apis";
 import type { CommentOpeningOptions } from "#page/features/commenting/types";
@@ -88,7 +90,7 @@ export function createCommentOpening({
     });
   }
 
-  function openPage(): void {
+  function openPage(text: string): void {
     const existing = find(book.all(), (comment) => {
       return (
         comment.page === location.pathname &&
@@ -97,7 +99,15 @@ export function createCommentOpening({
       );
     });
 
-    open(existing?.id ?? start(null));
+    const id = existing?.id ?? start(null);
+
+    const comment = writer.submission(id)?.comment;
+
+    if (comment && text !== "") {
+      writer.write(id, addText(comment, textNames.confident, text));
+    }
+
+    open(id);
   }
 
   function reopen(): void {

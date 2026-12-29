@@ -8,6 +8,7 @@ export { textsIn } from "#page/reading/elements/operations/textsIn.ts";
 export { watchPage } from "#page/reading/elements/operations/watchPage.ts";
 export { ancestorsOf } from "#page/reading/elements/utils/ancestorsOf.ts";
 export { boundsOf } from "#page/reading/elements/utils/boundsOf.ts";
+export { centerOf } from "#page/reading/elements/utils/centerOf.ts";
 export { childrenOf } from "#page/reading/elements/utils/childrenOf.ts";
 export { elementBeside } from "#page/reading/elements/utils/elementBeside.ts";
 export { isReachable } from "#page/reading/elements/utils/isReachable.ts";

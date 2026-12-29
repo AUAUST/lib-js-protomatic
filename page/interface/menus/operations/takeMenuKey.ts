@@ -5,6 +5,15 @@ import { enabledIn } from "#page/interface/menus/utils/enabledIn.ts";
 import type { EntryTyping, MenuLevels } from "#page/interface/menus/apis";
 import type { MenuLevel } from "#page/interface/menus/types";
 
+function isWriting({ activeElement }: ShadowRoot): boolean {
+  return (
+    activeElement instanceof HTMLTextAreaElement && activeElement.value !== ""
+  );
+}
+
+/**
+ * From what stands under the entries, moves as from the first one.
+ */
 function step(root: ShadowRoot, level: MenuLevel, by: number): void {
   const buttons = enabledIn(level);
 
@@ -12,7 +21,9 @@ function step(root: ShadowRoot, level: MenuLevel, by: number): void {
     return button.parentElement?.contains(root.activeElement);
   });
 
-  const from = at < 0 && by < 0 ? 0 : at;
+  const isUnder = level.foot?.contains(root.activeElement) ?? false;
+
+  const from = at < 0 && (by < 0 || isUnder) ? 0 : at;
 
   focusElement(toolkitAt(buttons, (from + by) % buttons.length));
 }
@@ -94,5 +105,5 @@ export function takeMenuKey(
     return true;
   }
 
-  return takeArrow(key, root, levels);
+  return !isWriting(root) && takeArrow(key, root, levels);
 }

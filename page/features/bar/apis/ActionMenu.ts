@@ -5,9 +5,10 @@ import type { MenuPlace } from "#page/interface/menus";
  */
 export interface ActionMenu {
   /**
-   * Opens it at a place, or closes it when it is open.
+   * Opens it at a place, its field focused if `isWriting`, or closes it
+   * when it is open.
    */
-  toggle(place: MenuPlace): void;
+  toggle(place: MenuPlace, isWriting: boolean): void;
   /**
    * Does nothing when it is closed already.
    */
