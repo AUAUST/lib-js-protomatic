@@ -1,11 +1,17 @@
 import type { Answer } from "#exchange";
 import type { PageComment } from "#page/authoring/client";
+import type { Standing } from "#page/authoring/tracking";
 
 export interface CommentListOptions {
   /**
-   * Whether a comment has an element, not showing in this page where it was left.
+   * Whether a comment has an element, not showing though this page shows
+   * its variant.
    */
   isAway(comment: PageComment): boolean;
+  /**
+   * Where it is, seen from this page.
+   */
+  standingOf(comment: PageComment): Standing;
   /**
    * Whether it waits for nobody, which lists it apart.
    */

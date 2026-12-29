@@ -1,5 +1,6 @@
 taps:
   - {id: PD-514ce7, at: 2026-12-29T22:39:45Z, note: "#24: a comment can be written in the bar before its element is picked, which the designer skill never tells"}
+  - {id: PD-514ce7, at: 2026-12-29T22:54:01Z, note: "#25: an overview names each container by data-protomatic-variant; a variant name is never used again on a page, else it takes the old comments; a dropped variant leaves its open comments listed as gone, still to answer"}
 entries:
   - id: PD-6cf31f
     subject: Code review of the layer work
@@ -86,8 +87,8 @@ entries:
     owner: AUAUST/lib-js-protomatic#6
     created: 2026-12-29T22:19:53Z
   - id: PD-681ec2
-    subject: "Build main for #24, the rest after the linked round"
-    what: "Once #24 is committed: pnpm build in main, then tell the user, with a prompt for the designer on what to update or restart. #25 to #27: build once the user says the round ended"
-    why: "User wants #24 tested; the linked page loads this dist/"
+    subject: Build main once the linked round is over
+    what: "Commits of #25 to #27 may land, but run pnpm build in main only once the user says the person-page round ended, then tell the linked project what to do; #24 is built"
+    why: The linked page loads this dist/, and the layer must not change while a page is judged
     owner: AUAUST/lib-js-protomatic#1
     created: 2026-12-29T22:23:51Z

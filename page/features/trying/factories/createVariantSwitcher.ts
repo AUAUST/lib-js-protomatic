@@ -1,9 +1,10 @@
-import { find, first, map } from "@auaust/toolkit/array";
+import { find, first, map, some } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { readVariant } from "#page/authoring/visits";
 import { variantParameter } from "#page/authoring/visits/constants";
 import type { Variant } from "#exchange";
-import type { Switcher } from "#page/features/trying/apis";
+import type { VariantSwitcher } from "#page/features/trying/apis";
 
 function nameInAddress(name: string): void {
   const address = new URL(location.href);
@@ -12,8 +13,10 @@ function nameInAddress(name: string): void {
   history.replaceState(history.state, "", address);
 }
 
-export function createVariantSwitcher(): Switcher {
+export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
   let told: string | null = null;
+
+  let drawn: Promise<void> = toPromise(undefined);
 
   /**
    * A page moving on by script may have dropped it from the address.
@@ -42,15 +45,32 @@ export function createVariantSwitcher(): Switcher {
 
     told = shown?.name ?? null;
 
+    onShow();
+
     if (shown) {
-      queueMicrotask(() => {
-        globalThis.protomatic?.applyVariant?.(shown);
-      });
+      drawn = toPromise(undefined)
+        .then(async () => {
+          await globalThis.protomatic?.applyVariant?.(shown);
+        })
+        .catch(reportError)
+        .then(onShow);
     }
+  }
+
+  function show(name: string): Promise<void> {
+    const variants = globalThis.protomatic?.variants ?? [];
+
+    if (some(variants, (variant) => variant.name === name)) {
+      nameInAddress(name);
+      refresh();
+    }
+
+    return drawn;
   }
 
   return {
     refresh,
+    show,
     actions() {
       const shown = readShown();
 
@@ -68,10 +88,7 @@ export function createVariantSwitcher(): Switcher {
                       id: name,
                       text: `${name}: ${principle}`,
                       isChosen: name === shown.name,
-                      run() {
-                        nameInAddress(name);
-                        refresh();
-                      },
+                      run: () => void show(name),
                     };
                   },
                 );

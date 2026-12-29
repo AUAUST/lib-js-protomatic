@@ -1,7 +1,7 @@
 import { find } from "@auaust/toolkit/array";
 
 import { textNames } from "#notes/constants";
-import { completeSubmission } from "#page/authoring/visits";
+import { completeSubmission, readVariantOn } from "#page/authoring/visits";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
 import { addText } from "#page/features/commenting/utils/addText.ts";
 import type { Submission } from "#page/authoring/client";
@@ -15,6 +15,7 @@ export function createCommentOpening({
   client,
   keeper,
   places,
+  showVariant,
   onOpen,
 }: CommentOpeningOptions): CommentOpening {
   async function complete(submission: Submission): Promise<void> {
@@ -69,6 +70,15 @@ export function createCommentOpening({
     location.assign(`${pathname}${search}${hash}`);
   }
 
+  function openHere(id: string): void {
+    writer.open(id);
+
+    places.elementOf(id)?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }
+
   function open(id: string): void {
     const submission = writer.submission(id);
 
@@ -78,23 +88,27 @@ export function createCommentOpening({
 
     onOpen();
 
-    if (submission.comment.page !== location.pathname) {
-      return void openElsewhere(submission);
+    const { comment } = submission;
+
+    const standing = places.standingOf(comment);
+
+    if (standing === "page") {
+      openElsewhere(submission);
+    } else if (standing === "variant" && comment.variant !== null) {
+      void showVariant(comment.variant).then(() => void openHere(id));
+    } else {
+      openHere(id);
     }
-
-    writer.open(id);
-
-    places.elementOf(id)?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
   }
 
   function openPage(text: string): void {
+    const variant = readVariantOn(null);
+
     const existing = find(book.all(), (comment) => {
       return (
         comment.page === location.pathname &&
         comment.element === null &&
+        (variant === null || comment.variant === variant) &&
         book.isGrowing(comment)
       );
     });

@@ -490,3 +490,8 @@ entries:
     tried: vitest:dist in the sandbox, then beside the gate
     stopped: Chrome refused to launch, then its launch passed the 10 s hook limit
     created: 2026-12-29T22:39:46Z
+  - id: FR-843c65
+    subject: file watching blocked by the sandbox fails a check test
+    tried: "gate --worktree in the sandbox: tests/src/entry.test.ts, the case with server.watch, timed out at 5 s three times"
+    stopped: passes outside the sandbox
+    created: 2026-12-29T22:54:00Z

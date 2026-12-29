@@ -21,12 +21,16 @@ export function createCommentPlaces(
   function recordOf(id: string): PageComment["element"] {
     const comment = book.submission(id)?.comment;
 
-    return comment?.page === location.pathname ? comment.element : null;
+    return comment && tracker.standingOf(comment) === "here"
+      ? comment.element
+      : null;
   }
 
-  function isAway({ id, page, element }: PageComment): boolean {
+  function isAway(comment: PageComment): boolean {
     return (
-      element !== null && page === location.pathname && elementOf(id) === null
+      comment.element !== null &&
+      tracker.standingOf(comment) === "here" &&
+      elementOf(comment.id) === null
     );
   }
 
@@ -63,6 +67,7 @@ export function createCommentPlaces(
   return {
     elementOf,
     recordOf,
+    standingOf: tracker.standingOf,
     isAway,
     listOpen,
     refresh,

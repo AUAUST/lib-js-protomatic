@@ -25,21 +25,27 @@ function hasSameContext(element: Element, record: ElementRecord): boolean {
 }
 
 /**
- * Finds a described element in the page as it stands, `known` being where it
- * was last found. One that only its position tells from others alike is not
- * found, rather than mistaken.
+ * Finds a described element in the page as it stands, `known` being where it was
+ * last found. One that only its position tells from others alike is not found,
+ * rather than mistaken. Only those `isOffered` tells are looked at.
  */
 export function findElement(
   record: ElementRecord,
   known: Element | null = null,
+  isOffered: (element: Element) => boolean = () => true,
 ): Element | null {
   if (record.path === "" || record.tag === "") {
     return null;
   }
 
   const placed = filter(
-    [known?.isConnected ? known : null, queryPath(record.path)],
-    (element) => element !== null,
+    filter(
+      [known?.isConnected ? known : null, queryPath(record.path)],
+      (element) => {
+        return element !== null;
+      },
+    ),
+    isOffered,
   );
 
   const same = find(placed, (element) => {
@@ -54,7 +60,9 @@ export function findElement(
     flatMap([document, ...shadowRootsIn(document)], (root) => {
       return [...root.querySelectorAll(record.tag)];
     }),
-    (element) => hasSameText(element, record),
+    (element) => {
+      return hasSameText(element, record) && isOffered(element);
+    },
   );
 
   const moved = find(alike, (element) => hasSameAround(element, record));

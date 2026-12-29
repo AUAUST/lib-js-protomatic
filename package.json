@@ -79,6 +79,7 @@
     "#page/authoring/texts": "./page/authoring/texts/index.ts",
     "#page/authoring/tracking": "./page/authoring/tracking/index.ts",
     "#page/authoring/tracking/apis": "./page/authoring/tracking/apis/index.ts",
+    "#page/authoring/tracking/types": "./page/authoring/tracking/types/index.ts",
     "#page/authoring/visits": "./page/authoring/visits/index.ts",
     "#page/authoring/visits/constants": "./page/authoring/visits/constants.ts",
     "#page/authoring/writing": "./page/authoring/writing/index.ts",

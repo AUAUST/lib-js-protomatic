@@ -64,6 +64,12 @@ Protomatic is invisible until called, and one gesture away when called: a person
 
 - **Personas and variants are switched under "⋯"**, each entry naming the one shown; an action goes there too, unless marked primary.
   - Premise: the bar holds only what is wanted at hand.
+- **A comment shows on the variant it was left on alone**, those on the whole page included. The marks, the count and Page follow the variant shown; opening a comment from the list shows its variant first.
+  - Premise: the author judged it as part of that variant.
+- **A container may name its variant**, over the one its page shows.
+  - Premise: an overview draws several at once.
+- **A comment whose variant is gone stays in the list**, which tells so, and opens there.
+  - Premise: its answer would otherwise never be seen. Where no variant is declared, comments stand as on any page.
 - **The persona's card shows from the start**, with the story and Restart. Its author can move it and close it, which a reload keeps.
   - Premise: a page judged as someone needs their story read first. Provisional: no person has tried it on a page yet.
 - **Nothing shows of what is not declared.**

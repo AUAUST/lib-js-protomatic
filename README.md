@@ -404,8 +404,21 @@ Every key is optional, and what is not declared shows nowhere.
 - **Variants** are switched under "⋯", each with its principle. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.
 - **A comment** saves the persona and the variant it was left on, which the reports tell.
+- **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.
+- **Once its variant is no longer declared**, others being so, a comment stays in the list, which tells so and opens its answer. A page declaring no variant shows them all, as the last one left becomes the page.
+- **`applyVariant` may answer a promise**, resolved once the variant is drawn: a comment opened from the list then opens on it.
 - **Without the layer**, as in the browser of `protomatic step` and `protomatic check`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.
 - **Names** tell the entries of a list apart: give each its own.
+
+### Drawing several variants at once
+
+A page drawing several, such as an overview, names in each container the variant it holds, whether or not it declares `variants`:
+
+```html
+<section data-protomatic-variant="B">…</section>
+```
+
+A comment left in it is saved with that variant, over the one the page shows, and stands there whichever the page shows.
 
 ## Moving what hides the page
 

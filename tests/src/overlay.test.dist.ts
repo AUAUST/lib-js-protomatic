@@ -3425,3 +3425,156 @@ test("a text written first is kept until its element is picked, the page not tol
     ]);
   });
 });
+
+test("a comment shows on its variant alone, or in the container naming it, and is listed once that variant is gone", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: `<!doctype html>
+<title>Cups</title>
+<h1>Cups</h1>
+<main></main>
+<script type="module">
+  window.declare = (names) => {
+    window.protomatic = {
+      variants: names.map((name) => ({ name, principle: "Layout " + name })),
+      applyVariant: async ({ name }) => {
+        await new Promise((done) => setTimeout(done));
+        document.querySelector("main").innerHTML = "<b>Cup</b>";
+        document.querySelector("main").className = name;
+      },
+    };
+  };
+  declare(["A", "B"]);
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const marks = `${layer}.shadowRoot.querySelectorAll('.mark').length`;
+
+  const shown = "document.querySelector('main').className";
+
+  const list = `${layer}.shadowRoot.querySelector('.list').innerText`;
+
+  function entryUnder(title: string): string {
+    return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
+  }
+
+  async function show(from: string, to: string): Promise<void> {
+    await openBar();
+
+    await page.point(buttonNamed("More"));
+
+    await page.point(buttonNamed(`Variant: ${from}`));
+
+    await page.click(buttonNamed(`${to}: Layout ${to}`));
+
+    await expect.poll(() => page.evaluate(shown)).toBe(to);
+
+    await page.press("Escape");
+
+    await page.press("Escape");
+
+    await page.press("Escape");
+  }
+
+  await open(project.address);
+
+  await comment("document.querySelector('main b')", "Of A");
+
+  await page.press("Escape");
+
+  await openBar();
+
+  await page.click(buttonNamed("Page"));
+
+  await page.call("Input.insertText", { text: "All of A" });
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(status)).toBe("2 comments");
+
+  await show("A", "B");
+
+  await expect.poll(() => page.evaluate(status)).toBe("0 comments");
+
+  expect(await page.evaluate(marks)).toBe(0);
+
+  await openBar();
+
+  await page.click(buttonNamed("Page"));
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
+
+  await page.press("Escape");
+
+  await toggleList();
+
+  await page.click(entryUnder("This page, variant A"));
+
+  await expect
+    .poll(() => page.evaluate(`${field("Confident")}?.value`))
+    .toBe("Of A");
+
+  expect(await page.evaluate(shown)).toBe("A");
+
+  expect(await page.evaluate("location.search")).toBe("?protomatic-variant=A");
+
+  expect(await page.evaluate(marks)).toBe(1);
+
+  await page.press("Escape");
+
+  await page.evaluate(
+    "document.body.insertAdjacentHTML('beforeend', '<section data-protomatic-variant=\"B\"><b>Cup</b></section>')",
+  );
+
+  await comment("document.querySelector('section b')", "Of B");
+
+  await page.press("Escape");
+
+  expect(await page.evaluate(marks)).toBe(2);
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("on variant A");
+
+  expect(stdout).toContain("on variant B");
+
+  const saved = await readComments();
+
+  expect(saved).toMatchObject([
+    { confident: "Of A", variant: "A" },
+    { confident: "All of A", variant: "A" },
+    { confident: "Of B", variant: "B" },
+  ]);
+
+  await page.evaluate("declare(['B', 'C'])");
+
+  await expect.poll(() => page.evaluate(status)).toBe("1 comment");
+
+  expect(await page.evaluate(marks)).toBe(1);
+
+  await answer([saved[0].id], "awaiting", "Which cup?");
+
+  await toggleList();
+
+  await expect.poll(() => page.evaluate(list)).toContain("Which cup?");
+
+  expect(await page.evaluate(list)).toContain("left on variant A, now gone");
+
+  await page.click(entryUnder("This page, their variant gone"));
+
+  expect(await page.evaluate(`${editor}.innerText`)).toContain("Which cup?");
+
+  expect(await page.evaluate(shown)).toBe("B");
+
+  await page.press("Escape");
+
+  await page.evaluate("window.protomatic = {}");
+
+  await expect.poll(() => page.evaluate(status)).toBe("3 comments");
+});

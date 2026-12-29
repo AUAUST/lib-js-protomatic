@@ -7,4 +7,8 @@ export interface Trying {
    * does not know it yet.
    */
   refresh(): void;
+  /**
+   * Resolves once the page draws the variant of that name.
+   */
+  showVariant(name: string): Promise<void>;
 }

@@ -1,4 +1,4 @@
-import { filter, join, map } from "@auaust/toolkit/array";
+import { filter, includes, join, map } from "@auaust/toolkit/array";
 
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import type {
@@ -26,14 +26,16 @@ const sendingTexts = {
 export function createCommentingBar({
   book,
   picking,
-  places: { isAway, listOpen },
+  places: { isAway, listOpen, standingOf },
   list,
   sending,
   draft,
   onPage,
 }: CommentingBarOptions): BarExtension {
   function status(): BarStatus {
-    const open = listOpen();
+    const open = filter(listOpen(), (comment) => {
+      return includes(["here", "page"], standingOf(comment));
+    });
 
     const away = filter(open, isAway).length;
 

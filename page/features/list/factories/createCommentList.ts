@@ -1,11 +1,15 @@
-import { filter, flat, map, toDeduplicated } from "@auaust/toolkit/array";
+import { flatMap, map } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
 import { describeAnswer } from "#page/authoring/comments";
+import { groupComments } from "#page/features/list/utils/groupComments.ts";
 import { build, buildButton } from "#page/interface/dom";
 import { createMovable, placeBeside } from "#page/interface/placing";
 import type { CommentList } from "#page/features/list/apis";
-import type { CommentListOptions } from "#page/features/list/types";
+import type {
+  CommentGroup,
+  CommentListOptions,
+} from "#page/features/list/types";
 
 const style = `
 .list {
@@ -70,7 +74,7 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  { isAway, isDone, answerTo, summarize, anchor, onOpen }: CommentListOptions,
+  { answerTo, summarize, anchor, onOpen, ...reading }: CommentListOptions,
 ): CommentList {
   const box = build("section", {
     className: "list",
@@ -94,19 +98,20 @@ export function createCommentList(
     entry.append(
       build("span", {}, summarize(comment)),
       ...(comment.draft ? [build("small", {}, "not finished")] : []),
+      ...(reading.standingOf(comment) === "gone"
+        ? [build("small", {}, `left on variant ${comment.variant}, now gone`)]
+        : []),
       ...(answer === "" ? [] : [build("small", {}, answer)]),
     );
 
     return entry;
   }
 
-  function buildGroup(
-    title: string,
-    comments: readonly PageComment[],
-  ): readonly HTMLElement[] {
-    return comments.length > 0
-      ? [build("h2", {}, title), ...map(comments, buildEntry)]
-      : [];
+  function buildGroup({
+    title,
+    comments,
+  }: CommentGroup): readonly HTMLElement[] {
+    return [build("h2", {}, title), ...map(comments, buildEntry)];
   }
 
   function follow(): void {
@@ -128,27 +133,7 @@ export function createCommentList(
   }
 
   function draw(): void {
-    const open = filter(listed, (comment) => !isDone(comment));
-
-    const pages = toDeduplicated([
-      location.pathname,
-      ...map(open, ({ page }) => {
-        return page;
-      }),
-    ]);
-
-    const groups = flat([
-      buildGroup("Saved, their element not showing now", filter(open, isAway)),
-      ...map(pages, (page) => {
-        return buildGroup(
-          page === location.pathname ? "This page" : page,
-          filter(open, (comment) => {
-            return comment.page === page && !isAway(comment);
-          }),
-        );
-      }),
-      buildGroup("Done, reopened by writing in them", filter(listed, isDone)),
-    ]);
+    const groups = flatMap(groupComments(listed, reading), buildGroup);
 
     entries.replaceChildren(
       ...(groups.length > 0 ? groups : [build("p", {}, "No comment yet.")]),

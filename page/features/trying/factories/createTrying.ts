@@ -7,10 +7,17 @@ import type { Bar, BarAction } from "#page/features/bar";
 import type { Trying } from "#page/features/trying/apis";
 import type { LayerHost } from "#page/reading/host";
 
-export function createTrying({ root }: LayerHost, bar: Bar): Trying {
+/**
+ * `onVariant` is told as another variant is chosen, and once the page drew it.
+ */
+export function createTrying(
+  { root }: LayerHost,
+  bar: Bar,
+  onVariant: () => void,
+): Trying {
   const personas = createPersonaSwitcher(root);
 
-  const variants = createVariantSwitcher();
+  const variants = createVariantSwitcher(onVariant);
 
   function declaredActions(): readonly BarAction[] {
     return map(globalThis.protomatic?.actions ?? [], (action) => {
@@ -47,5 +54,5 @@ export function createTrying({ root }: LayerHost, bar: Bar): Trying {
   watchDeclaration(refresh);
   refresh();
 
-  return { refresh };
+  return { refresh, showVariant: variants.show };
 }

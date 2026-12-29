@@ -1,6 +1,7 @@
 import { find, flatMap } from "@auaust/toolkit/array";
 
 import { listDefaultTags, tagsOf, type Tag } from "#notes";
+import { readVariantOn } from "#page/authoring/visits";
 import { createElementMenu } from "#page/features/commenting/factories/createElementMenu.ts";
 import { createTextMenu } from "#page/features/commenting/factories/createTextMenu.ts";
 import { addText } from "#page/features/commenting/utils/addText.ts";
@@ -48,9 +49,13 @@ export function createCommentPicking(
       onChange();
     },
     onPick(element, at) {
+      const variant = readVariantOn(element);
+
       const existing = find(tracker.commentsOn(element), (comment) => {
         return (
-          book.isGrowing(comment) && writer.submission(comment.id) !== null
+          (variant === null || comment.variant === variant) &&
+          book.isGrowing(comment) &&
+          writer.submission(comment.id) !== null
         );
       });
 

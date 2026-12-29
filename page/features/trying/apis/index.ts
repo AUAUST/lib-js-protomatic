@@ -3,3 +3,4 @@
 export type * from "#page/features/trying/apis/StoryCard.ts";
 export type * from "#page/features/trying/apis/Switcher.ts";
 export type * from "#page/features/trying/apis/Trying.ts";
+export type * from "#page/features/trying/apis/VariantSwitcher.ts";

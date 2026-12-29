@@ -1,3 +1,5 @@
+import { includes } from "@auaust/toolkit/array";
+
 import { readComment } from "#notes";
 import {
   createCommentClient,
@@ -31,11 +33,15 @@ interface CommentingOptions {
    * Where the server answers.
    */
   address: string;
+  /**
+   * Resolves once the page draws the variant of that name.
+   */
+  showVariant(name: string): Promise<void>;
 }
 
 export function createCommenting(
   host: LayerHost,
-  { bar, writing, address }: CommentingOptions,
+  { bar, writing, address, showVariant }: CommentingOptions,
 ): Commenting {
   const draft = createDraft(host, () => void picking.start());
 
@@ -65,7 +71,9 @@ export function createCommenting(
     titleOf: nameOf,
     labelOf: (comment) => `Comment on ${nameOf(comment)}`,
     refusal: "Not saved, kept in this page: the server did not take it.",
-    isHere: ({ page }) => page === location.pathname,
+    isHere: (comment) => {
+      return includes(["here", "gone"], places.standingOf(comment));
+    },
     elementOf,
     onWrite(id) {
       bar.forgetOutcome();
@@ -80,6 +88,7 @@ export function createCommenting(
     client,
     keeper,
     places,
+    showVariant,
     onOpen: () => void list.toggle(false),
   });
 
@@ -102,6 +111,7 @@ export function createCommenting(
 
   const list = createCommentList(host.root, {
     isAway: places.isAway,
+    standingOf: places.standingOf,
     isDone: book.isDone,
     answerTo: book.answerTo,
     summarize: (comment) => summarizeComment(attachments, comment),

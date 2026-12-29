@@ -2,6 +2,7 @@ import {
   createId,
   readLeftOut,
   readMoment,
+  readVariantOn,
   readVisit,
 } from "#page/authoring/visits";
 import { describeElement } from "#page/reading/elements";
@@ -49,6 +50,7 @@ export function startComment(element: Element | null): Submission {
       written: now,
       changed: now,
       ...moment,
+      variant: readVariantOn(element),
       leftOut: readLeftOut(described),
       facts: null,
     },

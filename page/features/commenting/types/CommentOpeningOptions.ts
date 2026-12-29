@@ -12,6 +12,10 @@ export interface CommentOpeningOptions {
   keeper: PageKeeper;
   places: CommentPlaces;
   /**
+   * Resolves once the page draws the variant of that name.
+   */
+  showVariant(name: string): Promise<void>;
+  /**
    * Told before a comment is started or opened, for what covers it to close.
    */
   onOpen(): void;

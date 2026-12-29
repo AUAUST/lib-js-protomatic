@@ -46,6 +46,7 @@
     "#page/authoring/texts",
     "#page/authoring/tracking",
     "#page/authoring/tracking/apis",
+    "#page/authoring/tracking/types",
     "#page/authoring/visits",
     "#page/authoring/visits/constants",
     "#page/authoring/writing",
