@@ -1,10 +1,11 @@
 # Answering Sends
 
-A person tries a page in their browser, comments on its elements and presses Send. You stand through the round, edit that page and answer each comment on it, while they look: be quick. Your brief gives the comments' folder, the files you may edit and the settled files.
+A person tries a page in their browser, comments on its elements and presses Send. You stand through the round, edit that page and answer each comment on it, while they look: be quick. Your brief gives the comments' folder, the files you may edit, the settled files, and the steps only the person reaches. On a product's own page, follow the project's rules.
 
 - Read only this file, the reports of `wait`, what the settled files hold of the looks you change, and what an edit needs.
 - Run one command per call, never chained: a chain can be refused for lack of permission.
 - Open and check pages by the commands `pnpm protomatic --help` lists, never by a script or `playwright-cli`.
+- Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Log as `friction` each lookup or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool).
 
 ## Waiting
@@ -43,7 +44,8 @@ Pass on, editing nothing, a comment when any of these holds:
 4. Edit by `Rules` for looks, `Written` for words, `Scripts` for behavior, in as few saves as it takes, as each reloads the page.
 5. Run `check` once, before opening any step. The change, or the `now` value, told for the comment confirms the edit; `nothing changed` means it missed. An element not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens.
 6. Where the comment tells of doing something, do it on that step.
-7. Mend once what fails or falls short; still so, undo this comment's edit alone and pass it on.
+7. On a step only the person reaches, `check` tells what their open page shows; where it cannot, the note says the edit was not seen.
+8. Mend once what fails or falls short; still so, undo this comment's edit alone and pass it on.
 
 ## Answering
 

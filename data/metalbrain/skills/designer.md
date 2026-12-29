@@ -1,6 +1,6 @@
 # Designer
 
-Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question; any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
+Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question, wherever it lives (§Where it lives); any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
 - **Your context is for the user's comments, over several Sends.** Read only what the standing agent passes on (§Sends), agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
@@ -11,14 +11,24 @@ Design an interface with the user, its judge. Your session runs one round, on on
 
 The findings live in Markdown in the project's `.ai/design/<subject>/`. One agent at a time writes them, from what you give it, and reports each contradicting a settled one:
 
-| File                | Holds                                                                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brief`             | Only what is live: the direction in a paragraph, the map, the round under way, open points, the prototypes' folder and server command, links |
-| `settled/<surface>` | What is decided on that surface, each reason the user gave turned into a rule; `settled/everywhere` for all surfaces                         |
-| `rounds`            | Each round's prototype, the views withheld on it, its figures (§Improving) and, once judged, its outcome                                     |
-| `personas`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page                   |
+| File                | Holds                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `brief`             | Only what is live: the direction in a paragraph, the map, the round under way, open points, how its prototypes run, links  |
+| `settled/<surface>` | What is decided on that surface, each reason the user gave turned into a rule; `settled/everywhere` for all surfaces       |
+| `rounds`            | Each round's prototype, the views withheld on it, its figures (§Improving) and, once judged, its outcome                   |
+| `personas`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page |
+
+How the prototypes run is where they live and their server command, each persona's account and data, and the steps only the user reaches.
 
 The **map** lists every surface with its question, its depth (`none`, `rough` seen once, `played` used as a persona, `settled`) and the largest thing still open.
+
+## Where it lives
+
+All of a round is tracked in the project designed, bar what the comments' folder ignores by itself.
+
+- **The product has the surface.** Its own page is the prototype, edited by the project's rules. A round tunes what is built or compares **variants** of it; larger work joins the open points, for `/shape`. Variants stand in the page's code behind a switch only development shows. A choice deletes the losers in the same round, the last one left becoming the page: none ships.
+- **The product lacks it.** A prototype stands in the project's one environment for rounds, linted, in a folder of its own with its comments beside it. Neither the product nor another prototype imports it, and it is deleted once judged and built.
+- **The product's service is real.** No agent writes to it, an order, account or sign-in included, unless the user allows that write.
 
 ## Round
 
@@ -28,11 +38,11 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
    - **No brief.** The round is the ground (§Kinds of round).
 2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Give briefly where the subject stands, what is new, what was asked for but not ready, the address, persona, question, what ends the round, and that comments are read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session. Dispatch at once the check of its pages and all ready work.
 3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype.
-4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop the server and your wait, telling the user so.
+4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
 5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`, as no report brings you those answered without you: what is kept for later joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
 
-**Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype.
+**Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype, only edits no open choice holds being committed.
 
 ## Wrap-up
 
@@ -63,7 +73,7 @@ A Send, at any moment, means "update". One **standing agent** waits for each, ed
 
 {{answering}}
 
-- **Its brief** gives that file, the comments' folder, the files it may edit and the settled files.
+- **Its brief** gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **A notice that it ended a turn** tells nothing: end yours without a word. Replace it only when it stops or can take no more.
 - **Where the end of its background command does not wake it**, run `wait` yourself and send it the file of each report, unread.
 
@@ -81,13 +91,13 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
 {{worktree-dispatch}}
 
-- **Every agent works in the main checkout.** The files its brief gives it alone are its work, held or dropped by path, other commits kept, only once no other agent runs.
+- **Every agent works in the main checkout**, except one designing a layout of the product's pages again while the user tries them: it takes a worktree, joined once the round is closed. The files its brief gives it alone are its work, held or dropped by path, other commits kept, only once no other agent runs.
 - **A brief names the file its agent follows**, never repeating it, for an agent type without a stop gate: `general-purpose` in Claude Code. The file of all but the standing agent:
 
   {{building}}
 
 - **It holds one new page or persona, or the shared logic**, and the clock time, inside the five minutes, at which to stop and return what there is.
-- **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched and the prototypes' folder, apart from the product's code.
+- **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched and where the prototype lives.
 - **Rival pages are built at once**, an agent each, only drawing the logic they share, written first. Ideas are joined once every rival is tried, on trial by adding the others' parts to the page the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:

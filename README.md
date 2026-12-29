@@ -45,6 +45,21 @@ pnpm metalbrain sync
 
 The first sync asks you to approve the skill's word cap. Only you start the skill, with `/designer`.
 
+### Where a round lives
+
+A round is part of the project it designs, tracked with it:
+
+```
+src/                      the product: variants of a page stand in its code during a round, behind import.meta.env.DEV
+sketches/                 the rounds' environment, linted, its own Vite root; only for what the product lacks
+└─ gift-wrapping/         one prototype, importing no other and imported by nothing, deleted once built
+   └─ comments/           its comments and answers, tracked
+design/comments/          the comments on the product's own pages, tracked
+```
+
+- **Variants** are declared by the page (see [Declaring personas, variants and actions](#declaring-personas-variants-and-actions)). A choice deletes the losers, and the last one left becomes the page.
+- **A comments' folder** ignores by itself what belongs to one machine (see [Tracking the comments](#tracking-the-comments)). On pages showing a real account, name first [what is private](#keeping-data-private).
+
 ### Letting an agent answer each Send
 
 During a round, the skill starts an agent that waits for each `Send`, edits the page and answers each comment on it, while your session takes up only what it passes on. It runs in the background, so allow its commands beforehand in the project's `.claude/settings.json`, with the folders it edits:
