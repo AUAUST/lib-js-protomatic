@@ -2,15 +2,19 @@ import { at, find, findIndex, first, map, some } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 import { toNumber } from "@auaust/toolkit/number";
 
+import { choiceNames } from "#notes/constants";
 import { readVariant } from "#page/authoring/visits";
 import {
   variantBeforeKey,
   variantParameter,
 } from "#page/authoring/visits/constants";
+import { choiceTones } from "#page/features/trying/constants";
 import { createScrollKeeper } from "#page/features/trying/factories/createScrollKeeper.ts";
+import { listVerdicts } from "#page/features/trying/operations/listVerdicts.ts";
 import { readShortcut } from "#page/reading/host";
 import type { Variant } from "#exchange";
 import type { BarAction, BarStatus } from "#page/features/bar";
+import type { Verdicts } from "#page/features/commenting";
 import type { VariantSwitcher } from "#page/features/trying/apis";
 
 function addressOf(name: string): string {
@@ -29,7 +33,10 @@ function listVariants(): readonly Variant[] {
   return globalThis.protomatic?.variants ?? [];
 }
 
-export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
+export function createVariantSwitcher(
+  verdicts: Verdicts,
+  onShow: () => void,
+): VariantSwitcher {
   let told: string | null = null;
 
   const scroll = createScrollKeeper();
@@ -132,11 +139,14 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
       : null;
   }
 
-  function listChoices(): readonly BarAction[] {
+  function listLinks(): readonly BarAction[] {
     return map(listVariants(), ({ name, principle }, index) => {
+      const verdict = verdicts.on(name);
+
       return {
         id: name,
-        text: `${name}: ${principle}`,
+        text: `${name}: ${principle}${verdict ? ` — ${choiceNames[verdict]}` : ""}`,
+        ...(verdict && { tone: choiceTones[verdict] }),
         isChosen: name === told,
         address: addressOf(name),
         ...(index < 9 && { shortcut: String(index + 1) }),
@@ -160,7 +170,9 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
               text: `Variant: ${shown.name}`,
               title: shown.principle,
               isPrimary: true,
-              actions: listChoices,
+              actions: () => {
+                return [...listLinks(), ...listVerdicts(verdicts, shown.name)];
+              },
             },
           ]
         : [];

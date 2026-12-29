@@ -8,6 +8,7 @@ import { createCommentBook } from "#page/authoring/comments";
 import { createReactions } from "#page/authoring/reactions";
 import { createTexts } from "#page/authoring/texts";
 import { createTracker } from "#page/authoring/tracking";
+import { createVerdict } from "#page/authoring/verdicts";
 import { createCommentingBar } from "#page/features/commenting/factories/createCommentingBar.ts";
 import { createCommentOpening } from "#page/features/commenting/factories/createCommentOpening.ts";
 import { createCommentPicking } from "#page/features/commenting/factories/createCommentPicking.ts";
@@ -15,6 +16,7 @@ import { createCommentPlaces } from "#page/features/commenting/factories/createC
 import { createDraft } from "#page/features/commenting/factories/createDraft.ts";
 import { createPageKeeper } from "#page/features/commenting/factories/createPageKeeper.ts";
 import { createSending } from "#page/features/commenting/factories/createSending.ts";
+import { createVerdicts } from "#page/features/commenting/factories/createVerdicts.ts";
 import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
@@ -51,7 +53,7 @@ export function createCommenting(
 
   const keeper = createPageKeeper(client);
 
-  const attachments = [createTexts(), createReactions()];
+  const attachments = [createVerdict(), createTexts(), createReactions()];
 
   const places = createCommentPlaces(host.root, {
     book,
@@ -133,12 +135,8 @@ export function createCommenting(
     bar.refresh();
   }
 
-  async function reread(): Promise<void> {
-    try {
-      await book.refresh();
-    } catch (error) {
-      console.error(error);
-    }
+  function reread(): Promise<void> {
+    return book.refresh().catch((error: unknown) => void console.error(error));
   }
 
   bar.extend(
@@ -167,6 +165,12 @@ export function createCommenting(
   void reread().then(opening.reopen);
 
   return {
+    verdicts: createVerdicts({
+      book,
+      writer,
+      opening,
+      attachments,
+    }),
     refresh,
     reread: () => void reread(),
     readLayer: () => readLayer(picking, writer, list, book),

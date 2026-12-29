@@ -105,9 +105,11 @@ Protomatic answers at the `Send`, in the page, what needs no agent to read it fi
 | Good reactions alone, without a word        | `done`      | No                     |
 | Later alone                                 | `open`      | No                     |
 | Holding the reaction Bad › Place › Floating | `passed-on` | Yes, told as passed on |
+| Keep or Drop, given on a variant            | `passed-on` | Yes, told as passed on |
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
 - **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, and ends at once for those passed on before it started that no such run printed. One agent can then wait for each `Send`, another one for what the first passes on.
+- **The verdicts on variants** come first: those kept, dropped and without any, each with its texts, those reported before included. One without a verdict is not dropped.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
 - **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several. Files the page did not load are named only when none it loaded matches, and said as such. A page written by another server than the project's Vite tells nothing of the files behind it, so nothing is said of their loading. A file git ignores is never named, as a build would write over it.
@@ -403,6 +405,7 @@ Every key is optional, and what is not declared shows nowhere.
 - **Personas** are switched under "⋯", and a card, which its author can move, close and show again, tells the story of the one played, with **Restart**. `applyPersona` is told the persona and the cause: `load`, once the page has declared them, `choice` when its author chose another, `restart` when they start over. The first one is played until another is chosen; a reload keeps the choice, each tab its own.
 - **Variants** are switched from the bar, which names the one shown, its menu telling the principle of each; the handle tells its place. `Alt+1` to `Alt+9` show one by its place, `Alt+0` the one shown before, with the bar closed too, but not while picking nor in a text field, where they type. Each is a link, opened in a new tab as any.
 - **Draw a variant without loading the page.** Its scroll, and what is being written, then hold from one to the other, which is what makes two comparable. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
+- **A variant is kept or dropped as a whole** by **Keep** and **Drop**, last in the menu of the variants, for the one shown; the pencil adds texts to it. Pressed again, it is taken back, its texts then staying on the whole page. It is a comment as the rest, saved with its `verdict` and waiting for **Send**, and the menu tells it beside each variant. Several may be kept, and a part to keep is told by a comment on that part.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.
 - **A comment** saves the persona and the variant it was left on, which the reports tell.
 - **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.
@@ -482,11 +485,11 @@ In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words
 
 Beside them, each fact sits where it can change, read when the element is picked:
 
-| Kept once per | Facts                                                                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session       | `browser`, and the `density` of the screen                                                                                                                |
-| Visit         | `address`, `title`, `language`, and `code`: the `commit`, and whether files `changed` since, `null` outside a git repository                              |
-| Comment       | `window` and `scroll` in pixels, `colorScheme`, the `dialog` or popover open, and the names of the `persona` and `variant`, `null` where none is declared |
+| Kept once per | Facts                                                                                                                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session       | `browser`, and the `density` of the screen                                                                                                                                                                                                                             |
+| Visit         | `address`, `title`, `language`, and `code`: the `commit`, and whether files `changed` since, `null` outside a git repository                                                                                                                                           |
+| Comment       | `window` and `scroll` in pixels, `colorScheme`, the `dialog` or popover open, the names of the `persona` and `variant`, `null` where none is declared, and the `verdict` on that variant, its `choice` and the names it was given `among`, `null` on any other comment |
 
 A new session or visit opens when one of its facts differs.
 

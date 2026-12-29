@@ -68,6 +68,10 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: comparing two takes one gesture.
 - **The handle tells the place of the variant shown, at its usual size**, and nothing else of it is drawn over the page, a switch by key included.
   - Premise: a bar drawn by a project covered the page being judged. The keys and the place alone are provisional until a round compares variants by them: overturned if the author loses track of which is shown.
+- **Keep and Drop, last in the menu of the variants, give the one shown its verdict**, each variant told with its own; the pencil opens its texts, none required. Pressed again, it is taken back. It is a comment, waiting for Send, which reaches the session.
+  - Premise: a stage is narrowed by picking several, so keeping one drops no other, and one without a verdict is told as such. Provisional until a round closes a stage: overturned if the author still gives the choice in text or in chat.
+- **No mark tells that a part must be kept**: a comment on the part says so.
+  - Premise: no part dropped out once each stage listed what it keeps.
 - **A switch keeps the scroll and what is being written**, a panel open staying so, across a reload too.
   - Premise: the same place is what is compared.
 - **A comment shows on the variant it was left on alone**, those on the whole page included. The marks, the count and Page follow the variant shown; opening a comment from the list shows its variant first.

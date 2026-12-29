@@ -1,11 +1,12 @@
 import { map, toSorted } from "@auaust/toolkit/array";
 
 import { print } from "#foundation/printing";
+import { readComment, type NoteFile, type SavedNote } from "#notes";
 import { locateComments } from "#reporting/reports/operations/locateComments.ts";
 import { readCommentEntry } from "#reporting/reports/utils/readCommentEntry.ts";
 import { writeReport } from "#reporting/reports/utils/writeReport.ts";
+import { writeVerdicts } from "#reporting/reports/utils/writeVerdicts.ts";
 import type { Answers } from "#exchange";
-import type { NoteFile, SavedNote } from "#notes";
 import type { SourceScope } from "#project/sources";
 
 interface PrintedComments {
@@ -55,6 +56,7 @@ export async function printComments({
   await print(
     writeReport(located.slice(0, comments.length), {
       opening,
+      verdicts: writeVerdicts(located, map(file.comments, readComment)),
       pending: located.slice(comments.length),
       savedIn,
       from: process.cwd(),

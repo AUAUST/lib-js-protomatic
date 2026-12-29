@@ -4,6 +4,7 @@ import { createPersonaSwitcher } from "#page/features/trying/factories/createPer
 import { createVariantSwitcher } from "#page/features/trying/factories/createVariantSwitcher.ts";
 import { watchDeclaration } from "#page/features/trying/operations/watchDeclaration.ts";
 import type { Bar, BarAction } from "#page/features/bar";
+import type { Verdicts } from "#page/features/commenting";
 import type { Trying } from "#page/features/trying/apis";
 import type { LayerHost } from "#page/reading/host";
 
@@ -13,11 +14,12 @@ import type { LayerHost } from "#page/reading/host";
 export function createTrying(
   { root, onKey }: LayerHost,
   bar: Bar,
+  verdicts: Verdicts,
   onVariant: () => void,
 ): Trying {
   const personas = createPersonaSwitcher(root);
 
-  const variants = createVariantSwitcher(onVariant);
+  const variants = createVariantSwitcher(verdicts, onVariant);
 
   function declaredActions(): readonly BarAction[] {
     return map(globalThis.protomatic?.actions ?? [], (action) => {

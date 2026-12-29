@@ -9,3 +9,4 @@ export type * from "#page/features/commenting/apis/ElementMenu.ts";
 export type * from "#page/features/commenting/apis/PageKeeper.ts";
 export type * from "#page/features/commenting/apis/Sending.ts";
 export type * from "#page/features/commenting/apis/TextMenu.ts";
+export type * from "#page/features/commenting/apis/Verdicts.ts";

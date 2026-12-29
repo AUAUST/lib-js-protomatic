@@ -3699,3 +3699,103 @@ test("a variant is shown by its place from a closed bar, or as a link in the bar
 
   expect(await page.evaluate(`${bar}.innerText`)).not.toContain("Variant");
 });
+
+test("a variant is kept or dropped from its switcher, changed or taken back there, and a report opens on the verdicts", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: `<!doctype html>
+<title>Cups</title>
+<main></main>
+<script type="module">
+  window.protomatic = {
+    variants: ["A", "B", "C"].map((name) => ({ name, principle: "Layout " + name })),
+    applyVariant: ({ name }) => { document.querySelector("main").textContent = name; },
+  };
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const menu = `${nested}.innerText`;
+
+  async function openVariants(name: string): Promise<void> {
+    await openBar();
+
+    await page.point(buttonNamed(`Variant: ${name}`));
+  }
+
+  async function judge(choice: string, name: string): Promise<void> {
+    await openVariants(name);
+
+    await page.click(buttonNamed(`${choice} ${name}`));
+  }
+
+  await open(project.address);
+
+  await judge("Drop", "A");
+
+  await judge("Keep", "A");
+
+  await openVariants("A");
+
+  expect(await page.evaluate(menu)).toContain("A: Layout A — Keep");
+
+  await page.click(buttonNamed("Keep A, with a text"));
+
+  await page.call("Input.insertText", { text: "Calm" });
+
+  await page.press("Escape");
+
+  await page.press("Digit2", { alt: true });
+
+  await judge("Drop", "B");
+
+  await page.press("Digit3", { alt: true });
+
+  await judge("Keep", "C");
+
+  await judge("Keep", "C");
+
+  await openVariants("C");
+
+  expect(await page.evaluate(menu)).toMatch(
+    /A: Layout A — Keep[^]*B: Layout B — Drop[^]*C: Layout C(?! —)/u,
+  );
+
+  await page.press("Escape");
+
+  await page.press("Escape");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain(
+    `Variants of /, by the verdicts of their author:
+- Kept: A; confident: Calm
+- Dropped: B
+- Without a verdict: C. Not dropped: ask their author.`,
+  );
+
+  expect(stdout.indexOf("Variants of /")).toBeLessThan(stdout.indexOf("## 1."));
+
+  const {
+    stdout: passedOn,
+  } = await runIn(project.folder)("wait", project.folder, "--passed-on");
+
+  expect(passedOn).toContain("- Kept: A; confident: Calm");
+
+  expect(await readComments()).toMatchObject([
+    {
+      element: null,
+      variant: "A",
+      verdict: { choice: "keep", among: ["A", "B", "C"] },
+    },
+    {
+      variant: "B",
+      verdict: { choice: "drop" },
+    },
+  ]);
+});

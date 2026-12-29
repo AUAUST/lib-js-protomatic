@@ -108,6 +108,7 @@ export function createCommentOpening({
       return (
         comment.page === location.pathname &&
         comment.element === null &&
+        comment.verdict === null &&
         (variant === null || comment.variant === variant) &&
         book.isGrowing(comment)
       );

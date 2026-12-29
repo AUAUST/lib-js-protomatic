@@ -48,6 +48,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    │  ├─ tags  Offer the names a comment or a reaction can take, those of the project after the default ones, and take a new one.
    │  ├─ texts  Attach a written comment to an element, in three texts by how sure its author is.
    │  ├─ tracking  Know where in the page each comment stands, as the page changes.
+   │  ├─ verdicts  Attach the verdict closing a stage to a variant: kept or dropped, as a whole.
    │  ├─ visits  Tell the state a comment is left in: the session of its author, the visit of the page, the moment, and what the project adds to each.
    │  └─ writing  Let the author write one thing at a time in a panel, kept as it is written and across a reload.
    ├─ features/  #page/features/…  Offer what the author does in the layer.

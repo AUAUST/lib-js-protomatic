@@ -1,4 +1,4 @@
-import type { CommentTexts, Reaction } from "#notes/types";
+import type { CommentTexts, Reaction, VariantVerdict } from "#notes/types";
 
 /**
  * What names a comment on no element of its page.
@@ -16,6 +16,14 @@ export const commentName = "Comment";
 export const verdictNames: Readonly<Record<Reaction["verdict"], string>> = {
   good: "Good",
   bad: "Bad",
+};
+
+/**
+ * What each verdict on a variant is called.
+ */
+export const choiceNames: Readonly<Record<VariantVerdict["choice"], string>> = {
+  keep: "Keep",
+  drop: "Drop",
 };
 
 /**

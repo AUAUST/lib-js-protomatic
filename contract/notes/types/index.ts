@@ -29,4 +29,5 @@ export type * from "#notes/types/StyledElement.ts";
 export type * from "#notes/types/StyleGap.ts";
 export type * from "#notes/types/Submission.ts";
 export type * from "#notes/types/Tag.ts";
+export type * from "#notes/types/VariantVerdict.ts";
 export type * from "#notes/types/Visit.ts";

@@ -11,7 +11,21 @@ type Settled = Pick<Answer, "state" | "note">;
  * when it needs one.
  */
 export function settleComment(saved: SavedNote): Settled | null {
-  const { confident, unsure, remember, kinds, reactions } = readComment(saved);
+  const {
+    confident,
+    unsure,
+    remember,
+    kinds,
+    reactions,
+    verdict: choice,
+  } = readComment(saved);
+
+  if (choice) {
+    return {
+      state: "passed-on",
+      note: "A choice between variants closes a stage",
+    };
+  }
 
   const isFloating = some(reactions, ({ verdict, subject, point }) => {
     return (

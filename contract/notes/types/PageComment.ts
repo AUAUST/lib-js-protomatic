@@ -5,6 +5,7 @@ import type { ElementRecord } from "#notes/types/ElementRecord.ts";
 import type { ElementSource } from "#notes/types/ElementSource.ts";
 import type { Note } from "#notes/types/Note.ts";
 import type { Reaction } from "#notes/types/Reaction.ts";
+import type { VariantVerdict } from "#notes/types/VariantVerdict.ts";
 
 export interface PageComment extends CommentTexts, Note {
   /**
@@ -27,5 +28,9 @@ export interface PageComment extends CommentTexts, Note {
    */
   kinds: readonly CommentKind[];
   reactions: readonly Reaction[];
+  /**
+   * What it settles of its variant, `null` when it is no such verdict.
+   */
+  verdict: VariantVerdict | null;
   facts: unknown;
 }

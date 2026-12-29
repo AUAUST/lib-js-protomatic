@@ -26,7 +26,12 @@ export function startLayer(address: string): void {
     showVariant: (name) => trying.showVariant(name),
   });
 
-  const trying = createTrying(host, bar, commenting.refresh);
+  const trying = createTrying(
+    host,
+    bar,
+    commenting.verdicts,
+    commenting.refresh,
+  );
 
   const pageControls = createPageControls(bar);
 

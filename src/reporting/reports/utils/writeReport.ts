@@ -16,6 +16,7 @@ import { writeDeclarations } from "#reporting/reports/utils/writeDeclarations.ts
 import { writeGaps } from "#reporting/reports/utils/writeGaps.ts";
 import { writeKept } from "#reporting/reports/utils/writeKept.ts";
 import { writeProperties } from "#reporting/reports/utils/writeProperties.ts";
+import { writeTexts } from "#reporting/reports/utils/writeTexts.ts";
 import { writeWhere } from "#reporting/reports/utils/writeWhere.ts";
 import type { FoundRules, MissingRules } from "#project/sources";
 import type { Detail, LocatedComment } from "#reporting/reports/types";
@@ -25,6 +26,10 @@ interface ReportOptions {
    * What the comments are, in one line.
    */
   opening: string;
+  /**
+   * What the verdicts on variants settle, in lines.
+   */
+  verdicts: readonly string[];
   /**
    * Those told apart, their author maybe still writing them.
    */
@@ -60,31 +65,16 @@ function writeReaction({ verdict, subject, point, text }: Reaction): string {
   return text === "" ? name : `${name}: ${text}`;
 }
 
-function writeTexts(comment: LocatedComment): readonly string[] {
-  const texts = map(
-    filter(["confident", "unsure", "remember"] as const, (name) => {
-      return comment[name] !== "";
-    }),
-    (name) => {
-      return `${name}: ${comment[name]}`;
-    },
-  );
-
-  const own = map(comment.kinds, ({ name, text }) => `${name}: ${text}`);
-
-  return [...texts, ...own];
-}
-
 function writeHeading(
   comment: LocatedComment,
   index: number,
 ): readonly string[] {
-  const { id, element, draft, answer } = comment;
+  const { id, element, draft, answer, verdict } = comment;
 
   const customElement = element?.customElement;
 
   return [
-    `## ${index + 1}. ${nameOf(comment)}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
+    `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
     ...writeAnswer(answer),
   ];
@@ -94,12 +84,13 @@ function writeHeading(
  * What the comments are, and how to read the rest.
  */
 function writeOpening(
-  { opening, savedIn }: ReportOptions,
+  { opening, verdicts, savedIn }: ReportOptions,
   named: readonly string[],
   detail: Detail,
 ): readonly string[] {
   return [
     opening,
+    ...verdicts,
     ...map(named, (folder) => `${basename(folder)}/ is ${folder}/`),
     ...(detail === "full"
       ? []
@@ -263,7 +254,7 @@ function writeAt(
       "",
       ...writeHeading(comment, index),
       ...map(comment.reactions, writeReaction),
-      ...writeTexts(comment),
+      ...(comment.verdict ? [] : writeTexts(comment)),
       writeWhere(comment, previous),
       ...writeKept(comment),
       ...(markup ? [writeMarkup(markup), ...writeScripts(markup)] : []),

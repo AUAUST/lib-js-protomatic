@@ -1,4 +1,4 @@
-import { isArray } from "@auaust/toolkit";
+import { isArray, isString } from "@auaust/toolkit";
 import { filter, flatMap, map } from "@auaust/toolkit/array";
 
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
@@ -12,6 +12,7 @@ import type {
   PageComment,
   Reaction,
   SavedNote,
+  VariantVerdict,
 } from "#notes/types";
 
 function readElement(value: unknown): ElementRecord {
@@ -66,6 +67,14 @@ function readKinds(value: unknown): readonly CommentKind[] {
   );
 }
 
+function readVerdict(value: unknown): VariantVerdict | null {
+  const { choice, among } = fieldsOf(value);
+
+  return choice === "keep" || choice === "drop"
+    ? { choice, among: filter(isArray(among) ? among : [], isString) }
+    : null;
+}
+
 /**
  * Reads a comment as this version writes it, what its own did not write empty.
  */
@@ -79,6 +88,7 @@ export function readComment(saved: SavedNote): PageComment {
     remember,
     kinds,
     reactions,
+    verdict,
     facts,
   } = fieldsOf(saved);
 
@@ -92,6 +102,7 @@ export function readComment(saved: SavedNote): PageComment {
     remember: textOf(remember),
     kinds: readKinds(kinds),
     reactions: readReactions(reactions),
+    verdict: readVerdict(verdict),
     facts: facts ?? null,
   };
 }

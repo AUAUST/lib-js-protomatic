@@ -37,4 +37,5 @@ export type { Session } from "#notes/types/Session.ts";
 export type { StyledElement } from "#notes/types/StyledElement.ts";
 export type { Submission } from "#notes/types/Submission.ts";
 export type { Tag } from "#notes/types/Tag.ts";
+export type { VariantVerdict } from "#notes/types/VariantVerdict.ts";
 export type { Visit } from "#notes/types/Visit.ts";
