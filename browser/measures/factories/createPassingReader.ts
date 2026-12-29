@@ -1,4 +1,4 @@
-import type { PassingRule } from "../../../src/checks/types/PassingRule.ts";
+import type { PassingRule } from "../../../contract/exchange/index.ts";
 import { parentOf } from "../../elements/index.ts";
 import { rulesAround, type PageRule } from "../../sources/index.ts";
 import type { PassingReader } from "../apis/PassingReader.ts";

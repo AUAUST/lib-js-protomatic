@@ -1,4 +1,4 @@
-import type { Tag } from "../../../src/notes/index.ts";
+import type { Tag } from "../../../contract/notes/index.ts";
 import type { Reaction } from "../../client/index.ts";
 import type { Point } from "../../placing/index.ts";
 

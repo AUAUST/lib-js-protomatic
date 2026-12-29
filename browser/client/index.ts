@@ -6,7 +6,7 @@ export { isUnanswered } from "./utils/isUnanswered.ts";
 export { createCommentClient } from "./factories/createCommentClient.ts";
 export type { Saved } from "./types/Saved.ts";
 
-export { nameOf } from "../../src/notes/index.ts";
+export { nameOf } from "../../contract/notes/index.ts";
 export type {
   CodeVersion,
   CommentTexts,
@@ -17,4 +17,4 @@ export type {
   Session,
   Submission,
   Visit,
-} from "../../src/notes/index.ts";
+} from "../../contract/notes/index.ts";

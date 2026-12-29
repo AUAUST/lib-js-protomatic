@@ -1,9 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { isKeptPage } from "#states/utils/isKeptPage.ts";
+import { isKeptPage, type KeptPage } from "#exchange";
 import type { StateStore } from "#states/apis";
-import type { KeptPage } from "#states/types";
 
 /**
  * Keeps them in `folder`, out of git and readable by its owner alone, as they

@@ -1,5 +1,5 @@
-import { verdictNames } from "../../../src/notes/constants.ts";
-import { tagOf, type Tag } from "../../../src/notes/index.ts";
+import { verdictNames } from "../../../contract/notes/constants.ts";
+import { tagOf, type Tag } from "../../../contract/notes/index.ts";
 import type { Reaction } from "../../client/index.ts";
 import type { MenuEntry } from "../../menus/index.ts";
 import { listTagEntries } from "../../tags/index.ts";

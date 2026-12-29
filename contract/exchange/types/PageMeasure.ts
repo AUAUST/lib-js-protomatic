@@ -1,6 +1,6 @@
-import type { MeasuredElement } from "#checks/types/MeasuredElement.ts";
-import type { PageError } from "#checks/types/PageError.ts";
-import type { PlacedBox } from "#checks/types/PlacedBox.ts";
+import type { MeasuredElement } from "#exchange/types/MeasuredElement.ts";
+import type { PageError } from "#exchange/types/PageError.ts";
+import type { PlacedBox } from "#exchange/types/PlacedBox.ts";
 
 /**
  * What a page shows at one moment.

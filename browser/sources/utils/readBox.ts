@@ -1,4 +1,4 @@
-import type { Box } from "../../../src/notes/index.ts";
+import type { Box } from "../../../contract/notes/index.ts";
 
 function round(value: number): number {
   return Math.round(value * 10) / 10;

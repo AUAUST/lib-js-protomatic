@@ -1,6 +1,6 @@
 import type { Page, Route } from "playwright-core";
 
-import type { PageState } from "../../src/states/types/PageState.ts";
+import type { PageState } from "../../contract/exchange/index.ts";
 import type { Step } from "../../src/steps/types/Step.ts";
 
 function answerBlank(route: Route): Promise<void> {

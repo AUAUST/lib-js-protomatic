@@ -1,6 +1,6 @@
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
+import type { KeptPage } from "#exchange";
 import type { Privacy } from "#privacy";
-import type { KeptPage } from "#states";
 import type { Step } from "#steps/types";
 
 /**

@@ -1,6 +1,8 @@
-import { checkEvents } from "../../../src/checks/constants.ts";
-import type { MeasureRequest } from "../../../src/checks/types/MeasureRequest.ts";
-import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
+import { checkEvents } from "../../../contract/exchange/constants.ts";
+import type {
+  MeasureRequest,
+  PageMeasure,
+} from "../../../contract/exchange/index.ts";
 import {
   type CommentedElements,
   createPageMeasurer,

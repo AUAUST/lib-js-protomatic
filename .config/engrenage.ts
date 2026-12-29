@@ -14,7 +14,17 @@ export default defineConfig({
   extensions: ["@auaust/extendo", "@auaust/toolkit"],
   environments: {
     src: {
+      dirs: ["src"],
       execution: { globals: "node", syntax: 24 },
+    },
+    contract: {
+      preset: "src",
+      dirs: ["contract"],
+      execution: {
+        globals: "isomorphic",
+        syntax: "2026-12",
+        apis: ["url", "encoding"],
+      },
     },
     browser: {
       preset: "src",
@@ -33,9 +43,12 @@ export default defineConfig({
     },
   },
   src: {
+    dirs: ["src", "contract"],
     roles: [plugins],
     structure: {
-      purpose: "The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents.",
+      purpose: "The package: what page and server agree on; the plugin, the browser an agent drives, and the instructions contributed to agents.",
+      layers: ["contract", "*"],
+      relation: "isolated",
     },
   },
   bin: {

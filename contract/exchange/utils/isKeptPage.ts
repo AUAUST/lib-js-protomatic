@@ -2,7 +2,7 @@ import { isArray, isPlainObject, isString } from "@auaust/toolkit";
 import { every } from "@auaust/toolkit/array";
 import { values } from "@auaust/toolkit/object";
 
-import type { KeptPage } from "#states/types";
+import type { KeptPage } from "#exchange/types";
 
 function areTexts(value: unknown): boolean {
   return isPlainObject(value) && every(values(value), isString);

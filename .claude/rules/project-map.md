@@ -1,6 +1,7 @@
 ---
 paths:
   - src/**
+  - contract/**
   - tests/**
   - bin/**
   - tooling/**
@@ -31,7 +32,9 @@ Trees: `name*` public domain, `{…}` sub-domains, `<alias>…` import alias, `[
 
 | Namespace | Purpose |
 | --- | --- |
-| `src` | The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents. |
+| `src` | The package: what page and server agree on; the plugin, the browser an agent drives, and the instructions contributed to agents. |
+| `src` › `src/` |  |
+| `src` › `contract/` |  |
 | `tests` | Behavior tests of the package, its layer run in a real browser. |
 | `bin` | The `protomatic` program a project runs. |
 | `tooling` | The project's tool configuration. |

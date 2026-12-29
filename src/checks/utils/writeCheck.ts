@@ -20,9 +20,9 @@ import type {
   EditedFile,
   EditStart,
   MeasuredStep,
-  PageMeasure,
   StepError,
 } from "#checks/types";
+import type { PageMeasure } from "#exchange";
 
 interface WrittenCheck extends Omit<EditCheck, "failures" | "thrown"> {
   errors: readonly StepError[];

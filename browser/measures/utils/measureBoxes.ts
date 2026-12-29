@@ -1,4 +1,4 @@
-import type { PlacedBox } from "../../../src/checks/types/PlacedBox.ts";
+import type { PlacedBox } from "../../../contract/exchange/index.ts";
 import { childrenOf } from "../../elements/index.ts";
 import { hostName } from "../../host/index.ts";
 import { labelOf } from "./labelOf.ts";

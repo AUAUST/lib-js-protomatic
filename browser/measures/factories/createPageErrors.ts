@@ -1,5 +1,5 @@
-import { checkEvents } from "../../../src/checks/constants.ts";
-import type { PageError } from "../../../src/checks/types/PageError.ts";
+import { checkEvents } from "../../../contract/exchange/constants.ts";
+import type { PageError } from "../../../contract/exchange/index.ts";
 import type { PageErrors } from "../apis/PageErrors.ts";
 
 const limit = 20;

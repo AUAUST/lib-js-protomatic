@@ -272,7 +272,7 @@ Press **Good** or **Bad**, or go on to a subject, then a precise point: `Bad` â†
 
 - **Otherâ€¦**, last in each menu of Comment, Good and Bad, takes a name of your own, `Enter` keeping it: a subject, a point, or a kind of text beside Confident, Unsure and Later. Once on a comment, it is offered again on every page of the project.
 
-The names offered before any of your own are one declaration, `defaultPoints` in `src/notes/constants.ts`.
+The names offered before any of your own are one declaration, `defaultPoints` in `contract/notes/constants.ts`.
 
 ## Writing a comment
 

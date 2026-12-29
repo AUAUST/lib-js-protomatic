@@ -1,4 +1,4 @@
-import type { PageState } from "#states/types/PageState.ts";
+import type { PageState } from "#exchange/types/PageState.ts";
 
 /**
  * What describes a page as a comment was started, too long or too private

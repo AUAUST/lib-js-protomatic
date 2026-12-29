@@ -24,6 +24,9 @@
       "path": "./tooling/tsconfig.json"
     },
     {
+      "path": "./contract/tsconfig.json"
+    },
+    {
       "path": "./browser/tsconfig.json"
     },
     {

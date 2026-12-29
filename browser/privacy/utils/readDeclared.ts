@@ -1,4 +1,4 @@
-import type { Privacy } from "../../../src/privacy/types/Privacy.ts";
+import type { Privacy } from "../../../contract/privacy/types/Privacy.ts";
 import { readNames } from "./readNames.ts";
 
 /**

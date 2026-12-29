@@ -1,4 +1,4 @@
-import { nestSelector } from "../../../src/sources/utils/nestSelector.ts";
+import { nestSelector } from "../../../contract/exchange/index.ts";
 import { rulesIn, sheetsOf } from "./rulesIn.ts";
 
 interface Surroundings {

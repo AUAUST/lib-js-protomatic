@@ -1,5 +1,5 @@
+import type { PageState } from "#exchange";
 import type { Privacy } from "#privacy";
-import type { PageState } from "#states";
 
 export interface Step {
   address: string;

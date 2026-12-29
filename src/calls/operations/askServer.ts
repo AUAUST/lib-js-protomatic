@@ -1,9 +1,9 @@
 import { trustMachine } from "#calls/operations/trustMachine.ts";
 import { describeRefusal } from "#calls/utils/describeRefusal.ts";
 import { isCertificateRefused } from "#calls/utils/isCertificateRefused.ts";
+import { pathOf, type Route } from "#exchange";
 
 interface Call {
-  method: "GET" | "POST";
   body?: unknown;
   /**
    * How long to wait for the answer, in milliseconds.
@@ -19,10 +19,10 @@ interface Call {
  */
 export async function askServer(
   address: string,
-  path: string,
-  { method, body, patience }: Call,
+  route: Route,
+  { body, patience }: Call,
 ): Promise<unknown> {
-  const url = new URL(path, address);
+  const url = new URL(pathOf(route), address);
 
   async function ask(): Promise<{
     isOk: boolean;
@@ -30,7 +30,7 @@ export async function askServer(
     text: string;
   }> {
     const response = await fetch(url, {
-      method,
+      method: route.method,
       headers: { "origin": url.origin, "content-type": "application/json" },
       signal: AbortSignal.timeout(patience),
       ...(body !== undefined && { body: JSON.stringify(body) }),

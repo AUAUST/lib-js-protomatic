@@ -2,7 +2,7 @@ import {
   isSubmission,
   readSubmission,
   type SavedNote,
-} from "../../../src/notes/index.ts";
+} from "../../../contract/notes/index.ts";
 import type { Note, Submission } from "../../client/index.ts";
 import type { Unsaved } from "../apis/Unsaved.ts";
 

@@ -1,4 +1,4 @@
-import { listDefaultTags, tagsOf } from "../../../src/notes/index.ts";
+import { listDefaultTags, tagsOf } from "../../../contract/notes/index.ts";
 import type { LayerHost } from "../../host/index.ts";
 import { createPicker } from "../../picker/index.ts";
 import type {

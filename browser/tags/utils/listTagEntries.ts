@@ -1,4 +1,4 @@
-import { isTagUnder, type Tag } from "../../../src/notes/index.ts";
+import { isTagUnder, type Tag } from "../../../contract/notes/index.ts";
 import type { MenuEntry } from "../../menus/index.ts";
 
 interface TagEntriesOptions {

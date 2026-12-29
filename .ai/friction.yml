@@ -363,3 +363,13 @@ entries:
     tried: friction tap with an ID read by a command substitution
     stopped: the hook refuses expansions; read the ID first, then passed it literally
     created: 2026-12-29T16:12:39Z
+  - id: FR-e04cb6
+    subject: browser launch in tests past its hook limit
+    tried: browser suite after the build
+    stopped: openBrowser took over 10 s once, load 11; passed when run again
+    created: 2026-12-29T16:31:57Z
+  - id: FR-3bb82e
+    subject: cat without a file waits on stdin
+    tried: a leftover cat in a compound command
+    stopped: blocked 2 min; ended the process
+    created: 2026-12-29T16:31:58Z

@@ -1,5 +1,5 @@
-import { textNames } from "../../../src/notes/constants.ts";
-import type { CommentKind } from "../../../src/notes/index.ts";
+import { textNames } from "../../../contract/notes/constants.ts";
+import type { CommentKind } from "../../../contract/notes/index.ts";
 import type { Attachment } from "../../attachments/index.ts";
 import type { PageComment } from "../../client/index.ts";
 import { build } from "../../dom/index.ts";

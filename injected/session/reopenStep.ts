@@ -2,8 +2,8 @@ import type { Page } from "playwright-core";
 
 import { readReached } from "../../browser/measures/index.ts";
 import { readLasting } from "../../src/driver/operations/readLasting.ts";
-import { leaveOutParameters } from "../../src/privacy/utils/leaveOutParameters.ts";
-import type { Reached } from "../../src/steps/types/Reached.ts";
+import { leaveOutParameters } from "../../contract/privacy/utils/leaveOutParameters.ts";
+import type { Reached } from "../../contract/exchange/index.ts";
 import type { Step } from "../../src/steps/types/Step.ts";
 import restoreStep from "./restoreStep.ts";
 

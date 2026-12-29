@@ -1,4 +1,4 @@
-import { tagOf, writeTag } from "../../../src/notes/index.ts";
+import { tagOf, writeTag } from "../../../contract/notes/index.ts";
 import type { Reaction } from "../../client/index.ts";
 
 /**

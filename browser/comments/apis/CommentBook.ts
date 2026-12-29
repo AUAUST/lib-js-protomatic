@@ -1,4 +1,4 @@
-import type { Tag } from "../../../src/notes/index.ts";
+import type { Tag } from "../../../contract/notes/index.ts";
 import type { Note, Submission } from "../../client/index.ts";
 
 /**

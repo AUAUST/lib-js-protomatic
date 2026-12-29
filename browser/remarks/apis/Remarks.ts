@@ -1,4 +1,4 @@
-import type { LayerState } from "../../../src/notes/index.ts";
+import type { LayerState } from "../../../contract/notes/index.ts";
 import type { Bar } from "../../bar/index.ts";
 import type { Writing } from "../../writing/index.ts";
 

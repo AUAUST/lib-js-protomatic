@@ -1,3 +1,4 @@
+import { remarksAddress } from "../../../contract/exchange/constants.ts";
 import { createBar } from "../../bar/index.ts";
 import { addressIn } from "../../client/index.ts";
 import { createCommenting } from "../../commenting/index.ts";
@@ -28,7 +29,7 @@ export function startLayer(address: string): void {
   const remarks = createRemarks(host, {
     bar,
     writing,
-    address: addressIn(address, "tool/"),
+    address: addressIn(address, remarksAddress),
     readLayer: commenting.readLayer,
     makeRoom: commenting.makeRoom,
   });

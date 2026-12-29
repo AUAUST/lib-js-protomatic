@@ -1,6 +1,6 @@
-import { isNamed } from "../../../src/privacy/utils/isNamed.ts";
+import { isNamed } from "../../../contract/privacy/utils/isNamed.ts";
 import { readPrivacy } from "../../privacy/index.ts";
-import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
+import type { KeptPage } from "../../../contract/exchange/index.ts";
 
 const own = "protomatic:";
 

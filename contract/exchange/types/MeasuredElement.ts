@@ -1,4 +1,4 @@
-import type { MeasuredPart } from "#checks/types/MeasuredPart.ts";
+import type { MeasuredPart } from "#exchange/types/MeasuredPart.ts";
 
 /**
  * A commented element as the page shows it.

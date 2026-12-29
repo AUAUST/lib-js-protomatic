@@ -1,7 +1,7 @@
 import { isArray, isNumber, isPlainObject } from "@auaust/toolkit";
 
 import { isReached } from "#steps";
-import type { PageMeasure } from "#checks/types";
+import type { PageMeasure } from "#exchange";
 
 export function isPageMeasure(value: unknown): value is PageMeasure {
   return (

@@ -29,10 +29,9 @@ import type {
   EditedFile,
   EditError,
   EditStart,
-  PageError,
-  PageMeasure,
   ReportedSend,
 } from "#checks/types";
+import type { PageError, PageMeasure } from "#exchange";
 
 /**
  * How long the server may take to notice a file, and to act on it.

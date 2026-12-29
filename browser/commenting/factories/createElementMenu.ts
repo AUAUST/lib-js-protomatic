@@ -1,4 +1,4 @@
-import { commentName } from "../../../src/notes/constants.ts";
+import { commentName } from "../../../contract/notes/constants.ts";
 import type { Reaction } from "../../client/index.ts";
 import { boundsOf } from "../../elements/index.ts";
 import type { LayerHost } from "../../host/index.ts";

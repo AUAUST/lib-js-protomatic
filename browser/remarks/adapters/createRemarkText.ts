@@ -1,6 +1,6 @@
 import { build, buildButton } from "../../dom/index.ts";
 import type { RemarkText } from "../apis/RemarkText.ts";
-import type { Remark } from "../../../src/notes/index.ts";
+import type { Remark } from "../../../contract/notes/index.ts";
 
 const style = `
 .remark nav {

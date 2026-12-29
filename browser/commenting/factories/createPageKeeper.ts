@@ -1,4 +1,4 @@
-import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
+import type { KeptPage } from "../../../contract/exchange/index.ts";
 import type { CommentClient } from "../../client/index.ts";
 import { readLoaded } from "../../sources/index.ts";
 import { readState } from "../../visits/index.ts";

@@ -1,4 +1,4 @@
-import type { ElementNames } from "../../../src/notes/index.ts";
+import type { ElementNames } from "../../../contract/notes/index.ts";
 import { isPrivate } from "../../privacy/index.ts";
 
 const longest = 60;

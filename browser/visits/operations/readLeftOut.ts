@@ -1,4 +1,4 @@
-import type { LeftOut } from "../../../src/privacy/types/LeftOut.ts";
+import type { LeftOut } from "../../../contract/privacy/types/LeftOut.ts";
 import { shadowRootsIn } from "../../elements/index.ts";
 import { leaveOutPrivate, readPrivacy } from "../../privacy/index.ts";
 

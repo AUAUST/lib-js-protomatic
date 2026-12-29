@@ -1,5 +1,7 @@
-import type { MeasureRequest } from "../../../src/checks/types/MeasureRequest.ts";
-import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
+import type {
+  MeasureRequest,
+  PageMeasure,
+} from "../../../contract/exchange/index.ts";
 import type { ElementRecord } from "../../elements/index.ts";
 import { isShown, queryPath } from "../../elements/index.ts";
 import { readPrivacy } from "../../privacy/index.ts";

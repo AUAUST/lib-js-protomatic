@@ -1,7 +1,7 @@
 import { join, map } from "@auaust/toolkit/array";
 import { includes } from "@auaust/toolkit/string";
 
-import { splitSelectors } from "#sources/utils/splitSelectors.ts";
+import { splitSelectors } from "#exchange/utils/splitSelectors.ts";
 
 /**
  * What a selector means inside a rule of selector `parent`.

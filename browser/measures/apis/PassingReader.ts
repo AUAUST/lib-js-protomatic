@@ -1,4 +1,4 @@
-import type { PassingRule } from "../../../src/checks/types/PassingRule.ts";
+import type { PassingRule } from "../../../contract/exchange/index.ts";
 
 export interface PassingReader {
   /**

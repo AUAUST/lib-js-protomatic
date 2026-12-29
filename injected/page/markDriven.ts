@@ -1,3 +1,3 @@
-import { drivenKey } from "../../src/driver/constants.ts";
+import { drivenKey } from "../../contract/exchange/constants.ts";
 
 Object.assign(globalThis, { [drivenKey]: true });

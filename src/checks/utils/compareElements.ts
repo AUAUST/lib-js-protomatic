@@ -11,7 +11,7 @@ import { keys } from "@auaust/toolkit/object";
 import { compareBox } from "#checks/utils/compareBox.ts";
 import { comparePassing } from "#checks/utils/comparePassing.ts";
 import { compareText } from "#checks/utils/compareText.ts";
-import type { MeasuredElement, MeasuredPart } from "#checks/types";
+import type { MeasuredElement, MeasuredPart } from "#exchange";
 
 interface StyleChanges {
   edited: readonly string[];

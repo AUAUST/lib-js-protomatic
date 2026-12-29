@@ -1,4 +1,4 @@
-import { drivenKey } from "../src/driver/constants.ts";
+import { drivenKey } from "../contract/exchange/constants.ts";
 import { isAttached } from "./host/index.ts";
 import { startLayer } from "./layer/index.ts";
 import { keepPrivate, readDeclared } from "./privacy/index.ts";

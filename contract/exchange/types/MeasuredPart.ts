@@ -1,4 +1,4 @@
-import type { PassingRule } from "#checks/types/PassingRule.ts";
+import type { PassingRule } from "#exchange/types/PassingRule.ts";
 
 export interface MeasuredPart {
   label: string;

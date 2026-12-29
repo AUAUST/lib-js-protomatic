@@ -1,4 +1,4 @@
-import { leaveOutParameters } from "../../../src/privacy/utils/leaveOutParameters.ts";
+import { leaveOutParameters } from "../../../contract/privacy/utils/leaveOutParameters.ts";
 import { readPrivacy } from "./keepPrivate.ts";
 
 /**

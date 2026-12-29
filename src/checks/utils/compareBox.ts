@@ -1,6 +1,6 @@
 import { round } from "@auaust/toolkit/math";
 
-import type { MeasuredElement } from "#checks/types";
+import type { MeasuredElement } from "#exchange";
 
 export function compareBox(
   before: MeasuredElement["box"],

@@ -1,5 +1,5 @@
 import type { Attachment } from "../../attachments/index.ts";
-import type { Remark } from "../../../src/notes/index.ts";
+import type { Remark } from "../../../contract/notes/index.ts";
 
 export interface RemarkText extends Attachment<Remark> {
   /**

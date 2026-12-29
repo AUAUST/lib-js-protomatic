@@ -1,9 +1,5 @@
-import type {
-  EditCheck,
-  EditError,
-  PageError,
-  ReportedSend,
-} from "#checks/types";
+import type { EditCheck, EditError, ReportedSend } from "#checks/types";
+import type { PageError } from "#exchange";
 
 /**
  * Follows the edits made since comments were reported.

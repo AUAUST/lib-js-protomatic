@@ -1,4 +1,4 @@
-import type { PageMeasure } from "#checks/types/PageMeasure.ts";
+import type { PageMeasure } from "#exchange";
 
 /**
  * What the files and the page were as a Send was reported.

@@ -1,0 +1,102 @@
+/**
+ * Where the server answers the layer, from its base.
+ */
+export const layerAddress = "@protomatic/";
+
+/**
+ * Where it answers what comments on Protomatic itself ask, from `layerAddress`.
+ */
+export const remarksAddress = "tool/";
+
+/**
+ * The script of the layer, from `layerAddress`.
+ */
+export const layerScript = "overlay.js";
+
+/**
+ * What a page and a command ask the server, from `layerAddress`; a named one
+ * takes a name after its path.
+ */
+export const routes = {
+  readComments: {
+    method: "GET",
+    path: "comments",
+    isNamed: false,
+  },
+  saveComment: {
+    method: "POST",
+    path: "comments",
+    isNamed: false,
+  },
+  removeComment: {
+    method: "DELETE",
+    path: "comments",
+    isNamed: true,
+  },
+  readVersion: {
+    method: "GET",
+    path: "version",
+    isNamed: false,
+  },
+  send: {
+    method: "POST",
+    path: "send",
+    isNamed: false,
+  },
+  check: {
+    method: "POST",
+    path: "check",
+    isNamed: false,
+  },
+  locateErrors: {
+    method: "POST",
+    path: "errors",
+    isNamed: false,
+  },
+  startReport: {
+    method: "POST",
+    path: "reported",
+    isNamed: false,
+  },
+  answerMeasure: {
+    method: "POST",
+    path: "measures",
+    isNamed: true,
+  },
+  keepPage: {
+    method: "POST",
+    path: "states",
+    isNamed: true,
+  },
+} as const;
+
+/**
+ * The events a page and its development server tell each other.
+ */
+export const checkEvents = {
+  measure: "protomatic:measure",
+  update: "protomatic:update",
+  leave: "protomatic:leave",
+  present: "protomatic:present",
+  absent: "protomatic:absent",
+} as const;
+
+/**
+ * The global by which a page opened to be checked is measured.
+ */
+export const measurerKey = "protomaticMeasurer";
+
+/**
+ * The global a page holds when an agent drives it, which keeps the layer away.
+ */
+export const drivenKey = "protomaticDriven";
+
+/**
+ * The module telling the layer what the server says, virtual in Vite.
+ */
+export const relayName = "protomatic:relay";
+
+/**
+ * Where the server gives that module, from its base.
+ */
+export const relayAddress = `@id/__x00__${relayName}`;

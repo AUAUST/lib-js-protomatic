@@ -1,4 +1,4 @@
-import type { PageMeasure } from "#checks/types/PageMeasure.ts";
+import type { PageMeasure } from "#exchange";
 
 /**
  * What the edits are compared with for the comments first reported together

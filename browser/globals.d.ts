@@ -1,4 +1,4 @@
-import type { ProjectFacts } from "../src/plugin/types/ProjectFacts.ts";
+import type { ProjectFacts } from "../contract/exchange/index.ts";
 
 declare global {
   interface Window {

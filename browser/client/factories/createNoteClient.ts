@@ -1,3 +1,4 @@
+import { routes } from "../../../contract/exchange/constants.ts";
 import type { NoteClient } from "../apis/NoteClient.ts";
 import { askServer } from "../operations/askServer.ts";
 import {
@@ -7,7 +8,7 @@ import {
   type NoteFile,
   type SavedNote,
   type Submission,
-} from "../../../src/notes/index.ts";
+} from "../../../contract/notes/index.ts";
 import type { Saved } from "../types/Saved.ts";
 
 type Progress = Pick<Saved<Note>, "handled" | "sent" | "tags">;
@@ -35,7 +36,7 @@ export function createNoteClient<Kept extends Note>(
   readNote: (saved: SavedNote) => Kept,
 ): NoteClient<Kept> {
   async function read(): Promise<Saved<Kept>> {
-    const response = await askServer(address, "comments", "GET");
+    const response = await askServer(address, routes.readComments);
 
     const file: unknown = await response.json();
 
@@ -52,11 +53,11 @@ export function createNoteClient<Kept extends Note>(
   }
 
   async function save(submission: Submission<Kept>): Promise<void> {
-    await askServer(address, "comments", "POST", submission);
+    await askServer(address, routes.saveComment, { body: submission });
   }
 
   async function remove(id: string): Promise<void> {
-    await askServer(address, `comments/${encodeURIComponent(id)}`, "DELETE");
+    await askServer(address, routes.removeComment, { name: id });
   }
 
   return {

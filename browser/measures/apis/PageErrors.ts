@@ -1,4 +1,4 @@
-import type { PageError } from "../../../src/checks/types/PageError.ts";
+import type { PageError } from "../../../contract/exchange/index.ts";
 
 /**
  * The errors thrown since the page loaded or was last updated.

@@ -11,7 +11,7 @@ import {
 } from "../../visits/index.ts";
 import { createRemarkText } from "../adapters/createRemarkText.ts";
 import type { Remarks, RemarksOptions } from "../apis/Remarks.ts";
-import { readRemark, type Remark } from "../../../src/notes/index.ts";
+import { readRemark, type Remark } from "../../../contract/notes/index.ts";
 
 export function createRemarks(
   host: LayerHost,

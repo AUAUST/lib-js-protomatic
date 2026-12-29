@@ -15,6 +15,7 @@ import { readCommented } from "#checks/utils/readCommented.ts";
 import { writeCheck } from "#checks/utils/writeCheck.ts";
 import { createCommentStore, listOpen } from "#comments";
 import { launchBrowser } from "#driver";
+import { routes } from "#exchange/constants";
 import { print, shortenPath } from "#printing";
 import { room } from "#printing/constants";
 import { createStateStore } from "#states";
@@ -74,8 +75,7 @@ async function locateErrors(
     return [];
   }
 
-  const located = await askServer(server, "errors", {
-    method: "POST",
+  const located = await askServer(server, routes.locateErrors, {
     body: map(errors, ({ error }) => error),
     patience,
   });
@@ -122,8 +122,7 @@ export async function checkEdit(folder: string): Promise<void> {
     return reported?.comments[id] !== undefined;
   });
 
-  const check = await askServer(server, "check", {
-    method: "POST",
+  const check = await askServer(server, routes.check, {
     body: map(comments, ({ id }) => id),
     patience,
   });

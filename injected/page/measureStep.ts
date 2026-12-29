@@ -4,9 +4,9 @@ import {
 } from "../../browser/elements/index.ts";
 import { createPageMeasurer } from "../../browser/measures/index.ts";
 import { keepPrivate, leaveOutPrivate } from "../../browser/privacy/index.ts";
-import { measurerKey } from "../../src/checks/constants.ts";
-import type { Privacy } from "../../src/privacy/types/Privacy.ts";
-import type { PageMeasure } from "../../src/checks/types/PageMeasure.ts";
+import { measurerKey } from "../../contract/exchange/constants.ts";
+import type { PageMeasure } from "../../contract/exchange/index.ts";
+import type { Privacy } from "../../contract/privacy/types/Privacy.ts";
 
 type Commented = Readonly<Record<string, ElementRecord | null>>;
 

@@ -8,11 +8,12 @@ import { ceil, min } from "@auaust/toolkit/math";
 import { keys } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
 
-import { measurerKey } from "#checks/constants";
 import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
 import { readLasting, type OwnBrowser } from "#driver";
+import { measurerKey } from "#exchange/constants";
 import { readInjected, runInjected } from "#injections";
-import type { MeasuredStep, OpenedStep, PageMeasure } from "#checks/types";
+import type { MeasuredStep, OpenedStep } from "#checks/types";
+import type { PageMeasure } from "#exchange";
 
 /**
  * How long a step may take to open and be measured.

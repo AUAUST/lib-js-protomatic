@@ -1,4 +1,4 @@
-import type { Note, Submission, Tag } from "../../../src/notes/index.ts";
+import type { Note, Submission, Tag } from "../../../contract/notes/index.ts";
 
 export interface Saved<Kept extends Note> {
   submissions: readonly Submission<Kept>[];

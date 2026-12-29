@@ -1,3 +1,4 @@
+import { pathOf, type Route } from "../../../contract/exchange/index.ts";
 import { leaveOutPrivate } from "../../privacy/index.ts";
 import { addressIn } from "../utils/addressIn.ts";
 
@@ -6,18 +7,30 @@ import { addressIn } from "../utils/addressIn.ts";
  */
 const patience = 10_000;
 
+interface Asked {
+  /**
+   * What a named route is about.
+   */
+  name?: string;
+  body?: unknown;
+  /**
+   * Whether it goes on once the page is left, which a browser refuses above 64 KB.
+   */
+  isKept?: boolean;
+}
+
 /**
  * @throws {Error} When the server refuses, or does not answer.
  */
 export async function askServer(
   address: string,
-  path: string,
-  method: string,
-  body?: unknown,
-  isKept = method !== "GET",
+  route: Route,
+  { name, body, isKept = route.method !== "GET" }: Asked = {},
 ): Promise<Response> {
+  const { method } = route;
+
   const response = await fetch(
-    new URL(addressIn(address, path), location.href),
+    new URL(addressIn(address, pathOf(route, name)), location.href),
     {
       method,
       keepalive: isKept,

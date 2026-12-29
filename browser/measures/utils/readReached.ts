@@ -1,4 +1,4 @@
-import type { Reached } from "../../../src/steps/types/Reached.ts";
+import type { Reached } from "../../../contract/exchange/index.ts";
 
 /**
  * Reaches nothing of this module, so a session may run it in its page. The title

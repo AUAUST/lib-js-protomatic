@@ -1,4 +1,4 @@
-import type { PageMeasure } from "#checks/types/PageMeasure.ts";
+import type { PageMeasure } from "#exchange";
 import type { Step } from "#steps";
 
 /**

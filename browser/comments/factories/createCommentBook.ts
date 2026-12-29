@@ -5,7 +5,7 @@ import {
   type Saved,
   type Submission,
 } from "../../client/index.ts";
-import type { SavedNote } from "../../../src/notes/index.ts";
+import type { SavedNote } from "../../../contract/notes/index.ts";
 import type { CommentBook } from "../apis/CommentBook.ts";
 import { createUnsaved } from "./createUnsaved.ts";
 

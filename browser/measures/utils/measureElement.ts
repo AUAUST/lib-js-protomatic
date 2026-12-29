@@ -1,5 +1,7 @@
-import type { MeasuredElement } from "../../../src/checks/types/MeasuredElement.ts";
-import type { MeasuredPart } from "../../../src/checks/types/MeasuredPart.ts";
+import type {
+  MeasuredElement,
+  MeasuredPart,
+} from "../../../contract/exchange/index.ts";
 import { childrenOf, readText } from "../../elements/index.ts";
 import { labelOf } from "./labelOf.ts";
 import type { PassingReader } from "../apis/PassingReader.ts";

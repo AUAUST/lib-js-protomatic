@@ -14,7 +14,8 @@ import { comparePage } from "#steps/utils/comparePage.ts";
 import { isReached } from "#steps/utils/isReached.ts";
 import { readStep } from "#steps/utils/readStep.ts";
 import { writePage } from "#steps/utils/writePage.ts";
-import type { Reached, Step } from "#steps/types";
+import type { Reached } from "#exchange";
+import type { Step } from "#steps/types";
 
 interface StepOptions {
   session?: string | undefined;

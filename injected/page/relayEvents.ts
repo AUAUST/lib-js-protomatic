@@ -1,6 +1,5 @@
-import { checkEvents } from "../../src/checks/constants.ts";
-import { drivenKey } from "../../src/driver/constants.ts";
-import { isReloaded } from "../../src/checks/utils/isReloaded.ts";
+import { checkEvents, drivenKey } from "../../contract/exchange/constants.ts";
+import { isReloaded } from "../../contract/exchange/index.ts";
 
 const base = new URL("../", import.meta.url).pathname;
 

@@ -7,11 +7,10 @@ import { isPlainObject, isString } from "@auaust/toolkit";
 import { filter, first, flatMap, some, toSorted } from "@auaust/toolkit/array";
 import { values } from "@auaust/toolkit/object";
 
-import { checkEvents } from "#checks/constants";
 import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
-import { isReloaded } from "#checks/utils/isReloaded.ts";
+import { isReloaded, type MeasureRequest, type PageMeasure } from "#exchange";
+import { checkEvents } from "#exchange/constants";
 import type { PageAsker } from "#checks/apis";
-import type { MeasureRequest, PageMeasure } from "#checks/types";
 
 /**
  * How often a request is said again, for a page still loading.
