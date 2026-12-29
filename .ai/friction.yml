@@ -373,3 +373,13 @@ entries:
     tried: a leftover cat in a compound command
     stopped: blocked 2 min; ended the process
     created: 2026-12-29T16:31:58Z
+  - id: FR-e67177
+    subject: git init in a test alters the repository of the commit hook
+    tried: committing from the worktree, related tests run by the gate
+    stopped: shared core.bare became true; the test now drops the GIT_ variables, this worktree overrides it
+    created: 2026-12-29T16:34:50Z
+  - id: FR-bb9657
+    subject: Git of the main checkout from an entered worktree
+    tried: restoring core.bare in the shared configuration, set by a test run in a commit hook
+    stopped: the harness refuses Git outside the worktree; left to the user as a command
+    created: 2026-12-29T16:35:47Z
