@@ -6,7 +6,9 @@ import { promisify } from "node:util";
 
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 
+import { toSorted } from "@auaust/toolkit/array";
 import { entries } from "@auaust/toolkit/object";
+import { raw } from "@auaust/toolkit/string";
 
 import { createSourceFinder } from "#project/sources";
 
@@ -140,4 +142,32 @@ test("whether a page loaded the files found is told only of pages the project's 
   expect(other.isLoaded).toBeNull();
 
   expect(other.found?.places).toEqual(own.found?.places);
+});
+
+test("the files using a rule are told, and those that may, by composing its name or writing part of it", async () => {
+  const { root, finder } = await openProject({
+    "index.html": '<a class="btn btn-large md:flex">Buy</a>',
+    "sure.js": "draw({ class: 'btn btn-large' });",
+    "composed.js": "draw({ class: `btn btn-${size}` });",
+    "other.js": "draw({ class: 'btn-larger button' });",
+    "styles.css": ".btn.btn-large { color: red }",
+  });
+
+  const large = await finder.findUses(".btn.btn-large:hover");
+
+  expect(toSorted(large.files)).toEqual([
+    join(root, "index.html"),
+    join(root, "sure.js"),
+  ]);
+
+  expect(large.possible).toEqual([join(root, "composed.js")]);
+
+  expect(await finder.findUses(raw`.md\:flex`)).toMatchObject({
+    files: [join(root, "index.html")],
+    possible: [],
+  });
+
+  expect(await finder.findUses(".gone > li")).toMatchObject({ files: [] });
+
+  expect(await finder.findUses("ul > li")).toMatchObject({ files: null });
 });

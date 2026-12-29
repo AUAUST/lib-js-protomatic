@@ -3,6 +3,7 @@ import type {
   ElementTraits,
   FoundRules,
   MarkupSearch,
+  RuleUses,
 } from "#project/sources/types";
 
 /**
@@ -20,4 +21,8 @@ export interface SourceFinder {
    * Finds where an element of the page at `address` is written.
    */
   findMarkup(element: ElementTraits, address: string): Promise<MarkupSearch>;
+  /**
+   * Finds the files of the project using the rules of a selector read in a page.
+   */
+  findUses(selector: string): Promise<RuleUses>;
 }

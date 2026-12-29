@@ -10,5 +10,6 @@ export type * from "#project/sources/types/MarkupSearch.ts";
 export type * from "#project/sources/types/MissingRules.ts";
 export type * from "#project/sources/types/NamingScript.ts";
 export type * from "#project/sources/types/Place.ts";
+export type * from "#project/sources/types/RuleUses.ts";
 export type * from "#project/sources/types/SourceScope.ts";
 export type * from "#project/sources/types/TextFile.ts";

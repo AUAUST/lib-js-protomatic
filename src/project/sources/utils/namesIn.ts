@@ -12,14 +12,17 @@ export function namesIn(selector: string): readonly ElementNames[] {
   ];
 
   const names = map(parts, (part) => {
-    const plain = part.replaceAll(/\([^)]*\)|\[[^\]]*\]|:[\w-]+/gu, "");
+    const plain = part.replaceAll(
+      /(?<!\\)(?:\([^)]*\)|\[[^\]]*\]|:[\w-]+)/gu,
+      "",
+    );
 
     return {
       tag: /^[\w-]+/u.exec(plain)?.[0] ?? "",
       id: /#([\w-]+)/u.exec(plain)?.[1] ?? "",
       classes: map(
-        [...plain.matchAll(/\.([\w-]+)/gu)],
-        ([, name = ""]) => name,
+        [...plain.matchAll(/(?<!\\)\.((?:\\.|[\w-])+)/gu)],
+        ([, name = ""]) => name.replaceAll(/\\(.)/gu, "$1"),
       ),
       attributes: fromEntries(
         map(

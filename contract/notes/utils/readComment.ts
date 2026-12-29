@@ -4,6 +4,7 @@ import { filter, flatMap, map } from "@auaust/toolkit/array";
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
 import { isElementSource } from "#notes/utils/isElementSource.ts";
 import { readNote } from "#notes/utils/readNote.ts";
+import { readReach } from "#notes/utils/readReach.ts";
 import { textOf } from "#notes/utils/textOf.ts";
 import type {
   CommentKind,
@@ -72,6 +73,7 @@ export function readComment(saved: SavedNote): PageComment {
   const {
     element,
     source,
+    reach,
     confident,
     unsure,
     remember,
@@ -84,6 +86,7 @@ export function readComment(saved: SavedNote): PageComment {
     ...readNote(saved),
     element: element === null ? null : readElement(element),
     source: isElementSource(source) ? source : null,
+    reach: readReach(reach),
     confident: textOf(confident),
     unsure: textOf(unsure),
     remember: textOf(remember),

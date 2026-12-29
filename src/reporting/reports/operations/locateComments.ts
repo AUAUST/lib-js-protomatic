@@ -1,4 +1,4 @@
-import { map } from "@auaust/toolkit/array";
+import { map, toDeduplicated } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import {
@@ -18,10 +18,16 @@ async function locate(
 ): Promise<LocatedComment> {
   const { address, source } = comment;
 
-  const [markup, rules, parentRules] = await awaitAll([
+  const [markup, rules, parentRules, uses] = await awaitAll([
     finder.findMarkup(readTraits(comment, kept?.loaded ?? null), address),
     source && finder.findRules(source.rules, address),
     source?.parent ? finder.findRules(source.parent.rules, address) : null,
+    awaitAll(
+      map(
+        toDeduplicated(map(source?.rules ?? [], ({ selector }) => selector)),
+        finder.findUses,
+      ),
+    ),
   ]);
 
   return {
@@ -29,6 +35,7 @@ async function locate(
     markup,
     rules,
     parentRules,
+    uses,
     storageLeftOut: kept?.leftOut ?? [],
   };
 }
@@ -57,6 +64,7 @@ export function locateComments(
           markup: null,
           rules: null,
           parentRules: null,
+          uses: null,
           storageLeftOut: kept?.leftOut ?? [],
         };
       }

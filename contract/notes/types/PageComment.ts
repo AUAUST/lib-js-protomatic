@@ -1,5 +1,6 @@
 import type { CommentKind } from "#notes/types/CommentKind.ts";
 import type { CommentTexts } from "#notes/types/CommentTexts.ts";
+import type { ElementReach } from "#notes/types/ElementReach.ts";
 import type { ElementRecord } from "#notes/types/ElementRecord.ts";
 import type { ElementSource } from "#notes/types/ElementSource.ts";
 import type { Note } from "#notes/types/Note.ts";
@@ -16,6 +17,11 @@ export interface PageComment extends CommentTexts, Note {
    * or no element was chosen.
    */
   source: ElementSource | null;
+  /**
+   * What a change to the element would concern in its page, `null` where
+   * the page did not say.
+   */
+  reach: ElementReach | null;
   /**
    * Those named by its author, each with a text.
    */

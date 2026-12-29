@@ -1505,6 +1505,67 @@ test("a Send ends the wait with the comments not reported yet, each with the pla
   expect(stdout).not.toMatch(/box-sizing|color: red|Not found/u);
 });
 
+test("a report tells what else each rule of an element draws, the files using it, and the others of its job looking otherwise", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: `<!doctype html>
+<title>Buttons</title>
+<link rel="stylesheet" href="/buttons.css">
+<button class="buy">Buy</button> <button class="buy">Try</button>
+<button class="buy small">Hint</button> <button class="buy" hidden>Gone</button>
+<input id="name"> <input type="text" class="small"> <input type="checkbox" class="small">
+<x-card></x-card> <x-card></x-card>
+<script>
+  customElements.define("x-card", class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: "open" }).innerHTML = "<style>.price { color: teal }</style><b class=price>60</b>";
+    }
+  });
+</script>`,
+    files: {
+      "buttons.css": ".buy { font-size: 16px; padding: 8px }\n.small { padding: 4px }",
+      "cart.js": "draw({ class: 'buy' });",
+    },
+    server: {
+      cors: {},
+    },
+  });
+
+  await open(project.address);
+
+  await comment("document.querySelector('.buy')", "Larger");
+
+  await page.press("Escape");
+
+  await comment("document.querySelector('#name')", "Larger");
+
+  await page.press("Escape");
+
+  await comment(
+    "document.querySelector('x-card').shadowRoot.querySelector('.price')",
+    "Darker",
+  );
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toMatch(
+    /Reach of its rules:\n {2}\.buy draws 4 here, used in (?=[^\n]*index\.html)(?=[^\n]*cart\.js)/u,
+  );
+
+  expect(stdout).toMatch(
+    /Other button of the page: 1× as button\.buy\.small, padding 4px \(here 8px\)/u,
+  );
+
+  expect(stdout).toMatch(
+    /Other input\[type=text\] of the page: 1× as input\.small, padding 4px/u,
+  );
+
+  expect(stdout).toContain(".price draws 2 here");
+});
+
 test("a Send stays to be reported until a wait has printed it", async () => {
   await open(project.address);
 

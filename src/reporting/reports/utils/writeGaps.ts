@@ -7,6 +7,7 @@ export function writeGaps({
   element,
   source,
   markup,
+  reach,
 }: LocatedComment): readonly string[] {
   if (!element) {
     return [];
@@ -18,6 +19,9 @@ export function writeGaps({
       `Style sheets not read, of another origin: ${join(source.unread, ", ")}`,
     !source &&
       "Rules not found: the page recorded none, or an earlier version saved this",
+    source &&
+      !reach &&
+      "Reach in its page not told: the page recorded none, or an earlier version saved this",
     !markup && "Places not found: no Send told where the files are",
   ];
 

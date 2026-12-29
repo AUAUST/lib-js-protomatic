@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 
 import { captureProgram, checkProgram } from "@auaust/extendo/testing";
-import { isPlainObject, sleep } from "@auaust/toolkit";
-import { entries } from "@auaust/toolkit/object";
+import { isPlainObject, range, sleep } from "@auaust/toolkit";
+import { map } from "@auaust/toolkit/array";
+import { entries, fromEntries } from "@auaust/toolkit/object";
 
 import { protomatic } from "#bin/protomatic";
+import { room } from "#foundation/printing/constants";
 import { allowedOrigin } from "#tests/constants.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -139,6 +141,7 @@ async function startCommented() {
           visit: {
             id: "visit",
             session: "session",
+            address: project.address,
           },
           session: {
             id: "session",
@@ -240,4 +243,88 @@ test("a wait for what is passed on tells each once, passed on before it or while
 
   expect(second).toContain("Shared by every page");
   expect(second).not.toContain("Id: moved");
+});
+
+test("a report of twenty comments tells the reach of each and is read at once", async () => {
+  const { send, wait } = await startCommented();
+
+  const comments = fromEntries(
+    map([...range(20)], (index) => {
+      const selectors = map([...range(8)], (rule) => {
+        return `.section-${index} .component-part-${rule}`;
+      });
+
+      return [
+        `comment-${index}`,
+        {
+          confident: "The space around this is too tight for its size",
+          element: {
+            name: `button “Buy ${index}”`,
+            tag: "button",
+            path: "main > button",
+          },
+          source: {
+            id: "",
+            label: "button.component-part-0",
+            classes: ["component-part-0"],
+            texts: [`Buy ${index}`],
+            unread: [],
+            style: null,
+            parent: null,
+            box: {
+              x: 0,
+              y: 0,
+              width: 90,
+              height: 40,
+            },
+            rules: map(selectors, (selector) => {
+              return {
+                file: "/page.css",
+                selector,
+                conditions: [],
+                properties: {},
+                declarations: "padding: 1px;",
+              };
+            }),
+          },
+          reach: {
+            rules: map(selectors, (selector, rule) => {
+              return { selector, drawn: 40 - rule };
+            }),
+            alike: {
+              job: "button",
+              looks: [
+                {
+                  label: "button.small",
+                  count: 3,
+                  gaps: [
+                    {
+                      name: "padding",
+                      value: "4px",
+                      commented: "8px",
+                    },
+                  ],
+                },
+              ],
+              rest: 2,
+            },
+          },
+        },
+      ] as const;
+    }),
+  );
+
+  await send(comments);
+
+  const report = await wait();
+
+  expect(
+    report.match(
+      /^Reach: \.\S+ \.component-part-7 33×, files unknown; \.\S+ \.component-part-6 34×.+-part-5 35×.+; 5 more/gmu,
+    ),
+  ).toHaveLength(20);
+
+  expect(report.match(/^Other button .+: 5$/gmu)).toHaveLength(20);
+
+  expect(report.length).toBeLessThan(room * 1.2);
 });

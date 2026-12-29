@@ -22,7 +22,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
 │  │  └─ printing  Write what a command prints: its text, quotes, shortened paths and moments, within what an agent reads at once.
 │  ├─ project/  #project/…  Find what the project itself wrote.
 │  │  ├─ scales  Tell the neighbours of a value on the scales a project declares.
-│  │  └─ sources  Find where a project writes an element of its pages: its words, its tags and its rules.
+│  │  └─ sources  Find where a project writes an element of its pages: its words, its tags and its rules, and what else uses these.
 │  ├─ records/  #records/…  Keep what is left on a project's pages.
 │  │  ├─ comments  Keep the comments of a project, with the visits and sessions they were left in, in a folder it names.
 │  │  ├─ states  Keep the state of a page and the files it had loaded as each comment was left, out of the folder of the comments.
@@ -67,7 +67,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    └─ reading/  #page/reading/…  Read the page, drawing nothing on it.
       ├─ elements  Describe an element of the page so that it is found again after a redraw, a reload or a reordering.
       ├─ host  Keep the layer isolated from the page, above it and usable, whatever the page replaces or opens.
-      ├─ measures  Measure the commented elements of the page and what is around them, when the server asks.
+      ├─ measures  Measure the commented elements of the page and what is around them, as each is picked and when the server asks.
       ├─ privacy  Hold what the project keeps private in this page, for all that reads the page to leave it out.
       └─ sources  Read from the page what tells where an element is written: its rules, its words and its box.
 ```

@@ -9,6 +9,8 @@ import { describeNeighbours, type ScaleSteps } from "#project/scales";
 import { writeAnswer } from "#records/comments";
 import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reporting/reports/utils/createPlaceWriter.ts";
+import { createReachWriter } from "#reporting/reports/utils/createReachWriter.ts";
+import { keepNew } from "#reporting/reports/utils/keepNew.ts";
 import { writeCode } from "#reporting/reports/utils/writeCode.ts";
 import { writeDeclarations } from "#reporting/reports/utils/writeDeclarations.ts";
 import { writeGaps } from "#reporting/reports/utils/writeGaps.ts";
@@ -102,7 +104,7 @@ function writeOpening(
     ...(detail === "full"
       ? []
       : [
-          `Styles are shortened: \`pnpm protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
+          `Styles are shortened: \`pnpm protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first. In Reach, 12× is how many elements of the page a rule draws, then in how many files the project writes its names, + where more may use it.`,
         ]),
   ];
 }
@@ -154,23 +156,12 @@ function writeAt(
 
   const { writeMarkup, writeScripts } = createPlaceWriter(pathOf, detail);
 
-  /**
-   * Those not told yet, and a word for the rest.
-   */
-  function keepNew(texts: readonly string[]): readonly string[] {
-    const fresh = filter(texts, (text) => !told.has(text));
-
-    for (const text of fresh) {
-      told.add(text);
-    }
-
-    return fresh.length < texts.length ? [...fresh, "others as above"] : fresh;
-  }
+  const writeReach = createReachWriter(pathOf, told, detail);
 
   function writeMissing({ selectors, sheet, cause }: MissingRules): string {
     const place = sheet === null ? "" : ` in ${pathOf(sheet)}`;
 
-    const names = join(keepNew(selectors), " | ");
+    const names = join(keepNew(selectors, told), " | ");
 
     return `  Not found${place}: ${names} (${cause})`;
   }
@@ -220,7 +211,7 @@ function writeAt(
     );
 
     return files.length > 0
-      ? [`${isShort ? "" : "  "}Rules: ${join(keepNew(files), "; ")}`]
+      ? [`${isShort ? "" : "  "}Rules: ${join(keepNew(files, told), "; ")}`]
       : [];
   }
 
@@ -242,10 +233,11 @@ function writeAt(
       ];
     }
 
-    const properties = keepNew(writeProperties(element, found));
+    const properties = keepNew(writeProperties(element, found), told);
 
     const steps = keepNew(
       describeNeighbours(writeCode(element, found), scales),
+      told,
     );
 
     return [
@@ -279,6 +271,7 @@ function writeAt(
       ...(source?.parent && parentRules && detail !== "lines"
         ? writeStyled("Parent", source.parent, parentRules)
         : []),
+      ...writeReach(comment),
       ...writeGaps(comment),
     ];
   }

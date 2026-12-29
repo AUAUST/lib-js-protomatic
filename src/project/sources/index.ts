@@ -11,4 +11,5 @@ export type { MarkupSearch } from "#project/sources/types/MarkupSearch.ts";
 export type { MissingRules } from "#project/sources/types/MissingRules.ts";
 export type { NamingScript } from "#project/sources/types/NamingScript.ts";
 export type { Place } from "#project/sources/types/Place.ts";
+export type { RuleUses } from "#project/sources/types/RuleUses.ts";
 export type { SourceScope } from "#project/sources/types/SourceScope.ts";

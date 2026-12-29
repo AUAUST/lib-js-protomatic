@@ -5,6 +5,7 @@ import {
   readVisit,
 } from "#page/authoring/visits";
 import { describeElement } from "#page/reading/elements";
+import { readReach } from "#page/reading/measures";
 import { leaveOutPrivate } from "#page/reading/privacy";
 import { readSource } from "#page/reading/sources";
 import type { Submission } from "#page/authoring/client";
@@ -17,10 +18,13 @@ export function startComment(element: Element | null): Submission {
 
   const now = new Date().toISOString();
 
+  const source = element && readSource(element);
+
   const described = {
     visit,
     element: element && describeElement(element),
-    source: element && readSource(element),
+    source,
+    reach: element && readReach(element, source?.rules ?? []),
     moment: readMoment(),
   };
 
@@ -35,6 +39,7 @@ export function startComment(element: Element | null): Submission {
       page: location.pathname,
       element: kept.element,
       source: kept.source,
+      reach: kept.reach,
       confident: "",
       unsure: "",
       remember: "",
