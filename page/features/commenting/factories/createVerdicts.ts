@@ -1,6 +1,6 @@
 import { every, findLast, map } from "@auaust/toolkit/array";
 
-import { readVariantOn } from "#page/authoring/visits";
+import { listVariants, readVariantOn } from "#page/authoring/visits";
 import type { VariantVerdict } from "#notes";
 import type { Attachment } from "#page/authoring/attachments";
 import type { PageComment } from "#page/authoring/client";
@@ -47,7 +47,7 @@ export function createVerdicts({
     writer.write(id, {
       verdict: {
         choice,
-        among: map(globalThis.protomatic?.variants ?? [], ({ name }) => name),
+        among: map(listVariants(), ({ name }) => name),
       },
     });
 

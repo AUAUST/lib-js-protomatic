@@ -1,4 +1,13 @@
 /**
+ * The element itself, inside a component of the page too.
+ */
+function originOf(event: FocusEvent): Element | null {
+  const [origin] = event.composedPath();
+
+  return origin instanceof Element ? origin : null;
+}
+
+/**
  * Keeps from the page that its focus went to the layer, so that what closes on
  * losing it stays: told only once another element of the page takes the focus.
  */
@@ -6,25 +15,25 @@ export function keepFocusLoss(layer: Element): void {
   let left: Element | null = null;
 
   function takeLoss(event: FocusEvent): void {
-    const { target, relatedTarget } = event;
+    const origin = originOf(event);
 
-    if (!(relatedTarget === layer && target instanceof Element)) {
+    if (event.relatedTarget !== layer || !origin) {
       return;
     }
 
-    left = target;
+    left = origin;
     event.stopImmediatePropagation();
   }
 
   function takeGain(event: FocusEvent): void {
-    const { target, relatedTarget } = event;
+    const gained = originOf(event);
 
-    if (!left || target === layer || !(target instanceof Element)) {
+    if (!left || event.target === layer || !gained) {
       return;
     }
 
-    if (target === left) {
-      if (relatedTarget === layer) {
+    if (gained === left) {
+      if (event.relatedTarget === layer) {
         event.stopImmediatePropagation();
       }
 
@@ -34,11 +43,13 @@ export function keepFocusLoss(layer: Element): void {
     } else if (event.type === "focus") {
       const lost = left;
 
+      const told = { composed: true, relatedTarget: gained };
+
       left = null;
-      lost.dispatchEvent(new FocusEvent("blur", { relatedTarget: target }));
+      lost.dispatchEvent(new FocusEvent("blur", told));
 
       lost.dispatchEvent(
-        new FocusEvent("focusout", { bubbles: true, relatedTarget: target }),
+        new FocusEvent("focusout", { ...told, bubbles: true }),
       );
     }
   }

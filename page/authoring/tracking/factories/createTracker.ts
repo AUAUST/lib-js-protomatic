@@ -1,6 +1,10 @@
 import { filter, map, some } from "@auaust/toolkit/array";
 
-import { readNamedVariant, readVariant } from "#page/authoring/visits";
+import {
+  listVariants,
+  readNamedVariant,
+  readVariant,
+} from "#page/authoring/visits";
 import { findElement } from "#page/reading/elements";
 import type { PageComment } from "#page/authoring/client";
 import type { Tracker } from "#page/authoring/tracking/apis";
@@ -9,7 +13,7 @@ import type { Standing } from "#page/authoring/tracking/types";
 function isShowing(variant: string | null): boolean {
   return (
     variant === null ||
-    (globalThis.protomatic?.variants ?? []).length === 0 ||
+    listVariants().length === 0 ||
     readVariant()?.name === variant
   );
 }
@@ -43,7 +47,7 @@ export function createTracker(): Tracker {
       return "here";
     }
 
-    return some(globalThis.protomatic?.variants ?? [], ({ name }) => {
+    return some(listVariants(), ({ name }) => {
       return name === variant;
     })
       ? "variant"

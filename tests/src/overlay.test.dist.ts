@@ -3424,6 +3424,38 @@ test("a text written first is kept until its element is picked, the page not tol
   });
 });
 
+test("a component of the page is told the focus it lost to the layer once another of its elements takes it", async () => {
+  await open(project.address);
+
+  const within = "document.querySelector('price-tag').shadowRoot";
+
+  await page.evaluate(`(() => {
+    const root = ${within};
+    window.heard = [];
+    root.innerHTML = "<button>One</button><button>Two</button>";
+    for (const type of ["focusin", "focusout"]) {
+      root.addEventListener(type, ({ target }) => {
+        window.heard.push(type + " " + target.textContent);
+      });
+    }
+    root.firstChild.focus();
+  })()`);
+
+  await page.press("Space", { key: " ", alt: true });
+
+  expect(await page.evaluate(isDrafting)).toBe(true);
+
+  expect(await page.evaluate("window.heard")).toEqual(["focusin One"]);
+
+  await page.evaluate(`${within}.lastChild.focus()`);
+
+  expect(await page.evaluate("window.heard")).toEqual([
+    "focusin One",
+    "focusout One",
+    "focusin Two",
+  ]);
+});
+
 test("a comment shows on its variant alone, or in the container naming it, and is listed once that variant is gone", async () => {
   await project.stop();
 
@@ -3439,8 +3471,10 @@ test("a comment shows on its variant alone, or in the container naming it, and i
       variants: names.map((name) => ({ name, principle: "Layout " + name })),
       applyVariant: async ({ name }) => {
         await new Promise((done) => setTimeout(done));
+        await window.late;
         document.querySelector("main").innerHTML = "<b>Cup</b>";
         document.querySelector("main").className = name;
+        window.drawn?.push(name);
       },
     };
   };
@@ -3492,6 +3526,22 @@ test("a comment shows on its variant alone, or in the container naming it, and i
   expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
 
   await page.press("Escape");
+
+  await page.evaluate(
+    "window.drawn = []; window.late = new Promise((done) => { window.draw = done; }); 0",
+  );
+
+  await toggleList();
+
+  await page.click(entryUnder("This page, variant A"));
+
+  await page.press("Digit1", { alt: true });
+
+  await page.evaluate("window.draw(); window.late = undefined; 0");
+
+  await expect.poll(() => page.evaluate("window.drawn")).toEqual(["A", "B"]);
+
+  expect(await page.evaluate(editor)).toBeNull();
 
   await toggleList();
 
@@ -3594,6 +3644,7 @@ test("a variant is shown by its place from a closed bar, or as a link in the bar
     applyVariant: async ({ name }) => {
       document.querySelector("main").innerHTML = "";
       await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      await window.late;
       document.querySelector("main").innerHTML = "<b style='display: block; height: " + heights[name] + "px'>" + name + "</b>";
     },
   };
@@ -3636,6 +3687,28 @@ test("a variant is shown by its place from a closed bar, or as a link in the bar
   expect(await page.evaluate(bar)).toBeNull();
 
   await show(0);
+
+  await expectShown("A");
+
+  await expect.poll(() => page.evaluate("scrollY")).toBe(1500);
+
+  await page.evaluate(
+    "window.late = new Promise((done) => { window.draw = done; }); 0",
+  );
+
+  await show(2);
+
+  await expect.poll(() => page.evaluate("scrollY")).toBe(0);
+
+  await show(3);
+
+  await page.evaluate("window.draw(); window.late = undefined; 0");
+
+  await expectShown("C");
+
+  await expect.poll(() => page.evaluate("scrollY")).toBe(1500);
+
+  await show(1);
 
   await expectShown("A");
 

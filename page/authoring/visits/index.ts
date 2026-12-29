@@ -1,5 +1,6 @@
 export { completeSubmission } from "#page/authoring/visits/operations/completeSubmission.ts";
 export { createId } from "#page/authoring/visits/operations/createId.ts";
+export { listVariants } from "#page/authoring/visits/operations/listVariants.ts";
 export { readLeftOut } from "#page/authoring/visits/operations/readLeftOut.ts";
 export { readMoment } from "#page/authoring/visits/operations/readMoment.ts";
 export { readNamedVariant } from "#page/authoring/visits/operations/readNamedVariant.ts";

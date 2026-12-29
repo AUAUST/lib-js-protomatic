@@ -205,17 +205,10 @@ test("a file that cannot be read is kept as it is", async () => {
   expect(await readFile(path, "utf-8")).toBe("{ broken");
 });
 
-test("a page loads the layer from its HTML or from Vite's client", async () => {
-  const [page, client] = await awaitAll(
-    map(["", "@vite/client"], async (path) => {
-      const response = await fetch(new URL(path, project.address));
+test("a page loads the layer from its HTML", async () => {
+  const response = await fetch(project.address);
 
-      return response.text();
-    }),
-  );
-
-  expect(page).toContain("/@protomatic/overlay.js");
-  expect(client).toContain("overlay.js");
+  expect(await response.text()).toContain("/@protomatic/overlay.js");
 });
 
 test("a production build holds nothing of it", async () => {

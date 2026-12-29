@@ -6,7 +6,7 @@ taps:
 entries:
   - id: PD-6cf31f
     subject: Code review of the layer work
-    what: Reviewer over f1f5dba to the last commit of the bar and remarks
+    what: "First run done. Next runs: Files left unread and Leads of .ai/reports/plan-1/reviewer-1.md; then measure the launch of Chrome (FR-e9539a) and raise that hook limit alone, publish.yml running the suite"
     why: The user wants to prototype first; each diff was reviewed as it landed
     owner: "shape session: remarks, wheel, friction"
     created: 2026-12-28T20:29:03Z
@@ -72,7 +72,7 @@ entries:
     created: 2026-12-29T21:37:48Z
   - id: PD-a85a19
     subject: Tell the user when 0.1.0 can be released
-    what: "Once the review of the designer instructions and the four issues of the variant trial have landed: tell the user, listing any point still open"
+    what: "Told on 2026-12-30 what is open: the round, building and trying #25 to #27, the designer writer, the review of PD-6cf31f. Tell again once closed; first add page/authoring/verdicts to the Structure of #1"
     why: Asked by the user, without rush, so that open points close first
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T22:16:32Z

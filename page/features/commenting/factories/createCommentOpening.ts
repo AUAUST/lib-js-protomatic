@@ -95,7 +95,11 @@ export function createCommentOpening({
     if (standing === "page") {
       openElsewhere(submission);
     } else if (standing === "variant" && comment.variant !== null) {
-      void showVariant(comment.variant).then(() => void openHere(id));
+      void showVariant(comment.variant).then(() => {
+        if (places.standingOf(comment) === "here") {
+          openHere(id);
+        }
+      });
     } else {
       openHere(id);
     }

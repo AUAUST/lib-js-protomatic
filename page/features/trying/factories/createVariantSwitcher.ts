@@ -3,7 +3,7 @@ import { toPromise } from "@auaust/toolkit/async";
 import { toNumber } from "@auaust/toolkit/number";
 
 import { choiceNames } from "#notes/constants";
-import { readVariant } from "#page/authoring/visits";
+import { listVariants, readVariant } from "#page/authoring/visits";
 import {
   variantBeforeKey,
   variantParameter,
@@ -27,10 +27,6 @@ function addressOf(name: string): string {
 
 function nameInAddress(name: string): void {
   history.replaceState(history.state, "", addressOf(name));
-}
-
-function listVariants(): readonly Variant[] {
-  return globalThis.protomatic?.variants ?? [];
 }
 
 export function createVariantSwitcher(
@@ -82,16 +78,20 @@ export function createVariantSwitcher(
       scroll.read();
     }
 
-    drawn = toPromise(undefined)
-      .then(async () => {
-        await globalThis.protomatic?.applyVariant?.(shown);
-
-        if (before !== null) {
-          scroll.restore();
-        }
+    const drawing: Promise<void> = toPromise(undefined)
+      .then(() => {
+        return globalThis.protomatic?.applyVariant?.(shown);
       })
       .catch(reportError)
-      .then(onShow);
+      .then(() => {
+        if (drawing === drawn) {
+          scroll.restore();
+        }
+
+        onShow();
+      });
+
+    drawn = drawing;
   }
 
   function show(name: string): Promise<void> {
