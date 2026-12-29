@@ -2,7 +2,7 @@
 
 Design an interface with the user, its judge. Your session runs one round, on one subject and one **prototype**, what the user tries on the round's one question; any other takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
-- **Your context is for the user's comments, over several Sends.** Read only Sends, agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
+- **Your context is for the user's comments, over several Sends.** Read only what the standing agent passes on (§Sends), agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
 - **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **End each turn on who acts next**, and on what, never waiting while work is ready.
@@ -26,10 +26,10 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
    - **A prototype is ready.** Go to step 2 from your prompt alone; comments already left on it count as its first Send.
    - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, an earlier session's Send printed again by `comments`, then wrap up.
    - **No brief.** The round is the ground (§Kinds of round).
-2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the wait (§Sends). Give briefly where the subject stands, what is new, what was asked for but not ready, the address, persona, question, what ends the round, and that comments reach you only by a Send, which updates the page at any step, with a message to you where no command's exit wakes your session. Dispatch at once the check of its pages and all ready work.
-3. **Act on each Send** (§Sends). Its tweaks in and larger points open, propose ending the round to review them. It ends on the user's word, or on a Send commenting on the path's last step or judging the whole prototype.
-4. **Close the round** once its last Send's tweaks are told: collect the comments `comments` tells as not reported yet, then stop the server and the wait, telling the user so.
-5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included.
+2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Give briefly where the subject stands, what is new, what was asked for but not ready, the address, persona, question, what ends the round, and that comments are read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session. Dispatch at once the check of its pages and all ready work.
+3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype.
+4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop the server and your wait, telling the user so.
+5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`, as no report brings you those answered without you: what is kept for later joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
 
 **Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype.
@@ -59,14 +59,19 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 
 ## Sends
 
-**Wait** in the background by `wait`, on your prototype alone, restarted whenever it stops without a report.
+A Send, at any moment, means "update". One **standing agent** waits for each, edits the pages being tried, which change or reload only by it, and answers every comment on them. Dispatch it once a round, in the background, on Sonnet, on trial until it has served one real round, to follow:
 
-**A Send, at any moment, means "update".** The pages being tried change or reload only then, by its edits. At once:
+{{answering}}
 
-1. Restart `wait`, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise. Approval asks no edit: later rounds keep what it names. `The whole page` judges the page it was left on, not the prototype. A comment about the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
-2. Send every **tweak**, a comment leaving no choice between ideas, to one tweaking agent (§Agents), resumed at each Send, messaged while it runs, replaced only when it can take no more. Give it the comments' folder and IDs, and the faults checking the pages found.
-3. Have everything else that misses no answer or verdict built (§Building). A comment on how a page or step is laid out is no tweak, even where moving one element would answer its words: that layout is designed again as a whole. `Floating` is such a comment, asking where the element belongs.
-4. Once the tweaks are back, answer as done, by the `protomatic answer` command ending the report, each comment leaving the user no question, and as `awaiting` each other, its question as the note, then answer all in chat, a line each: changed, as checked, being built and for which prototype, kept and where, or a question, as which look stands where a tweak was held.
+- **Its brief** gives that file, the comments' folder, the files it may edit and the settled files.
+- **A notice that it ended a turn** tells nothing: end yours without a word. Replace it only when it stops or can take no more.
+- **Where the end of its background command does not wake it**, run `wait` yourself and send it the file of each report, unread.
+
+**What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
+
+1. Route each comment. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
+2. Never have the pages being tried edited by another agent: an edit this settles on them, or a fault their check finds, goes to the standing agent, or, after the round's last Send, to the next prototype's builder.
+3. Answer each on its page by `protomatic answer`: `done`, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
 
 ## Building
 
@@ -77,8 +82,11 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 {{worktree-dispatch}}
 
 - **Every agent works in the main checkout.** The files its brief gives it alone are its work, held or dropped by path, other commits kept, only once no other agent runs.
-- **A brief names this skill's file and the parts of §Agents to read there**, never repeating them, for an agent type without a stop gate: `general-purpose` in Claude Code.
-- **It holds one batch of fixes, one new page or persona, or the shared logic**, and the clock time, inside the five minutes, at which to stop and return what there is.
+- **A brief names the file its agent follows**, never repeating it, for an agent type without a stop gate: `general-purpose` in Claude Code. The file of all but the standing agent:
+
+  {{building}}
+
+- **It holds one new page or persona, or the shared logic**, and the clock time, inside the five minutes, at which to stop and return what there is.
 - **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched and the prototypes' folder, apart from the product's code.
 - **Rival pages are built at once**, an agent each, only drawing the logic they share, written first. Ideas are joined once every rival is tried, on trial by adding the others' parts to the page the user chose.
 
@@ -87,36 +95,6 @@ Review a diff of instructions by this file; an agent reviews one of the product'
 {{review}}
 
 A plan finding joins the open points.
-
-## Agents
-
-**Every agent**
-
-- Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by a script or `playwright-cli`.
-- What serves trying a prototype, not its design, is worked by a `<button data-protomatic-control>`, nothing drawn around it: Protomatic's bar offers it to the user in the page's place; your browser shows it in the page.
-- Run no gate and commit nothing.
-- Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
-- Before returning, stop each server and browser session you started. Report briefly.
-
-**Tweaking** the pages being tried
-
-1. Print the comments and lines to edit by `comments`; find those it does not name.
-2. Search the settled files, in one command, for the looks the tweaks change, on every surface a shared rule or token carries them to. Hold a tweak contradicting one; the others go on.
-3. Save all the edits in one command, as each save reloads the page: `Rules` for looks, `Written` for words, `Scripts` for behavior and drawing. Where no step of the project's scale answers a tweak, the nearest overshooting included, change what the rest of the comment allows and report it.
-4. After each save, run `check` once, before opening any step. The change, or the `now` value, told for its comment confirms a tweak; `nothing changed` means the edit missed it. An element not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens. Mend errors and tweaks falling short.
-5. Report a line per comment: changed, as checked, or held against which look.
-
-**Building**
-
-- First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included.
-- Serve it by a server of your own, its comments saved in a folder of their own. Change no file the tried prototype loads: its pages would reload.
-- Every page carries the comment layer and comes back on a reload as it stood: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
-- Before returning, play the path once, by pointer, at the window size the user's comments record, and check nothing else. Report what works and what is not ready, then, under a heading apart, your views on the design's merits.
-
-**Checking** the pages being tried, changing none
-
-- Try phone and tablet widths, color schemes, the other personas, the keyboard, wording and finish. On trial, time each response, press near the edges of what looks pressable, and move with the browser's back and forward.
-- Report each fault with its place, and what you did not see.
 
 ## Judgement
 
@@ -138,7 +116,7 @@ On trial:
 
 **Log at once** as a `pending` lesson what the round cost, repeated or left undone.
 
-**By the round's end**, read what slowed it in `pnpm metalbrain friction list --since <its start>`, and have the costliest fixable cause fixed. With the next round's prompt, tell in two lines the time from each Send to its tweaks and from the last to that prompt, second tries, and what you opened yourself against your context's limit, kept in `rounds` with each fault that reached the user.
+**By the round's end**, read what slowed it in `pnpm metalbrain friction list --since <its start>`, and have the costliest fixable cause fixed. With the next round's prompt, tell in two lines the time from each Send to its last answer and from the last to that prompt, second tries, and what you opened yourself against your context's limit, kept in `rounds` with each fault that reached the user.
 
 **Route** each lesson: one that would hold in a project selling something else, on another stack, goes to protomatic, told without the project; any other to §Findings, its fix to a builder. Split one that is both.
 

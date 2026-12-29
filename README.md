@@ -45,6 +45,18 @@ pnpm metalbrain sync
 
 The first sync asks you to approve the skill's word cap. Only you start the skill, with `/designer`.
 
+### Letting an agent answer each Send
+
+During a round, the skill starts an agent that waits for each `Send`, edits the page and answers each comment on it, while your session takes up only what it passes on. It runs in the background, so allow its commands beforehand in the project's `.claude/settings.json`, with the folders it edits:
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(pnpm protomatic *)", "Edit(/src/**)"]
+  }
+}
+```
+
 ## Giving the agent a browser
 
 `protomatic browser` opens a page in the installed Chrome, reads it, presses it and photographs it, one command at a time. It downloads no browser.

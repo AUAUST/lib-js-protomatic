@@ -20,6 +20,16 @@ export const agentContributions = freeze({
         body: {
           text: "skills/designer",
           slots: {
+            "answering": {
+              kind: "read",
+              need: "condition",
+              documents: [{ text: "skills/designer/answering" }],
+            },
+            "building": {
+              kind: "read",
+              need: "condition",
+              documents: [{ text: "skills/designer/building" }],
+            },
             "dispatching": {
               kind: "read",
               need: "always",
