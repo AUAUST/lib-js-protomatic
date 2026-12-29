@@ -1,5 +1,7 @@
 import { createRequire } from "node:module";
 
+import { map } from "@auaust/toolkit/array";
+
 import { takeStep } from "#tests/helpers/takeStep.ts";
 
 interface Session {
@@ -7,6 +9,7 @@ interface Session {
 }
 
 interface Context {
+  pages(): readonly { url(): string }[];
   newPage(): Promise<Page>;
   newCDPSession(page: Page): Promise<Session>;
 }
@@ -73,23 +76,24 @@ async function control(page: Page) {
   async function mouse(
     type: string,
     place: { x: number; y: number },
+    button = "left",
   ): Promise<void> {
     await call("Input.dispatchMouseEvent", {
       type,
       ...place,
-      button: "left",
+      button,
       clickCount: 1,
     });
   }
 
-  async function click(expression: string): Promise<void> {
+  async function click(expression: string, button = "left"): Promise<void> {
     await point(expression);
 
     const center = await centerOf(expression);
 
-    await mouse("mousePressed", center);
+    await mouse("mousePressed", center, button);
 
-    await mouse("mouseReleased", center);
+    await mouse("mouseReleased", center, button);
   }
 
   async function drag(
@@ -172,6 +176,7 @@ export async function openBrowser() {
 
   return {
     openPage: async () => control(await context.newPage()),
+    addresses: () => map(context.pages(), (page) => page.url()),
     /**
      * Killed, as Chrome takes about 5 s to close by itself.
      */

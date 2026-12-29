@@ -15,7 +15,7 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: a thought met while looking is typed at once, then attached by the gestures already known. Provisional until the author used it in a round: overturned if the field slows a plain Pick.
 - **The page is not told that its focus went to the layer**, until another of its elements takes it.
   - Premise: a menu of the page closing on it would vanish before it is picked.
-- **The bar holds Pick, Page, Send and "⋯"**, in that order, an action its project marks as primary standing before "⋯". Page comments on the whole page, as its tooltip tells. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, page controls, remarks on Protomatic, turning off.
+- **The bar holds Pick, Page, Send and "⋯"**, in that order, an action its project marks as primary standing before "⋯", as does the variant shown, by name, where the page declares some. Page comments on the whole page, as its tooltip tells. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, page controls, remarks on Protomatic, turning off.
   - Premise: Interscript's bar had grown to seven items; picking, commenting on the page and sending are the three fast paths.
 - **What needs attention shows without opening**: an unreachable server or unsaved comments mark the handle.
   - Premise: these statuses stood in the bar, now closed at rest.
@@ -62,8 +62,14 @@ Protomatic is invisible until called, and one gesture away when called: a person
 
 ## What a project declares
 
-- **Personas and variants are switched under "⋯"**, each entry naming the one shown; an action goes there too, unless marked primary.
+- **Personas are switched under "⋯"**, the entry naming the one played; an action goes there too, unless marked primary.
   - Premise: the bar holds only what is wanted at hand.
+- **Variants are switched from the bar, or by `Alt+1` to `Alt+9` with the bar closed too**, `Alt+0` showing the one before; in a text field they type. The bar names the one shown, its menu tells the principle of each, each a true link.
+  - Premise: comparing two takes one gesture.
+- **The handle tells the place of the variant shown, at its usual size**, and nothing else of it is drawn over the page, a switch by key included.
+  - Premise: a bar drawn by a project covered the page being judged. The keys and the place alone are provisional until a round compares variants by them: overturned if the author loses track of which is shown.
+- **A switch keeps the scroll and what is being written**, a panel open staying so, across a reload too.
+  - Premise: the same place is what is compared.
 - **A comment shows on the variant it was left on alone**, those on the whole page included. The marks, the count and Page follow the variant shown; opening a comment from the list shows its variant first.
   - Premise: the author judged it as part of that variant.
 - **A container may name its variant**, over the one its page shows.

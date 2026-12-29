@@ -11,6 +11,7 @@
 - Add Send, giving an agent the comments left, and answering in the page those that ask nothing
 - Add telling the author, in the page and without a reload, where each comment stands and what an agent noted on it
 - Add `personas`, `variants` and `actions` to `window.protomatic`, declared by a project for the layer to offer them and for each comment to tell which it was left on
+- Add switching variants from the bar, by `Alt` and a digit, or as links to open in a new tab, the handle telling the place of the one shown
 - Add showing a comment only on the variant it was left on, and `data-protomatic-variant`, naming the variant a container of the page draws
 - Add `privateStorage`, `privateElements` and `privateParameters`, naming what a comment never holds, so that Git can track the folder of the comments
 - Add `scales`, for a report to name the neighbours of each value in use

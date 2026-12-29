@@ -27,7 +27,16 @@ export const style = `
   flex-flow: row wrap;
   gap: 2px;
 }
-.menu button {
+.menu a {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.menu a:focus-visible {
+  outline: 2px solid light-dark(#c43d0a, #ff7a47);
+}
+.menu :is(a, button) {
   display: flex;
   flex: none;
   gap: 14px;
@@ -77,9 +86,13 @@ export const style = `
 .menu.row button {
   min-height: 32px;
 }
+.menu a:hover,
 .menu button:hover:enabled,
 .menu button[aria-expanded="true"] {
   background: light-dark(#ededed, #353535);
+}
+.menu a[aria-checked="true"] {
+  font-weight: 700;
 }
 .menu .good button[aria-checked="true"]:enabled {
   background: light-dark(#d9f0dc, #1d4726);
@@ -87,7 +100,7 @@ export const style = `
 .menu .bad button[aria-checked="true"]:enabled {
   background: light-dark(#fbdcd2, #5e2410);
 }
-.menu button:focus-visible {
+.menu :is(a, button):focus-visible {
   outline-offset: -2px;
 }
 .menu button[hidden] {
@@ -98,12 +111,12 @@ export const style = `
   opacity: .4;
 }
 @media (any-pointer: coarse) {
-  .menu button,
+  .menu :is(a, button),
   .menu.row button {
     min-height: 44px;
     justify-content: center;
   }
-  .menu:not(.row) button {
+  .menu:not(.row) :is(a, button) {
     justify-content: space-between;
   }
   .menu .aside {

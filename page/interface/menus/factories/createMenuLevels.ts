@@ -121,7 +121,7 @@ export function createMenuLevels(
 
     closeFrom(depth + 1);
 
-    if (!drawn.entry.entries || drawn.button.disabled) {
+    if (!drawn.entry.entries || drawn.entry.isDisabled) {
       return null;
     }
 

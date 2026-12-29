@@ -1,3 +1,4 @@
+import type { BarStatus } from "#page/features/bar";
 import type { Switcher } from "#page/features/trying/apis/Switcher.ts";
 
 /**
@@ -8,4 +9,13 @@ export interface VariantSwitcher extends Switcher {
    * Resolves once the page drew it, at once when it shows or is not declared.
    */
   show(name: string): Promise<void>;
+  /**
+   * The one shown and its place, `null` when none is declared.
+   */
+  status(): BarStatus | null;
+  /**
+   * Shows a variant by its place, or the one shown before, and tells whether
+   * the key was for it.
+   */
+  takeKey(event: KeyboardEvent): boolean;
 }

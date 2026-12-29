@@ -114,14 +114,14 @@ afterEach(async () => {
 });
 
 function buttonNamed(name: string): string {
-  return `[...document.querySelector('protomatic-layer').shadowRoot.querySelectorAll('button')].find((button) => (button.ariaLabel ?? button.firstChild.data) === '${name}')`;
+  return `[...document.querySelector('protomatic-layer').shadowRoot.querySelectorAll('button, a')].find((button) => (button.ariaLabel ?? button.firstChild.data) === '${name}')`;
 }
 
 const layer = "document.querySelector('protomatic-layer')";
 
 const handle = `${layer}.shadowRoot.querySelector('.handle')`;
 
-const status = `${layer}?.shadowRoot.querySelector('.handle')?.title.replace('Protomatic: ', '')`;
+const status = `${layer}?.shadowRoot.querySelector('.handle')?.title.replace('Protomatic: ', '').replace(/, variant .*/u, '')`;
 
 const isPicking = `${layer}.shadowRoot.querySelector('.handle').classList.contains('busy')`;
 
@@ -915,8 +915,6 @@ test("a page declaring personas, variants and actions gets them offered, is told
   await page.click(buttonNamed("Omar"));
 
   await openBar();
-
-  await page.point(buttonNamed("More"));
 
   await page.point(buttonNamed("Variant: A"));
 
@@ -3434,6 +3432,7 @@ test("a comment shows on its variant alone, or in the container naming it, and i
 <title>Cups</title>
 <h1>Cups</h1>
 <main></main>
+<section data-protomatic-variant="B"><b>Cup</b></section>
 <script type="module">
   window.declare = (names) => {
     window.protomatic = {
@@ -3445,7 +3444,7 @@ test("a comment shows on its variant alone, or in the container naming it, and i
       },
     };
   };
-  declare(["A", "B"]);
+  declare(["B", "A"]);
 </script>`,
     server: {
       cors: {},
@@ -3462,25 +3461,7 @@ test("a comment shows on its variant alone, or in the container naming it, and i
     return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
   }
 
-  async function show(from: string, to: string): Promise<void> {
-    await openBar();
-
-    await page.point(buttonNamed("More"));
-
-    await page.point(buttonNamed(`Variant: ${from}`));
-
-    await page.click(buttonNamed(`${to}: Layout ${to}`));
-
-    await expect.poll(() => page.evaluate(shown)).toBe(to);
-
-    await page.press("Escape");
-
-    await page.press("Escape");
-
-    await page.press("Escape");
-  }
-
-  await open(project.address);
+  await open(`${project.address}?protomatic-variant=A`);
 
   await comment("document.querySelector('main b')", "Of A");
 
@@ -3496,7 +3477,9 @@ test("a comment shows on its variant alone, or in the container naming it, and i
 
   expect(await page.evaluate(status)).toBe("2 comments");
 
-  await show("A", "B");
+  await page.press("Digit1", { alt: true });
+
+  await expect.poll(() => page.evaluate(shown)).toBe("B");
 
   await expect.poll(() => page.evaluate(status)).toBe("0 comments");
 
@@ -3525,10 +3508,6 @@ test("a comment shows on its variant alone, or in the container naming it, and i
   expect(await page.evaluate(marks)).toBe(1);
 
   await page.press("Escape");
-
-  await page.evaluate(
-    "document.body.insertAdjacentHTML('beforeend', '<section data-protomatic-variant=\"B\"><b>Cup</b></section>')",
-  );
 
   await comment("document.querySelector('section b')", "Of B");
 
@@ -3577,4 +3556,146 @@ test("a comment shows on its variant alone, or in the container naming it, and i
   await page.evaluate("window.protomatic = {}");
 
   await expect.poll(() => page.evaluate(status)).toBe("3 comments");
+
+  await page.evaluate("location.assign('/other')");
+
+  await expect.poll(() => page.evaluate(shown)).toBe("B");
+
+  await expect.poll(() => page.evaluate(status)).toBe("3 comments");
+
+  await toggleList();
+
+  await page.click(entryUnder("/"));
+
+  await expect
+    .poll(() => page.evaluate(`${field("Confident")}?.value`))
+    .toBe("Of A");
+
+  expect(await page.evaluate("location.pathname + location.search")).toBe(
+    "/?protomatic-variant=A",
+  );
+
+  expect(await page.evaluate(shown)).toBe("A");
+});
+
+test("a variant is shown by its place from a closed bar, or as a link in the bar, the page keeping its scroll and what is written", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: `<!doctype html>
+<title>Cups</title>
+<main></main>
+<script type="module">
+  window.pressed = [];
+  addEventListener("keydown", ({ code }) => pressed.push(code));
+  const heights = { A: 3000, B: 1200, C: 3000 };
+  window.protomatic = {
+    variants: ["A", "B", "C"].map((name) => ({ name, principle: "Layout " + name })),
+    applyVariant: async ({ name }) => {
+      document.querySelector("main").innerHTML = "";
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      document.querySelector("main").innerHTML = "<b style='display: block; height: " + heights[name] + "px'>" + name + "</b>";
+    },
+  };
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const shown = "document.querySelector('main').textContent";
+
+  const sign = `${handle}.textContent`;
+
+  function show(digit: number) {
+    return page.press(`Digit${digit}`, { alt: true });
+  }
+
+  function expectShown(name: string) {
+    return expect.poll(() => page.evaluate(shown)).toBe(name);
+  }
+
+  await open(project.address);
+
+  await expectShown("A");
+
+  const size = `${handle}.offsetWidth + "×" + ${handle}.offsetHeight`;
+
+  expect(await page.evaluate(size)).toBe("22×22");
+
+  expect(await page.evaluate(sign)).toBe("1");
+
+  await page.evaluate("window.isSame = true; scrollTo(0, 1500)");
+
+  await show(2);
+
+  await expectShown("B");
+
+  expect(await page.evaluate(sign)).toBe("2");
+
+  expect(await page.evaluate(bar)).toBeNull();
+
+  await show(0);
+
+  await expectShown("A");
+
+  await expect.poll(() => page.evaluate("scrollY")).toBe(1500);
+
+  await show(9);
+
+  expect(await page.evaluate("window.pressed.splice(0)")).toEqual(["Digit9"]);
+
+  await comment("document.querySelector('main b')", "Kept");
+
+  await page.press("Digit3", {
+    key: "#",
+    alt: true,
+    text: "#",
+  });
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Kept#");
+
+  await openBar();
+
+  await page.point(buttonNamed("Variant: A"));
+
+  await page.click(buttonNamed("B: Layout B"), "middle");
+
+  await expect
+    .poll(() => browser.addresses())
+    .toContainEqual(expect.stringContaining("protomatic-variant=B"));
+
+  expect(await page.evaluate(shown)).toBe("A");
+
+  await page.click(buttonNamed("C: Layout C"));
+
+  await expectShown("C");
+
+  expect(await page.evaluate(sign)).toBe("3");
+
+  expect(await page.evaluate("window.isSame")).toBe(true);
+
+  expect(await page.evaluate(`${field("Confident")}.value`)).toBe("Kept#");
+
+  await reload();
+
+  await expect
+    .poll(() => page.evaluate(`${field("Confident")}?.value`))
+    .toBe("Kept#");
+
+  await expectShown("C");
+
+  await page.press("Escape");
+
+  await page.evaluate("window.pressed.length = 0; window.protomatic = {}");
+
+  await show(1);
+
+  expect(await page.evaluate("window.pressed")).toEqual(["Digit1"]);
+
+  expect(await page.evaluate(sign)).toBe("◦");
+
+  await openBar();
+
+  expect(await page.evaluate(`${bar}.innerText`)).not.toContain("Variant");
 });

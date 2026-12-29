@@ -16,7 +16,9 @@ export function drawEntry(
 ): DrawnEntry {
   const words = document.createTextNode("");
 
-  const button = buildButton("", () => {}, { role: "menuitem" });
+  const button = build(entry.address === undefined ? "button" : "a", {
+    role: "menuitem",
+  });
 
   const item = build("div", { className: "item", role: "none" }, button);
 
@@ -27,7 +29,23 @@ export function drawEntry(
     words,
   };
 
-  button.addEventListener("click", ({ detail }) => {
+  if (button instanceof HTMLButtonElement) {
+    button.type = "button";
+  }
+
+  item.addEventListener("click", (event) => {
+    const { target, detail, ctrlKey, metaKey, shiftKey, altKey } = event;
+
+    const isLeft = (
+      button instanceof HTMLAnchorElement &&
+      (ctrlKey || metaKey || shiftKey || altKey)
+    );
+
+    if (isLeft || !(target instanceof Node && button.contains(target))) {
+      return;
+    }
+
+    event.preventDefault();
     onPress(level, drawn, detail === 0);
   });
 

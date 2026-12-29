@@ -278,7 +278,7 @@ A server over HTTPS is asked with every certificate the machine trusts, one of `
 
 At rest, the layer shows a handle, a small round button, and the marks of the comments. A click on it opens the bar beside it, and dragging it moves it where it hides nothing.
 
-- **The bar** holds **Pick**, **Page**, which comments on the whole page, **Send** with how many comments wait for it, and "⋯" for all else.
+- **The bar** holds **Pick**, **Page**, which comments on the whole page, **Send** with how many comments wait for it, the variant shown where the page declares some, and "⋯" for all else.
 - **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
 - **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
@@ -401,7 +401,8 @@ if (import.meta.env.DEV) {
 Every key is optional, and what is not declared shows nowhere.
 
 - **Personas** are switched under "⋯", and a card, which its author can move, close and show again, tells the story of the one played, with **Restart**. `applyPersona` is told the persona and the cause: `load`, once the page has declared them, `choice` when its author chose another, `restart` when they start over. The first one is played until another is chosen; a reload keeps the choice, each tab its own.
-- **Variants** are switched under "⋯", each with its principle. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
+- **Variants** are switched from the bar, which names the one shown, its menu telling the principle of each; the handle tells its place. `Alt+1` to `Alt+9` show one by its place, `Alt+0` the one shown before, with the bar closed too, but not while picking nor in a text field, where they type. Each is a link, opened in a new tab as any.
+- **Draw a variant without loading the page.** Its scroll, and what is being written, then hold from one to the other, which is what makes two comparable. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.
 - **A comment** saves the persona and the variant it was left on, which the reports tell.
 - **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.

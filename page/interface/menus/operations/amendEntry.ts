@@ -9,7 +9,13 @@ export function amendEntry(drawn: DrawnEntry, entry: MenuEntry): void {
   const { isChosen, tone } = entry;
 
   drawn.entry = entry;
-  button.disabled = entry.isDisabled ?? false;
+
+  if (button instanceof HTMLButtonElement) {
+    button.disabled = entry.isDisabled ?? false;
+  } else {
+    button.href = entry.address ?? "";
+  }
+
   button.ariaLabel = entry.label ?? null;
   button.title = entry.title ?? "";
   button.role = isChosen === undefined ? "menuitem" : "menuitemcheckbox";

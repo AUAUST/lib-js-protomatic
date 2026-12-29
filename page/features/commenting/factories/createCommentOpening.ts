@@ -127,9 +127,12 @@ export function createCommentOpening({
   function reopen(): void {
     const id = writer.toReopen();
 
-    if (id !== null) {
-      open(id);
+    if (id === null) {
+      return;
     }
+
+    onOpen();
+    openHere(id);
   }
 
   return {

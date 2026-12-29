@@ -23,6 +23,7 @@ const style = `
   opacity: .55;
   pointer-events: auto;
 }
+.handle.signed,
 .handle:hover,
 .handle:focus-visible,
 .handle.alert,
@@ -71,12 +72,15 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
   return {
     element,
     style,
-    show(state, title) {
+    show(state, title, sign) {
+      const shown = (state === "resting" && sign) || signs[state];
+
       element.className = `handle ${state}`;
+      element.classList.toggle("signed", shown === sign);
       element.title = title;
 
-      if (element.textContent !== signs[state]) {
-        element.textContent = signs[state];
+      if (element.textContent !== shown) {
+        element.textContent = shown;
       }
     },
   };

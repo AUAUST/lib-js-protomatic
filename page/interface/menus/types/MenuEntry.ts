@@ -18,6 +18,10 @@ export interface MenuEntry {
   shortcut?: string;
   isDisabled?: boolean;
   /**
+   * What it is a link to, `run` taking a plain press and the browser any other.
+   */
+  address?: string;
+  /**
    * What colors it, plain without one.
    */
   tone?: "good" | "bad";

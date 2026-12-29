@@ -1,5 +1,3 @@
-import { includes } from "@auaust/toolkit/array";
-
 import { readComment } from "#notes";
 import {
   createCommentClient,
@@ -71,9 +69,7 @@ export function createCommenting(
     titleOf: nameOf,
     labelOf: (comment) => `Comment on ${nameOf(comment)}`,
     refusal: "Not saved, kept in this page: the server did not take it.",
-    isHere: (comment) => {
-      return includes(["here", "gone"], places.standingOf(comment));
-    },
+    isHere: ({ page }) => page === location.pathname,
     elementOf,
     onWrite(id) {
       bar.forgetOutcome();

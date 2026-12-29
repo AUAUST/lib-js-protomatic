@@ -11,7 +11,8 @@ export interface Handle {
    */
   style: string;
   /**
-   * Tells how the comments stand, `title` saying it in words.
+   * Tells how the comments stand, `title` saying it in words. At rest, shows
+   * `sign` when there is one.
    */
-  show(state: "resting" | "alert" | "busy", title: string): void;
+  show(state: "resting" | "alert" | "busy", title: string, sign?: string): void;
 }

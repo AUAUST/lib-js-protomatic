@@ -1,4 +1,4 @@
-import { filter, join, map, some } from "@auaust/toolkit/array";
+import { filter, find, join, map, some } from "@auaust/toolkit/array";
 
 import { createActionMenu } from "#page/features/bar/factories/createActionMenu.ts";
 import { createHandle } from "#page/features/bar/factories/createHandle.ts";
@@ -111,6 +111,7 @@ export function createBar(host: LayerHost): Bar {
       handle.show(
         some(statuses, ({ isAlert }) => isAlert) ? "alert" : "resting",
         told ? `Protomatic: ${told}` : "Protomatic",
+        find(statuses, ({ sign }) => sign !== undefined)?.sign,
       );
     }
   }

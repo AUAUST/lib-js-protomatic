@@ -11,7 +11,7 @@ import type { LayerHost } from "#page/reading/host";
  * `onVariant` is told as another variant is chosen, and once the page drew it.
  */
 export function createTrying(
-  { root }: LayerHost,
+  { root, onKey }: LayerHost,
   bar: Bar,
   onVariant: () => void,
 ): Trying {
@@ -41,6 +41,7 @@ export function createTrying(
   }
 
   bar.extend({
+    status: variants.status,
     actions: () => {
       return [
         ...personas.actions(),
@@ -50,6 +51,7 @@ export function createTrying(
     },
   });
 
+  onKey(variants.takeKey);
   globalThis.addEventListener("popstate", refresh);
   watchDeclaration(refresh);
   refresh();

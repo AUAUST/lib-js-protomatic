@@ -9,6 +9,9 @@ export interface DrawnEntry {
    * Holds its button, and the one aside if any.
    */
   item: HTMLElement;
-  button: HTMLButtonElement;
+  /**
+   * A link where the entry names an address.
+   */
+  button: HTMLAnchorElement | HTMLButtonElement;
   words: Text;
 }

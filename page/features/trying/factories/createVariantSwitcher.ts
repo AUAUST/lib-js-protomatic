@@ -1,20 +1,38 @@
-import { find, first, map, some } from "@auaust/toolkit/array";
+import { at, find, findIndex, first, map, some } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
+import { toNumber } from "@auaust/toolkit/number";
 
 import { readVariant } from "#page/authoring/visits";
-import { variantParameter } from "#page/authoring/visits/constants";
+import {
+  variantBeforeKey,
+  variantParameter,
+} from "#page/authoring/visits/constants";
+import { createScrollKeeper } from "#page/features/trying/factories/createScrollKeeper.ts";
+import { readShortcut } from "#page/reading/host";
 import type { Variant } from "#exchange";
+import type { BarAction, BarStatus } from "#page/features/bar";
 import type { VariantSwitcher } from "#page/features/trying/apis";
 
-function nameInAddress(name: string): void {
+function addressOf(name: string): string {
   const address = new URL(location.href);
 
   address.searchParams.set(variantParameter, name);
-  history.replaceState(history.state, "", address);
+
+  return address.href;
+}
+
+function nameInAddress(name: string): void {
+  history.replaceState(history.state, "", addressOf(name));
+}
+
+function listVariants(): readonly Variant[] {
+  return globalThis.protomatic?.variants ?? [];
 }
 
 export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
   let told: string | null = null;
+
+  const scroll = createScrollKeeper();
 
   let drawn: Promise<void> = toPromise(undefined);
 
@@ -22,7 +40,7 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
    * A page moving on by script may have dropped it from the address.
    */
   function readShown(): Variant | null {
-    const variants = globalThis.protomatic?.variants ?? [];
+    const variants = listVariants();
 
     return (
       readVariant() ??
@@ -43,22 +61,34 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
       return;
     }
 
-    told = shown?.name ?? null;
+    const before = told;
 
+    told = shown?.name ?? null;
     onShow();
 
-    if (shown) {
-      drawn = toPromise(undefined)
-        .then(async () => {
-          await globalThis.protomatic?.applyVariant?.(shown);
-        })
-        .catch(reportError)
-        .then(onShow);
+    if (!shown) {
+      return;
     }
+
+    if (before !== null) {
+      sessionStorage.setItem(variantBeforeKey, before);
+      scroll.read();
+    }
+
+    drawn = toPromise(undefined)
+      .then(async () => {
+        await globalThis.protomatic?.applyVariant?.(shown);
+
+        if (before !== null) {
+          scroll.restore();
+        }
+      })
+      .catch(reportError)
+      .then(onShow);
   }
 
   function show(name: string): Promise<void> {
-    const variants = globalThis.protomatic?.variants ?? [];
+    const variants = listVariants();
 
     if (some(variants, (variant) => variant.name === name)) {
       nameInAddress(name);
@@ -68,9 +98,58 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
     return drawn;
   }
 
+  function takeKey(event: KeyboardEvent): boolean {
+    const [, digit] = /^Digit(\d)$/u.exec(readShortcut(event) ?? "") ?? [];
+
+    if (digit === undefined) {
+      return false;
+    }
+
+    const name = digit === "0"
+      ? sessionStorage.getItem(variantBeforeKey)
+      : at(listVariants(), toNumber(digit) - 1)?.name;
+
+    const isDeclared = some(listVariants(), (variant) => variant.name === name);
+
+    if (isDeclared && name && !event.repeat) {
+      void show(name);
+    }
+
+    return isDeclared;
+  }
+
+  function status(): BarStatus | null {
+    const shown = readShown();
+
+    const place = findIndex(listVariants(), ({ name }) => name === shown?.name);
+
+    return shown
+      ? {
+          text: `variant ${shown.name}`,
+          isAlert: false,
+          sign: String(place + 1),
+        }
+      : null;
+  }
+
+  function listChoices(): readonly BarAction[] {
+    return map(listVariants(), ({ name, principle }, index) => {
+      return {
+        id: name,
+        text: `${name}: ${principle}`,
+        isChosen: name === told,
+        address: addressOf(name),
+        ...(index < 9 && { shortcut: String(index + 1) }),
+        run: () => void show(name),
+      };
+    });
+  }
+
   return {
     refresh,
     show,
+    status,
+    takeKey,
     actions() {
       const shown = readShown();
 
@@ -80,19 +159,8 @@ export function createVariantSwitcher(onShow: () => void): VariantSwitcher {
               id: "variant",
               text: `Variant: ${shown.name}`,
               title: shown.principle,
-              actions: () => {
-                return map(
-                  globalThis.protomatic?.variants ?? [],
-                  ({ name, principle }) => {
-                    return {
-                      id: name,
-                      text: `${name}: ${principle}`,
-                      isChosen: name === shown.name,
-                      run: () => void show(name),
-                    };
-                  },
-                );
-              },
+              isPrimary: true,
+              actions: listChoices,
             },
           ]
         : [];

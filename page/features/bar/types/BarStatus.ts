@@ -7,4 +7,8 @@ export interface BarStatus {
    * Whether it asks for their attention, which marks the handle.
    */
   isAlert: boolean;
+  /**
+   * What the handle shows of it at rest, two characters at most.
+   */
+  sign?: string;
 }
