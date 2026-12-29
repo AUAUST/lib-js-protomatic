@@ -17,7 +17,7 @@ interface Arrangement {
 /**
  * The command to run once the edits are in.
  */
-function writeHandling(
+function writeAnswering(
   savedIn: string,
   comments: readonly LocatedComment[],
 ): readonly string[] {
@@ -29,8 +29,8 @@ function writeHandling(
 
   return [
     "",
-    "Once the edits are in, mark as handled the comments acted on, leaving out any answered by a question:",
-    `pnpm protomatic handle ${join(words, " ")}`,
+    "Once the edits are in, answer the comments acted on, `--note` telling more. Any other takes its own state: `taken`, `passed-on`, or `awaiting` with a question to its author as the note.",
+    `pnpm protomatic answer ${join(words, " ")} --state done`,
   ];
 }
 
@@ -56,7 +56,7 @@ export function arrangeComments(
 ): readonly string[] {
   return [
     ...flat(written.slice(0, comments.length)),
-    ...writeHandling(savedIn, comments),
+    ...writeAnswering(savedIn, comments),
     ...writePendingNotice(pending),
     ...flat(written.slice(comments.length)),
   ];

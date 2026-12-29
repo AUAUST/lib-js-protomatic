@@ -125,7 +125,7 @@ export function createRemarks(
   function refresh(): void {
     text.offer(
       filter(book.all(), (remark) => {
-        return remark.id !== writer.opened() && !book.isHandled(remark);
+        return remark.id !== writer.opened() && !book.isDone(remark);
       }),
     );
 
@@ -153,8 +153,7 @@ export function createRemarks(
 
   bar.extend({ status: readStatus, actions: listActions });
 
-  window.addEventListener("focus", () => void reread());
   void begin();
 
-  return { refresh };
+  return { refresh, reread: () => void reread() };
 }

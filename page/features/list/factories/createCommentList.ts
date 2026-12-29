@@ -1,6 +1,7 @@
 import { filter, flat, map, toDeduplicated } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
+import { describeAnswer } from "#page/authoring/comments";
 import { build, buildButton } from "#page/interface/dom";
 import { createMovable, placeBeside } from "#page/interface/placing";
 import type { CommentList } from "#page/features/list/apis";
@@ -60,6 +61,8 @@ const style = `
   white-space: nowrap;
 }
 .list small {
+  display: block;
+  overflow-wrap: anywhere;
   color: light-dark(#a33005, #ff8a5c);
   font-size: 12px;
 }
@@ -67,7 +70,7 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  { isAway, isHandled, summarize, anchor, onOpen }: CommentListOptions,
+  { isAway, isDone, answerTo, summarize, anchor, onOpen }: CommentListOptions,
 ): CommentList {
   const box = build("section", {
     className: "list",
@@ -86,9 +89,12 @@ export function createCommentList(
   function buildEntry(comment: PageComment): HTMLElement {
     const entry = buildButton(nameOf(comment), () => void onOpen(comment.id));
 
+    const answer = describeAnswer(answerTo(comment));
+
     entry.append(
       build("span", {}, summarize(comment)),
       ...(comment.draft ? [build("small", {}, "not finished")] : []),
+      ...(answer === "" ? [] : [build("small", {}, answer)]),
     );
 
     return entry;
@@ -122,7 +128,7 @@ export function createCommentList(
   }
 
   function draw(): void {
-    const open = filter(listed, (comment) => !isHandled(comment));
+    const open = filter(listed, (comment) => !isDone(comment));
 
     const pages = toDeduplicated([
       location.pathname,
@@ -141,10 +147,7 @@ export function createCommentList(
           }),
         );
       }),
-      buildGroup(
-        "Handled, reopened by writing in them",
-        filter(listed, isHandled),
-      ),
+      buildGroup("Done, reopened by writing in them", filter(listed, isDone)),
     ]);
 
     entries.replaceChildren(

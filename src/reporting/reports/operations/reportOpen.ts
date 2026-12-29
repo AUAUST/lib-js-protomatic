@@ -9,20 +9,20 @@ import { createCommentStore, isReported, listOpen } from "#records/comments";
 import { printComments } from "#reporting/reports/operations/printComments.ts";
 
 /**
- * Prints the comments still open, those no report told apart, reading nothing
- * but what is saved and changing none of it.
+ * Prints the comments not done, those no report told apart, reading nothing but
+ * what is saved and changing none of it.
  */
 export async function reportOpen(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [file, scope, handled, reported] = await awaitAll([
+  const [file, scope, answers, reported] = await awaitAll([
     store.read(),
     store.readScope(),
-    store.readHandled(),
+    store.readAnswers(),
     store.readReported(),
   ]);
 
-  const open = listOpen(file, handled);
+  const open = listOpen(file, answers);
 
   if (open.length === 0) {
     const saved = file.comments.length;
@@ -30,7 +30,7 @@ export async function reportOpen(folder: string): Promise<void> {
     await print(
       saved === 0
         ? `No comment is saved in ${folder}.\n`
-        : `No comment is open in ${folder}: all ${saved} saved are handled.\n`,
+        : `No comment is open in ${folder}: all ${saved} saved are done.\n`,
     );
 
     return;
@@ -43,8 +43,9 @@ export async function reportOpen(folder: string): Promise<void> {
   await printComments({
     savedIn: folder,
     file,
+    answers,
     scope,
-    opening: `Open: ${comments.length} already reported by \`wait\`, ${pending.length} not reported yet.`,
+    opening: `Not done: ${comments.length} already reported by \`wait\`, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
     comments,
     pending,
     room,

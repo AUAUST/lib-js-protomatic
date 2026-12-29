@@ -35,7 +35,7 @@ export function createCommentPicking(
     onPick(element, at) {
       const existing = find(tracker.commentsOn(element), (comment) => {
         return (
-          !book.isHandled(comment) && writer.submission(comment.id) !== null
+          book.isGrowing(comment) && writer.submission(comment.id) !== null
         );
       });
 

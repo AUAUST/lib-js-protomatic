@@ -1,6 +1,7 @@
+import type { Answer, Answers } from "#exchange";
 import type { NoteFile, SavedSubmission } from "#notes";
 import type { SourceScope } from "#project/sources";
-import type { Handled, Reported, Sent } from "#records/comments/types";
+import type { Reported, Sent } from "#records/comments/types";
 
 /**
  * The files of a folder of comments, each written whole or not at all.
@@ -35,15 +36,21 @@ export interface CommentStore {
    */
   readReported(): Promise<Reported | null>;
   /**
-   * The comments the agent handled, none before the first.
+   * What agents answered, those an earlier version marked as handled being done.
    */
-  readHandled(): Promise<Handled>;
+  readAnswers(): Promise<Answers>;
   /**
-   * Marks comments as handled, each as last reported, so that what its author
-   * changed since stays open. Answers the ids it does not hold, marking none
-   * when there is any.
+   * Answers comments, each as last reported, so that what its author changed since
+   * stays open. Gives the ids it does not hold, answering none when there is any.
    */
-  handle(ids: readonly string[]): Promise<readonly string[]>;
+  answer(
+    ids: readonly string[],
+    given: Pick<Answer, "state" | "note">,
+  ): Promise<readonly string[]>;
+  /**
+   * Tells each answer given, by any process, until what it returns is called.
+   */
+  watchAnswers(onAnswer: () => void): () => void;
   /**
    * Replaces what `readReported` answers.
    */

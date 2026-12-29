@@ -90,9 +90,9 @@ Rules are read when the element is picked, files when the report is printed. Rul
 pnpm protomatic comments design/comments
 ```
 
-It prints at once, as often as it is run, every comment not handled, or changed since it was, as `protomatic wait` prints them, their files read anew. A session takes up by it what another one was told.
+It prints at once, as often as it is run, every comment not done, or changed since it was, with its state and note, as `protomatic wait` prints them, their files read anew. A session takes up by it what another one was told.
 
-- **Those no `wait` printed as they stand** come last, apart: their author may still be writing them. They are left out of the command marking the others as handled.
+- **Those no `wait` printed as they stand** come last, apart: their author may still be writing them. They are left out of the command answering the others.
 - **It changes nothing**: the next `protomatic wait` prints what it would have.
 - **It needs no development server.** Before the first `Send`, it cannot tell the places to edit.
 
@@ -111,30 +111,41 @@ It starts a session of `protomatic browser` on the step the comment was left on:
 - **A step reopening on another page**, a sign-in for instance, cookies never being kept, is told with the address and title reached: the page its author has open can then answer for it. An address the page rewrites itself is told as such.
 - **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
 
-## Marking comments as handled
+## Answering comments
 
 ```sh
-pnpm protomatic handle design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt
+pnpm protomatic answer design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt --state done
+pnpm protomatic answer design/comments mfx1e4-a7c2bn --state awaiting --note "Which of the two blues?"
 ```
 
-Run once the edits are in, with the ids of the comments acted on; the report of `protomatic wait` ends with the command for all of its comments, to run without those answered by a question. An id the folder does not hold fails the command, which then marks none.
+It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, and in the list.
 
-- **Their elements** take new comments, once the page of the author loads, gains focus or starts picking.
-- **They stay saved,** listed apart, and no later report gives them as new.
-- **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in a handled comment reopens it the same way.
+| State       | Tells                                                      | Closes the comment | Its element takes a new one |
+| ----------- | ---------------------------------------------------------- | ------------------ | --------------------------- |
+| `open`      | Nobody has it, as before any answer                        | No                 | No                          |
+| `taken`     | Someone is acting on it                                    | No                 | No                          |
+| `passed-on` | Someone else will act on it                                | No                 | Yes                         |
+| `awaiting`  | Its author must answer the note, by writing in the comment | No                 | Yes                         |
+| `done`      | Nothing is left to do                                      | Yes                | Yes                         |
+
+`--note` adds a short text, and each answer replaces the one before. The report of `protomatic wait` ends with the command answering all of its comments as done. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
+
+- **Only done closes a comment**: it loses its mark, is listed apart, and leaves `protomatic comments`, `protomatic check` and every count. The others stay in them.
+- **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it.
+- **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in an answered comment opens it again the same way.
 
 ## Remarking on Protomatic itself
 
-**On Protomatic**, under "⋯" in the bar, picking included, opens a panel for one text about the tool rather than the design. It saves as it is written and offers the earlier ones to read again and amend, until they are handled. No comment, count, `Send` or check includes it.
+**On Protomatic**, under "⋯" in the bar, picking included, opens a panel for one text about the tool rather than the design. It saves as it is written and offers the earlier ones to read again and amend, until they are done. No comment, count, `Send` or check includes it.
 
 ```sh
 pnpm protomatic remarks design/comments
-pnpm protomatic handle design/comments/tool mfx1c2-k3j9qa
+pnpm protomatic answer design/comments/tool mfx1c2-k3j9qa --state done
 ```
 
 - **`protomatic wait`** ends with one line telling how many are open, when any is; a remark alone never ends it.
 - **`protomatic remarks`** prints them for whoever maintains Protomatic, each with its page, window, the build of the layer and what the layer showed just before.
-- **`protomatic handle`**, on the `tool` folder, marks those forwarded, no longer printed nor counted. One changed since it was printed stays open.
+- **`protomatic answer`**, on the `tool` folder, tells those forwarded as done, no longer printed nor counted. One changed since it was printed stays open.
 - **A server that does not take remarks** leaves them in the page, the panel, the handle and the bar telling so.
 
 ## Keeping data private
@@ -205,7 +216,7 @@ pnpm protomatic check design/comments
 Run after an edit, it tells within seconds, whether a page is open or not, and without a screenshot:
 
 - **Errors** the edits left, from the build or thrown in a page, with file and line. Any makes the command fail; one met on several steps is told once.
-- **Each element of a comment reported and not handled yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
+- **Each element of a comment reported and not done yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
 - **What else** moved, began to overflow, came or went, in the page the author has open.
 
 Two kinds of page are measured:
@@ -252,9 +263,9 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
-A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until the agent marks that comment as handled: picking then starts a new one. The mark of a comment opens the comment itself.
+A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done, passed on or awaiting its author: picking then starts a new one. The mark of a comment opens the comment itself.
 
-An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern open comments only; the list holds the handled ones last, each reopened by writing in it.
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
 
 ## Commenting on the whole page
 
@@ -315,13 +326,13 @@ Pressing it in the bar clicks the page's. The bar follows what the page does to 
 
 An agent reads the folder without this package.
 
-| File            | Holds                                                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                      |
-| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it             |
-| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy` |
-| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                   |
-| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again                      |
+| File            | Holds                                                                                                                                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                                                                                                                            |
+| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it                                                                                                                   |
+| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                       |
+| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                                                                                                                         |
+| `answers.json`  | `comments`: the last answer to each comment, by its id: its `state`, its `note`, when it was given, `at`, and when the comment had last `changed`. One whose `changed` differs is open again. Comments an earlier version marked in `handled.json` read as done |
 
 `tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.
 
@@ -376,15 +387,16 @@ Each function is optional, and its answer is saved under `facts` in the entry it
 
 ## Saving to another server
 
-| Request                | Does                                                                                                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET comments`         | Answers what `comments.json` holds, and under `handled` the `comments` of `handled.json`; without that key, none is handled                                             |
-| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                                                                 |
-| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                                                                |
-| `POST states/<id>`     | Keeps `{ session, local, loaded, leftOut }`, what the page of a comment had in its storages, the paths it had loaded and the private keys left out, out of the comments |
-| `… tool/comments`      | The same three requests, for the remarks on Protomatic, kept apart                                                                                                      |
-| `POST send`            | Tells the agent the author is done                                                                                                                                      |
-| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                                                              |
+| Request                | Does                                                                                                                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET comments`         | Answers what `comments.json` holds, and under `answers` the `comments` of `answers.json`; without that key, none is answered                                                                                                                                 |
+| `POST comments`        | Saves `{ comment, visit, session }`, replacing those with the same `id`                                                                                                                                                                                      |
+| `DELETE comments/<id>` | Removes a comment, and the visits and sessions no comment needs any more                                                                                                                                                                                     |
+| `POST states/<id>`     | Keeps `{ session, local, loaded, leftOut }`, what the page of a comment had in its storages, the paths it had loaded and the private keys left out, out of the comments                                                                                      |
+| `… tool/comments`      | The same three requests, for the remarks on Protomatic, kept apart                                                                                                                                                                                           |
+| `POST send`            | Tells the agent the author is done                                                                                                                                                                                                                           |
+| `GET version`          | Answers `{ commit, changed }`, the version of the code, or `null` outside a git repository                                                                                                                                                                   |
+| `GET stream`           | Stays open as server-sent events, one named `answered`, with any data, at each answer given; the page then asks `GET comments` again, as it does each time the stream opens. Without it, a page reads the answers as it loads, gains focus or starts picking |
 
 ## Tests
 

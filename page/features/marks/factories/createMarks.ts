@@ -2,6 +2,7 @@ import { filter, find, join, map, some } from "@auaust/toolkit/array";
 import { abs, max, min } from "@auaust/toolkit/math";
 
 import { nameOf } from "#page/authoring/client";
+import { describeAnswer } from "#page/authoring/comments";
 import { build, buildButton } from "#page/interface/dom";
 import { readView } from "#page/interface/placing";
 import { boundsOf, isReachable, isShown } from "#page/reading/elements";
@@ -23,6 +24,9 @@ const style = `
   border: 2px solid #fff;
   border-radius: 50% 50% 50% 0;
   background: #b83505;
+  color: #fff;
+  font: 700 12px/18px system-ui, sans-serif;
+  text-align: center;
   box-shadow: 0 1px 4px #0006;
   pointer-events: auto;
 }
@@ -34,7 +38,54 @@ const style = `
 .mark[hidden] {
   display: none;
 }
+.mark[data-state="taken"] {
+  background: #1d5fa8;
+}
+.mark[data-state="passed-on"] {
+  background: #6a3fa0;
+}
+.mark[data-state="awaiting"] {
+  background: #8a5a00;
+}
+.mark span {
+  position: absolute;
+  display: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #1c1c1c;
+  box-shadow: 0 2px 8px #0006;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.mark:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+.mark:is(:hover, :focus-visible) span:not(:empty) {
+  display: block;
+}
 `;
+
+const signs = {
+  "open": "",
+  "taken": "…",
+  "done": "✓",
+  "passed-on": "→",
+  "awaiting": "?",
+} as const;
+
+interface ShownMark extends Mark {
+  button: HTMLButtonElement;
+  /**
+   * What tells its answer, beside it once pointed at.
+   */
+  told: HTMLElement;
+}
 
 interface Point {
   x: number;
@@ -69,13 +120,53 @@ function placeOf(element: Element, taken: readonly Point[]): Point | null {
   return { x, y };
 }
 
+/**
+ * Keeps in view what is told beside a mark, towards the middle.
+ */
+function insetBeside({ x, y }: Point): string {
+  const { width, height } = readView();
+
+  const side = "calc(100% + 6px)";
+
+  const [top, bottom] = y < height / 2 ? [side, "auto"] : ["auto", side];
+
+  const [right, left] = x < width / 2 ? ["auto", "0"] : ["0", "auto"];
+
+  return `${top} ${right} ${bottom} ${left}`;
+}
+
+function buildMark(open: () => void): Pick<ShownMark, "button" | "told"> {
+  const button = buildButton("", open, { className: "mark" });
+
+  const told = build("span");
+
+  return { button, told };
+}
+
+function tellAnswer({ comment, answer, button, told }: ShownMark): void {
+  const { state } = answer ?? { state: "open" as const };
+
+  const text = describeAnswer(answer);
+
+  if (told.textContent === text && button.dataset.state === state) {
+    return;
+  }
+
+  told.textContent = text;
+  button.dataset.state = state;
+
+  button.ariaLabel = `Comment on ${nameOf(comment)}${text === "" ? "" : `, ${text}`}`;
+
+  button.replaceChildren(signs[state], told);
+}
+
 export function createMarks(
   root: ShadowRoot,
   { onOpen, onChange }: MarksEvents,
 ): Marks {
   const box = build("div");
 
-  let shown: readonly (Mark & { button: HTMLButtonElement })[] = [];
+  let shown: readonly ShownMark[] = [];
 
   let frame = 0;
 
@@ -84,7 +175,7 @@ export function createMarks(
   function follow(): void {
     const taken: Point[] = [];
 
-    for (const { element, button } of shown) {
+    for (const { element, button, told } of shown) {
       const place = placeOf(element, taken);
 
       button.hidden = place === null;
@@ -94,6 +185,7 @@ export function createMarks(
       }
 
       taken.push(place);
+      told.style.inset = insetBeside(place);
       button.style.translate = `${place.x}px ${place.y}px`;
     }
 
@@ -120,21 +212,24 @@ export function createMarks(
   }
 
   function show(marks: readonly Mark[]): void {
-    shown = map(marks, ({ comment, element }) => {
-      const kept = find(shown, (mark) => mark.comment.id === comment.id);
+    shown = map(marks, (mark) => {
+      const { id } = mark.comment;
+
+      const { button, told } = (
+        find(shown, ({ comment }) => comment.id === id) ??
+        buildMark(() => void onOpen(id))
+      );
 
       return {
-        comment,
-        element,
-        button: (
-          kept?.button ??
-          buildButton("", () => void onOpen(comment.id), {
-            className: "mark",
-            ariaLabel: `Comment on ${nameOf(comment)}`,
-          })
-        ),
+        ...mark,
+        button,
+        told,
       };
     });
+
+    for (const mark of shown) {
+      tellAnswer(mark);
+    }
 
     const buttons = map(shown, ({ button }) => button);
 

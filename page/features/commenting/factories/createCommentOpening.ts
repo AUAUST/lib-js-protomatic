@@ -7,6 +7,7 @@ import type { CommentOpening } from "#page/features/commenting/apis";
 import type { CommentOpeningOptions } from "#page/features/commenting/types";
 
 export function createCommentOpening({
+  book,
   writer,
   tracker,
   client,
@@ -88,8 +89,12 @@ export function createCommentOpening({
   }
 
   function openPage(): void {
-    const existing = find(places.listOpen(), ({ page, element }) => {
-      return page === location.pathname && element === null;
+    const existing = find(book.all(), (comment) => {
+      return (
+        comment.page === location.pathname &&
+        comment.element === null &&
+        book.isGrowing(comment)
+      );
     });
 
     open(existing?.id ?? start(null));

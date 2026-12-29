@@ -1,6 +1,7 @@
 export { nameOf } from "#notes";
 export { createCommentClient } from "#page/authoring/client/factories/createCommentClient.ts";
 export { createNoteClient } from "#page/authoring/client/factories/createNoteClient.ts";
+export { listenAnswers } from "#page/authoring/client/operations/listenAnswers.ts";
 export { addressIn } from "#page/authoring/client/utils/addressIn.ts";
 export { isUnanswered } from "#page/authoring/client/utils/isUnanswered.ts";
 export type {

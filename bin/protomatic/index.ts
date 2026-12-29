@@ -8,6 +8,8 @@ import {
 import { helpNotes } from "@auaust/extendo/help";
 import { awaitAll } from "@auaust/toolkit/async";
 
+import { answerStates } from "#exchange/constants";
+
 const folder = argument({
   name: "folder",
   description: "the folder the comments are saved in",
@@ -73,7 +75,7 @@ const wait = command({
 
 const comments = command({
   name: "comments",
-  description: "Print the comments still open, each with the files and lines to edit as they stand now, then end.",
+  description: "Print the comments not done, each with its state, its note and the files and lines to edit as they stand now, then end.",
   annotations: [
     helpNotes({
       consider: "To take up comments `wait` already printed: in a new session, or once their report is lost.",
@@ -168,7 +170,7 @@ const check = command({
   annotations: [
     helpNotes({
       consider: "After each edit.",
-      after: `An error left fails the command. The changes told are those of the elements of each comment printed and not handled yet, since the first Send that printed it as it is now written; a later Send changes nothing to it.
+      after: `An error left fails the command. The changes told are those of the elements of each comment printed and not done yet, since the first Send that printed it as it is now written; a later Send changes nothing to it.
 The page the author has open answers for those it shows; each other step is opened out of sight, as \`step\` restores it.
 "since the comment" compares with the text and box the comment saved; what follows "now" is only how the element stands.`,
     }),
@@ -181,27 +183,50 @@ The page the author has open answers for those it shows; each other step is open
   },
 });
 
-const handle = command({
-  name: "handle",
-  description: "Mark comments as handled, which frees their elements for new ones.",
+const answer = command({
+  name: "answer",
+  description: "Tell the author where comments stand, in the page they have open: taken, done, passed on or awaiting them.",
   annotations: [
     helpNotes({
-      consider: "Once the edits are in, for the comments acted on.",
-      after: "A comment its author changed since it was printed stays open.\nFor remarks on Protomatic, the folder is `<folder>/tool`, with the ids `remarks` prints.",
+      consider: "As a comment is taken up, once its edits are in, or when it needs its author or someone else.",
+      after: `- \`taken\`: someone is acting on it
+- \`done\`: nothing is left to do, and its element takes a new comment
+- \`passed-on\`: someone else will act on it
+- \`awaiting\`: its author must answer the note
+- \`open\`: nobody has it any more
+
+Each answer replaces the one before. The element of a comment passed on or awaiting its author takes a new one too.
+A comment its author changed since it was printed stays open, and \`wait\` prints it again.
+For remarks on Protomatic, the folder is \`<folder>/tool\`, with the ids \`remarks\` prints.`,
     }),
   ],
   arguments: [
     folder,
     argument({
       name: "id",
-      description: "the id of a comment acted on, as `wait` prints it",
+      description: "the id of a comment, as `wait` prints it",
       variadic: true,
     }),
   ],
+  options: [
+    option({
+      name: "state",
+      type: "string",
+      description: "where the comments stand",
+      choices: answerStates,
+      required: true,
+    }),
+    option({
+      name: "note",
+      type: "string",
+      description: "a short text for the author, such as what changed or a question",
+      default: "",
+    }),
+  ],
   async action() {
-    const { handleComments } = await import("#records/comments");
+    const { answerComments } = await import("#records/comments");
 
-    return handleComments;
+    return answerComments;
   },
 });
 
@@ -217,7 +242,7 @@ export const protomatic = program({
       styles,
       step,
       check,
-      handle,
+      answer,
     ],
   }),
 });

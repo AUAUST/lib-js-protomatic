@@ -1,3 +1,4 @@
+import type { Answer } from "#exchange";
 import type { PageComment } from "#page/authoring/client";
 
 export interface CommentListOptions {
@@ -6,9 +7,13 @@ export interface CommentListOptions {
    */
   isAway(comment: PageComment): boolean;
   /**
-   * Whether the agent acted on it, which lists it apart.
+   * Whether it waits for nobody, which lists it apart.
    */
-  isHandled(comment: PageComment): boolean;
+  isDone(comment: PageComment): boolean;
+  /**
+   * What an agent answered to it as it stands, `null` when nothing.
+   */
+  answerTo(comment: PageComment): Answer | null;
   summarize(comment: PageComment): string;
   /**
    * What the list opens beside, unless its author moved it.

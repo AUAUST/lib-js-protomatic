@@ -9,6 +9,10 @@ export interface Commenting {
    */
   refresh(): void;
   /**
+   * Reads them from the server again.
+   */
+  reread(): void;
+  /**
    * What the layer shows, its build aside.
    */
   readLayer(): Omit<LayerState, "build">;

@@ -7,7 +7,7 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -29,7 +29,7 @@ import { isPlainObject, sleep } from "@auaust/toolkit";
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { hypot, max } from "@auaust/toolkit/math";
-import { includes, raw, split } from "@auaust/toolkit/string";
+import { endsWith, includes, raw, split } from "@auaust/toolkit/string";
 
 import { closingLimit, longLimit } from "#tests/constants.ts";
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
@@ -155,12 +155,14 @@ function checkEdit() {
   ]);
 }
 
-function markHandled(...ids: readonly string[]) {
+function answer(ids: readonly string[], state = "done", note = "") {
   return run(process.execPath, [
     resolve("dist/bin/protomatic.mjs"),
-    "handle",
+    "answer",
     project.folder,
     ...ids,
+    `--state=${state}`,
+    `--note=${note}`,
   ]);
 }
 
@@ -643,7 +645,7 @@ test(
       /On a step opened again.+\n- \S+ The whole page: opened, with no element/u,
     );
 
-    await markHandled((await readComments())[0].id);
+    await answer([(await readComments())[0].id]);
 
     await reload();
 
@@ -1528,11 +1530,11 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   const unsent = (await printOpen()).stdout;
 
-  expect(unsent).toContain("Open: 0 already reported by `wait`, 1 not");
+  expect(unsent).toContain("Not done: 0 already reported by `wait`, 1 not");
 
   expect(unsent).toContain("Places not found: no Send told");
 
-  expect(unsent).not.toContain("protomatic handle");
+  expect(unsent).not.toContain("protomatic answer");
 
   await send();
 
@@ -1561,7 +1563,9 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   expect(told).toMatch(/Written: \S+\/index\.html:18 \(text “Arzier”\)/u);
 
-  expect(told).toContain(`pnpm protomatic handle ${project.folder} ${id}\n`);
+  expect(told).toContain(
+    `pnpm protomatic answer ${project.folder} ${id} --state done\n`,
+  );
 
   expect(told).not.toContain("Larger");
 
@@ -1575,13 +1579,13 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   expect(next).toContain("confident: Larger");
 
-  await markHandled(
-    ...(await readComments()).map((saved: { id: string }) => {
+  await answer(
+    (await readComments()).map((saved: { id: string }) => {
       return saved.id;
     }),
   );
 
-  expect((await printOpen()).stdout).toContain("all 2 saved are handled");
+  expect((await printOpen()).stdout).toContain("all 2 saved are done");
 });
 
 test("a comment saved without its source is reported, saying what is missing", async () => {
@@ -2038,7 +2042,7 @@ test("a page's panel is dragged by the grip it holds now, after each redraw", as
   expect(await page.evaluate(`${persona}.style.cursor`)).toBe("");
 });
 
-test("a handled comment frees its element, and comes back as new only once amended", async () => {
+test("a comment done frees its element, and comes back as new only once amended", async () => {
   const title = "document.querySelector('h1')";
 
   await open(project.address);
@@ -2054,14 +2058,14 @@ test("a handled comment frees its element, and comes back as new only once amend
   expect(first.stdout).toContain(`Id: ${id}\n`);
 
   expect(first.stdout).toContain(
-    `pnpm protomatic handle ${project.folder} ${id}\n`,
+    `pnpm protomatic answer ${project.folder} ${id} --state done\n`,
   );
 
-  await expect(markHandled(id, "nowhere")).rejects.toMatchObject({
+  await expect(answer([id, "nowhere"])).rejects.toMatchObject({
     stderr: expect.stringContaining("nowhere"),
   });
 
-  await markHandled(id);
+  await answer([id]);
 
   await reload();
 
@@ -2092,7 +2096,7 @@ test("a handled comment frees its element, and comes back as new only once amend
 
   expect((await waitForSend()).stdout).not.toContain("Larger");
 
-  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Handled')).nextElementSibling`;
+  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Done')).nextElementSibling`;
 
   await toggleList();
 
@@ -2121,6 +2125,98 @@ test("a handled comment frees its element, and comes back as new only once amend
   expect(amended).not.toContain("Now bolder");
 });
 
+test("an answer shows in the page left alone, one given while its stream was cut too", async () => {
+  const title = "document.querySelector('h1')";
+
+  const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+
+  const answered = `${layer}.shadowRoot.querySelector('.list button small')?.textContent`;
+
+  const second = { timeout: 1000 };
+
+  let stream: ServerResponse | null = null;
+
+  let isCut = false;
+
+  await project.stop();
+
+  project = await startProject({
+    page: shop,
+    before: {
+      name: "cut",
+      configureServer({ middlewares }) {
+        middlewares.use((request, response, next) => {
+          if (!endsWith(request.url ?? "", "/stream")) {
+            return void next();
+          }
+
+          if (isCut) {
+            response.statusCode = 503;
+
+            return void response.end();
+          }
+
+          stream = response;
+          next();
+        });
+      },
+    },
+  });
+
+  await open(project.address);
+
+  await comment(title, "Larger");
+
+  await send();
+
+  await waitForSend();
+
+  const [{ id }] = await readComments();
+
+  await toggleList();
+
+  await answer([id], "taken", "On it");
+
+  await expect
+    .poll(() => page.evaluate(`${mark}.ariaLabel`), second)
+    .toMatch(/Taken, .+: On it$/u);
+
+  expect(await page.evaluate(answered)).toMatch(/^Taken, .+: On it$/u);
+
+  expect((await printOpen()).stdout).toMatch(/State: taken since \S+: On it/u);
+
+  isCut = true;
+
+  await vi.waitFor(() => {
+    expect(stream).not.toBeNull();
+  });
+
+  (stream as ServerResponse | null)?.destroy();
+
+  await answer([id], "awaiting", "Which size?");
+
+  await sleep(1500);
+
+  expect(await page.evaluate(answered)).toContain("Taken");
+
+  isCut = false;
+
+  await expect
+    .poll(() => page.evaluate(answered), { timeout: 5000 })
+    .toMatch(/^Awaiting you, .+: Which size\?$/u);
+
+  expect(await page.evaluate(status)).toBe("1 comment");
+
+  await comment(title, "Bolder too");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Larger" },
+      { confident: "Bolder too" },
+    ]);
+  });
+});
+
 test("a comment amended while the agent acts on it stays open", async () => {
   await open(project.address);
 
@@ -2140,7 +2236,7 @@ test("a comment amended while the agent acts on it stays open", async () => {
     expect((await readComments())[0].confident).toContain("Much");
   });
 
-  await markHandled(id);
+  await answer([id]);
 
   await reload();
 
@@ -2449,10 +2545,11 @@ test(
       .toContain("twice");
 
     await protomatic(
-      "handle",
+      "answer",
       join(project.folder, "tool"),
       first.id,
       second.id,
+      "--state=done",
     );
 
     const amended = (await protomatic("remarks", project.folder)).stdout;
@@ -2461,7 +2558,12 @@ test(
 
     expect(amended).not.toContain("The bar hides");
 
-    await protomatic("handle", join(project.folder, "tool"), first.id);
+    await protomatic(
+      "answer",
+      join(project.folder, "tool"),
+      first.id,
+      "--state=done",
+    );
 
     await comment("document.querySelector('h1')", " Italic");
 

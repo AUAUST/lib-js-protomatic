@@ -1,5 +1,6 @@
 import { filter, map } from "@auaust/toolkit/array";
 
+import { answerTo, type Answers } from "#exchange";
 import { writeMoment } from "#foundation/printing";
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
 import type { CommentEntry } from "#reporting/reports/types";
@@ -10,11 +11,13 @@ import type { CommentEntry } from "#reporting/reports/types";
 export function readCommentEntry(
   saved: SavedNote,
   file: NoteFile,
+  answers: Answers,
 ): CommentEntry {
   const { comment, visit, session } = joinNote(saved, file, readComment);
 
   return {
     ...comment,
+    answer: answerTo(saved, answers),
     address: visit.address,
     moment: writeMoment(comment),
     told: map(

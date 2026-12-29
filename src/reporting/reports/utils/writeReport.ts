@@ -6,6 +6,7 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 import { quote, shortenPath } from "#foundation/printing";
 import { nameOf, type Reaction, type StyledElement } from "#notes";
 import { describeNeighbours, type ScaleSteps } from "#project/scales";
+import { writeAnswer } from "#records/comments";
 import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reporting/reports/utils/createPlaceWriter.ts";
 import { writeCode } from "#reporting/reports/utils/writeCode.ts";
@@ -76,13 +77,14 @@ function writeHeading(
   comment: LocatedComment,
   index: number,
 ): readonly string[] {
-  const { id, element, draft } = comment;
+  const { id, element, draft, answer } = comment;
 
   const customElement = element?.customElement;
 
   return [
     `## ${index + 1}. ${nameOf(comment)}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
+    ...writeAnswer(answer),
   ];
 }
 

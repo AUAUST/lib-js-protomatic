@@ -256,7 +256,7 @@ function writeAt(
       : []),
     ...writeEdited(starts, edited, pathOf),
     ...(keys(comments).length === 0
-      ? ["No comment is left to handle, so none was measured"]
+      ? ["Every comment reported is done, so none was measured"]
       : isBroken
         ? ["Not measured: the pages cannot take the edit until it is fixed"]
         : [
@@ -293,7 +293,7 @@ export function writeCheck(check: WrittenCheck, options: CheckOptions): string {
     }
   }
 
-  const note = "More was measured than fits: handle comments, then check again\n";
+  const note = "More was measured than fits: answer those done, then check again\n";
 
   let text = "";
 

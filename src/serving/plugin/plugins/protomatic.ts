@@ -18,7 +18,11 @@ import { createEditWatch } from "#reporting/checks";
 import { remarksIn } from "#reporting/remarks";
 import { composePrivacy } from "#serving/plugin/utils/composePrivacy.ts";
 import { readPrivacy } from "#serving/plugin/utils/readPrivacy.ts";
-import { answerRequest, createOpenAnswers } from "#serving/requests";
+import {
+  answerRequest,
+  createAnswerStream,
+  createOpenAnswers,
+} from "#serving/requests";
 import type { ProtomaticOptions } from "#serving/plugin/types";
 
 const relayId = `\0${relayName}`;
@@ -91,6 +95,8 @@ export function protomatic({
 
       const remarks = createCommentStore(remarksIn(comments));
 
+      const stream = createAnswerStream([store, remarks]);
+
       const tags = createTagStore(remarksIn(comments));
 
       const statesIn = resolve(cacheDir, statesFolder);
@@ -139,6 +145,7 @@ export function protomatic({
             states,
             tags,
             watch,
+            stream,
             root,
             readVersion: () => readCodeVersion(root, comments),
             readScope: () => {

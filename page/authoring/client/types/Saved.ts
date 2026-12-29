@@ -1,11 +1,12 @@
+import type { Answers } from "#exchange";
 import type { Note, Submission, Tag } from "#notes";
 
 export interface Saved<Kept extends Note> {
   submissions: readonly Submission<Kept>[];
   /**
-   * When each comment the agent handled had last changed, by its id.
+   * What agents answered.
    */
-  handled: Readonly<Record<string, string>>;
+  answers: Answers;
   /**
    * When each comment the last Send held had last changed, by its id.
    */

@@ -240,7 +240,7 @@ test("an existing .gitignore is kept", async () => {
     }),
   );
 
-  await command("handle", folder, "a");
+  await command("answer", folder, "a", "--state=done");
 
   expect(await readFile(path, "utf-8")).toBe("sent.json\n");
 });

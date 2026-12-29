@@ -31,7 +31,7 @@ export function createCommentPlaces(
   }
 
   function listOpen(): readonly PageComment[] {
-    return filter(book.all(), (comment) => !book.isHandled(comment));
+    return filter(book.all(), (comment) => !book.isDone(comment));
   }
 
   function refresh(started: PageComment | null): void {
@@ -47,7 +47,15 @@ export function createCommentPlaces(
       flatMap(listOpen(), (comment) => {
         const element = tracker.elementOf(comment.id);
 
-        return element ? [{ comment, element }] : [];
+        return element
+          ? [
+              {
+                comment,
+                element,
+                answer: book.answerTo(comment),
+              },
+            ]
+          : [];
       }),
     );
   }

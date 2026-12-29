@@ -1,13 +1,26 @@
+import { unwatchFile, watchFile } from "node:fs";
+import { join } from "node:path";
+
 import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import { createJsonFolder } from "#foundation/files";
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
+import { readFormerAnswers } from "#records/comments/utils/readFormerAnswers.ts";
+import type { Answer, Answers } from "#exchange";
 import type { NoteFile, SavedEntry, SavedSubmission } from "#notes";
 import type { SourceScope } from "#project/sources";
 import type { CommentStore } from "#records/comments/apis";
-import type { Handled, Reported, Sent } from "#records/comments/types";
+import type { FormerAnswers, Reported, Sent } from "#records/comments/types";
+
+const answersFile = "answers.json";
+
+/**
+ * How often, in milliseconds, a file is looked at for an answer, which a page
+ * shows within a second.
+ */
+const interval = 200;
 
 function replace<Entry extends SavedEntry>(
   entries: readonly Entry[],
@@ -59,47 +72,70 @@ export function createCommentStore(folder: string): CommentStore {
     return readEntry("reported.json");
   }
 
-  async function readHandled(): Promise<Handled> {
-    return (
-      (await readEntry<Handled>("handled.json")) ?? {
-        comments: {},
-      }
-    );
+  async function readAnswers(): Promise<Answers> {
+    const [former, kept] = await awaitAll([
+      readEntry<FormerAnswers>("handled.json"),
+      readEntry<{ comments: Answers }>(answersFile),
+    ]);
+
+    return { ...readFormerAnswers(former), ...kept?.comments };
   }
 
-  // @debt two commands marking comments at the same instant may lose one's marks, no lock being held across processes
-  async function handle(ids: readonly string[]): Promise<readonly string[]> {
-    const [
-      { comments },
-      reported,
-      handled,
-    ] = await awaitAll([read(), readReported(), readHandled()]);
+  function watchAnswers(onAnswer: () => void): () => void {
+    const path = join(folder, answersFile);
 
-    const unknown = filter(ids, (id) => {
-      return !some(comments, (comment) => comment.id === id);
-    });
+    watchFile(path, { interval, persistent: false }, onAnswer);
 
-    if (unknown.length === 0) {
-      const marks = flatMap(comments, ({ id, changed = "" }) => {
-        const mark = includes(ids, id)
-          ? (reported?.comments[id] ?? changed)
-          : handled.comments[id];
-
-        return mark === undefined ? [] : [[id, mark] as const];
-      });
-
-      await write("handled.json", { comments: fromEntries(marks) });
-    }
-
-    return unknown;
+    return () => void unwatchFile(path, onAnswer);
   }
 
-  function enqueue(run: () => Promise<void>): Promise<void> {
+  function enqueue<Result>(run: () => Promise<Result>): Promise<Result> {
     const done = queue.then(run);
 
     queue = done.catch(() => {});
 
     return done;
+  }
+
+  // @debt two processes answering comments at the same instant may lose one's answers, no lock being held across them
+  function answer(
+    ids: readonly string[],
+    { state, note }: Pick<Answer, "state" | "note">,
+  ): Promise<readonly string[]> {
+    return enqueue(async () => {
+      const [
+        { comments },
+        reported,
+        answers,
+      ] = await awaitAll([read(), readReported(), readAnswers()]);
+
+      const unknown = filter(ids, (id) => {
+        return !some(comments, (comment) => comment.id === id);
+      });
+
+      if (unknown.length > 0) {
+        return unknown;
+      }
+
+      const at = new Date().toISOString();
+
+      const kept = flatMap(comments, ({ id, changed = "" }) => {
+        const given = includes(ids, id)
+          ? {
+              state,
+              note,
+              at,
+              changed: reported?.comments[id] ?? changed,
+            }
+          : answers[id];
+
+        return given === undefined ? [] : [[id, given] as const];
+      });
+
+      await write(answersFile, { comments: fromEntries(kept) });
+
+      return [];
+    });
   }
 
   function save({ comment, visit, session }: SavedSubmission): Promise<void> {
@@ -152,8 +188,9 @@ export function createCommentStore(folder: string): CommentStore {
     readSent: () => readEntry("sent.json"),
     readScope: () => readEntry("sources.json"),
     readReported,
-    readHandled,
-    handle,
+    readAnswers,
+    answer,
+    watchAnswers,
     saveReported: (reported) => write("reported.json", reported),
   };
 }

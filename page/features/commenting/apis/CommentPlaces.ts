@@ -18,7 +18,7 @@ export interface CommentPlaces {
    */
   isAway(comment: PageComment): boolean;
   /**
-   * The comments no agent acted on as they stand.
+   * The comments not done as they stand.
    */
   listOpen(): readonly PageComment[];
   /**

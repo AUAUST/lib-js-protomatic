@@ -21,6 +21,7 @@ import { isAllowedRequest } from "#serving/requests/utils/isAllowedRequest.ts";
 import type { CommentStore } from "#records/comments";
 import type { StateStore } from "#records/states";
 import type { TagStore } from "#records/tags";
+import type { AnswerStream } from "#serving/requests/apis";
 
 interface RequestContext {
   store: CommentStore;
@@ -33,6 +34,7 @@ interface RequestContext {
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
   watch: EditWatch;
+  stream: AnswerStream;
   /**
    * The root of the project, which what is saved tells paths from.
    */
@@ -59,16 +61,16 @@ async function read(
   store: CommentStore,
   listTags: CommentRoutes["listTags"],
 ): Promise<void> {
-  const [file, { comments: handled }, sent, tags] = await awaitAll([
+  const [file, answers, sent, tags] = await awaitAll([
     store.read(),
-    store.readHandled(),
+    store.readAnswers(),
     store.readSent(),
     listTags?.() ?? [],
   ]);
 
   reply(response, 200, {
     ...file,
-    handled,
+    answers,
     sent: sent?.comments ?? {},
     tags: map(tags, ({ tag }) => tag),
   });
@@ -154,6 +156,7 @@ export async function answerRequest(
     readVersion,
     readScope,
     watch,
+    stream,
     root,
   }: RequestContext,
 ): Promise<void> {
@@ -193,6 +196,8 @@ export async function answerRequest(
     reply(response, 404);
   } else if (route === "readVersion") {
     reply(response, 200, await readVersion());
+  } else if (route === "listen") {
+    stream.open(response);
   } else if (route === "send") {
     const { comments } = await store.read();
 

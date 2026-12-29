@@ -48,16 +48,17 @@ export async function reportNextSend(folder: string): Promise<void> {
   const [
     file,
     scope,
-    handled,
-  ] = await awaitAll([store.read(), store.readScope(), store.readHandled()]);
+    answers,
+  ] = await awaitAll([store.read(), store.readScope(), store.readAnswers()]);
 
-  const open = listOpen(file, handled);
+  const open = listOpen(file, answers);
 
   const fresh = filter(open, (comment) => !isReported(comment, reported));
 
   await printComments({
     savedIn: folder,
     file,
+    answers,
     scope,
     opening: writeSent(at, fresh.length, file.comments.length - fresh.length),
     comments: fresh,

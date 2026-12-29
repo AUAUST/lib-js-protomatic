@@ -105,10 +105,10 @@ async function locateErrors(
 export async function checkEdit(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [file, scope, handled, reported] = await awaitAll([
+  const [file, scope, answers, reported] = await awaitAll([
     store.read(),
     store.readScope(),
-    store.readHandled(),
+    store.readAnswers(),
     store.readReported(),
   ]);
 
@@ -118,7 +118,7 @@ export async function checkEdit(folder: string): Promise<void> {
 
   const { server } = scope;
 
-  const comments = filter(listOpen(file, handled), ({ id }) => {
+  const comments = filter(listOpen(file, answers), ({ id }) => {
     return reported?.comments[id] !== undefined;
   });
 

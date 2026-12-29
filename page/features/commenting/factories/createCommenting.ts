@@ -71,6 +71,7 @@ export function createCommenting(
   });
 
   const opening = createCommentOpening({
+    book,
     writer,
     tracker,
     client,
@@ -96,7 +97,8 @@ export function createCommenting(
 
   const list = createCommentList(host.root, {
     isAway: places.isAway,
-    isHandled: book.isHandled,
+    isDone: book.isDone,
+    answerTo: book.answerTo,
     summarize: (comment) => summarizeComment(attachments, comment),
     anchor: bar.bounds,
     onOpen: opening.open,
@@ -163,11 +165,11 @@ export function createCommenting(
     answer: client.answer,
   });
 
-  window.addEventListener("focus", () => void reread());
   void reread().then(opening.reopen);
 
   return {
     refresh,
+    reread: () => void reread(),
     readLayer,
     makeRoom() {
       picking.leave();

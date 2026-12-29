@@ -27,20 +27,65 @@ test("commands chain with --next", async () => {
   );
 
   const { failure } = await captureProgram(protomatic, [
-    "handle",
+    "answer",
     folder,
     "first",
+    "--state",
+    "done",
     "--next",
-    "handle",
+    "answer",
     folder,
     "second",
+    "--state",
+    "awaiting",
+    "--note",
+    "Which one?",
   ]);
 
   expect(failure).toBeUndefined();
 
   expect(
-    JSON.parse(await readFile(join(folder, "handled.json"), "utf-8")),
-  ).toEqual({
-    comments: { first: "", second: "" },
+    JSON.parse(await readFile(join(folder, "answers.json"), "utf-8")),
+  ).toMatchObject({
+    comments: {
+      first: { state: "done", note: "" },
+      second: { state: "awaiting", note: "Which one?" },
+    },
   });
+});
+
+test("a comment an earlier version marked as handled reads as done, and no unknown state is taken", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "protomatic-former-"));
+
+  onTestFinished(() => rm(folder, { recursive: true }));
+
+  await writeFile(
+    join(folder, "comments.json"),
+    JSON.stringify({
+      sessions: [],
+      visits: [],
+      comments: [{ id: "first", changed: "then" }],
+    }),
+  );
+
+  await writeFile(
+    join(folder, "handled.json"),
+    JSON.stringify({
+      comments: { first: "then" },
+    }),
+  );
+
+  const { output } = await captureProgram(protomatic, ["comments", folder]);
+
+  expect(output).toContain("all 1 saved are done");
+
+  const { failure } = await captureProgram(protomatic, [
+    "answer",
+    folder,
+    "first",
+    "--state",
+    "finished",
+  ]);
+
+  expect(failure).toBeDefined();
 });

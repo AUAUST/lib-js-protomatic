@@ -12,9 +12,9 @@ import { remarksIn } from "#reporting/remarks/utils/remarksIn.ts";
 export async function announceRemarks(folder: string): Promise<void> {
   const store = createCommentStore(resolve(remarksIn(folder)));
 
-  const [file, handled] = await awaitAll([store.read(), store.readHandled()]);
+  const [file, answers] = await awaitAll([store.read(), store.readAnswers()]);
 
-  const { length } = listOpen(file, handled);
+  const { length } = listOpen(file, answers);
 
   if (length > 0) {
     await print(

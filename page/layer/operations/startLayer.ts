@@ -1,5 +1,5 @@
 import { remarksAddress } from "#exchange/constants";
-import { addressIn } from "#page/authoring/client";
+import { addressIn, listenAnswers } from "#page/authoring/client";
 import { createWriting } from "#page/authoring/writing";
 import { createBar } from "#page/features/bar";
 import { createCommenting } from "#page/features/commenting";
@@ -64,6 +64,14 @@ export function startLayer(address: string): void {
     commenting.refresh();
     remarks.refresh();
   });
+
+  function reread(): void {
+    commenting.reread();
+    remarks.reread();
+  }
+
+  window.addEventListener("focus", reread);
+  listenAnswers(address, reread);
 
   pageMovables.refresh();
 }

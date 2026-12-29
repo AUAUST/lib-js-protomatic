@@ -41,7 +41,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 1. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session:
    - the next round: all step 2 tells of a ready prototype, with its server command and comments' folder, or only the work left to make one ready;
    - `/shape` in the repository the design is for, on what is settled enough to plan;
-   - protomatic, on what the tool cost or lacked and on each remark, told without the project; then mark those remarks as handled.
+   - protomatic, on what the tool cost or lacked and on each remark, told without the project; then answer those remarks as done, with `protomatic answer`.
 2. **Then commit**, take up `pending` entries and have protomatic's lessons logged (§Improving).
 
 ## Kinds of round
@@ -66,7 +66,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 1. Restart `wait`, then sort the comments. `confident` text is acted on, `unsure` weighed, `remember` applied now, deepened or kept for a later round. A reaction without text counts as `confident`: a bad one is acted on when what it points at makes the fix clear, asked about otherwise. Approval asks no edit: later rounds keep what it names. `The whole page` judges the page it was left on, not the prototype. A comment about the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One about the business model goes to the project's reference on it, settled with the user before a design is finished on it.
 2. Send every **tweak**, a comment leaving no choice between ideas, to one tweaking agent (§Agents), resumed at each Send, messaged while it runs, replaced only when it can take no more. Give it the comments' folder and IDs, and the faults checking the pages found.
 3. Have everything else that misses no answer or verdict built (§Building). A comment on how a page or step is laid out is no tweak, even where moving one element would answer its words: that layout is designed again as a whole. `Floating` is such a comment, asking where the element belongs.
-4. Once the tweaks are back, mark as handled, by the command ending the report, each comment leaving the user no question, then answer all in chat, a line each: changed, as checked, being built and for which prototype, kept and where, or a question, as which look stands where a tweak was held.
+4. Once the tweaks are back, answer as done, by the `protomatic answer` command ending the report, each comment leaving the user no question, and as `awaiting` each other, its question as the note, then answer all in chat, a line each: changed, as checked, being built and for which prototype, kept and where, or a question, as which look stands where a tweak was held.
 
 ## Building
 

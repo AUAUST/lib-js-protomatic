@@ -4,6 +4,7 @@ import { print } from "#foundation/printing";
 import { locateComments } from "#reporting/reports/operations/locateComments.ts";
 import { readCommentEntry } from "#reporting/reports/utils/readCommentEntry.ts";
 import { writeReport } from "#reporting/reports/utils/writeReport.ts";
+import type { Answers } from "#exchange";
 import type { NoteFile, SavedNote } from "#notes";
 import type { SourceScope } from "#project/sources";
 
@@ -13,6 +14,7 @@ interface PrintedComments {
    */
   savedIn: string;
   file: NoteFile;
+  answers: Answers;
   scope: SourceScope | null;
   opening: string;
   comments: readonly SavedNote[];
@@ -36,6 +38,7 @@ function sortByWriting(comments: readonly SavedNote[]): readonly SavedNote[] {
 export async function printComments({
   savedIn,
   file,
+  answers,
   scope,
   opening,
   comments,
@@ -45,7 +48,7 @@ export async function printComments({
   const ordered = [...sortByWriting(comments), ...sortByWriting(pending)];
 
   const located = await locateComments(
-    map(ordered, (comment) => readCommentEntry(comment, file)),
+    map(ordered, (comment) => readCommentEntry(comment, file, answers)),
     scope,
   );
 

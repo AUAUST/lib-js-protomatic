@@ -38,6 +38,11 @@ export const routes = {
     path: "version",
     isNamed: false,
   },
+  listen: {
+    method: "GET",
+    path: "stream",
+    isNamed: false,
+  },
   send: {
     method: "POST",
     path: "send",
@@ -69,6 +74,23 @@ export const routes = {
     isNamed: true,
   },
 } as const;
+
+/**
+ * Where a comment can stand, as an agent tells it: only done closes it.
+ */
+export const answerStates = [
+  "open",
+  "taken",
+  "done",
+  "passed-on",
+  "awaiting",
+] as const;
+
+/**
+ * The event of the stream telling a page that an answer was given, holding none:
+ * the page reads them again, as it does each time the stream opens.
+ */
+export const answeredEvent = "answered";
 
 /**
  * The events a page and its development server tell each other.

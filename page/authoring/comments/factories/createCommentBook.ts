@@ -1,6 +1,7 @@
 import { filter, find, map, toSorted } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
+import { answerTo, type Answer } from "#exchange";
 import {
   isUnanswered,
   type Note,
@@ -24,7 +25,7 @@ export function createCommentBook<Kept extends Note>(
 
   let saved: readonly Submission<Kept>[] = [];
 
-  let handled: Saved<Kept>["handled"] = {};
+  let answers: Saved<Kept>["answers"] = {};
 
   let sent: Saved<Kept>["sent"] = {};
 
@@ -52,12 +53,22 @@ export function createCommentBook<Kept extends Note>(
     return map(submissions(), ({ comment }) => comment);
   }
 
-  function isHandled({ id, changed }: Kept): boolean {
-    return handled[id] === changed;
+  function readAnswer(comment: Kept): Answer | null {
+    return answerTo(comment, answers);
+  }
+
+  function isDone(comment: Kept): boolean {
+    return readAnswer(comment)?.state === "done";
+  }
+
+  function isGrowing(comment: Kept): boolean {
+    const { state } = readAnswer(comment) ?? { state: "open" };
+
+    return state === "open" || state === "taken";
   }
 
   function isWaiting(comment: Kept): boolean {
-    return !isHandled(comment) && sent[comment.id] !== comment.changed;
+    return !isDone(comment) && sent[comment.id] !== comment.changed;
   }
 
   function submission(id: string): Submission<Kept> | null {
@@ -127,7 +138,7 @@ export function createCommentBook<Kept extends Note>(
       const read = await client.read();
 
       saved = read.submissions;
-      handled = read.handled;
+      answers = read.answers;
       sent = read.sent;
       tags = read.tags;
     });
@@ -141,7 +152,9 @@ export function createCommentBook<Kept extends Note>(
 
   return {
     all,
-    isHandled,
+    answerTo: readAnswer,
+    isDone,
+    isGrowing,
     isWaiting,
     submission,
     tags: () => tags,

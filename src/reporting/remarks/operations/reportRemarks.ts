@@ -11,8 +11,8 @@ import { writeRemark } from "#reporting/remarks/utils/writeRemark.ts";
 import { writeTags } from "#reporting/remarks/utils/writeTags.ts";
 
 /**
- * Prints the remarks on Protomatic still open and the tags used, then remembers
- * them as printed, so that marking one as handled leaves open what its
+ * Prints the remarks on Protomatic still open and the tags used, then
+ * remembers them as printed, so that answering one leaves open what its
  * author changed since.
  */
 export async function reportRemarks(folder: string): Promise<void> {
@@ -20,15 +20,15 @@ export async function reportRemarks(folder: string): Promise<void> {
 
   const store = createCommentStore(resolve(savedIn));
 
-  const [file, handled, used] = await awaitAll([
+  const [file, answers, used] = await awaitAll([
     store.read(),
-    store.readHandled(),
+    store.readAnswers(),
     createTagStore(resolve(savedIn)).list(),
   ]);
 
   const tags = writeTags(used);
 
-  const open = listOpen(file, handled);
+  const open = listOpen(file, answers);
 
   if (open.length === 0) {
     return void (await print(
@@ -45,10 +45,10 @@ export async function reportRemarks(folder: string): Promise<void> {
     join(
       [
         `Remarks on Protomatic itself, for whoever maintains it: ${open.length} open. They ask nothing of the design.`,
-        ...flatMap(open, (remark) => writeRemark(remark, file)),
+        ...flatMap(open, (remark) => writeRemark(remark, file, answers)),
         "",
-        "Once forwarded, mark them as handled, leaving out any that is not:",
-        `pnpm protomatic handle ${join(words, " ")}`,
+        "Once forwarded, answer them as done, leaving out any that is not:",
+        `pnpm protomatic answer ${join(words, " ")} --state done`,
         ...tags,
         "",
       ],

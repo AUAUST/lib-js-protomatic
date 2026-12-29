@@ -1,3 +1,4 @@
+import type { Answer } from "#exchange";
 import type { Tag } from "#notes";
 import type { Note, Submission } from "#page/authoring/client";
 
@@ -11,9 +12,17 @@ export interface CommentBook<Kept extends Note> {
    */
   all(): readonly Kept[];
   /**
-   * Whether the agent acted on a comment as it stands now.
+   * What an agent answered to a comment as it stands now, `null` when nothing.
    */
-  isHandled(comment: Kept): boolean;
+  answerTo(comment: Kept): Answer | null;
+  /**
+   * Whether a comment is closed, waiting for nobody.
+   */
+  isDone(comment: Kept): boolean;
+  /**
+   * Whether what is added on its element goes to it, rather than to a new one.
+   */
+  isGrowing(comment: Kept): boolean;
   /**
    * Whether the last Send lacks a comment as it stands now.
    */

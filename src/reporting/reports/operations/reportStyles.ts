@@ -15,11 +15,12 @@ import { writeSent } from "#reporting/reports/utils/writeSent.ts";
 export async function reportStyles(folder: string, id: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [
-    file,
-    scope,
-    sent,
-  ] = await awaitAll([store.read(), store.readScope(), store.readSent()]);
+  const [file, scope, sent, answers] = await awaitAll([
+    store.read(),
+    store.readScope(),
+    store.readSent(),
+    store.readAnswers(),
+  ]);
 
   const comment = find(file.comments, (saved) => saved.id === id);
 
@@ -30,6 +31,7 @@ export async function reportStyles(folder: string, id: string): Promise<void> {
   await printComments({
     savedIn: folder,
     file,
+    answers,
     scope,
     opening: writeSent(sent?.at ?? "never", 1, file.comments.length - 1),
     comments: [comment],

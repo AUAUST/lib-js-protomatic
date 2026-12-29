@@ -1,3 +1,4 @@
+export { answerTo } from "#exchange/utils/answerTo.ts";
 export { findRoute } from "#exchange/utils/findRoute.ts";
 export { isKeptPage } from "#exchange/utils/isKeptPage.ts";
 export { isPageError } from "#exchange/utils/isPageError.ts";
@@ -6,6 +7,9 @@ export { isReloaded } from "#exchange/utils/isReloaded.ts";
 export { nestSelector } from "#exchange/utils/nestSelector.ts";
 export { pathOf } from "#exchange/utils/pathOf.ts";
 export { splitSelectors } from "#exchange/utils/splitSelectors.ts";
+export type { Answer } from "#exchange/types/Answer.ts";
+export type { Answers } from "#exchange/types/Answers.ts";
+export type { AnswerState } from "#exchange/types/AnswerState.ts";
 export type { FoundRoute } from "#exchange/types/FoundRoute.ts";
 export type { KeptPage } from "#exchange/types/KeptPage.ts";
 export type { MeasuredElement } from "#exchange/types/MeasuredElement.ts";
