@@ -17,7 +17,19 @@ export interface ProtomaticOptions {
 
   /**
    * The keys of `sessionStorage` and `localStorage` that never leave the page,
-   * such as those signing someone in, each exact or a beginning ending in `*`.
+   * each exact or a beginning ending in `*`.
    */
   privateStorage?: readonly string[];
+
+  /**
+   * Selectors of the elements whose text and attribute values are never read,
+   * `title` being the page's.
+   */
+  privateElements?: readonly string[];
+
+  /**
+   * The parameters of addresses never kept, each exact or a beginning
+   * ending in `*`.
+   */
+  privateParameters?: readonly string[];
 }

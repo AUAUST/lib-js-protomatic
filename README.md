@@ -139,7 +139,7 @@ pnpm protomatic handle design/comments/tool mfx1c2-k3j9qa
 - **`protomatic handle`**, on the `tool` folder, marks those forwarded, no longer printed nor counted. One changed since it was printed stays open.
 - **A server that does not take remarks** leaves them in the page, the panel, the handle and the bar telling so.
 
-## Keeping storage private
+## Keeping data private
 
 Commenting keeps the page's `sessionStorage` and `localStorage`, to reach its step again. Name the keys that must not be kept, such as those signing a customer in:
 
@@ -151,6 +151,26 @@ protomatic({
 ```
 
 Each is an exact key, or a beginning ending in `*`, for both storages. They never leave the page: `wait`, `comments`, `check` and `step` name those a step was kept without, never their values. A page loading the script from elsewhere than the plugin names them itself, as `data-private-storage='["customer-token"]'`. What was kept before a key was named stays, until its comment is removed or the folder `states` of `sources.json` is deleted.
+
+Name also what your pages show of a person, before tracking comments left on a signed-in page:
+
+```ts
+protomatic({
+  folder: "design/comments",
+  privateElements: ["title", "[data-customer]", ".order-address"],
+  privateParameters: ["key", "customer[*"],
+});
+```
+
+- **`privateElements`** are selectors. The text of an element one selects, and of all it holds, is never read, nor are the values of its attributes, the text of its parents and the headings included. `title` is the page's title.
+- **`privateParameters`** are the parameters taken out of every address, in its query or its fragment, each exact or a beginning ending in `*`.
+- **A report** names what each comment was left without, never its value. A page loading the script itself uses `data-private-elements` and `data-private-parameters`.
+- **What stays**: the path of an address, ids, classes and inline styles, the errors of the page a check reports, what its author writes, and what `window.protomatic` adds. A name repeated in an element you do not select stays too.
+- **What was saved before** something was named stays: remove those comments.
+
+## Tracking the comments
+
+Git may track the folder. The server writes a `.gitignore` there leaving out `sources.json`, `sent.json` and `reported.json`, the state of one machine, unless one exists. A saved comment tells files from Vite's root, or from the home folder as `~`, never by their path on the machine.
 
 ## Declaring the scales
 
@@ -297,13 +317,13 @@ Pressing it in the bar clicks the page's. The bar follows what the page does to 
 
 An agent reads the folder without this package.
 
-| File            | Holds                                                                                                                                         |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`          |
-| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it |
-| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded` and the `scales`    |
-| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                       |
-| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again          |
+| File            | Holds                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                      |
+| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it             |
+| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy` |
+| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                   |
+| `handled.json`  | `comments`: when each comment marked by `protomatic handle` had last `changed`, by its id. One whose `changed` differs is open again                      |
 
 `tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.
 

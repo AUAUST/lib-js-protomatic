@@ -1,4 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, extname, join } from "node:path";
 
 import {
@@ -73,7 +74,7 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     source: string,
     address: string,
   ): Promise<string | null> {
-    for (const path of resolveSource(source, address, scope)) {
+    for (const path of resolveSource(source, address, scope, homedir())) {
       if ((await read(path)) !== null) {
         return path;
       }

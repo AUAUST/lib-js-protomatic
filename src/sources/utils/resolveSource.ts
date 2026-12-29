@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { startsWith } from "@auaust/toolkit/string";
 
@@ -12,9 +12,14 @@ export function resolveSource(
   file: string,
   address: string,
   { root, base }: Pick<SourceScope, "root" | "base">,
+  home: string,
 ): readonly string[] {
   if (!URL.canParse(file)) {
-    return [file.replace(/\?.*$/u, "")];
+    const path = file.replace(/\?.*$/u, "");
+
+    return [
+      startsWith(path, "~/") ? join(home, path.slice(2)) : resolve(root, path),
+    ];
   }
 
   const { origin, pathname } = new URL(file);

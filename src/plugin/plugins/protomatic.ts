@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { normalizePath, type Plugin } from "vite";
 
@@ -13,6 +14,7 @@ import { createCommentStore } from "#comments";
 import { composeScope, readInjected } from "#injections";
 import { layerAddress } from "#plugin/constants";
 import { composePrivacy } from "#plugin/utils/composePrivacy.ts";
+import { readPrivacy } from "#plugin/utils/readPrivacy.ts";
 import { remarksIn } from "#remarks";
 import { answerRequest } from "#requests";
 import { listSteps } from "#scales";
@@ -27,6 +29,19 @@ function isOwn(path: string): boolean {
   return !includes(path, "/node_modules/");
 }
 
+function refuseStates(
+  request: IncomingMessage,
+  response: ServerResponse,
+  next: () => void,
+): void {
+  if (isStateAddress(request.url ?? "")) {
+    response.statusCode = 403;
+    response.end();
+  } else {
+    next();
+  }
+}
+
 /**
  * Loads the comment layer in every page using the development server, and saves
  * its comments. A build never holds it.
@@ -34,8 +49,10 @@ function isOwn(path: string): boolean {
 export function protomatic({
   folder,
   scales = [],
-  privateStorage = [],
+  ...declared
 }: ProtomaticOptions): Plugin {
+  const privacy = readPrivacy(declared);
+
   let base = "/";
 
   return {
@@ -95,14 +112,7 @@ export function protomatic({
 
       const watch = createEditWatch(devServer, comments, listLoaded);
 
-      middlewares.use((request, response, next) => {
-        if (isStateAddress(request.url ?? "")) {
-          response.statusCode = 403;
-          response.end();
-        } else {
-          next();
-        }
-      });
+      middlewares.use(refuseStates);
 
       middlewares.use(
         `${base}${layerAddress}overlay.js`,
@@ -119,7 +129,7 @@ export function protomatic({
               "text/javascript; charset=utf-8",
             );
 
-            response.end(`${composePrivacy(privateStorage)}${script}`);
+            response.end(`${composePrivacy(privacy)}${script}`);
           }, next);
         },
       );
@@ -133,6 +143,7 @@ export function protomatic({
             states,
             tags,
             watch,
+            root,
             readVersion: () => readCodeVersion(root, comments),
             readScope: () => {
               return {
@@ -143,6 +154,7 @@ export function protomatic({
                 loaded: listLoaded(),
                 states: statesIn,
                 scales: map(scales, listSteps),
+                privacy,
               };
             },
           }).catch((error: unknown) => {

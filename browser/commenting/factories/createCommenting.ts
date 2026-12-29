@@ -52,15 +52,11 @@ interface CommentingOptions {
    * Where the server answers.
    */
   address: string;
-  /**
-   * The storage keys never kept.
-   */
-  privateStorage: readonly string[];
 }
 
 export function createCommenting(
   host: LayerHost,
-  { bar, writing, address, privateStorage }: CommentingOptions,
+  { bar, writing, address }: CommentingOptions,
 ): Commenting {
   const tracker = createTracker();
 
@@ -262,7 +258,7 @@ export function createCommenting(
 
     described = {
       id,
-      page: { ...readState(privateStorage), loaded: readLoaded() },
+      page: { ...readState(), loaded: readLoaded() },
     };
 
     if (element) {

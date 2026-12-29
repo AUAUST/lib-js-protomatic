@@ -1,3 +1,4 @@
+import type { Privacy } from "#privacy";
 import type { PageState } from "#states";
 
 export interface Step {
@@ -12,4 +13,8 @@ export interface Step {
    * The storage keys it was kept without.
    */
   leftOut: readonly string[];
+  /**
+   * What its project keeps private, for whatever reads the page.
+   */
+  privacy: Privacy;
 }

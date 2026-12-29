@@ -1,8 +1,14 @@
+import { leaveOutPrivate } from "../../privacy/index.ts";
 import type { BarAction, BarStatus } from "../../bar/index.ts";
 import { createNoteClient } from "../../client/index.ts";
 import { createCommentBook } from "../../comments/index.ts";
 import type { LayerHost } from "../../host/index.ts";
-import { createId, readMoment, readVisit } from "../../visits/index.ts";
+import {
+  createId,
+  readLeftOut,
+  readMoment,
+  readVisit,
+} from "../../visits/index.ts";
 import { createRemarkText } from "../adapters/createRemarkText.ts";
 import type { Remarks, RemarksOptions } from "../apis/Remarks.ts";
 import { readRemark, type Remark } from "../../../src/notes/index.ts";
@@ -40,7 +46,9 @@ export function createRemarks(
   function start(): void {
     const layer = { build: host.build, ...readLayer() };
 
-    const { visit, session } = readVisit();
+    const { visit: described, session } = readVisit();
+
+    const visit = leaveOutPrivate(described);
 
     const now = new Date().toISOString();
 
@@ -61,6 +69,7 @@ export function createRemarks(
         written: now,
         changed: now,
         ...readMoment(),
+        leftOut: readLeftOut(described),
       },
     });
 

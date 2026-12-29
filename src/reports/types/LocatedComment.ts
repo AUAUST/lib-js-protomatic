@@ -12,5 +12,5 @@ export interface LocatedComment extends CommentEntry {
   /**
    * The storage keys its step was kept without.
    */
-  leftOut: readonly string[];
+  storageLeftOut: readonly string[];
 }

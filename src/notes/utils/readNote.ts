@@ -2,13 +2,22 @@ import { isNumber } from "@auaust/toolkit";
 
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
 import { textOf } from "#notes/utils/textOf.ts";
+import { readLeftOut } from "#privacy";
 import type { Note, SavedNote } from "#notes/types";
 
 /**
  * What anything written holds, whatever it is about.
  */
 export function readNote(saved: SavedNote): Note {
-  const { page, draft, window, scroll, colorScheme, dialog } = fieldsOf(saved);
+  const {
+    page,
+    draft,
+    window,
+    scroll,
+    colorScheme,
+    dialog,
+    leftOut,
+  } = fieldsOf(saved);
 
   const { width, height } = fieldsOf(window);
 
@@ -27,5 +36,6 @@ export function readNote(saved: SavedNote): Note {
       ? colorScheme
       : null,
     dialog: textOf(dialog) || null,
+    leftOut: readLeftOut(leftOut),
   };
 }

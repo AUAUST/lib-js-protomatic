@@ -150,7 +150,7 @@ export async function checkEdit(folder: string): Promise<void> {
     map(left, async (comment) => {
       const kept = states && (await states.read(comment.id));
 
-      return { comment, step: readStep(comment, file, kept) };
+      return { comment, step: readStep(comment, file, kept, scope.privacy) };
     }),
   );
 

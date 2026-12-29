@@ -44,8 +44,10 @@ async function measureStep(
 
     function measureNow(): Promise<unknown> | undefined {
       return page?.evaluate(
-        ([key, commented]) => Reflect.get(globalThis, key)(commented),
-        [measurerKey, elements] as const,
+        ([key, commented, privacy]) => {
+          return Reflect.get(globalThis, key)(commented, privacy);
+        },
+        [measurerKey, elements, step.privacy] as const,
       );
     }
 

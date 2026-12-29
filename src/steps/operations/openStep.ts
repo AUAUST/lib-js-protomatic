@@ -70,7 +70,7 @@ export async function openStep(
     ? null
     : await createStateStore(scope.states).read(id);
 
-  const step = comment ? readStep(comment, file, kept) : null;
+  const step = comment ? readStep(comment, file, kept, scope?.privacy) : null;
 
   if (!step) {
     throw new Error(`${folder} holds no comment ${id} with an address`);

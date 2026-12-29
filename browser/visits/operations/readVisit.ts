@@ -1,4 +1,5 @@
 import type { Session, Visit } from "../../client/index.ts";
+import { readTitle } from "../../privacy/index.ts";
 import { createId } from "../utils/createId.ts";
 
 /**
@@ -18,7 +19,7 @@ export function readVisit(): { visit: Visit; session: Session } {
       id: createId(),
       session: session.id,
       address: location.href,
-      title: document.title,
+      title: readTitle(),
       language: document.documentElement.lang,
       code: null,
       facts: null,

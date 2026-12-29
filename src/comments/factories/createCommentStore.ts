@@ -2,6 +2,7 @@ import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 
+import { ignoreMachineFiles } from "#comments/operations/ignoreMachineFiles.ts";
 import { createJsonFolder } from "#files";
 import type { CommentStore } from "#comments/apis";
 import type { Handled, Reported, Sent } from "#comments/types";
@@ -36,7 +37,13 @@ function prune({ sessions, visits, comments }: NoteFile): NoteFile {
 export function createCommentStore(folder: string): CommentStore {
   let queue: Promise<unknown> = toPromise(undefined);
 
-  const { read: readEntry, write } = createJsonFolder(folder);
+  const { read: readEntry, write: writeEntry } = createJsonFolder(folder);
+
+  async function write(name: string, value: unknown): Promise<void> {
+    await ignoreMachineFiles(folder);
+
+    await writeEntry(name, value);
+  }
 
   async function read(): Promise<NoteFile> {
     return (

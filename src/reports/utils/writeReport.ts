@@ -7,6 +7,7 @@ import { entries } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
 
 import { nameOf, type Reaction, type StyledElement } from "#notes";
+import { writePrivate } from "#privacy";
 import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
 import { quote } from "#reports/utils/quote.ts";
 import { shortenPath } from "#reports/utils/shortenPath.ts";
@@ -161,10 +162,16 @@ function writeGaps({
   return filter(gaps, isString);
 }
 
-function writeKept({ leftOut }: LocatedComment): readonly string[] {
-  const without = writeLeftOut(leftOut);
+function writeKept({
+  leftOut,
+  storageLeftOut,
+}: LocatedComment): readonly string[] {
+  const without = writeLeftOut(storageLeftOut);
 
-  return without === null ? [] : [`Its step was kept ${without}`];
+  return [
+    ...writePrivate(leftOut),
+    ...(without === null ? [] : [`Its step was kept ${without}`]),
+  ];
 }
 
 function writeTexts(comment: LocatedComment): readonly string[] {

@@ -28,7 +28,7 @@ async function locate(
     markup,
     rules,
     parentRules,
-    leftOut: kept?.leftOut ?? [],
+    storageLeftOut: kept?.leftOut ?? [],
   };
 }
 
@@ -56,7 +56,7 @@ export function locateComments(
           markup: null,
           rules: null,
           parentRules: null,
-          leftOut: kept?.leftOut ?? [],
+          storageLeftOut: kept?.leftOut ?? [],
         };
       }
 

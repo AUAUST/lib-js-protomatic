@@ -1,10 +1,8 @@
+import { isNamed } from "../../../src/privacy/utils/isNamed.ts";
+import { readPrivacy } from "../../privacy/index.ts";
 import type { KeptPage } from "../../../src/states/types/KeptPage.ts";
 
 const own = "protomatic:";
-
-function isNamed(key: string, name: string): boolean {
-  return name.endsWith("*") ? key.startsWith(name.slice(0, -1)) : key === name;
-}
 
 function entriesOf(
   storage: Storage,
@@ -17,16 +15,16 @@ function entriesOf(
 
 /**
  * What the page keeps of its state in the browser, the layer's own aside, and
- * the keys `privateStorage` names left out, never read.
+ * the keys the project keeps private left out, never read.
  */
-export function readState(
-  privateStorage: readonly string[],
-): Omit<KeptPage, "loaded"> {
+export function readState(): Omit<KeptPage, "loaded"> {
+  const { storage: names } = readPrivacy();
+
   const leftOut = new Set<string>();
 
   function keysOf(storage: Storage): readonly string[] {
     return Object.keys(storage).filter((key) => {
-      const isPrivate = privateStorage.some((name) => isNamed(key, name));
+      const isPrivate = isNamed(key, names);
 
       if (isPrivate) {
         leftOut.add(key);

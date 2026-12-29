@@ -2,6 +2,7 @@ import type { MeasureRequest } from "../../../src/checks/types/MeasureRequest.ts
 import type { PageMeasure } from "../../../src/checks/types/PageMeasure.ts";
 import type { ElementRecord } from "../../elements/index.ts";
 import { isShown, queryPath } from "../../elements/index.ts";
+import { readPrivacy } from "../../privacy/index.ts";
 import type { PageMeasurer } from "../apis/PageMeasurer.ts";
 import { settle } from "../operations/settle.ts";
 import { measureBoxes } from "../utils/measureBoxes.ts";
@@ -55,7 +56,7 @@ export function createPageMeasurer({
     const passing = createPassingReader();
 
     return {
-      ...readReached(),
+      ...readReached(readPrivacy().elements),
       window: { width: innerWidth, height: innerHeight },
       elements: Object.fromEntries(
         found.map(({ id, place }) => {

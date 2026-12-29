@@ -16,6 +16,12 @@ interface ProjectOptions {
   files?: Readonly<Record<string, string>>;
   scales?: readonly Scale[];
   privateStorage?: readonly string[];
+  privateElements?: readonly string[];
+  privateParameters?: readonly string[];
+  /**
+   * Where comments are saved, from the root.
+   */
+  folder?: string;
   server?: InlineConfig["server"];
   css?: InlineConfig["css"];
   /**
@@ -30,6 +36,9 @@ export async function startProject({
   files = {},
   scales = [],
   privateStorage = [],
+  privateElements = [],
+  privateParameters = [],
+  folder = "design/comments",
   server = {},
   css = {},
   before,
@@ -53,9 +62,11 @@ export async function startProject({
     plugins: [
       before,
       protomatic({
-        folder: "design/comments",
+        folder,
         scales,
         privateStorage,
+        privateElements,
+        privateParameters,
       }),
       after,
     ],
@@ -80,7 +91,7 @@ export async function startProject({
   return {
     address,
     root,
-    folder: join(root, "design/comments"),
+    folder: join(root, folder),
     build: () => {
       return build({
         ...config,

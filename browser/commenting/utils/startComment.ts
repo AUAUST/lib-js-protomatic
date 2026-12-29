@@ -1,7 +1,13 @@
 import type { Submission } from "../../client/index.ts";
 import { describeElement } from "../../elements/index.ts";
+import { leaveOutPrivate } from "../../privacy/index.ts";
 import { readSource } from "../../sources/index.ts";
-import { createId, readMoment, readVisit } from "../../visits/index.ts";
+import {
+  createId,
+  readLeftOut,
+  readMoment,
+  readVisit,
+} from "../../visits/index.ts";
 
 /**
  * Starts a comment on `element`, on the whole page when `null`.
@@ -11,15 +17,24 @@ export function startComment(element: Element | null): Submission {
 
   const now = new Date().toISOString();
 
-  return {
+  const described = {
     visit,
+    element: element && describeElement(element),
+    source: element && readSource(element),
+    moment: readMoment(),
+  };
+
+  const { moment, ...kept } = leaveOutPrivate(described);
+
+  return {
+    visit: kept.visit,
     session,
     comment: {
       id: createId(),
       visit: visit.id,
       page: location.pathname,
-      element: element && describeElement(element),
-      source: element && readSource(element),
+      element: kept.element,
+      source: kept.source,
       confident: "",
       unsure: "",
       remember: "",
@@ -28,7 +43,8 @@ export function startComment(element: Element | null): Submission {
       draft: true,
       written: now,
       changed: now,
-      ...readMoment(),
+      ...moment,
+      leftOut: readLeftOut(described),
       facts: null,
     },
   };

@@ -1,11 +1,15 @@
 import type { ElementNames } from "../../../src/notes/index.ts";
+import { isPrivate } from "../../privacy/index.ts";
 
 const longest = 60;
 
 /**
- * What code may call an element by, long values left out.
+ * What code may call an element by, long values and those of private
+ * elements left out.
  */
 export function readNames(element: Element): ElementNames {
+  const isHidden = isPrivate(element);
+
   return {
     tag: element.localName,
     id: element.id,
@@ -13,7 +17,10 @@ export function readNames(element: Element): ElementNames {
     attributes: Object.fromEntries(
       [...element.attributes]
         .filter(({ name }) => name.startsWith("data-"))
-        .map(({ name, value }) => [name, value.length > longest ? "" : value]),
+        .map(({ name, value }) => [
+          name,
+          isHidden || value.length > longest ? "" : value,
+        ]),
     ),
   };
 }

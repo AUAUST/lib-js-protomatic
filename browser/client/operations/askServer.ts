@@ -1,3 +1,4 @@
+import { leaveOutPrivate } from "../../privacy/index.ts";
 import { addressIn } from "../utils/addressIn.ts";
 
 /**
@@ -20,10 +21,11 @@ export async function askServer(
     {
       method,
       keepalive: isKept,
+      referrerPolicy: "strict-origin",
       signal: AbortSignal.timeout(patience),
       ...(body !== undefined && {
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(leaveOutPrivate(body)),
       }),
     },
   );

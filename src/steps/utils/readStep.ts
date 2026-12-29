@@ -1,4 +1,5 @@
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
+import type { Privacy } from "#privacy";
 import type { KeptPage } from "#states";
 import type { Step } from "#steps/types";
 
@@ -9,6 +10,7 @@ export function readStep(
   saved: SavedNote,
   file: NoteFile,
   kept: KeptPage | null,
+  privacy: Privacy | undefined,
 ): Step | null {
   const { comment, visit } = joinNote(saved, file, readComment);
 
@@ -20,5 +22,12 @@ export function readStep(
         colorScheme: comment.colorScheme,
         state: kept && { session: kept.session, local: kept.local },
         leftOut: kept?.leftOut ?? [],
+        privacy: (
+          privacy ?? {
+            storage: [],
+            elements: [],
+            parameters: [],
+          }
+        ),
       };
 }

@@ -17,6 +17,7 @@ src/  The package's entries: the plugin loading the layer and saving its comment
 ├─ injections  Give the scripts run outside this process, as built, and call them with their data.
 ├─ notes  Define what the author writes in the layer, on the design or on Protomatic, and read it whatever version of the layer saved it.
 ├─ plugin  Load the layer in the pages a development server takes part in.
+├─ privacy  Say what a project keeps private, and leave the address parameters it names out of what is kept.
 ├─ remarks  Keep what the author says of Protomatic itself apart from the comments on the design, and tell it to whoever maintains it.
 ├─ reports  Tell an agent what a Send asks, each comment with the places to edit.
 ├─ requests  Answer the requests of the layer, for the origins the development server allows.

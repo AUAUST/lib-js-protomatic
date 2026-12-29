@@ -9,9 +9,9 @@ import { startsWith } from "@auaust/toolkit/string";
 import { isPageError, isReportedSend, type EditWatch } from "#checks";
 import { isSubmission, type CodeVersion } from "#notes";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
+import { leaveOutMachine, type SourceScope } from "#sources";
 import { isKeptPage, type StateStore } from "#states";
 import type { CommentStore } from "#comments";
-import type { SourceScope } from "#sources";
 import type { TagStore } from "#tags";
 
 interface RequestContext {
@@ -25,6 +25,10 @@ interface RequestContext {
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
   watch: EditWatch;
+  /**
+   * The root of the project, which what is saved tells paths from.
+   */
+  root: string;
 }
 
 interface CommentRoutes {
@@ -66,6 +70,7 @@ async function save(
   request: IncomingMessage,
   response: ServerResponse,
   store: CommentStore,
+  root: string,
 ): Promise<void> {
   if (request.headers["content-type"] !== "application/json") {
     return void reply(response, 415);
@@ -77,7 +82,7 @@ async function save(
     return void reply(response, 400);
   }
 
-  await store.save(body);
+  await store.save(await leaveOutMachine(body, root));
 
   reply(response, 204);
 }
@@ -90,6 +95,7 @@ async function answerComments(
   response: ServerResponse,
   path: string,
   store: CommentStore,
+  root: string,
   { listTags, onRemove }: CommentRoutes = {},
 ): Promise<void> {
   const route = `${request.method} ${path}`;
@@ -97,7 +103,7 @@ async function answerComments(
   if (route === "GET /comments") {
     await read(response, store, listTags);
   } else if (route === "POST /comments") {
-    await save(request, response, store);
+    await save(request, response, store, root);
   } else if (startsWith(route, "DELETE /comments/")) {
     const id = decodeURIComponent(path.slice("/comments/".length));
 
@@ -122,6 +128,7 @@ export async function answerRequest(
     readVersion,
     readScope,
     watch,
+    root,
   }: RequestContext,
 ): Promise<void> {
   if (!isAllowedRequest(request, response)) {
@@ -133,7 +140,7 @@ export async function answerRequest(
   const route = `${request.method} ${pathname}`;
 
   if (startsWith(pathname, "/comments")) {
-    await answerComments(request, response, pathname, store, {
+    await answerComments(request, response, pathname, store, root, {
       listTags: tags.list,
       onRemove: states.remove,
     });
@@ -143,6 +150,7 @@ export async function answerRequest(
       response,
       pathname.slice("/tool".length),
       remarks,
+      root,
     );
   } else if (route === "GET /version") {
     reply(response, 200, await readVersion());

@@ -8,6 +8,7 @@ taps:
   - {id: FR-ab3885, at: 2026-12-28T20:14:57Z, note: "not reproduced at 9bf991f: 14 opens with --layer on Vite, output discarded or piped, 8 at once, each 1 to 2 s; FR-6bb2ec shows a 30 s hang without the layer"}
   - {id: FR-ab3885, at: 2026-12-28T20:15:09Z, note: "correction to the last note: five opens one at a time ended in 1 to 2 s, eight at once all within 25 s"}
   - {id: FR-3cfe10, at: 2026-12-29T00:14:14Z, note: library build with several runtimes under src}
+  - {id: FR-04b22c, at: 2026-12-29T00:46:56Z, note: "suite beside another agent at load 60: two timeouts, both pass at 60 s"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -284,3 +285,8 @@ entries:
     tried: each engrenage and metalbrain command
     stopped: asks to update engrenage, already at its latest release; left as is
     created: 2026-12-29T00:30:22Z
+  - id: FR-4eb2e9
+    subject: engrenage workspace silently unmapped without .workspace.json
+    tried: declared a workspaces glob and ran engrenage sync in a scratch clone
+    stopped: sync said nothing and mapped no file; batiment map --check named the missing .workspace.json, an empty one fixed it
+    created: 2026-12-29T00:41:21Z

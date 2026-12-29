@@ -1,3 +1,4 @@
+import type { Privacy } from "#privacy";
 import type { ScaleSteps } from "#scales";
 
 /**
@@ -27,4 +28,8 @@ export interface SourceScope {
    * The scales its project declares.
    */
   scales: readonly ScaleSteps[];
+  /**
+   * What its project keeps private, missing where an earlier version saved it.
+   */
+  privacy?: Privacy;
 }

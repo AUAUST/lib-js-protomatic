@@ -1,4 +1,5 @@
 import type { Moment } from "#notes/types/Moment.ts";
+import type { LeftOut } from "#privacy";
 
 /**
  * What is kept of anything written in the layer, whatever it is about.
@@ -19,4 +20,8 @@ export interface Note extends Moment {
    */
   written: string;
   changed: string;
+  /**
+   * What the page held that the project keeps private.
+   */
+  leftOut: LeftOut;
 }

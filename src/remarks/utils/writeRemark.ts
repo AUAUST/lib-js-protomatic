@@ -1,4 +1,5 @@
 import { joinNote, readRemark, type NoteFile, type SavedNote } from "#notes";
+import { writePrivate } from "#privacy";
 import { writeLayer } from "#remarks/utils/writeLayer.ts";
 import { writeMoment } from "#reports";
 
@@ -8,7 +9,7 @@ export function writeRemark(
 ): readonly string[] {
   const { comment, visit } = joinNote(saved, file, readRemark);
 
-  const { id, draft, text, layer } = comment;
+  const { id, draft, text, layer, leftOut } = comment;
 
   return [
     "",
@@ -17,6 +18,7 @@ export function writeRemark(
     text,
     "",
     `Page: ${visit.address || "not told"}, ${writeMoment(comment)}`,
+    ...writePrivate(leftOut),
     ...(layer ? writeLayer(layer) : ["Layer: not told"]),
   ];
 }

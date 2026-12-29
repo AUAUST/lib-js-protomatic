@@ -1,7 +1,7 @@
 import { drivenKey } from "../src/driver/constants.ts";
 import { isAttached } from "./host/index.ts";
 import { startLayer } from "./layer/index.ts";
-import { readPrivateStorage } from "./visits/index.ts";
+import { keepPrivate, readDeclared } from "./privacy/index.ts";
 
 const script = document.currentScript;
 
@@ -10,8 +10,6 @@ if (
   !(drivenKey in window) &&
   !isAttached()
 ) {
-  startLayer(
-    script.dataset.address ?? new URL(".", script.src).href,
-    readPrivateStorage(script.dataset.privateStorage),
-  );
+  keepPrivate(readDeclared(script));
+  startLayer(script.dataset.address ?? new URL(".", script.src).href);
 }

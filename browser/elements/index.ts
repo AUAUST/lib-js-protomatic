@@ -15,4 +15,5 @@ export { parentOf } from "./utils/parentOf.ts";
 export { queryPath } from "./utils/queryPath.ts";
 export { readName } from "./utils/readName.ts";
 export { readText } from "./utils/readText.ts";
+export { shadowRootsIn } from "./utils/shadowRootsIn.ts";
 export { textsIn } from "./utils/textsIn.ts";
