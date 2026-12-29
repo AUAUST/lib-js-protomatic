@@ -10,4 +10,12 @@ export interface Moment {
    * The dialog or popover open last, by name.
    */
   dialog: string | null;
+  /**
+   * Who its author played, by name.
+   */
+  persona: string | null;
+  /**
+   * The layout shown, by name.
+   */
+  variant: string | null;
 }

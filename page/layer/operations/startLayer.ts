@@ -5,6 +5,7 @@ import { createBar } from "#page/features/bar";
 import { createCommenting } from "#page/features/commenting";
 import { createPageControls } from "#page/features/controls";
 import { createRemarks } from "#page/features/remarks";
+import { createTrying } from "#page/features/trying";
 import { createPageMovables } from "#page/interface/placing";
 import { watchPage } from "#page/reading/elements";
 import { createHost } from "#page/reading/host";
@@ -23,6 +24,8 @@ export function startLayer(address: string): void {
     writing,
     address,
   });
+
+  const trying = createTrying(host, bar);
 
   const pageControls = createPageControls(bar);
 
@@ -60,6 +63,7 @@ export function startLayer(address: string): void {
 
   watchPage(() => {
     pageMovables.refresh();
+    trying.refresh();
     pageControls.refresh();
     commenting.refresh();
     remarks.refresh();

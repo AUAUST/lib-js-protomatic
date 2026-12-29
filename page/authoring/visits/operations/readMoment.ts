@@ -1,6 +1,8 @@
 import { last } from "@auaust/toolkit/array";
 import { round } from "@auaust/toolkit/math";
 
+import { readPersona } from "#page/authoring/visits/operations/readPersona.ts";
+import { readVariant } from "#page/authoring/visits/operations/readVariant.ts";
 import { readName } from "#page/reading/elements";
 import { hostName } from "#page/reading/host";
 import type { Moment } from "#page/authoring/client";
@@ -17,5 +19,7 @@ export function readMoment(): Moment {
       ? "dark"
       : "light",
     dialog: dialog ? readName(dialog) : null,
+    persona: readPersona()?.name ?? null,
+    variant: readVariant()?.name ?? null,
   };
 }

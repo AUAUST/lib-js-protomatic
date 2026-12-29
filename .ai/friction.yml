@@ -442,3 +442,13 @@ entries:
     tried: annotating a loaded action with an optional boolean
     stopped: overload errors never naming undefined; read its types
     created: 2026-12-29T20:29:29Z
+  - id: FR-dfe33b
+    subject: declaration build runs out of memory on a type re-exported from an index holding type * exports
+    tried: 'export type { ProjectDeclaration } from "#exchange" in src/entry.ts, then from #exchange/types'
+    stopped: tsdown aborts with a heap error naming no cause; a type in ports/ imported by its module builds
+    created: 2026-12-29T21:04:41Z
+  - id: FR-515099
+    subject: TMPDIR outside the sandbox is shared by agents
+    tried: a build log named build.log there
+    stopped: another agent overwrote it, its log read as mine
+    created: 2026-12-29T21:04:45Z

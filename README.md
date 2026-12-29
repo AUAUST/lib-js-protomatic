@@ -308,15 +308,78 @@ The panel saves as it is filled in; `Escape` or Done closes it, and closing it e
 - **An open panel** opens again after a reload.
 - **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until a press outside. It counts the comments written or changed since the last Send, and is disabled when none is. A server silent for 10 seconds counts as failing.
 
+## Declaring personas, variants and actions
+
+Set `window.protomatic` in the pages, in development only: a build drops the branch. Protomatic draws what it declares, and the page only applies what its author chose.
+
+```ts
+import type { ProjectDeclaration } from "@auaust/protomatic";
+
+if (import.meta.env.DEV) {
+  Object.assign(window, {
+    protomatic: {
+      personas: [
+        {
+          name: "Vera",
+          story: "Buys tea for her mother, on a slow phone.",
+        },
+        {
+          name: "Omar",
+          story: "Knows the shop, and orders the same each month.",
+        },
+      ],
+      applyPersona(persona, cause) {
+        if (cause !== "load") {
+          clearAnswers();
+        }
+
+        playAs(persona.name);
+      },
+      variants: [
+        {
+          name: "A",
+          principle: "One question at a time",
+        },
+        {
+          name: "B",
+          principle: "All questions at once",
+        },
+      ],
+      applyVariant: (variant) => drawLayout(variant.name),
+      actions: [
+        {
+          label: "Fill the cart",
+          run: fillCart,
+        },
+        {
+          label: "Next step",
+          isPrimary: true,
+          run: goOn,
+        },
+      ],
+    } satisfies ProjectDeclaration,
+  });
+}
+```
+
+Every key is optional, and what is not declared shows nowhere.
+
+- **Personas** are switched under "⋯", and a card, which its author can move, close and show again, tells the story of the one played, with **Restart**. `applyPersona` is told the persona and the cause: `load`, once the page has declared them, `choice` when its author chose another, `restart` when they start over. The first one is played until another is chosen; a reload keeps the choice, each tab its own.
+- **Variants** are switched under "⋯", each with its principle. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
+- **Actions** run from "⋯", or from the bar itself with `isPrimary`.
+- **A comment** saves the persona and the variant it was left on, which the reports tell.
+- **Without the layer**, as in the browser of `protomatic step` and `protomatic check`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.
+- **Names** tell the entries of a list apart: give each its own.
+
 ## Moving what hides the page
 
 The handle is dragged itself, the list and the panel by their title. The handle and the list stay where they were put, across pages and reloads; the panel opens beside its element each time.
 
-A page's own panel, such as a card telling who the author plays, moves the same way once marked, under a name its place is kept by:
+A page's own panel, such as a table of its prices, moves the same way once marked, under a name its place is kept by:
 
 ```html
-<aside data-protomatic-movable="persona">
-  <h2 data-protomatic-grip>Vera</h2>
+<aside data-protomatic-movable="prices">
+  <h2 data-protomatic-grip>Prices</h2>
   …
 </aside>
 ```
@@ -325,10 +388,10 @@ It is dragged by the element marked `data-protomatic-grip`, or without one from 
 
 ## Controls of the page's own
 
-A page marks a button its author tries it with, such as one starting over, and the bar offers it, under "⋯", in place of the page:
+A page marks a button it draws for its author alone, such as one filling the cart, and the bar offers it, under "⋯", in place of the page:
 
 ```html
-<button data-protomatic-control>Restart</button>
+<button data-protomatic-control>Fill the cart</button>
 ```
 
 Pressing it in the bar clicks the page's. The bar follows what the page does to it, one the page hides being left out. A page without the layer shows its buttons as if unmarked. Only a `<button>` is offered.
@@ -369,30 +432,24 @@ In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words
 
 Beside them, each fact sits where it can change, read when the element is picked:
 
-| Kept once per | Facts                                                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Session       | `browser`, and the `density` of the screen                                                                                   |
-| Visit         | `address`, `title`, `language`, and `code`: the `commit`, and whether files `changed` since, `null` outside a git repository |
-| Comment       | `window` and `scroll` in pixels, `colorScheme`, and the `dialog` or popover open                                             |
+| Kept once per | Facts                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session       | `browser`, and the `density` of the screen                                                                                                                |
+| Visit         | `address`, `title`, `language`, and `code`: the `commit`, and whether files `changed` since, `null` outside a git repository                              |
+| Comment       | `window` and `scroll` in pixels, `colorScheme`, the `dialog` or popover open, and the names of the `persona` and `variant`, `null` where none is declared |
 
 A new session or visit opens when one of its facts differs.
 
 ## Adding a project's own facts
 
-Set `window.protomatic` in the pages, in development only: a build drops the branch.
+`session`, `visit` and `comment`, in the [declaration of the project](#declaring-personas-variants-and-actions), each add facts to the entry of that name:
 
 ```ts
-import type { ProjectFacts } from "@auaust/protomatic";
-
-if (import.meta.env.DEV) {
-  Object.assign(window, {
-    protomatic: {
-      session: () => ({ persona: "Vera" }),
-      visit: () => ({ template: "product" }),
-      comment: async () => ({ step: 2, cart: await readCart() }),
-    } satisfies ProjectFacts,
-  });
-}
+window.protomatic = {
+  session: () => ({ customer: "returning" }),
+  visit: () => ({ template: "product" }),
+  comment: async () => ({ step: 2, cart: await readCart() }),
+};
 ```
 
 Each function is optional, and its answer is saved under `facts` in the entry it names. One that fails, or takes over 3 seconds, is logged in the console and saved as `null`; the comment is kept.

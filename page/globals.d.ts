@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
-import type { ProjectFacts } from "#exchange";
+import type { ProjectDeclaration } from "#exchange";
 
 declare global {
-  var protomatic: ProjectFacts | undefined;
+  var protomatic: ProjectDeclaration | undefined;
 }

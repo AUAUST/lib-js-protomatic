@@ -866,6 +866,101 @@ test("Send saves first, and refuses while the server does not", async () => {
   ]);
 });
 
+test("a page declaring personas, variants and actions gets them offered, is told each choice and keeps it across a reload", async () => {
+  await project.stop();
+
+  project = await startProject({
+    page: `<!doctype html>
+<title>Tea</title>
+<h1>Tea</h1>
+<script type="module">
+  window.told = [];
+  window.protomatic = {
+    personas: [{ name: "Vera", story: "Buys tea" }, { name: "Omar", story: "Knows the shop" }],
+    applyPersona: ({ name }, cause) => told.push(name + " " + cause),
+    variants: [{ name: "A", principle: "One at a time" }, { name: "B", principle: "All at once" }],
+    applyVariant: ({ name }) => told.push(name),
+    actions: [{ label: "Fill", run: () => told.push("filled") }, { label: "Next", isPrimary: true, run: () => told.push("next") }],
+  };
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const told = "window.told.splice(0).join()";
+
+  const card = `${layer}.shadowRoot.querySelector('.story:not([hidden])')`;
+
+  await open(`${project.address}?a=1#top`);
+
+  expect(await page.evaluate(told)).toBe("Vera load,A");
+
+  expect(await page.evaluate(`${card}.innerText`)).toContain("Buys tea");
+
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  await page.point(buttonNamed("Persona: Vera"));
+
+  await page.click(buttonNamed("Omar"));
+
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  await page.point(buttonNamed("Variant: A"));
+
+  await page.click(buttonNamed("B: All at once"));
+
+  await choose("Fill");
+
+  await openBar();
+
+  await page.click(buttonNamed("Next"));
+
+  expect(await page.evaluate(told)).toBe("Omar choice,B,filled,next");
+
+  await reload();
+
+  expect(await page.evaluate(told)).toBe("Omar load,B");
+
+  expect(await page.evaluate("location.search + location.hash")).toBe(
+    "?a=1&protomatic-variant=B#top",
+  );
+
+  expect(await page.evaluate(`${card}.innerText`)).toContain("Knows the shop");
+
+  await page.click(buttonNamed("Restart"));
+
+  expect(await page.evaluate(told)).toBe("Omar restart");
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("as persona Omar, on variant B");
+
+  await page.click(buttonNamed("Close the story"));
+
+  await reload();
+
+  expect(await page.evaluate(`${card} === null`)).toBe(true);
+
+  await page.evaluate("window.protomatic = { actions: [] }");
+
+  await openBar();
+
+  await page.point(buttonNamed("More"));
+
+  expect(await page.evaluate(`${layer}.shadowRoot.textContent`)).not.toMatch(
+    /Persona: |Variant: |Omar/u,
+  );
+});
+
 test("a comment holds the state it was left in, with what the project adds to it", async () => {
   await open(project.address);
 

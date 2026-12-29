@@ -16,6 +16,8 @@ export function readNote(saved: SavedNote): Note {
     scroll,
     colorScheme,
     dialog,
+    persona,
+    variant,
     leftOut,
   } = fieldsOf(saved);
 
@@ -36,6 +38,8 @@ export function readNote(saved: SavedNote): Note {
       ? colorScheme
       : null,
     dialog: textOf(dialog) || null,
+    persona: textOf(persona) || null,
+    variant: textOf(variant) || null,
     leftOut: readLeftOut(leftOut),
   };
 }

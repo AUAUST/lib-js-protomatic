@@ -56,7 +56,8 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    │  ├─ controls  Offer in the bar the buttons a page marks as its author's tools, in place of the page.
    │  ├─ list  List every comment of the project, those whose element is gone included.
    │  ├─ marks  Mark the commented elements of the page, and open their comments.
-   │  └─ remarks  Let the author say what they think of Protomatic itself from the bar, apart from the comments on the design.
+   │  ├─ remarks  Let the author say what they think of Protomatic itself from the bar, apart from the comments on the design.
+   │  └─ trying  Let the author try the page as the personas, in the variants and by the actions its project declares.
    ├─ interface/  #page/interface/…  Draw parts that know no comment.
    │  ├─ dom  Build the elements the layer is drawn with.
    │  ├─ menus  Offer entries in a row whose nested menus open at once, by mouse, touch or keys.

@@ -1,0 +1,51 @@
+import { map } from "@auaust/toolkit/array";
+
+import { createPersonaSwitcher } from "#page/features/trying/factories/createPersonaSwitcher.ts";
+import { createVariantSwitcher } from "#page/features/trying/factories/createVariantSwitcher.ts";
+import { watchDeclaration } from "#page/features/trying/operations/watchDeclaration.ts";
+import type { Bar, BarAction } from "#page/features/bar";
+import type { Trying } from "#page/features/trying/apis";
+import type { LayerHost } from "#page/reading/host";
+
+export function createTrying({ root }: LayerHost, bar: Bar): Trying {
+  const personas = createPersonaSwitcher(root);
+
+  const variants = createVariantSwitcher();
+
+  function declaredActions(): readonly BarAction[] {
+    return map(globalThis.protomatic?.actions ?? [], (action) => {
+      const { label, isPrimary = false } = action;
+
+      return {
+        id: `action:${label}`,
+        text: label,
+        isPrimary,
+        run() {
+          queueMicrotask(() => void action.run());
+        },
+      };
+    });
+  }
+
+  function refresh(): void {
+    personas.refresh();
+    variants.refresh();
+    bar.refresh();
+  }
+
+  bar.extend({
+    actions: () => {
+      return [
+        ...personas.actions(),
+        ...variants.actions(),
+        ...declaredActions(),
+      ];
+    },
+  });
+
+  globalThis.addEventListener("popstate", refresh);
+  watchDeclaration(refresh);
+  refresh();
+
+  return { refresh };
+}
