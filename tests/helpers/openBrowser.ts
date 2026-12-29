@@ -199,6 +199,7 @@ export async function openBrowser() {
       "--remote-debugging-port=0",
       "--ignore-certificate-errors",
       "--no-first-run",
+      "--disable-features=OverlayScrollbar",
       "--no-sandbox",
       `--user-data-dir=${profile}`,
       "about:blank",

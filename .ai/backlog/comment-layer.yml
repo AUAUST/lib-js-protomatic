@@ -29,3 +29,33 @@ entries:
     why: privateParameters covers queries and fragments; an order or customer id in the path is saved in page and visit
     want: A project names the paths whose segments are never kept
     created: 2026-12-29T00:48:30Z
+  - id: BL-762274
+    title: The agent browser follows the dark scheme of the machine once its scheme is cleared
+    want: A session keeps the scheme it opened with, or light, unless told otherwise
+    leads:
+      - clear-color-scheme left narrow shots dark on a dark machine, Interscript FR-d577a3, December 2026, not checked in this code.
+    created: 2026-12-29T12:28:19Z
+  - id: BL-0499ec
+    title: Full-page screenshots of the agent browser draw sticky and fixed elements out of place
+    want: A whole page pictured as its author sees each part
+    leads:
+      - Sticky buttons and a walk strip were drawn over content, Interscript FR-c927a3, December 2026, not checked in this code.
+    created: 2026-12-29T12:28:21Z
+  - id: BL-d15f16
+    title: Console errors of the agent browser name neither page nor step
+    want: Each error told with the page it came from
+    leads:
+      - A stage.js error of a sketch could not be located, Interscript FR-1bf924, December 2026, not checked in this code.
+    created: 2026-12-29T12:28:23Z
+  - id: BL-061351
+    title: A Send report leaves out the script lines that hide an element
+    want: The script deciding whether an element shows is named with its places to edit
+    leads:
+      - An invisible line set in count.js was found only by reading it, Interscript FR-15edaf, December 2026, not checked in this code.
+    created: 2026-12-29T12:28:24Z
+  - id: BL-a14e53
+    title: A check reads a section open by default as closed on a kept step
+    want: The step measured as its author left it
+    leads:
+      - A session saved before an edit inverting the open default read as closed, Interscript FR-d3fd3f, December 2026, not checked in this code.
+    created: 2026-12-29T12:28:26Z

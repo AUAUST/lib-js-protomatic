@@ -9,6 +9,7 @@ taps:
   - {id: FR-ab3885, at: 2026-12-28T20:15:09Z, note: "correction to the last note: five opens one at a time ended in 1 to 2 s, eight at once all within 25 s"}
   - {id: FR-3cfe10, at: 2026-12-29T00:14:14Z, note: library build with several runtimes under src}
   - {id: FR-04b22c, at: 2026-12-29T00:46:56Z, note: "suite beside another agent at load 60: two timeouts, both pass at 60 s"}
+  - {id: FR-e52130, at: 2026-12-29T12:25:49Z, note: reading issues with gh}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -310,3 +311,18 @@ entries:
     tried: gh issue list, gh issue view, planning issue show
     stopped: hooks refuse gh, show is no command; planning issue search and read
     created: 2026-12-29T02:30:40Z
+  - id: FR-b05e57
+    subject: scrollbar test under macOS overlay scrollbars
+    tried: pnpm build at fe06527
+    stopped: the 40 px scrollbar takes no room, 0 of 5 runs passing; 5 of 5 with --disable-features=OverlayScrollbar
+    created: 2026-12-29T12:25:26Z
+  - id: FR-808946
+    subject: layer tests depending on each other
+    tried: the browser suite split in two by -t
+    stopped: an existing .gitignore is kept needs a folder an earlier test creates; ran the file whole
+    created: 2026-12-29T12:25:29Z
+  - id: FR-67e505
+    subject: shell folder moving between parallel commands
+    tried: commands in two checkouts in one message
+    stopped: the shell stayed in the other checkout, so git told its state and reviews were refused; ran again with a cd each
+    created: 2026-12-29T12:25:33Z
