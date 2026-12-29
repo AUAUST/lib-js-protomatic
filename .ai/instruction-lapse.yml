@@ -46,3 +46,8 @@ entries:
     happened: A worker blamed engrenage for refusing two runtimes in one build; I recommended changing it to the user, neither the rule reason nor other consumers read
     expected: "Suspect the issue premise first: a check refusing the code binds the code"
     created: 2026-12-29T00:24:39Z
+  - id: IL-8e55cd
+    subject: layouts bent around a defect of an owned tool
+    happened: four structure rounds and a local extension worked around one engrenage check, already filed there as a defect
+    expected: the defect raised for a fix at its root, siblings compared first
+    created: 2026-12-29T01:33:50Z

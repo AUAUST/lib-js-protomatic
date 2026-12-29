@@ -6,13 +6,6 @@ entries:
       - src/checks/operations/locatePageError.ts
     want: The file and line it is written at
     created: 2026-12-28T02:42:14Z
-  - id: BL-1d8e8f
-    title: The output limit of a command is stated twice
-    sites:
-      - src/checks/operations/checkEdit.ts:34
-      - src/reports/constants.ts
-    want: One constant shared by check and the reports
-    created: 2026-12-28T15:59:35Z
   - id: BL-710ca1
     title: A project cannot plug an extension of its own into the bar
     sites:
@@ -31,3 +24,8 @@ entries:
     facts:
       - tls.setDefaultCACertificates exists from Node 24.5, by the Node documentation.
     created: 2026-12-28T22:20:28Z
+  - id: BL-bc7033
+    title: A private part of an address path cannot be left out of comments
+    why: privateParameters covers queries and fragments; an order or customer id in the path is saved in page and visit
+    want: A project names the paths whose segments are never kept
+    created: 2026-12-29T00:48:30Z

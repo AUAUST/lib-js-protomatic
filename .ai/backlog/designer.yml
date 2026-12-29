@@ -9,7 +9,7 @@ entries:
     facts:
       - The report of 18 comments took 5,700 tokens of a session on 2026-12-28, by its transcript.
     leads:
-      - Dissolved if one agent both sorts and edits, as .ai/design/rounds.md sets on trial, 2026-12-29
+      - Dissolved if one agent both sorts and edits, as AUAUST/lib-js-protomatic#2 sets on trial, seen 2026-12-29
     created: 2026-12-28T17:30:17Z
   - id: BL-8a9e48
     title: Agents' part of the designer skill loads in the main session, which never acts on it

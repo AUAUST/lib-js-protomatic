@@ -290,3 +290,23 @@ entries:
     tried: declared a workspaces glob and ran engrenage sync in a scratch clone
     stopped: sync said nothing and mapped no file; batiment map --check named the missing .workspace.json, an empty one fixed it
     created: 2026-12-29T00:41:21Z
+  - id: FR-341a8e
+    subject: engrenage tsdown build of a published workspace
+    tried: defineTsdownConfig.at in a workspace of preset library
+    stopped: src.exports stay project-relative while the root is the workspace; built with a plain entry in a scratch clone
+    created: 2026-12-29T01:04:13Z
+  - id: FR-b14568
+    subject: package entry of an unpublished workspace
+    tried: entry.ts files under preset app, then a domain specifier
+    stopped: they match no role until entry() from engrenage/roles is added; found in another project's configuration
+    created: 2026-12-29T01:04:19Z
+  - id: FR-8dcad8
+    subject: checkout copied to another folder
+    tried: pnpm engrenage typecheck in a copy made with cp
+    stopped: ERR_PNPM_VERIFY_DEPS_BEFORE_RUN, workspace structure changed; ran node_modules/.bin/engrenage
+    created: 2026-12-29T02:30:38Z
+  - id: FR-e52130
+    subject: reading an issue
+    tried: gh issue list, gh issue view, planning issue show
+    stopped: hooks refuse gh, show is no command; planning issue search and read
+    created: 2026-12-29T02:30:40Z

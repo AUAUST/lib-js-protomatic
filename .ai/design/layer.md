@@ -56,10 +56,6 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **Only the tag travels**: never the comment's text, the page or the element.
   - Premise: what a project's comments hold stays in that project.
 
-## Next: what a project declares
+## Next
 
-After the menus, on which it depends:
-
-- **Personas**: each a name and a story. Protomatic owns the switcher, the story's card and Restart, and tells the page which was chosen; the page applies it.
-  - Premise: only the project knows what a persona changes. Proposed to the user, unanswered.
-- **Actions**: a label and what it does, under "⋯" unless marked primary.
+What a project declares, personas and actions: AUAUST/lib-js-protomatic#13.
