@@ -19,3 +19,8 @@ entries:
     need: measuring each stage from a Send to its answer
     instead: a throwaway script reading transcripts, live-loop analysis
     created: 2026-12-28T23:20:05Z
+  - id: MI-0c1587
+    subject: changelog of a package version not installed yet
+    need: read the notes of an upgrade before installing it
+    instead: read the sibling checkouts of engrenage and metalbrain
+    created: 2026-12-29T18:31:04Z

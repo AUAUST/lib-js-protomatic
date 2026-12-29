@@ -1,19 +1,9 @@
-import {
-  filter,
-  flatMap,
-  map,
-  some,
-  toDeduplicated,
-} from "@auaust/toolkit/array";
+import { filter, map, some } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
-import {
-  escapeRegExp,
-  includes,
-  raw,
-  startsWith,
-} from "@auaust/toolkit/string";
+import { includes, startsWith } from "@auaust/toolkit/string";
 
 import { parentOf } from "#page/elements";
+import { followNames } from "#page/measures/utils/followNames.ts";
 import { rulesAround, type PageRule } from "#page/sources";
 import type { PassingRule } from "#exchange";
 import type { PassingReader } from "#page/measures/apis";
@@ -26,10 +16,6 @@ const states = /(?<!\\):(?:hover|active|focus-visible|focus-within|focus|placeho
 const any = ":is(*)";
 
 const painted = /^--|color|shadow|outline|opacity|decoration|cursor|filter|background|transition|animation|transform|translate|scale|rotate|fill|stroke/u;
-
-function isCustom(name: string): boolean {
-  return startsWith(name, "--");
-}
 
 function isPassing({ selector, style }: PageRule): boolean {
   return style.length > 0 && new RegExp(states, "u").test(selector);
@@ -47,50 +33,6 @@ function mayMatch(element: Element, selector: string): boolean {
     element.matches(selector) ||
     element.matches(selector.replaceAll(states, () => any))
   );
-}
-
-/**
- * The styles of a rule reading a custom property. One set through a shorthand
- * has no value of its own until computed, so it counts.
- */
-function readersOf(name: string, { style }: PageRule): readonly string[] {
-  const reading = new RegExp(raw`var\(\s*${escapeRegExp(name)}\s*[,)]`, "u");
-
-  return reading.test(style.cssText)
-    ? filter([...style], (reader) => {
-        const value = style.getPropertyValue(reader);
-
-        return value === "" || reading.test(value);
-      })
-    : [];
-}
-
-/**
- * Adds the styles reading custom properties among `names`, one through another.
- */
-function follow(
-  names: readonly string[],
-  rules: readonly PageRule[],
-): readonly string[] {
-  const followed = new Set(names);
-
-  let left = filter(names, isCustom);
-
-  while (left.length > 0) {
-    const readers = flatMap(left, (name) => {
-      return flatMap(rules, (rule) => readersOf(name, rule));
-    });
-
-    left = filter(toDeduplicated(readers), (name) => {
-      return isCustom(name) && !followed.has(name);
-    });
-
-    for (const reader of readers) {
-      followed.add(reader);
-    }
-  }
-
-  return [...followed];
 }
 
 /**
@@ -182,7 +124,7 @@ export function createPassingReader(): PassingReader {
         return {
           selector,
           declarations: style.cssText,
-          names: follow(names, readers),
+          names: followNames(names, readers),
           isOn: holder.matches(withoutPseudo(selector, isOwn ? pseudo : "")),
           isOwn,
         };

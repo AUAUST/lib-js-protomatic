@@ -1,19 +1,21 @@
 import { basename } from "node:path";
 
-import { isString } from "@auaust/toolkit";
-import { filter, flat, flatMap, join, map } from "@auaust/toolkit/array";
+import { filter, join, map } from "@auaust/toolkit/array";
 import { groupByToMap } from "@auaust/toolkit/iterable";
-import { entries } from "@auaust/toolkit/object";
-import { split } from "@auaust/toolkit/string";
 
 import { nameOf, type Reaction, type StyledElement } from "#notes";
 import { quote, shortenPath } from "#printing";
-import { writePrivate } from "#privacy";
+import { arrangeComments } from "#reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
+import { writeCode } from "#reports/utils/writeCode.ts";
+import { writeDeclarations } from "#reports/utils/writeDeclarations.ts";
+import { writeGaps } from "#reports/utils/writeGaps.ts";
+import { writeKept } from "#reports/utils/writeKept.ts";
+import { writeProperties } from "#reports/utils/writeProperties.ts";
+import { writeWhere } from "#reports/utils/writeWhere.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
-import { writeLeftOut } from "#states";
 import type { Detail, LocatedComment } from "#reports/types";
-import type { Declaration, FoundRules, MissingRules } from "#sources";
+import type { FoundRules, MissingRules } from "#sources";
 
 interface ReportOptions {
   /**
@@ -53,124 +55,6 @@ function writeReaction({ verdict, subject, point, text }: Reaction): string {
   );
 
   return text === "" ? name : `${name}: ${text}`;
-}
-
-function writeProperties(
-  { rules }: StyledElement,
-  found: FoundRules,
-): readonly string[] {
-  const values = new Map(
-    flatMap(rules, ({ properties }) => entries(properties)),
-  );
-
-  const written = map(
-    flatMap(found.found, ({ declarations }) => {
-      return flatMap(declarations, ({ text }) => {
-        return [...text.matchAll(/--[\w-]+(?![\w-]|\s*:)/gu)];
-      });
-    }),
-    ([name]) => name,
-  );
-
-  const names = new Set([
-    ...written,
-    ...filter([...values.keys()], (name) => {
-      return values.get(name) !== "" && !/^--(?:un|tw)-/u.test(name);
-    }),
-  ]);
-
-  return map([...names], (name) => {
-    return `${name}: ${values.get(name)?.replaceAll(/\s+/gu, " ") || "not set"}`;
-  });
-}
-
-/**
- * Each with its line where that is not the one told before it.
- */
-function writeDeclarations(declarations: readonly Declaration[]): string {
-  return join(
-    map(declarations, ({ line, text }, index) => {
-      const told = declarations[index - 1]?.line ?? line;
-
-      return line === told ? text : `:${line} ${text}`;
-    }),
-    "; ",
-  );
-}
-
-/**
- * All that sets the styles of an element.
- */
-function writeCode(
-  { label, style }: StyledElement,
-  { found }: FoundRules,
-): string {
-  return join(
-    [
-      label.replaceAll(".", " "),
-      style,
-      ...flatMap(found, ({ declarations }) => {
-        return map(declarations, ({ text }) => text);
-      }),
-    ],
-    " ",
-  );
-}
-
-function writeWhere(
-  { address, moment, told }: LocatedComment,
-  previous?: LocatedComment,
-): string {
-  const [page = "", step = ""] = split(address, "#");
-
-  const isSamePage = (
-    previous !== undefined && split(previous.address, "#")[0] === page
-  );
-
-  const isSameMoment = (
-    previous?.moment === moment && join(previous.told) === join(told)
-  );
-
-  if (isSamePage && isSameMoment) {
-    return previous.address === address
-      ? "Same page and window as above"
-      : `Same page and window as above, at #${step}`;
-  }
-
-  return join([`At ${address}`, moment, ...told], ", ");
-}
-
-function writeGaps({
-  element,
-  source,
-  markup,
-}: LocatedComment): readonly string[] {
-  if (!element) {
-    return [];
-  }
-
-  const gaps = [
-    source &&
-      source.unread.length > 0 &&
-      `Style sheets not read, of another origin: ${join(source.unread, ", ")}`,
-    !source &&
-      "Rules not found: the page recorded none, or an earlier version saved this",
-    !markup && "Places not found: no Send told where the files are",
-  ];
-
-  return filter(gaps, isString);
-}
-
-function writeKept({
-  leftOut,
-  storageLeftOut,
-}: LocatedComment): readonly string[] {
-  const without = writeLeftOut(storageLeftOut);
-
-  return [
-    ...writePrivate(leftOut),
-    ...(without === null ? [] : [`Its step was kept ${without}`]),
-  ];
 }
 
 function writeTexts(comment: LocatedComment): readonly string[] {
@@ -218,54 +102,6 @@ function writeOpening(
       : [
           `Styles are shortened: \`pnpm protomatic styles ${quote(savedIn)} <id>\` gives a comment with them whole. Scripts are those naming the element, likeliest first.`,
         ]),
-  ];
-}
-
-/**
- * The command to run once the edits are in.
- */
-function writeHandling(
-  savedIn: string,
-  comments: readonly LocatedComment[],
-): readonly string[] {
-  if (comments.length === 0) {
-    return [];
-  }
-
-  const words = map([savedIn, ...map(comments, ({ id }) => id)], quote);
-
-  return [
-    "",
-    "Once the edits are in, mark as handled the comments acted on, leaving out any answered by a question:",
-    `pnpm protomatic handle ${join(words, " ")}`,
-  ];
-}
-
-function writePendingNotice(
-  pending: readonly LocatedComment[],
-): readonly string[] {
-  return pending.length > 0
-    ? [
-        "",
-        "Not reported yet, new or changed since: their author may still be writing them. Act on them once `wait` reports them, or their author is done.",
-      ]
-    : [];
-}
-
-/**
- * Puts what each comment tells in order, those pending apart, after the
- * command leaving them out.
- */
-function arrange(
-  written: readonly (readonly string[])[],
-  comments: readonly LocatedComment[],
-  { savedIn, pending }: ReportOptions,
-): readonly string[] {
-  return [
-    ...flat(written.slice(0, comments.length)),
-    ...writeHandling(savedIn, comments),
-    ...writePendingNotice(pending),
-    ...flat(written.slice(comments.length)),
   ];
 }
 
@@ -450,7 +286,7 @@ function writeAt(
   return join(
     [
       ...writeOpening(options, [...named], detail),
-      ...arrange(written, comments, options),
+      ...arrangeComments(written, comments, options),
       "",
     ],
     "\n",

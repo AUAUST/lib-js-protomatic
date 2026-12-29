@@ -1,6 +1,7 @@
 import { defineMetalbrainConfig } from "@auaust/engrenage/metalbrain";
 
 export default defineMetalbrainConfig.at(import.meta.url)({
+  claudeLocalPorts: true,
   github: {
     labels: {
       "Agents": "The instructions Protomatic contributes: the designer skill and the live agent.",

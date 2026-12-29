@@ -2,23 +2,13 @@ import { last } from "@auaust/toolkit/array";
 import { split } from "@auaust/toolkit/string";
 
 import { nestSelector } from "#exchange";
+import { fileOf } from "#page/sources/utils/fileOf.ts";
+import { readCondition } from "#page/sources/utils/readCondition.ts";
 import { rulesIn } from "#page/sources/utils/rulesIn.ts";
 import { sheetsOf } from "#page/sources/utils/sheetsOf.ts";
 import type { PageRule, Surroundings } from "#page/sources/types";
 
 const resets = /(?:^|[^a-z])(?:reset|preflight|normalize)(?:[^a-z]|$)/iu;
-
-function fileOf(sheet: CSSStyleSheet): string | null {
-  const owner = sheet.ownerNode;
-
-  const id = owner instanceof Element && owner.getAttribute("data-vite-dev-id");
-
-  return (
-    id ||
-    sheet.href ||
-    (owner ? `${location.origin}${location.pathname}` : null)
-  );
-}
 
 /**
  * None in a browser older than nesting.
@@ -34,26 +24,6 @@ function areNestedDeclarations(rule: CSSRule): rule is CSSNestedDeclarations {
   );
 }
 
-/**
- * What a rule asks of the page, `null` when the page does not meet it, that of
- * a container aside, which each element answers for itself.
- */
-function readCondition(rule: CSSConditionRule): string | null {
-  const { conditionText } = rule;
-
-  if (rule instanceof CSSMediaRule) {
-    return matchMedia(conditionText).matches ? `@media ${conditionText}` : null;
-  }
-
-  if (rule instanceof CSSSupportsRule) {
-    return CSS.supports(conditionText) ? `@supports ${conditionText}` : null;
-  }
-
-  return rule instanceof CSSContainerRule
-    ? `@container ${conditionText}`
-    : null;
-}
-
 function* rulesOfSheet(
   sheet: CSSStyleSheet,
   around: Surroundings,
@@ -63,56 +33,63 @@ function* rulesOfSheet(
   }
 }
 
+function* rulesOfRule(
+  rule: CSSRule,
+  around: Surroundings,
+): Generator<PageRule> {
+  if (rule instanceof CSSStyleRule) {
+    const selector = nestSelector(around.selector, rule.selectorText);
+
+    yield {
+      ...around,
+      selector,
+      style: rule.style,
+    };
+
+    yield* rulesAmong(nestedIn(rule), { ...around, selector });
+  } else if (areNestedDeclarations(rule)) {
+    if (around.selector !== null) {
+      yield {
+        ...around,
+        selector: around.selector,
+        style: rule.style,
+      };
+    }
+  } else if (rule instanceof CSSImportRule) {
+    const { styleSheet, layerName, media } = rule;
+
+    if (
+      styleSheet &&
+      !resets.test(layerName ?? "") &&
+      matchMedia(media.mediaText).matches
+    ) {
+      yield* rulesOfSheet(styleSheet, {
+        ...around,
+        file: fileOf(styleSheet),
+      });
+    }
+  } else if (rule instanceof CSSLayerBlockRule) {
+    if (!resets.test(rule.name)) {
+      yield* rulesAmong(rule.cssRules, around);
+    }
+  } else if (rule instanceof CSSConditionRule) {
+    const condition = readCondition(rule);
+
+    if (condition !== null) {
+      yield* rulesAmong(rule.cssRules, {
+        ...around,
+        conditions: [...around.conditions, condition],
+      });
+    }
+  }
+}
+
 function* rulesAmong(
   rules: Iterable<CSSRule>,
   around: Surroundings,
 ): Generator<PageRule> {
   for (const rule of rules) {
-    if (rule instanceof CSSStyleRule) {
-      const selector = nestSelector(around.selector, rule.selectorText);
-
-      yield {
-        ...around,
-        selector,
-        style: rule.style,
-      };
-
-      yield* rulesAmong(nestedIn(rule), { ...around, selector });
-    } else if (areNestedDeclarations(rule)) {
-      if (around.selector !== null) {
-        yield {
-          ...around,
-          selector: around.selector,
-          style: rule.style,
-        };
-      }
-    } else if (rule instanceof CSSImportRule) {
-      const { styleSheet, layerName, media } = rule;
-
-      if (
-        styleSheet &&
-        !resets.test(layerName ?? "") &&
-        matchMedia(media.mediaText).matches
-      ) {
-        yield* rulesOfSheet(styleSheet, {
-          ...around,
-          file: fileOf(styleSheet),
-        });
-      }
-    } else if (rule instanceof CSSLayerBlockRule) {
-      if (!resets.test(rule.name)) {
-        yield* rulesAmong(rule.cssRules, around);
-      }
-    } else if (rule instanceof CSSConditionRule) {
-      const condition = readCondition(rule);
-
-      if (condition !== null) {
-        yield* rulesAmong(rule.cssRules, {
-          ...around,
-          conditions: [...around.conditions, condition],
-        });
-      }
-    }
+    yield* rulesOfRule(rule, around);
   }
 }
 

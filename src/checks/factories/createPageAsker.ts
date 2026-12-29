@@ -46,6 +46,19 @@ function countShown({ elements }: PageMeasure): number {
   return filter(values(elements), (element) => element !== null).length;
 }
 
+/**
+ * Whether one page shows all the elements expected, when any is.
+ */
+function areAllShown(
+  measures: readonly PageMeasure[],
+  { expected }: Pick<MeasureRequest, "expected">,
+): boolean {
+  return (
+    expected.length > 0 &&
+    some(measures, (measure) => countShown(measure) >= expected.length)
+  );
+}
+
 export function createPageAsker({
   config: { base },
   ws,
@@ -129,14 +142,10 @@ export function createPageAsker({
     for (let elapsed = 0; elapsed < patience;) {
       const ready = listReady();
 
-      const isShown = (
-        request.expected.length > 0 &&
-        some(received, (measure) => {
-          return countShown(measure) >= request.expected.length;
-        })
-      );
-
-      if (isShown || (received.length > 0 && received.length >= ready.length)) {
+      if (
+        areAllShown(received, request) ||
+        (received.length > 0 && received.length >= ready.length)
+      ) {
         break;
       }
 

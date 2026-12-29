@@ -41,3 +41,15 @@ entries:
     why: "the splits of #17 and #18 were checked by the browser suite alone"
     owner: AUAUST/lib-js-protomatic#1
     created: 2026-12-29T16:13:46Z
+  - id: PD-817ab4
+    subject: Design pipeline analysis
+    what: "take up the shop trial result: Decisions 5 of #21 and 5 to 6 of #6; delete .ai/reports/design-pipeline/ once #21 lands"
+    why: speed, gap and convergence of design rounds
+    owner: "shape session: design pipeline"
+    created: 2026-12-29T18:16:10Z
+  - id: PD-36ea87
+    subject: plan-1 landed on main
+    what: "the walk of #1 goes on from d7ab2ad: close #8, done in 9a37946; move or remove the plan-1 worktree; #7 and #11 remain"
+    why: merged early, ahead of the engrenage upgrade
+    owner: plan, issue 1
+    created: 2026-12-29T18:27:41Z

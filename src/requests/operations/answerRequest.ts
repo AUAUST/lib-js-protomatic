@@ -1,8 +1,7 @@
 import { json } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { isArray, isString } from "@auaust/toolkit";
-import { every, map } from "@auaust/toolkit/array";
+import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
@@ -10,13 +9,13 @@ import { isReportedSend, type EditWatch } from "#checks";
 import {
   findRoute,
   isKeptPage,
-  isPageError,
   isPageMeasure,
   type FoundRoute,
-  type PageError,
 } from "#exchange";
 import { remarksAddress } from "#exchange/constants";
 import { isSubmission, type CodeVersion } from "#notes";
+import { arePageErrors } from "#requests/utils/arePageErrors.ts";
+import { areTexts } from "#requests/utils/areTexts.ts";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { leaveOutMachine, type SourceScope } from "#sources";
 import type { CommentStore } from "#comments";
@@ -46,14 +45,6 @@ interface CommentRoutes {
    */
   listTags?: TagStore["list"];
   onRemove?(id: string): Promise<void>;
-}
-
-function areTexts(value: unknown): value is readonly string[] {
-  return isArray(value) && every(value, isString);
-}
-
-function arePageErrors(value: unknown): value is readonly PageError[] {
-  return isArray(value) && every(value, isPageError);
 }
 
 function reply(response: ServerResponse, status: number, body?: unknown): void {

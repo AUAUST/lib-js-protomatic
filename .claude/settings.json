@@ -113,7 +113,10 @@
       "pnpm metalbrain github *",
       "pnpm metalbrain planning issue *",
       "pnpm metalbrain agents dispatch *"
-    ]
+    ],
+    "network": {
+      "allowLocalBinding": true
+    }
   },
   "env": {
     "CLAUDE_CODE_SHELL": "bash"

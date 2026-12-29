@@ -13,6 +13,8 @@ taps:
   - {id: FR-67e505, at: 2026-12-29T16:01:48Z, note: shell folder kept between calls}
   - {id: FR-8beb73, at: 2026-12-29T16:12:38Z, note: "handled comment frees its element, 5.2 s once at load 44; passes alone and in the next full run"}
   - {id: FR-93a3e6, at: 2026-12-29T16:56:01Z, note: unquoted --include glob in zsh}
+  - {id: FR-8beb73, at: 2026-12-29T18:34:42Z, note: "the open comments printed again test, 5173 ms in the built suite; passed alone"}
+  - {id: FR-fb8052, at: 2026-12-29T18:39:36Z, note: agent sandbox refuses local ports to tests}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -389,3 +391,23 @@ entries:
     tried: restoring core.bare in the shared configuration, set by a test run in a commit hook
     stopped: the harness refuses Git outside the worktree; left to the user as a command
     created: 2026-12-29T16:35:47Z
+  - id: FR-0a4e54
+    subject: metalbrain issue commands inside the agent sandbox
+    tried: planning issue search and read; read of another registered checkout
+    stopped: ENOTFOUND until NODE_USE_ENV_PROXY=1 and api.github.com allowed; EPERM writing the other checkout cache
+    created: 2026-12-29T18:16:06Z
+  - id: FR-dde1f0
+    subject: python3 without a YAML parser
+    tried: reading cached issues front matter with yaml
+    stopped: module missing, rewritten with regexes
+    created: 2026-12-29T18:20:48Z
+  - id: FR-0e834d
+    subject: pnpm store not writable in the sandbox
+    tried: pnpm add in the sandbox with registry.npmjs.org allowed
+    stopped: "ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK: Operation not permitted"
+    created: 2026-12-29T18:31:02Z
+  - id: FR-580a34
+    subject: agent sandbox refuses file events and browsers to tests
+    tried: vitest and pnpm build in the sandbox with claudeLocalPorts on
+    stopped: recursive fs.watch gives EMFILE, so the entry check test times out; Chrome fails on ProcessSingleton; Playwright daemon mkdir EPERM; run outside
+    created: 2026-12-29T18:39:10Z
