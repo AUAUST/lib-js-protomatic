@@ -224,7 +224,7 @@
   },
   "devDependencies": {
     "@auaust/engrenage": "^0.38.0",
-    "@auaust/metalbrain": "^0.6.5",
+    "@auaust/metalbrain": "^0.6.6",
     "@auaust/protomatic": "link:.",
     "@changesets/cli": "^3.0.0",
     "@medv/finder": "^4.0.2",
