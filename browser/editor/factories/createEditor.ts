@@ -1,10 +1,8 @@
 import type { Note } from "../../client/index.ts";
 import { build, buildButton } from "../../dom/index.ts";
-import { boundsOf } from "../../elements/index.ts";
-import { createOutline } from "../../outline/index.ts";
-import { createMovable, keepInView, placeBeside } from "../../placing/index.ts";
 import type { LayerHost } from "../../host/index.ts";
 import type { Editor, EditorOptions } from "../apis/Editor.ts";
+import { createPlacement } from "./createPlacement.ts";
 
 const style = `
 .editor {
@@ -77,11 +75,6 @@ const style = `
 }
 `;
 
-/**
- * The height the fields may take as they are written in.
- */
-const reserve = 160;
-
 export function createEditor<Kept extends Note>(
   { root, onKey }: LayerHost,
   {
@@ -94,8 +87,6 @@ export function createEditor<Kept extends Note>(
     onRemove,
   }: EditorOptions<Kept>,
 ): Editor<Kept> {
-  const outline = createOutline(root);
-
   const title = build("h2");
 
   const status = build("p", { role: "status" });
@@ -114,55 +105,9 @@ export function createEditor<Kept extends Note>(
     ),
   );
 
-  const movable = createMovable(box, { grip: () => title, name: null });
+  const placement = createPlacement(root, box, { grip: title, elementOf });
 
   let id: string | null = null;
-
-  let offset: { x: number; y: number } | null = null;
-
-  function put(place: { x: number; y: number }): void {
-    const { x, y } = keepInView(place, {
-      width: box.offsetWidth,
-      height: box.offsetHeight,
-    });
-
-    box.style.left = `${x}px`;
-    box.style.top = `${y}px`;
-  }
-
-  /**
-   * Chooses the side once, so that nothing moves under the pointer as
-   * the box grows.
-   */
-  function settle(element: Element | null): void {
-    const bounds = element && boundsOf(element);
-
-    const place = placeBeside(
-      bounds,
-      { width: box.offsetWidth, height: box.offsetHeight },
-      reserve,
-    );
-
-    offset = bounds && { x: place.x - bounds.left, y: place.y - bounds.top };
-    put(place);
-  }
-
-  function follow(): void {
-    if (id === null) {
-      return;
-    }
-
-    const element = elementOf(id);
-
-    if (element && offset && !movable.isMoved()) {
-      const { left, top } = boundsOf(element);
-
-      put({ x: left + offset.x, y: top + offset.y });
-    }
-
-    outline.show(element);
-    requestAnimationFrame(follow);
-  }
 
   function hide(): string | null {
     const closed = id;
@@ -175,7 +120,7 @@ export function createEditor<Kept extends Note>(
 
     id = null;
     box.hidden = true;
-    outline.show(null);
+    placement.leave();
 
     return closed;
   }
@@ -221,10 +166,8 @@ export function createEditor<Kept extends Note>(
       fill(comment, field);
     }
 
-    movable.reset();
     box.hidden = false;
-    settle(elementOf(comment.id));
-    follow();
+    placement.follow(comment.id);
     focus();
   }
 

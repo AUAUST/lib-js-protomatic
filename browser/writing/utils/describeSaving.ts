@@ -1,0 +1,26 @@
+import type { Note } from "../../client/index.ts";
+import type { CommentBook } from "../../comments/index.ts";
+
+/**
+ * What the author reads of whether what they write in one is saved, `null` when
+ * there is nothing to tell.
+ */
+export function describeSaving<Kept extends Note>(
+  book: CommentBook<Kept>,
+  id: string | null,
+  refusal: string,
+): string | null {
+  const failure = book.failure();
+
+  if (failure !== null) {
+    return failure === "refused"
+      ? refusal
+      : "Not saved, kept in this page. Is the server running?";
+  }
+
+  if (book.isBehind()) {
+    return "Saving…";
+  }
+
+  return id !== null && book.submission(id) ? "Saved" : null;
+}

@@ -42,6 +42,26 @@ function areNestedDeclarations(rule: CSSRule): rule is CSSNestedDeclarations {
   );
 }
 
+/**
+ * What a rule asks of the page, `null` when the page does not meet it, that of
+ * a container aside, which each element answers for itself.
+ */
+function readCondition(rule: CSSConditionRule): string | null {
+  const { conditionText } = rule;
+
+  if (rule instanceof CSSMediaRule) {
+    return matchMedia(conditionText).matches ? `@media ${conditionText}` : null;
+  }
+
+  if (rule instanceof CSSSupportsRule) {
+    return CSS.supports(conditionText) ? `@supports ${conditionText}` : null;
+  }
+
+  return rule instanceof CSSContainerRule
+    ? `@container ${conditionText}`
+    : null;
+}
+
 function* rulesOfSheet(
   sheet: CSSStyleSheet,
   around: Surroundings,
@@ -91,25 +111,15 @@ function* rulesAmong(
       if (!resets.test(rule.name)) {
         yield* rulesAmong(rule.cssRules, around);
       }
-    } else if (rule instanceof CSSMediaRule) {
-      if (matchMedia(rule.conditionText).matches) {
+    } else if (rule instanceof CSSConditionRule) {
+      const condition = readCondition(rule);
+
+      if (condition !== null) {
         yield* rulesAmong(rule.cssRules, {
           ...around,
-          conditions: [...around.conditions, `@media ${rule.conditionText}`],
+          conditions: [...around.conditions, condition],
         });
       }
-    } else if (rule instanceof CSSSupportsRule) {
-      if (CSS.supports(rule.conditionText)) {
-        yield* rulesAmong(rule.cssRules, {
-          ...around,
-          conditions: [...around.conditions, `@supports ${rule.conditionText}`],
-        });
-      }
-    } else if (rule instanceof CSSContainerRule) {
-      yield* rulesAmong(rule.cssRules, {
-        ...around,
-        conditions: [...around.conditions, `@container ${rule.conditionText}`],
-      });
     }
   }
 }

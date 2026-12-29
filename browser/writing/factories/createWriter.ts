@@ -2,6 +2,7 @@ import type { Note, Submission } from "../../client/index.ts";
 import { createEditor } from "../../editor/index.ts";
 import type { LayerHost } from "../../host/index.ts";
 import type { Writer, WriterOptions } from "../apis/Writer.ts";
+import { describeSaving } from "../utils/describeSaving.ts";
 
 export function createWriter<Kept extends Note>(
   host: LayerHost,
@@ -116,18 +117,10 @@ export function createWriter<Kept extends Note>(
   }
 
   function refresh(): void {
-    const failure = book.failure();
+    const saving = describeSaving(book, editor.opened(), refusal);
 
-    if (failure !== null) {
-      editor.showStatus(
-        failure === "refused"
-          ? refusal
-          : "Not saved, kept in this page. Is the server running?",
-      );
-    } else if (book.isBehind()) {
-      editor.showStatus("Saving…");
-    } else if (book.submission(editor.opened() ?? "")) {
-      editor.showStatus("Saved");
+    if (saving !== null) {
+      editor.showStatus(saving);
     }
   }
 

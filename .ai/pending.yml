@@ -35,3 +35,9 @@ entries:
     why: the user works in a project linking the main checkout
     owner: AUAUST/lib-js-protomatic#1
     created: 2026-12-29T15:48:19Z
+  - id: PD-353cd5
+    subject: Menu and commenting to try by hand
+    what: "before landing plan-1: open menus by mouse, keys and touch; pick, comment, send; look at the shield of the picker"
+    why: "the splits of #17 and #18 were checked by the browser suite alone"
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T16:13:46Z

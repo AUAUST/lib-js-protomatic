@@ -1,0 +1,88 @@
+import { boundsOf } from "../../elements/index.ts";
+import { createOutline } from "../../outline/index.ts";
+import {
+  createMovable,
+  keepInView,
+  placeBeside,
+  type Point,
+} from "../../placing/index.ts";
+import type { Placement, PlacementOptions } from "../apis/Placement.ts";
+
+/**
+ * The height the fields may take as they are written in.
+ */
+const reserve = 160;
+
+export function createPlacement(
+  root: ShadowRoot,
+  box: HTMLElement,
+  { grip, elementOf }: PlacementOptions,
+): Placement {
+  const outline = createOutline(root);
+
+  const movable = createMovable(box, { grip: () => grip, name: null });
+
+  let followed: string | null = null;
+
+  let offset: Point | null = null;
+
+  let frame = 0;
+
+  function put(place: Point): void {
+    const { x, y } = keepInView(place, {
+      width: box.offsetWidth,
+      height: box.offsetHeight,
+    });
+
+    box.style.left = `${x}px`;
+    box.style.top = `${y}px`;
+  }
+
+  /**
+   * Chooses the side once, so that nothing moves under the pointer as
+   * the box grows.
+   */
+  function settle(element: Element | null): void {
+    const bounds = element && boundsOf(element);
+
+    const place = placeBeside(
+      bounds,
+      { width: box.offsetWidth, height: box.offsetHeight },
+      reserve,
+    );
+
+    offset = bounds && { x: place.x - bounds.left, y: place.y - bounds.top };
+    put(place);
+  }
+
+  function keepBeside(): void {
+    if (followed === null) {
+      return;
+    }
+
+    const element = elementOf(followed);
+
+    if (element && offset && !movable.isMoved()) {
+      const { left, top } = boundsOf(element);
+
+      put({ x: left + offset.x, y: top + offset.y });
+    }
+
+    outline.show(element);
+    frame = requestAnimationFrame(keepBeside);
+  }
+
+  return {
+    follow(id) {
+      followed = id;
+      movable.reset();
+      settle(elementOf(id));
+      keepBeside();
+    },
+    leave() {
+      followed = null;
+      cancelAnimationFrame(frame);
+      outline.show(null);
+    },
+  };
+}
