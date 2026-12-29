@@ -10,6 +10,7 @@ import {
   type Submission,
 } from "#page/authoring/client";
 import { createUnsaved } from "#page/authoring/comments/factories/createUnsaved.ts";
+import { answerToldIn } from "#page/authoring/comments/utils/answerToldIn.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
 
@@ -153,6 +154,7 @@ export function createCommentBook<Kept extends Note>(
   return {
     all,
     answerTo: readAnswer,
+    answerToldIn: (comment) => answerToldIn(comment, answers),
     isDone,
     isGrowing,
     isWaiting,

@@ -77,3 +77,8 @@ entries:
     happened: moved a page error listener from load to call to drop module state; a browser test caught it
     expected: check when an effect runs before moving it
     created: 2026-12-29T16:56:09Z
+  - id: IL-fa8591
+    subject: changing directory outside a subshell
+    happened: "reviewing #13, two commands moved the session into the worker worktree"
+    expected: a subshell or absolute paths
+    created: 2026-12-29T21:09:05Z

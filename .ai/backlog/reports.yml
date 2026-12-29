@@ -1,0 +1,12 @@
+purpose: What an agent is told of comments, remarks, edits and the places to edit
+entries:
+  - id: BL-6068e4
+    title: Text found in too many places to tell an element still has its files named
+    why: "For the root element of a variant, a report named files merely holding the same text: a data file, a test and a legal reference."
+    want: Places are named only when they can be where the element is written.
+    created: 2026-12-29T21:36:30Z
+  - id: BL-c616cb
+    title: A wait that printed its Send ends on an error when it cannot tell the server
+    why: In a sandbox refusing local ports, the last line reads as a failed wait, though only the page was not told the work started.
+    want: The line tells what was not done, and that the report above is whole.
+    created: 2026-12-29T21:36:32Z

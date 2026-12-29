@@ -19,6 +19,8 @@ taps:
   - {id: FR-0a4e54, at: 2026-12-29T19:29:10Z, note: planning issue commands fail in the sandbox with ENOTFOUND api.github.com}
   - {id: FR-0e834d, at: 2026-12-29T19:29:11Z, note: pnpm install cannot lock the store in the sandbox}
   - {id: FR-0e834d, at: 2026-12-29T19:56:47Z, note: pnpm offline install refused in the sandbox}
+  - {id: FR-9bc42b, at: 2026-12-29T20:01:25Z, note: "cause: agent worktrees start from origin/main, behind the unpushed main; gone once main is pushed"}
+  - {id: FR-0e834d, at: 2026-12-29T20:14:47Z, note: pnpm store lock refused by the sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -430,3 +432,8 @@ entries:
     tried: a checkout of the base, then a commit in and out of the sandbox
     stopped: sync --check fails on the stale file; work left staged
     created: 2026-12-29T18:58:07Z
+  - id: FR-e9539a
+    subject: Chrome cold start exceeds the hook limit of the built suite
+    tried: vitest:dist
+    stopped: first run failed at 10 s, second passed
+    created: 2026-12-29T20:14:14Z

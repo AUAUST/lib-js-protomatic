@@ -41,9 +41,45 @@ entries:
     why: speed, gap and convergence of design rounds
     owner: "shape session: design pipeline"
     created: 2026-12-29T18:16:10Z
-  - id: PD-ef3617
-    subject: Issues 7 and 11 to land on main
-    what: 'once the designer answers "Clear to land": apply each reviewed .ai/reports/plan-1-issue-<n>.patch in plan order, one commit closing each; build, built suite; give the designer what plan-1-worker-7.md says a linked project must do; delete the patches'
-    why: the shop runs commands from this checkout
+  - id: PD-dfa67d
+    subject: "Seven issues of plan #1 to land on main"
+    what: "once Interscript is idle: apply .ai/reports/plan-1-issue-<n>.patch in the order 23, 12, 20, 13, 2, 6, 21, one commit each, records patches beside; build, built suite; pass on linked-project parts; one scoped writer reviewing 2 to 21; remove worktrees and patches"
+    why: Interscript links the main checkout and is in use again
     owner: AUAUST/lib-js-protomatic#1
-    created: 2026-12-29T19:05:47Z
+    created: 2026-12-29T20:00:52Z
+  - id: PD-0d6970
+    subject: Designer skill after sorted Sends
+    what: "with #2 and #6: the designer finds what was kept for later and the praise to keep, no report waking it; the live agent leaves comments told as passed on"
+    why: wait no longer tells praise or Later sent alone; "Floating" still ends the plain wait, for a session running that alone
+    owner: AUAUST/lib-js-protomatic#2
+    created: 2026-12-29T20:33:46Z
+  - id: PD-668933
+    subject: "Plan #1 Structure lacks page/features/trying"
+    what: "name the domain page/features/trying, and contract/exchange/ports, in the Structure of plan #1"
+    why: "#13 added them, landing pending"
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T21:09:06Z
+  - id: PD-e9c345
+    subject: Designer instructions from the variant trial
+    what: "One writer, once the trial ends: ask the author for missing facts before drawing; list what each stage keeps or replaces from the last; draw every variant for the subject with the least data too."
+    why: Trial still running; whether listing what is kept helps is not known.
+    owner: AUAUST/lib-js-protomatic#21
+    created: 2026-12-29T21:36:15Z
+  - id: PD-09bb9b
+    subject: "Variant trial evidence on #21 and #6"
+    what: "Stages of 11, 6, 4, 2 variants judged from an overview, at most 16 min each: supports #21 Decision 5. Whether the winner becomes the page unredrawn, #6 Decisions 5 and 6, still awaited."
+    why: Trial not over.
+    owner: PD-817ab4
+    created: 2026-12-29T21:36:17Z
+  - id: PD-750745
+    subject: Four drafts from the variant trial
+    what: "Publish .ai/issues/new-*.draft.md under #1 before #5, then dispatch after #4; reduce BL-3e0d23 with comments-per-variant."
+    why: "More feedback coming; worker slot taken by #4."
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T21:36:19Z
+  - id: PD-c63caf
+    subject: "Landing and release of #4"
+    what: "Land plan-1-issue-4.patch last, `config: first release ready to publish`, Closes #4. Then main is pushed to a branch with a pull request, never directly: see plan-1-worker-13.md, Steps for #5. Issues landing before 0.1.0 extend first-release.md."
+    why: Interscript busy; ci.yml ignores main.
+    owner: AUAUST/lib-js-protomatic#5
+    created: 2026-12-29T21:37:48Z

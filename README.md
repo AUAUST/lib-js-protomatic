@@ -118,7 +118,7 @@ pnpm protomatic answer design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt --state done
 pnpm protomatic answer design/comments mfx1e4-a7c2bn --state awaiting --note "Which of the two blues?"
 ```
 
-It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, and in the list.
+It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, in the list, and above the fields of its panel, where it stays while its author writes.
 
 | State       | Tells                                                      | Closes the comment | Its element takes a new one |
 | ----------- | ---------------------------------------------------------- | ------------------ | --------------------------- |

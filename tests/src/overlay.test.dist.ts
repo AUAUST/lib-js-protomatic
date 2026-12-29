@@ -2237,6 +2237,58 @@ test("an answer shows in the page left alone, one given while its stream was cut
   });
 });
 
+test("the panel of a comment tells its answer above the fields, while its author writes and after a reload", async () => {
+  const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
+
+  const written = `${field("Confident")}.value`;
+
+  const second = { timeout: 1000 };
+
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  await waitForSend();
+
+  const [{ id }] = await readComments();
+
+  await page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+
+  expect(await page.evaluate(`Boolean(${editor})`)).toBe(true);
+
+  expect(await page.evaluate(told)).toBeUndefined();
+
+  await page.call("Input.insertText", { text: "Much " });
+
+  const amended = await page.evaluate(written);
+
+  await answer([id], "awaiting", "Which size?");
+
+  await expect
+    .poll(() => page.evaluate(told), second)
+    .toMatch(/^Awaiting you, .+: Which size\?$/u);
+
+  expect(await page.evaluate(written)).toBe(amended);
+
+  expect(
+    await page.evaluate(
+      `${editor}.querySelector('.answer').getBoundingClientRect().bottom <= ${field("Confident")}.getBoundingClientRect().top`,
+    ),
+  ).toBe(true);
+
+  await page.call("Input.insertText", { text: "Twice " });
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(told)).toContain("Which size?");
+  });
+
+  expect(await page.evaluate(written)).toContain("Twice");
+});
+
 test("a comment amended while the agent acts on it stays open", async () => {
   await open(project.address);
 

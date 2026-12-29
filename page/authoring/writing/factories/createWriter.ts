@@ -1,6 +1,7 @@
 import { every } from "@auaust/toolkit/array";
 
 import { createEditor } from "#page/authoring/editor";
+import { describeAnswerIn } from "#page/authoring/writing/utils/describeAnswerIn.ts";
 import { describeSaving } from "#page/authoring/writing/utils/describeSaving.ts";
 import type { Note, Submission } from "#page/authoring/client";
 import type { Writer } from "#page/authoring/writing/apis";
@@ -99,6 +100,7 @@ export function createWriter<Kept extends Note>(
 
     makeRoom();
     editor.open(opening.comment, field);
+    editor.showAnswer(describeAnswerIn(book, id));
     openLater(id);
   }
 
@@ -122,6 +124,8 @@ export function createWriter<Kept extends Note>(
   }
 
   function refresh(): void {
+    editor.showAnswer(describeAnswerIn(book, editor.opened()));
+
     const saving = describeSaving(book, editor.opened(), refusal);
 
     if (saving !== null) {

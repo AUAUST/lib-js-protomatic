@@ -41,6 +41,17 @@ const style = `
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+.editor .answer {
+  box-sizing: border-box;
+  max-height: 24vh;
+  overflow: auto;
+  margin-top: 4px;
+  padding: 7px;
+  border-radius: 5px;
+  background: light-dark(#f1f1f1, #2c2c2c);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 .editor label {
   display: block;
   margin-top: 10px;
@@ -92,12 +103,19 @@ export function createEditor<Kept extends Note>(
 ): Editor<Kept> {
   const title = build("h2");
 
+  const answered = build("div", {
+    className: "answer",
+    hidden: true,
+    ariaLive: "polite",
+  });
+
   const status = build("p", { role: "status" });
 
   const box = build(
     "section",
     { className: "editor", hidden: true },
     title,
+    answered,
     ...map(attachments, ({ element }) => element),
     build(
       "footer",
@@ -174,6 +192,14 @@ export function createEditor<Kept extends Note>(
     focus();
   }
 
+  function showAnswer(answer: string): void {
+    if (answered.textContent !== answer) {
+      answered.textContent = answer;
+    }
+
+    answered.hidden = answer === "";
+  }
+
   function readAttached(): Partial<Kept> {
     let attached: Partial<Kept> = {};
 
@@ -218,6 +244,7 @@ export function createEditor<Kept extends Note>(
     opened: () => id,
     open,
     close,
+    showAnswer,
     showStatus(text) {
       status.textContent = text;
     },
