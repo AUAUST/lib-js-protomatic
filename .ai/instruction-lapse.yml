@@ -5,6 +5,7 @@ taps:
   - {id: IL-adb1b1, at: 2026-12-28T03:00:22Z, note: "designer writer, 2026-12-28: help texts, README, reports and metalbrain sources printed whole"}
   - {id: IL-b1332f, at: 2026-12-28T17:33:42Z, note: "reviewer printed skills, diffs and a source file past the limit"}
   - {id: IL-b1332f, at: 2026-12-28T20:32:24Z, note: "designer writer, 2026-12-28: skill, README, help texts and lapse list printed whole, two outputs past 10k characters"}
+  - {id: IL-adb1b1, at: 2026-12-29T13:39:51Z, note: Unbounded command output}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked
@@ -66,8 +67,3 @@ entries:
     happened: a debugger ran suites beside 30 busy loops, load up to 190, blocking every other session and gate; began again after a stop notice
     expected: a timing defect forced by control in its test, never by artificial load; a stopped run holds the next
     created: 2026-12-29T13:38:59Z
-  - id: IL-f55ecd
-    subject: Unbounded command output
-    happened: whole files and diffs printed past 10k characters, seven times
-    expected: excerpts only
-    created: 2026-12-29T13:39:00Z

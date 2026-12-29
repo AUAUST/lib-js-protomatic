@@ -194,6 +194,11 @@ Before placing code or judging, planning or changing structure, read `.claude/ru
 
 <!-- @end -->
 
+## Load and timing
+
+- Never run anything for the load it creates, whatever you want to reproduce or prove: it blocks the user's other sessions and their commit gates. Show a failure depending on timing by a test controlling what is late or interrupted.
+- Where performance matters, measure once, in a normal run, what our own code costs, and optimise it; accept what an external program costs, raising a time limit only for the test or hook measured to need it.
+
 <!-- @reference @auaust/metalbrain/sections/backlog.md -->
 
 ## Backlog
