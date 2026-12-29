@@ -33,13 +33,13 @@ All of a round is tracked in the project designed, bar what the comments' folder
 ## Round
 
 1. **Open by where the work stands**, whatever your prompt orders:
-   - **A prototype is ready.** Go to step 2 from your prompt alone; comments already left on it count as its first Send.
-   - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, an earlier session's Send printed again by `comments`, then wrap up.
+   - **A prototype is ready.** Go to step 2 from your prompt alone; a Send already made on it is its first.
+   - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, a Send by the standing agent, then wrap up.
    - **No brief.** The round is the ground (§Kinds of round).
 2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Give briefly where the subject stands, what is new, what was asked for but not ready, the address, persona, question, what ends the round, and that comments are read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session. Dispatch at once the check of its pages and all ready work.
-3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype.
+3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype, not the one page `The whole page` names.
 4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
-5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`, as no report brings you those answered without you: what is kept for later joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round.
+5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`: what is kept for later or was never sent joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
 
 **Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype, only edits no open choice holds being committed.

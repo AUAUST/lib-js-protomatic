@@ -1,4 +1,6 @@
 purpose: What an agent is told of comments, remarks, edits and the places to edit
+taps:
+  - {id: BL-c616cb, at: 2026-12-29T22:12:15Z, note: "ended a third wait in the same sandbox, 2026-12-29"}
 entries:
   - id: BL-6068e4
     title: Text found in too many places to tell an element still has its files named
@@ -10,3 +12,9 @@ entries:
     why: In a sandbox refusing local ports, the last line reads as a failed wait, though only the page was not told the work started.
     want: The line tells what was not done, and that the report above is whole.
     created: 2026-12-29T21:36:32Z
+  - id: BL-d843d4
+    title: Style rules of variants are told as not found, with no file on disk
+    want: Rules written in a page template are named where they are written.
+    leads:
+      - wait said "Not found in <page address>" for variants own style rules, trial of 2026-12-29; perhaps written in the page template, unchecked
+    created: 2026-12-29T22:12:14Z

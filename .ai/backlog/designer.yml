@@ -1,31 +1,5 @@
 purpose: What the designer skill makes its session do, and its log.
 entries:
-  - id: BL-f4a0ad
-    title: A Send report gives the designing session lines only its tweaking agent edits
-    sites:
-      - src/reporting/reports/operations
-    why: "The session sorts and answers, an agent edits: the Written, Scripts and style lines fill the wrong context."
-    want: wait prints what sorting needs, comments the lines to edit.
-    facts:
-      - The report of 18 comments took 5,700 tokens of a session on 2026-12-28, by its transcript.
-    leads:
-      - Dissolved if one agent both sorts and edits, as AUAUST/lib-js-protomatic#2 sets on trial, seen 2026-12-29
-    created: 2026-12-28T17:30:17Z
-  - id: BL-8a9e48
-    title: Agents' part of the designer skill loads in the main session, which never acts on it
-    sites:
-      - data/metalbrain/skills/designer.md
-    want: §Agents in a supporting file only agents read.
-    leads:
-      - "Seen in review, 2026-12-28: package.json exports skills as single files; metalbrain may not install supporting files from an extension."
-    created: 2026-12-28T17:36:14Z
-  - id: BL-fc2337
-    title: Faults found after a round's last Send have no stated destination
-    sites:
-      - data/metalbrain/skills/designer.md
-    why: Checking reports go to the tweaking agent at the next Send; after the last, none comes.
-    want: They reach the next prototype's builder.
-    created: 2026-12-28T17:36:17Z
   - id: BL-099325
     title: An edit adding an exception to the design system goes unseen until the person complains
     sites:

@@ -59,13 +59,6 @@ entries:
     leads:
       - A session saved before an edit inverting the open default read as closed, Interscript FR-d3fd3f, December 2026, not checked in this code.
     created: 2026-12-29T12:28:26Z
-  - id: BL-3e0d23
-    title: Opening a comment left on another variant shows it on the variant at hand
-    sites:
-      - page/features/commenting/factories/createCommentOpening.ts
-    why: "A comment holds its variant since #13, and the list tells none; on the same page, opening it switches nothing, so its element may be missing or look otherwise."
-    want: Opening a comment shows the variant it was left on.
-    created: 2026-12-29T21:09:28Z
   - id: BL-ca2751
     title: Comments left on an overview do not show on the page of the subject commented
     why: An overview draws one variant for several subjects at one address. Seen once, in the trial of 2026-12-29.

@@ -82,3 +82,8 @@ entries:
     happened: "reviewing #13, two commands moved the session into the worker worktree"
     expected: a subshell or absolute paths
     created: 2026-12-29T21:09:05Z
+  - id: IL-88f540
+    subject: shell directory changed for later commands
+    happened: cd run outside a subshell, twice, patch listings then came out empty
+    expected: cd only in a subshell
+    created: 2026-12-29T22:12:19Z

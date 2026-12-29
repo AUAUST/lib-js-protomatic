@@ -5,7 +5,7 @@
 - Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by a script or `playwright-cli`.
 - A page declares its personas, variants and what serves trying it, as filling a cart, to Protomatic, drawing none of it itself: `node_modules/@auaust/protomatic/README.md` › Declaring personas, variants and actions.
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
-- Run no gate and commit nothing, unless your brief asks for the project's checks.
+- Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
 - Before returning, stop each server and browser session you started. Report briefly.
 

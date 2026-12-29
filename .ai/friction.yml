@@ -22,6 +22,8 @@ taps:
   - {id: FR-9bc42b, at: 2026-12-29T20:01:25Z, note: "cause: agent worktrees start from origin/main, behind the unpushed main; gone once main is pushed"}
   - {id: FR-0e834d, at: 2026-12-29T20:14:47Z, note: pnpm store lock refused by the sandbox}
   - {id: FR-f2dcfc, at: 2026-12-29T21:35:01Z, note: engrenage init in a worktree}
+  - {id: FR-580a34, at: 2026-12-29T22:12:38Z, note: commit gate and built suite run outside the sandbox while landing plan 1}
+  - {id: FR-0e834d, at: 2026-12-29T22:19:54Z, note: "writer worktree: offline install refused, run outside the sandbox"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -458,3 +460,23 @@ entries:
     tried: metalbrain sync in a scratch copy of this repository, extension listed
     stopped: "the package resolves itself by its own name, without dist: copy renamed, package built first"
     created: 2026-12-29T21:20:45Z
+  - id: FR-030ac3
+    subject: git apply --3way misplaces an entry of the backlog index
+    tried: applying a records patch after another category was added below
+    stopped: the entry landed under the wrong category with no conflict; moved by hand
+    created: 2026-12-29T22:12:16Z
+  - id: FR-67627f
+    subject: diff reading standard input is refused in the sandbox
+    tried: git show piped into diff -
+    stopped: Operation not permitted, counts read as zero; wrote to a temporary file
+    created: 2026-12-29T22:12:17Z
+  - id: FR-2d1347
+    subject: /shape inside a pasted message does not load the skill
+    tried: the Skill tool
+    stopped: reserved for the user typing it; landed without the skill
+    created: 2026-12-29T22:12:18Z
+  - id: FR-57e8d5
+    subject: "planning issue commands fail in the Claude Code sandbox: fetch skips its proxy"
+    tried: read and search without NODE_USE_ENV_PROXY=1
+    stopped: getaddrinfo ENOTFOUND api.github.com
+    created: 2026-12-29T22:17:43Z

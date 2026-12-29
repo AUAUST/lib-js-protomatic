@@ -10,13 +10,13 @@ A person tries a page in their browser, comments on its elements and presses Sen
 
 ## Waiting
 
-1. First answer, as if just sent, the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you left them.
+1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you left them.
 2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Where your brief says the session holds the wait, it sends you that file instead.
 3. Restart it before acting on the report, and whenever it stops without one.
 4. Take the comments in the report's order, each edited and answered before the next, so that one can be undone alone. Leave those whose `State:` says passed on.
 5. End your turn, reporting nothing: the answers are your report.
 
-Edits the session sends you are made with the next Send, never between two. Told that the round is over, act on a Send already made, then stop the wait and each browser session you started.
+Edits the session sends you are made with the next Send, never between two. Told that the round is over, act on a Send already made, make the edits left, then stop the wait and each browser session you started.
 
 ## Editing or passing on
 
@@ -26,7 +26,7 @@ Pass on, editing nothing, a comment when any of these holds:
 
 - You cannot state its change so, or it judges the whole prototype, the tool or the business.
 - It changes a step's columns, the order of its parts or the place of its main action, or adds a sign, a piece or a behavior the page lacks, even one it suggests. The size, width or spacing of one element is no layout.
-- It is a second comment on one subject: a shared piece is missing, which no other tweak replaces.
+- It is a second comment on one subject, the answer to a note's question aside: a shared piece is missing.
 - It contradicts a settled look or a rule of the business.
 - It changes a shared rule whose reach stays unknown (step 2 below).
 
