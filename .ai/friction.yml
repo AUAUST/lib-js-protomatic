@@ -10,6 +10,8 @@ taps:
   - {id: FR-3cfe10, at: 2026-12-29T00:14:14Z, note: library build with several runtimes under src}
   - {id: FR-04b22c, at: 2026-12-29T00:46:56Z, note: "suite beside another agent at load 60: two timeouts, both pass at 60 s"}
   - {id: FR-e52130, at: 2026-12-29T12:25:49Z, note: reading issues with gh}
+  - {id: FR-67e505, at: 2026-12-29T16:01:48Z, note: shell folder kept between calls}
+  - {id: FR-8beb73, at: 2026-12-29T16:12:38Z, note: "handled comment frees its element, 5.2 s once at load 44; passes alone and in the next full run"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -356,3 +358,8 @@ entries:
     tried: measuring browser/ against the file, function and complexity limits
     stopped: no command lints an unmapped directory; wrote a scratch ESLint config with the three rules
     created: 2026-12-29T16:00:18Z
+  - id: FR-03abcf
+    subject: metalbrain arguments refused with a shell expansion
+    tried: friction tap with an ID read by a command substitution
+    stopped: the hook refuses expansions; read the ID first, then passed it literally
+    created: 2026-12-29T16:12:39Z
