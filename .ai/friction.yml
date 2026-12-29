@@ -346,3 +346,8 @@ entries:
     tried: a check after its page left
     stopped: back/forward cache keeps the connection open; the page now tells it leaves
     created: 2026-12-29T13:38:57Z
+  - id: FR-fb8052
+    subject: agent sandbox refuses local ports to tests
+    tried: pnpm engrenage gate --worktree in the sandbox
+    stopped: listen EPERM fails askServer and entry tests; needs sandbox.network.allowLocalBinding or a run outside
+    created: 2026-12-29T17:47:23Z
