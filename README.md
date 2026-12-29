@@ -1,6 +1,6 @@
 # Protomatic
 
-What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, `protomatic wait` and `protomatic check` tell it what the author sends and what its edits did, and `protomatic handle` marks the comments it acted on.
+What it takes to design interfaces with agents. Today it holds the `designer` skill, by which an agent designs with you in rounds, and its comment layer: a Vite plugin that loads a layer over the pages of a project in development, where the author comments on any element, and saves the comments in the project's own files for an agent to read. Its `protomatic browser` command is the browser that agent looks at the pages with, `protomatic wait` and `protomatic check` tell it what the author sends and what its edits did, and `protomatic answer` tells the author where each comment stands.
 
 ## Set it up
 
@@ -240,7 +240,7 @@ A server over HTTPS is asked with every certificate the machine trusts, one of `
 
 At rest, the layer shows a handle, a small round button, and the marks of the comments. A click on it opens the bar beside it, and dragging it moves it where it hides nothing.
 
-- **The bar** holds **Pick**, **Send** with how many comments wait for it, and "⋯" for all else.
+- **The bar** holds **Pick**, **Page**, which comments on the whole page, **Send** with how many comments wait for it, and "⋯" for all else.
 - **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
 - **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
@@ -269,7 +269,7 @@ An element is found again after a redraw by its position, its text and the text 
 
 ## Commenting on the whole page
 
-**Whole page**, under "⋯" in the bar, opens the panel of a comment for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
+**Page**, in the bar, opens the panel of a comment for the page itself, or its open comment when it has one. Such a comment has no mark and never counts as `not showing`. The list, the reports and the checks name it `The whole page`; a check opens the step it was left on and tells its errors, measuring no element for it.
 
 ## Leaving a reaction
 

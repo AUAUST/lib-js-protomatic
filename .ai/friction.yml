@@ -16,6 +16,9 @@ taps:
   - {id: FR-8beb73, at: 2026-12-29T18:34:42Z, note: "the open comments printed again test, 5173 ms in the built suite; passed alone"}
   - {id: FR-fb8052, at: 2026-12-29T18:39:36Z, note: agent sandbox refuses local ports to tests}
   - {id: FR-0a4e54, at: 2026-12-29T18:55:58Z, note: planning issue commands bypass the sandbox proxy}
+  - {id: FR-0a4e54, at: 2026-12-29T19:29:10Z, note: planning issue commands fail in the sandbox with ENOTFOUND api.github.com}
+  - {id: FR-0e834d, at: 2026-12-29T19:29:11Z, note: pnpm install cannot lock the store in the sandbox}
+  - {id: FR-0e834d, at: 2026-12-29T19:56:47Z, note: pnpm offline install refused in the sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

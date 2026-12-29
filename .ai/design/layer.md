@@ -11,8 +11,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **At rest, only a handle shows**, just large enough to be grabbed, dragged where it hides nothing, its place kept. A click opens the bar beside it; it shows when picking is on.
   - Premise: the layer lies over a real page, and must work without a keyboard.
 - **`Alt+Space` opens the bar with Pick under the pointer, and closes it.** The handle does not move.
-- **The bar holds Pick, Send and "⋯"**, plus an action its project marks as primary. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, whole page, page controls, remarks on Protomatic, turning off.
-  - Premise: Interscript's bar had grown to seven items; Send is wanted at hand.
+- **The bar holds Pick, Page, Send and "⋯"**, in that order, an action its project marks as primary standing before "⋯". Page comments on the whole page, as its tooltip tells. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, page controls, remarks on Protomatic, turning off.
+  - Premise: Interscript's bar had grown to seven items; picking, commenting on the page and sending are the three fast paths.
 - **What needs attention shows without opening**: an unreachable server or unsaved comments mark the handle.
   - Premise: these statuses stood in the bar, now closed at rest.
 - **Turning off hides everything, handle and marks included**, until `Alt+Space` or a reload of the page.

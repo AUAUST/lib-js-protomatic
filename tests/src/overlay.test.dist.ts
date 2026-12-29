@@ -358,7 +358,9 @@ test("a page from another origin loads the layer with Vite's client", async () =
 
   await open(`http://localhost:${port}/`);
 
-  await choose("Whole page");
+  await openBar();
+
+  await page.click(buttonNamed("Page"));
 
   await page.call("Input.insertText", { text: "Empty" });
 
@@ -586,7 +588,9 @@ test(
 
     const whole = "The whole page";
 
-    await choose("Whole page");
+    await openBar();
+
+    await page.click(buttonNamed("Page"));
 
     await page.call("Input.insertText", { text: "Approved" });
 
@@ -615,7 +619,11 @@ test(
       ),
     ).toBe(0);
 
-    await choose("Whole page");
+    await page.press("Space", { key: " ", alt: true });
+
+    await page.press("ArrowRight");
+
+    await page.press("Enter", { text: "\r" });
 
     expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
       `Comment on ${whole}`,
@@ -653,7 +661,9 @@ test(
       expect(await page.evaluate(status)).toBe("0 comments");
     });
 
-    await choose("Whole page");
+    await openBar();
+
+    await page.click(buttonNamed("Page"));
 
     expect(await page.evaluate(`${field("Confident")}.value`)).toBe("");
   },
@@ -691,6 +701,16 @@ test("a first tap selects and a second one picks, the row of a touch screen choo
   await page.tap(buttonNamed("Comment"));
 
   expect(await page.evaluate(`${editor}.ariaLabel`)).toContain("Read more");
+
+  await page.press("Escape");
+
+  await page.tap(handle);
+
+  await page.tap(buttonNamed("Page"));
+
+  expect(await page.evaluate(`${editor}.ariaLabel`)).toBe(
+    "Comment on The whole page",
+  );
 });
 
 test("a picked element is found again after a redraw, and never mistaken for its likes", async () => {
@@ -2286,6 +2306,10 @@ test("the bar opens where the author is looking, by keys alone too, and gives th
 
   await page.press("ArrowRight");
 
+  expect(await page.evaluate(focused)).toBe("Page");
+
+  await page.press("ArrowRight");
+
   await page.press("ArrowDown");
 
   expect(await page.evaluate(focused)).toBe("0 comments");
@@ -2372,7 +2396,7 @@ test("a menu opens on hover, outlives a redraw of the page, and stays once click
 
   await page.point(buttonNamed("More"));
 
-  await page.evaluate(`window.held = ${buttonNamed("Whole page")}`);
+  await page.evaluate(`window.held = ${buttonNamed("On Protomatic")}`);
 
   await redraw(["Citadel"]);
 
@@ -2385,7 +2409,7 @@ test("a menu opens on hover, outlives a redraw of the page, and stays once click
     .toBe(true);
 
   expect(
-    await page.evaluate(`window.held === ${buttonNamed("Whole page")}`),
+    await page.evaluate(`window.held === ${buttonNamed("On Protomatic")}`),
   ).toBe(true);
 
   await page.point("document.querySelector('h1')");
@@ -2468,7 +2492,7 @@ test(
     for (const key of [
       "ArrowRight",
       "ArrowRight",
-      "ArrowDown",
+      "ArrowRight",
       "ArrowDown",
       "ArrowDown",
     ]) {
@@ -2668,7 +2692,7 @@ test("a page's marked buttons are offered in the bar as the page has them, and n
 
   await page.point(buttonNamed("More"));
 
-  const offered = `[...${nested}.querySelectorAll('button')].slice(2, -2).map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
+  const offered = `[...${nested}.querySelectorAll('button')].slice(1, -2).map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
 
   await expect.poll(() => page.evaluate(offered)).toEqual(["Restart"]);
 

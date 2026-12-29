@@ -74,6 +74,13 @@ export function createCommentingBar({
         run: picking.start,
       },
       {
+        id: "page",
+        text: "Page",
+        title: "Comment on the whole page",
+        isPrimary: true,
+        run: onPage,
+      },
+      {
         id: "send",
         text: waiting > 0 ? `${sendingText} ${waiting}` : sendingText,
         isDisabled: state === "busy" || (state === "idle" && waiting === 0),
@@ -85,11 +92,6 @@ export function createCommentingBar({
         text: status().text,
         title: "List every comment",
         run: () => void list.toggle(!list.isOpen()),
-      },
-      {
-        id: "page",
-        text: "Whole page",
-        run: onPage,
       },
     ];
   }
