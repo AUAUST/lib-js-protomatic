@@ -1,3 +1,4 @@
+export { composeStep } from "#steps/operations/composeStep.ts";
 export { openStep } from "#steps/operations/openStep.ts";
 export { comparePage } from "#steps/utils/comparePage.ts";
 export { isReached } from "#steps/utils/isReached.ts";

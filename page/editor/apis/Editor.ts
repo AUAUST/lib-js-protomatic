@@ -1,0 +1,23 @@
+import type { Note } from "#page/client";
+
+/**
+ * The panel one note at a time is filled in.
+ */
+export interface Editor<Kept extends Note> {
+  /**
+   * The comment being written, if any.
+   */
+  opened(): string | null;
+  /**
+   * Opens a comment, on one of its fields alone when it is named.
+   */
+  open(comment: Kept, field?: string | null): void;
+  /**
+   * Keeps what was written.
+   */
+  close(): void;
+  /**
+   * Tells how saving stands, in the words given.
+   */
+  showStatus(status: string): void;
+}

@@ -1,7 +1,6 @@
 import { runInThisContext } from "node:vm";
 
-import { readInjected } from "#injections/operations/readInjected.ts";
-import { composeCall } from "#injections/utils/composeCall.ts";
+import { composeCall } from "#injections/operations/composeCall.ts";
 
 /**
  * Calls here the function a script of a session was built from, as the
@@ -14,9 +13,7 @@ export async function runInjected(
 ): Promise<void> {
   const call: (
     ...given: readonly unknown[]
-  ) => Promise<void> = runInThisContext(
-    composeCall(await readInjected(name), data),
-  );
+  ) => Promise<void> = runInThisContext(await composeCall(name, data));
 
   await call(...given);
 }

@@ -9,5 +9,5 @@
 - Add moving the panels of the layer, and those a page marks with `data-protomatic-movable`
 - Add the outcome of Send, and the count of comments whose element does not show
 - Add the state of the page to each comment, and `window.protomatic` for a project to add its own facts
-- Add `@auaust/protomatic/overlay.js`, the layer as a script for a page with no build
+- Add loading the layer in a page with no build, from the development server's `/@protomatic/overlay.js`
 - Add the version and commit the layer was built from, in `data-build` on its `protomatic-layer` element

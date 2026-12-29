@@ -1,0 +1,22 @@
+/**
+ * How a comment comes to be written in, new or not.
+ */
+export interface CommentOpening {
+  /**
+   * Starts a comment, on the whole page when `null`, kept once its author leaves
+   * something in it, and gives its id.
+   */
+  start(element: Element | null): string;
+  /**
+   * Opens a comment beside its element, in its page when it is of another.
+   */
+  open(id: string): void;
+  /**
+   * Opens the comment on the whole page, starting it when none is open.
+   */
+  openPage(): void;
+  /**
+   * Opens again the one a load of the page closed, if any.
+   */
+  reopen(): void;
+}

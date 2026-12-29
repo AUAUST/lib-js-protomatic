@@ -12,6 +12,7 @@ import { isPageMeasure } from "#checks/utils/isPageMeasure.ts";
 import { readLasting, type OwnBrowser } from "#driver";
 import { measurerKey } from "#exchange/constants";
 import { readInjected, runInjected } from "#injections";
+import { composeStep } from "#steps";
 import type { MeasuredStep, OpenedStep } from "#checks/types";
 import type { PageMeasure } from "#exchange";
 
@@ -39,7 +40,11 @@ async function measureStep(
   const context = await browser.openContext([script]);
 
   try {
-    await runInjected("restoreStep", step, await context.newPage());
+    await runInjected(
+      "restoreStep",
+      await composeStep(step),
+      await context.newPage(),
+    );
 
     const [page] = context.pages();
 

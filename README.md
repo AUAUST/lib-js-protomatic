@@ -20,15 +20,13 @@ export default defineConfig({
 
 - **Pages Vite serves** need nothing else.
 - **Pages another server renders** need nothing else either when they load `/@vite/client` from Vite, as its backend integrations do. The page's origin must be one `server.cors` allows; any other is refused.
-- **Pages with no build** load the script, with the address to save to:
+- **Pages with no build** load the layer from the address of the development server, whose `server.cors` allows their origin:
 
 ```html
-<script
-  src="overlay.js"
-  data-address="http://localhost:4711/comments/"></script>
+<script src="http://localhost:5173/@protomatic/overlay.js" crossorigin></script>
 ```
 
-Without `data-address`, the layer saves beside the script's own address.
+The layer saves beside the script's own address, unless `data-address` gives another.
 
 ## Adding the designer skill
 

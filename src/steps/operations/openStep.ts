@@ -7,9 +7,10 @@ import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore } from "#comments";
 import { isRestartable, runBrowser } from "#driver";
-import { composeCall, readInjected } from "#injections";
+import { composeCall } from "#injections";
 import { print } from "#printing";
 import { createStateStore, writeLeftOut } from "#states";
+import { composeStep } from "#steps/operations/composeStep.ts";
 import { comparePage } from "#steps/utils/comparePage.ts";
 import { isReached } from "#steps/utils/isReached.ts";
 import { readStep } from "#steps/utils/readStep.ts";
@@ -91,7 +92,7 @@ export async function openStep(
 
     await writeFile(
       script,
-      composeCall(await readInjected("reopenStep"), step),
+      await composeCall("reopenStep", await composeStep(step)),
       { mode: 0o600 },
     );
 

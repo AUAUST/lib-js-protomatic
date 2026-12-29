@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -119,11 +117,7 @@ export function protomatic({
       middlewares.use(
         `${base}${layerAddress}${layerScript}`,
         (_, response, next) => {
-          const path = createRequire(import.meta.url).resolve(
-            "@auaust/protomatic/overlay.js",
-          );
-
-          readFile(path).then((script) => {
+          readInjected("overlay").then((script) => {
             response.setHeader("Cache-Control", "no-store");
 
             response.setHeader(

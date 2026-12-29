@@ -12,6 +12,7 @@ taps:
   - {id: FR-e52130, at: 2026-12-29T12:25:49Z, note: reading issues with gh}
   - {id: FR-67e505, at: 2026-12-29T16:01:48Z, note: shell folder kept between calls}
   - {id: FR-8beb73, at: 2026-12-29T16:12:38Z, note: "handled comment frees its element, 5.2 s once at load 44; passes alone and in the next full run"}
+  - {id: FR-93a3e6, at: 2026-12-29T16:56:01Z, note: unquoted --include glob in zsh}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

@@ -72,3 +72,8 @@ entries:
     happened: first read of an issue tried gh issue view, refused by a hook
     expected: pnpm metalbrain planning issue read
     created: 2026-12-29T15:48:20Z
+  - id: IL-686039
+    subject: behaviour changed to satisfy a lint rule
+    happened: moved a page error listener from load to call to drop module state; a browser test caught it
+    expected: check when an effect runs before moving it
+    created: 2026-12-29T16:56:09Z
