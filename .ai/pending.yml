@@ -29,3 +29,9 @@ entries:
     why: the user investigates the machine load first
     owner: AUAUST/lib-js-protomatic#9
     created: 2026-12-29T02:39:39Z
+  - id: PD-a5b41d
+    subject: Load and timing rule for every repository
+    what: "once the metalbrain release holding this rule is installed here: delete AGENTS.md › Load and timing and lower the word caps to 16"
+    why: "handed over as the metalbrain issue titled: Agent instructions keep agents from loading the user's machine"
+    owner: IL-bca42d
+    created: 2026-12-29T13:45:30Z
