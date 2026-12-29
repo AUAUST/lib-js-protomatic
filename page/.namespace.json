@@ -1,3 +1,4 @@
 {
-  "qualified": true
+  "qualified": true,
+  "layers": ["reading", "interface", "authoring", "features", "layer"]
 }

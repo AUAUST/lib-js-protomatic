@@ -1,0 +1,16 @@
+import type { CommentClient, PageComment } from "#page/authoring/client";
+import type { Tracker } from "#page/authoring/tracking";
+import type { Writer } from "#page/authoring/writing";
+import type { CommentPlaces, PageKeeper } from "#page/features/commenting/apis";
+
+export interface CommentOpeningOptions {
+  writer: Writer<PageComment>;
+  tracker: Tracker;
+  client: CommentClient;
+  keeper: PageKeeper;
+  places: CommentPlaces;
+  /**
+   * Told before a comment is started or opened, for what covers it to close.
+   */
+  onOpen(): void;
+}

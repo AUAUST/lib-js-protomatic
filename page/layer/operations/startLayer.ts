@@ -1,13 +1,13 @@
 import { remarksAddress } from "#exchange/constants";
-import { createBar } from "#page/bar";
-import { addressIn } from "#page/client";
-import { createCommenting } from "#page/commenting";
-import { createPageControls } from "#page/controls";
-import { watchPage } from "#page/elements";
-import { createHost } from "#page/host";
-import { createPageMovables } from "#page/placing";
-import { createRemarks } from "#page/remarks";
-import { createWriting } from "#page/writing";
+import { addressIn } from "#page/authoring/client";
+import { createWriting } from "#page/authoring/writing";
+import { createBar } from "#page/features/bar";
+import { createCommenting } from "#page/features/commenting";
+import { createPageControls } from "#page/features/controls";
+import { createRemarks } from "#page/features/remarks";
+import { createPageMovables } from "#page/interface/placing";
+import { watchPage } from "#page/reading/elements";
+import { createHost } from "#page/reading/host";
 
 export function startLayer(address: string): void {
   const host = createHost();

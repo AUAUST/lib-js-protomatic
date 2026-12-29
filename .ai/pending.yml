@@ -29,12 +29,6 @@ entries:
     why: "handed over as the metalbrain issue titled: Agent instructions keep agents from loading the user's machine"
     owner: IL-bca42d
     created: 2026-12-29T13:45:30Z
-  - id: PD-b08291
-    subject: Plan 1 branch to land on main
-    what: bring plan-1 onto main, build at once, remove its worktree; first tell what projects linking the checkout must change
-    why: the user works in a project linking the main checkout
-    owner: AUAUST/lib-js-protomatic#1
-    created: 2026-12-29T15:48:19Z
   - id: PD-353cd5
     subject: Menu and commenting to try by hand
     what: "before landing plan-1: open menus by mouse, keys and touch; pick, comment, send; look at the shield of the picker"
@@ -47,9 +41,9 @@ entries:
     why: speed, gap and convergence of design rounds
     owner: "shape session: design pipeline"
     created: 2026-12-29T18:16:10Z
-  - id: PD-36ea87
-    subject: plan-1 landed on main
-    what: "the walk of #1 goes on from d7ab2ad: close #8, done in 9a37946; move or remove the plan-1 worktree; #7 and #11 remain"
-    why: merged early, ahead of the engrenage upgrade
-    owner: plan, issue 1
-    created: 2026-12-29T18:27:41Z
+  - id: PD-ef3617
+    subject: Issues 7 and 11 to land on main
+    what: 'once the designer answers "Clear to land": apply each reviewed .ai/reports/plan-1-issue-<n>.patch in plan order, one commit closing each; build, built suite; give the designer what plan-1-worker-7.md says a linked project must do; delete the patches'
+    why: the shop runs commands from this checkout
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T19:05:47Z

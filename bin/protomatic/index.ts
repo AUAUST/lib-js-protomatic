@@ -41,7 +41,7 @@ What may surprise:
     }),
   ],
   async action() {
-    const { driveBrowser } = await import("#driver");
+    const { driveBrowser } = await import("#driving/driver");
 
     return driveBrowser;
   },
@@ -58,10 +58,10 @@ const wait = command({
   ],
   arguments: [folder],
   async action() {
-    const [
-      { reportNextSend },
-      { announceRemarks },
-    ] = await awaitAll([import("#reports"), import("#remarks")]);
+    const [{ reportNextSend }, { announceRemarks }] = await awaitAll([
+      import("#reporting/reports"),
+      import("#reporting/remarks"),
+    ]);
 
     return async (path) => {
       await reportNextSend(path);
@@ -83,7 +83,7 @@ It needs no development server, and changes nothing: the next \`wait\` prints wh
   ],
   arguments: [folder],
   async action() {
-    const { reportOpen } = await import("#reports");
+    const { reportOpen } = await import("#reporting/reports");
 
     return reportOpen;
   },
@@ -101,7 +101,7 @@ One its author changed since it was printed stays open.`,
   ],
   arguments: [folder],
   async action() {
-    const { reportRemarks } = await import("#remarks");
+    const { reportRemarks } = await import("#reporting/remarks");
 
     return reportRemarks;
   },
@@ -123,7 +123,7 @@ const styles = command({
     }),
   ],
   async action() {
-    const { reportStyles } = await import("#reports");
+    const { reportStyles } = await import("#reporting/reports");
 
     return reportStyles;
   },
@@ -156,7 +156,7 @@ The session has no history before that step: to try back and forward, walk there
     }),
   ],
   async action() {
-    const { openStep } = await import("#steps");
+    const { openStep } = await import("#driving/steps");
 
     return openStep;
   },
@@ -175,7 +175,7 @@ The page the author has open answers for those it shows; each other step is open
   ],
   arguments: [folder],
   async action() {
-    const { checkEdit } = await import("#checks");
+    const { checkEdit } = await import("#reporting/checks");
 
     return checkEdit;
   },
@@ -199,7 +199,7 @@ const handle = command({
     }),
   ],
   async action() {
-    const { handleComments } = await import("#comments");
+    const { handleComments } = await import("#records/comments");
 
     return handleComments;
   },

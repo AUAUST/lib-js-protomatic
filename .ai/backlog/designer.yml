@@ -3,7 +3,7 @@ entries:
   - id: BL-f4a0ad
     title: A Send report gives the designing session lines only its tweaking agent edits
     sites:
-      - src/reports/operations
+      - src/reporting/reports/operations
     why: "The session sorts and answers, an agent edits: the Written, Scripts and style lines fill the wrong context."
     want: wait prints what sorting needs, comments the lines to edit.
     facts:
@@ -29,7 +29,7 @@ entries:
   - id: BL-099325
     title: An edit adding an exception to the design system goes unseen until the person complains
     sites:
-      - src/checks
+      - src/reporting/checks
     why: Column layouts doubled in one product in a day and a half, where values, refused by its tooling, held
     want: check tells new values off the scale, new column layouts and new rules drawing one element, refusing none; a round gets the counts before and after
     related:

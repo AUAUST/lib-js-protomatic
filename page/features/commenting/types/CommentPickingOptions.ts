@@ -1,0 +1,24 @@
+import type { PageComment } from "#page/authoring/client";
+import type { CommentBook } from "#page/authoring/comments";
+import type { Tracker } from "#page/authoring/tracking";
+import type { Writer } from "#page/authoring/writing";
+import type { CommentOpening } from "#page/features/commenting/apis";
+
+export interface CommentPickingOptions {
+  book: CommentBook<PageComment>;
+  writer: Writer<PageComment>;
+  tracker: Tracker;
+  opening: CommentOpening;
+  /**
+   * What a comment is on, `null` when it does not show.
+   */
+  elementOf(id: string): Element | null;
+  /**
+   * Told as picking begins, for what covers the page to close.
+   */
+  onStart(): void;
+  /**
+   * Told once picking began or ended.
+   */
+  onChange(): void;
+}

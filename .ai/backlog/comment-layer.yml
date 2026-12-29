@@ -3,13 +3,13 @@ entries:
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
     sites:
-      - src/checks/operations/locatePageError.ts
+      - src/reporting/checks/operations/locatePageError.ts
     want: The file and line it is written at
     created: 2026-12-28T02:42:14Z
   - id: BL-710ca1
     title: A project cannot plug an extension of its own into the bar
     sites:
-      - page/bar
+      - page/features/bar
     why: "The contract stays internal until its shape settles: publishing it early makes each change a breaking one"
     want: A published contract, drawn from what the internal extensions proved necessary
     done: Interscript, or another project, runs an extension of its own through it
@@ -17,7 +17,7 @@ entries:
   - id: BL-538414
     title: Node 24.0 to 24.4 does not trust the certificates of the machine
     sites:
-      - src/calls/operations/trustMachine.ts
+      - src/foundation/calls/operations/trustMachine.ts
       - package.json
     why: engines says >=24, engrenage deriving it from the major alone; there, a command only tells the remedy
     want: The minimum Node states 24.5

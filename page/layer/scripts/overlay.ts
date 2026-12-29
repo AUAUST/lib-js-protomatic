@@ -1,7 +1,7 @@
 import { drivenKey } from "#exchange/constants";
-import { isAttached } from "#page/host";
 import { startLayer } from "#page/layer/operations/startLayer.ts";
-import { keepPrivate, readDeclared } from "#page/privacy";
+import { isAttached } from "#page/reading/host";
+import { keepPrivate, readDeclared } from "#page/reading/privacy";
 
 const script = document.currentScript;
 

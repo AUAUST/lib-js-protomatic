@@ -15,6 +15,7 @@ taps:
   - {id: FR-93a3e6, at: 2026-12-29T16:56:01Z, note: unquoted --include glob in zsh}
   - {id: FR-8beb73, at: 2026-12-29T18:34:42Z, note: "the open comments printed again test, 5173 ms in the built suite; passed alone"}
   - {id: FR-fb8052, at: 2026-12-29T18:39:36Z, note: agent sandbox refuses local ports to tests}
+  - {id: FR-0a4e54, at: 2026-12-29T18:55:58Z, note: planning issue commands bypass the sandbox proxy}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -411,3 +412,18 @@ entries:
     tried: vitest and pnpm build in the sandbox with claudeLocalPorts on
     stopped: recursive fs.watch gives EMFILE, so the entry check test times out; Chrome fails on ProcessSingleton; Playwright daemon mkdir EPERM; run outside
     created: 2026-12-29T18:39:10Z
+  - id: FR-ae34bc
+    subject: sync writes .claude/settings.json, read-only in the sandbox
+    tried: engrenage sync with every target
+    stopped: EPERM; synced the other targets by name
+    created: 2026-12-29T18:55:02Z
+  - id: FR-3dbbda
+    subject: "a page an agent drives holds no layer: timeout in the built suite"
+    tried: the whole built suite outside the sandbox
+    stopped: past 30 s once; passed rerun with its file
+    created: 2026-12-29T18:55:05Z
+  - id: FR-9bc42b
+    subject: commit gate refused by an outdated .claude/settings.json the sandbox keeps read-only
+    tried: a checkout of the base, then a commit in and out of the sandbox
+    stopped: sync --check fails on the stale file; work left staged
+    created: 2026-12-29T18:58:07Z

@@ -1,2 +1,2 @@
-export { protomatic, type ProtomaticOptions } from "#plugin";
-export type { Scale } from "#scales";
+export { protomatic, type ProtomaticOptions } from "#serving/plugin";
+export type { Scale } from "#project/scales";

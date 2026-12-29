@@ -6,7 +6,7 @@ import type { UserConfig } from "tsdown";
 import { defineTsdownConfig } from "@auaust/engrenage/tsdown";
 import { map } from "@auaust/toolkit/array";
 
-import { readCodeVersion } from "#code";
+import { readCodeVersion } from "#foundation/code";
 
 import manifest from "#package.json" with { type: "json" };
 
@@ -48,8 +48,8 @@ const overlay: UserConfig = {
  * Called from a session with arguments, so given as functions.
  */
 const called = [
-  "page/measures/scripts/readReached.ts",
-  "page/visits/scripts/restoreState.ts",
+  "page/reading/measures/scripts/readReached.ts",
+  "page/authoring/visits/scripts/restoreState.ts",
 ];
 
 /**

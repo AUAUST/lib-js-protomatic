@@ -1,0 +1,11 @@
+{
+  "layers": [
+    "foundation",
+    "project",
+    "records",
+    "driving",
+    "reporting",
+    "serving",
+    "agents"
+  ]
+}
