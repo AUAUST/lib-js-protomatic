@@ -12,7 +12,8 @@ import {
   marksOf,
   type CommentStore,
 } from "#comments";
-import { room } from "#reports/constants";
+import { routes } from "#exchange/constants";
+import { room } from "#printing/constants";
 import { printComments } from "#reports/operations/printComments.ts";
 import { writeSent } from "#reports/utils/writeSent.ts";
 
@@ -66,8 +67,7 @@ export async function reportNextSend(folder: string): Promise<void> {
   await store.saveReported({ at, comments: marksOf(file.comments) });
 
   if (scope?.server) {
-    await askServer(scope.server, "reported", {
-      method: "POST",
+    await askServer(scope.server, routes.startReport, {
       body: { at, comments: marksOf(open) },
       patience: 6000,
     }).catch((error: unknown) => void console.error(String(error)));

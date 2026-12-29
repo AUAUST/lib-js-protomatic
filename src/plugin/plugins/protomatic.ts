@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -11,8 +9,8 @@ import { includes } from "@auaust/toolkit/string";
 import { createEditWatch } from "#checks";
 import { readCodeVersion } from "#code";
 import { createCommentStore } from "#comments";
+import { layerAddress, layerScript, relayName } from "#exchange/constants";
 import { composeScope, readInjected } from "#injections";
-import { layerAddress } from "#plugin/constants";
 import { composePrivacy } from "#plugin/utils/composePrivacy.ts";
 import { readPrivacy } from "#plugin/utils/readPrivacy.ts";
 import { remarksIn } from "#remarks";
@@ -23,7 +21,7 @@ import { statesFolder } from "#states/constants";
 import { createTagStore } from "#tags";
 import type { ProtomaticOptions } from "#plugin/types";
 
-const relayId = "\0protomatic:relay";
+const relayId = `\0${relayName}`;
 
 function isOwn(path: string): boolean {
   return !includes(path, "/node_modules/");
@@ -117,13 +115,9 @@ export function protomatic({
       middlewares.use(refuseStates);
 
       middlewares.use(
-        `${base}${layerAddress}overlay.js`,
+        `${base}${layerAddress}${layerScript}`,
         (_, response, next) => {
-          const path = createRequire(import.meta.url).resolve(
-            "@auaust/protomatic/overlay.js",
-          );
-
-          readFile(path).then((script) => {
+          readInjected("overlay").then((script) => {
             response.setHeader("Cache-Control", "no-store");
 
             response.setHeader(
@@ -178,7 +172,10 @@ export function protomatic({
       return [
         {
           tag: "script",
-          attrs: { src: `${base}${layerAddress}overlay.js`, crossorigin: true },
+          attrs: {
+            src: `${base}${layerAddress}${layerScript}`,
+            crossorigin: true,
+          },
           injectTo: "head-prepend",
         },
       ];

@@ -1,4 +1,4 @@
-import type { Reached } from "#steps/types";
+import type { Reached } from "#exchange";
 
 function pageOf(address: string): string {
   const { origin, pathname } = new URL(address);

@@ -23,15 +23,21 @@ entries:
     why: Only the user knows it; look first for it in the notes of the upgrade, issue 3
     owner: plan, issue 1
     created: 2026-12-28T23:54:36Z
-  - id: PD-224a24
-    subject: "worker brief for #15, #17 to #19, #9, #8, #7, #11"
-    what: "after #14 and the user lifting their hold on dispatches: one worker, effort high, these issues in order; it starts #9 from .ai/reports/structure-trial/engrenage-plain.ts, tsdown.config.ts beside it, by absolute path"
-    why: the user investigates the machine load first
-    owner: AUAUST/lib-js-protomatic#9
-    created: 2026-12-29T02:39:39Z
   - id: PD-a5b41d
     subject: Load and timing rule for every repository
     what: "once the metalbrain release holding this rule is installed here: delete AGENTS.md › Load and timing and lower the word caps to 16"
     why: "handed over as the metalbrain issue titled: Agent instructions keep agents from loading the user's machine"
     owner: IL-bca42d
     created: 2026-12-29T13:45:30Z
+  - id: PD-b08291
+    subject: Plan 1 branch to land on main
+    what: bring plan-1 onto main, build at once, remove its worktree; first tell what projects linking the checkout must change
+    why: the user works in a project linking the main checkout
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T15:48:19Z
+  - id: PD-353cd5
+    subject: Menu and commenting to try by hand
+    what: "before landing plan-1: open menus by mouse, keys and touch; pick, comment, send; look at the shield of the picker"
+    why: "the splits of #17 and #18 were checked by the browser suite alone"
+    owner: AUAUST/lib-js-protomatic#1
+    created: 2026-12-29T16:13:46Z

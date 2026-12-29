@@ -1,6 +1,6 @@
 import { isPlainObject, isString } from "@auaust/toolkit";
 
-import type { Reached } from "#steps/types";
+import type { Reached } from "#exchange";
 
 export function isReached(value: unknown): value is Reached {
   return (

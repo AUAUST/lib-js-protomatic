@@ -5,7 +5,8 @@ import type { ViteDevServer } from "vite";
 import { map as toolkitMap } from "@auaust/toolkit/array";
 import { toNumber } from "@auaust/toolkit/number";
 
-import type { EditError, PageError } from "#checks/types";
+import type { EditError } from "#checks/types";
+import type { PageError } from "#exchange";
 
 /**
  * Finds the file and line a script of the page was written at.

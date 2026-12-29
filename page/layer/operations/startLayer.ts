@@ -1,0 +1,69 @@
+import { remarksAddress } from "#exchange/constants";
+import { createBar } from "#page/bar";
+import { addressIn } from "#page/client";
+import { createCommenting } from "#page/commenting";
+import { createPageControls } from "#page/controls";
+import { watchPage } from "#page/elements";
+import { createHost } from "#page/host";
+import { createPageMovables } from "#page/placing";
+import { createRemarks } from "#page/remarks";
+import { createWriting } from "#page/writing";
+
+export function startLayer(address: string): void {
+  const host = createHost();
+
+  const pageMovables = createPageMovables();
+
+  const bar = createBar(host);
+
+  const writing = createWriting(host);
+
+  const commenting = createCommenting(host, {
+    bar,
+    writing,
+    address,
+  });
+
+  const pageControls = createPageControls(bar);
+
+  const remarks = createRemarks(host, {
+    bar,
+    writing,
+    address: addressIn(address, remarksAddress),
+    readLayer: commenting.readLayer,
+    makeRoom: commenting.makeRoom,
+  });
+
+  bar.extend({
+    actions: () => {
+      return [
+        {
+          id: "off",
+          text: "Turn off",
+          title: "Hides Protomatic until Alt+Space or a reload",
+          run: host.turnOff,
+        },
+      ];
+    },
+  });
+
+  host.onTurn((isOn) => {
+    pageControls.take(isOn);
+
+    if (isOn) {
+      return;
+    }
+
+    commenting.makeRoom();
+    writing.close();
+  });
+
+  watchPage(() => {
+    pageMovables.refresh();
+    pageControls.refresh();
+    commenting.refresh();
+    remarks.refresh();
+  });
+
+  pageMovables.refresh();
+}

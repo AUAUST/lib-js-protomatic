@@ -1,4 +1,4 @@
-import type { MeasureRequest, PageMeasure } from "#checks/types";
+import type { MeasureRequest, PageMeasure } from "#exchange";
 
 /**
  * Asks the pages a server has open to measure themselves.

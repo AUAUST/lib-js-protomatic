@@ -1,4 +1,4 @@
-import type { KeptPage } from "#states/types";
+import type { KeptPage } from "#exchange";
 
 /**
  * The page as each comment was started, by the id of the comment.

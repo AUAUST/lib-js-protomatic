@@ -1,7 +1,7 @@
 import { filter, map } from "@auaust/toolkit/array";
 
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
-import { writeMoment } from "#reports/utils/writeMoment.ts";
+import { writeMoment } from "#printing";
 import type { CommentEntry } from "#reports/types";
 
 /**

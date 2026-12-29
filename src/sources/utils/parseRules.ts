@@ -2,8 +2,8 @@ import postcss, { type ChildNode, type Container } from "postcss";
 
 import { filter, map } from "@auaust/toolkit/array";
 
+import { nestSelector } from "#exchange";
 import { createSelectorKey } from "#sources/utils/createSelectorKey.ts";
-import { nestSelector } from "#sources/utils/nestSelector.ts";
 import type { AuthoredRule, Declaration } from "#sources/types";
 
 const conditional = new Set(["media", "supports", "container"]);

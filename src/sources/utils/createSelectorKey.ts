@@ -1,7 +1,7 @@
 import { flatMap, join, toDeduplicated, toSorted } from "@auaust/toolkit/array";
 import { split, trim } from "@auaust/toolkit/string";
 
-import { splitSelectors } from "#sources/utils/splitSelectors.ts";
+import { splitSelectors } from "#exchange";
 
 const limit = 256;
 

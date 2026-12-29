@@ -1,6 +1,8 @@
 ---
 paths:
   - src/**
+  - contract/**
+  - page/**
   - tests/**
   - bin/**
   - tooling/**
@@ -31,7 +33,10 @@ Trees: `name*` public domain, `{…}` sub-domains, `<alias>…` import alias, `[
 
 | Namespace | Purpose |
 | --- | --- |
-| `src` | The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents. |
+| `src` | The package: what page and server agree on, what runs in a page, the plugin, the browser an agent drives, and the instructions of agents. |
+| `src` › `src/` |  |
+| `src` › `contract/` |  |
+| `src` › `page/` |  |
 | `tests` | Behavior tests of the package, its layer run in a real browser. |
 | `bin` | The `protomatic` program a project runs. |
 | `tooling` | The project's tool configuration. |
@@ -93,6 +98,8 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | `apis` | Interfaces of the objects the domain creates and hands out, one per module. |  |  | `index`, values `none`, types `named-match` | pure | type-only, public | `src`, `tests`, `tooling` |
 | `tsconfig` | TypeScript configuration of the directory's files. | `tsconfig.json`, `tsconfig.*.json` |  |  |  |  | `src`, `tests`, `bin`, `tooling` |
 | `plugins` | Plugins of the tools a project runs, one per module. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `src` |
+| `scripts` | Scripts built alone and loaded in a page, one per module. |  |  |  | effectful |  | `src` |
+| `sessions` | Scripts given as text to the browser an agent drives, one per module, each built alone. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `src` |
 | `testfixtures` | Static test inputs. |  |  |  | pure |  | `tests` |
 | `testdoubles` | Stub, fake and spy factories, each building its double on call. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |
 | `testhelpers` | Reusable test helpers. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |

@@ -1,13 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 
 /**
- * Reads the script built from the file of that name in `injected/`.
+ * Reads what was built from the script of that name, of a page or of a session.
  */
 export function readInjected(name: string): Promise<string> {
-  const path = createRequire(import.meta.url).resolve(
-    `@auaust/protomatic/injected/${name}.js`,
-  );
+  const root = dirname(createRequire(import.meta.url).resolve("#package.json"));
 
-  return readFile(path, "utf-8");
+  return readFile(join(root, "dist", "injected", `${name}.js`), "utf-8");
 }

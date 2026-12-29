@@ -4,8 +4,8 @@ import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore, isReported, listOpen } from "#comments";
-import { room } from "#reports/constants";
-import { print } from "#reports/operations/print.ts";
+import { print } from "#printing";
+import { room } from "#printing/constants";
 import { printComments } from "#reports/operations/printComments.ts";
 
 /**

@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore, listOpen } from "#comments";
+import { print, quote } from "#printing";
 import { remarksIn } from "#remarks/utils/remarksIn.ts";
-import { print, quote } from "#reports";
 
 /**
  * Tells in one line how many remarks on Protomatic are open, nothing when none.

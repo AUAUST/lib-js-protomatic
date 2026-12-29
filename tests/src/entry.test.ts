@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { from, map } from "@auaust/toolkit/array";
+import { flatMap, from, map } from "@auaust/toolkit/array";
 import { awaitAll, awaitAllSettled } from "@auaust/toolkit/async";
 
 import { allowedOrigin, foreignOrigin } from "#tests/constants.ts";
@@ -55,6 +55,40 @@ async function readComments() {
     await readFile(join(project.folder, "comments.json"), "utf-8"),
   );
 }
+
+test("a malformed body is refused on every route", async () => {
+  const paths = [
+    "comments",
+    "tool/comments",
+    "check",
+    "errors",
+    "reported",
+    "measures/a",
+    "states/a",
+  ];
+
+  const statuses = await awaitAll(
+    flatMap(paths, (path) => {
+      return map(["{", "{}"], async (body) => {
+        const response = await fetch(
+          new URL(`@protomatic/${path}`, project.address),
+          {
+            method: "POST",
+            headers: {
+              "origin": allowedOrigin,
+              "content-type": "application/json",
+            },
+            body,
+          },
+        );
+
+        return response.status;
+      });
+    }),
+  );
+
+  expect(new Set(statuses)).toEqual(new Set([400]));
+});
 
 test("comments are saved once each, with the visits and session they need", async () => {
   await awaitAll([

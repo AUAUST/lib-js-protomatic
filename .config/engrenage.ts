@@ -8,34 +8,50 @@ const plugins = role({
   effects: { evaluation: "confined", invocation: "effectful" },
 });
 
+const scripts = role({
+  name: "scripts",
+  purpose: "Scripts built alone and loaded in a page, one per module.",
+  effects: { evaluation: "effectful", invocation: "effectful" },
+});
+
+const sessions = role({
+  name: "sessions",
+  purpose: "Scripts given as text to the browser an agent drives, one per module, each built alone.",
+  exports: "named-match",
+  effects: { evaluation: "confined", invocation: "effectful" },
+});
+
 export default defineConfig({
   preset: "library",
   visibility: "private",
   extensions: ["@auaust/extendo", "@auaust/toolkit"],
   environments: {
     src: {
+      dirs: ["src"],
       execution: { globals: "node", syntax: 24 },
     },
-    browser: {
+    contract: {
       preset: "src",
-      dirs: ["browser"],
-      execution: { globals: "browser", syntax: "2026-12" },
+      dirs: ["contract"],
+      execution: {
+        globals: "isomorphic",
+        syntax: "2026-12",
+        apis: ["url", "encoding"],
+      },
     },
-    injectedPage: {
+    page: {
       preset: "src",
-      dirs: ["injected/page"],
+      dirs: ["page"],
       execution: { globals: "browser", syntax: "2026-12" },
-    },
-    injectedSession: {
-      preset: "src",
-      dirs: ["injected/session"],
-      execution: { globals: "node", syntax: 24 },
     },
   },
   src: {
-    roles: [plugins],
+    dirs: ["src", "contract", "page"],
+    roles: [plugins, scripts, sessions],
     structure: {
-      purpose: "The package's entries: the plugin loading the layer and saving its comments, the browser an agent drives, and the instructions contributed to its agents.",
+      purpose: "The package: what page and server agree on, what runs in a page, the plugin, the browser an agent drives, and the instructions of agents.",
+      layers: ["contract", "*"],
+      relation: "isolated",
     },
   },
   bin: {
@@ -56,8 +72,6 @@ export default defineConfig({
   },
   data: {
     exports: {
-      "./overlay.js": "dist/browser/overlay.iife.js",
-      "./injected/*.js": "dist/injected/*.js",
       "./metalbrain/skills/*.md": "data/metalbrain/skills/*.md",
     },
   },

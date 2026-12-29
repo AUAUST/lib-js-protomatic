@@ -7,10 +7,9 @@ import { entries } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
 
 import { nameOf, type Reaction, type StyledElement } from "#notes";
+import { quote, shortenPath } from "#printing";
 import { writePrivate } from "#privacy";
 import { createPlaceWriter } from "#reports/utils/createPlaceWriter.ts";
-import { quote } from "#reports/utils/quote.ts";
-import { shortenPath } from "#reports/utils/shortenPath.ts";
 import { describeNeighbours, type ScaleSteps } from "#scales";
 import { writeLeftOut } from "#states";
 import type { Detail, LocatedComment } from "#reports/types";

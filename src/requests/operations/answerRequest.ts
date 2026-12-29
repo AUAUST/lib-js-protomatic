@@ -2,16 +2,25 @@ import { json } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { isArray, isString } from "@auaust/toolkit";
-import { filter, map } from "@auaust/toolkit/array";
+import { every, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { startsWith } from "@auaust/toolkit/string";
 
-import { isPageError, isReportedSend, type EditWatch } from "#checks";
+import { isReportedSend, type EditWatch } from "#checks";
+import {
+  findRoute,
+  isKeptPage,
+  isPageError,
+  isPageMeasure,
+  type FoundRoute,
+  type PageError,
+} from "#exchange";
+import { remarksAddress } from "#exchange/constants";
 import { isSubmission, type CodeVersion } from "#notes";
 import { isAllowedRequest } from "#requests/utils/isAllowedRequest.ts";
 import { leaveOutMachine, type SourceScope } from "#sources";
-import { isKeptPage, type StateStore } from "#states";
 import type { CommentStore } from "#comments";
+import type { StateStore } from "#states";
 import type { TagStore } from "#tags";
 
 interface RequestContext {
@@ -37,6 +46,14 @@ interface CommentRoutes {
    */
   listTags?: TagStore["list"];
   onRemove?(id: string): Promise<void>;
+}
+
+function areTexts(value: unknown): value is readonly string[] {
+  return isArray(value) && every(value, isString);
+}
+
+function arePageErrors(value: unknown): value is readonly PageError[] {
+  return isArray(value) && every(value, isPageError);
 }
 
 function reply(response: ServerResponse, status: number, body?: unknown): void {
@@ -88,33 +105,51 @@ async function save(
 }
 
 /**
- * Answers a request on one store of comments, `path` being the same for each.
+ * Answers a request with a body, 400 when `isValid` refuses it.
+ */
+async function answerBody<Body>(
+  request: IncomingMessage,
+  response: ServerResponse,
+  isValid: (body: unknown) => body is Body,
+  answer: (body: Body) => unknown,
+): Promise<void> {
+  const body = await json(request).catch(() => {});
+
+  if (!isValid(body)) {
+    return void reply(response, 400);
+  }
+
+  const answered = await answer(body);
+
+  reply(response, answered === undefined ? 204 : 200, answered);
+}
+
+/**
+ * Answers a request on one store of comments, `false` when it asks another one.
  */
 async function answerComments(
   request: IncomingMessage,
   response: ServerResponse,
-  path: string,
+  { route, name }: FoundRoute,
   store: CommentStore,
   root: string,
   { listTags, onRemove }: CommentRoutes = {},
-): Promise<void> {
-  const route = `${request.method} ${path}`;
-
-  if (route === "GET /comments") {
+): Promise<boolean> {
+  if (route === "readComments") {
     await read(response, store, listTags);
-  } else if (route === "POST /comments") {
+  } else if (route === "saveComment") {
     await save(request, response, store, root);
-  } else if (startsWith(route, "DELETE /comments/")) {
-    const id = decodeURIComponent(path.slice("/comments/".length));
+  } else if (route === "removeComment") {
+    await store.remove(name);
 
-    await store.remove(id);
-
-    await onRemove?.(id);
+    await onRemove?.(name);
 
     reply(response, 204);
   } else {
-    reply(response, 404);
+    return false;
   }
+
+  return true;
 }
 
 export async function answerRequest(
@@ -137,24 +172,37 @@ export async function answerRequest(
 
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
 
-  const route = `${request.method} ${pathname}`;
+  const path = pathname.slice(1);
 
-  if (startsWith(pathname, "/comments")) {
-    await answerComments(request, response, pathname, store, root, {
-      listTags: tags.list,
-      onRemove: states.remove,
-    });
-  } else if (startsWith(pathname, "/tool/")) {
-    await answerComments(
-      request,
-      response,
-      pathname.slice("/tool".length),
-      remarks,
-      root,
-    );
-  } else if (route === "GET /version") {
+  const isRemark = startsWith(path, remarksAddress);
+
+  const found = findRoute(
+    request.method ?? "",
+    isRemark ? path.slice(remarksAddress.length) : path,
+  );
+
+  if (!found) {
+    return void reply(response, 404);
+  }
+
+  const isAnswered = await (isRemark
+    ? answerComments(request, response, found, remarks, root)
+    : answerComments(request, response, found, store, root, {
+        listTags: tags.list,
+        onRemove: states.remove,
+      }));
+
+  if (isAnswered) {
+    return;
+  }
+
+  const { route, name } = found;
+
+  if (isRemark) {
+    reply(response, 404);
+  } else if (route === "readVersion") {
     reply(response, 200, await readVersion());
-  } else if (route === "POST /send") {
+  } else if (route === "send") {
     const { comments } = await store.read();
 
     await tags.count(comments);
@@ -162,50 +210,19 @@ export async function answerRequest(
     await store.send(readScope());
 
     reply(response, 204);
-  } else if (route === "POST /check") {
-    const comments: unknown = await json(request);
-
-    reply(
-      response,
-      200,
-      await watch.check(isArray(comments) ? filter(comments, isString) : []),
-    );
-  } else if (route === "POST /errors") {
-    const errors: unknown = await json(request);
-
-    reply(
-      response,
-      200,
-      await watch.locate(isArray(errors) ? filter(errors, isPageError) : []),
-    );
-  } else if (route === "POST /reported") {
-    const send: unknown = await json(request).catch(() => null);
-
-    if (!isReportedSend(send)) {
-      return void reply(response, 400);
-    }
-
-    await watch.start(send);
-
-    reply(response, 204);
-  } else if (startsWith(route, "POST /measures/")) {
-    watch.answer(pathname.slice("/measures/".length), await json(request));
-
-    reply(response, 204);
-  } else if (startsWith(route, "POST /states/")) {
-    const state: unknown = await json(request).catch(() => null);
-
-    if (!isKeptPage(state)) {
-      return void reply(response, 400);
-    }
-
-    await states.save(
-      decodeURIComponent(pathname.slice("/states/".length)),
-      state,
-    );
-
-    reply(response, 204);
+  } else if (route === "check") {
+    await answerBody(request, response, areTexts, watch.check);
+  } else if (route === "locateErrors") {
+    await answerBody(request, response, arePageErrors, watch.locate);
+  } else if (route === "startReport") {
+    await answerBody(request, response, isReportedSend, watch.start);
+  } else if (route === "answerMeasure") {
+    await answerBody(request, response, isPageMeasure, (measure) => {
+      watch.answer(name, measure);
+    });
   } else {
-    reply(response, 404);
+    await answerBody(request, response, isKeptPage, async (state) => {
+      await states.save(name, state);
+    });
   }
 }

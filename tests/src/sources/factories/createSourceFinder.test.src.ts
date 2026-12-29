@@ -4,13 +4,24 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
-import { expect, onTestFinished, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 
 import { entries } from "@auaust/toolkit/object";
 
 import { createSourceFinder } from "#sources";
 
 const run = promisify(execFile);
+
+/**
+ * A commit hook names its repository to Git, which `git init` would alter.
+ */
+beforeEach(() => {
+  for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"]) {
+    vi.stubEnv(name, undefined);
+  }
+
+  return () => void vi.unstubAllEnvs();
+});
 
 const page = "http://localhost:5173/";
 

@@ -33,7 +33,7 @@ export async function keepLayerOut({
 
   await writeFile(
     page,
-    `exports.default = ${composeCall(await readInjected("initPage"), init)};\n`,
+    `exports.default = ${await composeCall("initPage", init)};\n`,
   );
 
   process.env.PLAYWRIGHT_MCP_INIT_SCRIPT = script;

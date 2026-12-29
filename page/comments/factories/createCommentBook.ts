@@ -1,0 +1,158 @@
+import { filter, find, map, toSorted } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
+
+import {
+  isUnanswered,
+  type Note,
+  type NoteClient,
+  type Saved,
+  type Submission,
+} from "#page/client";
+import { createUnsaved } from "#page/comments/factories/createUnsaved.ts";
+import type { SavedNote } from "#notes";
+import type { CommentBook } from "#page/comments/apis";
+
+const pause = 500;
+
+export function createCommentBook<Kept extends Note>(
+  client: NoteClient<Kept>,
+  readNote: (saved: SavedNote) => Kept,
+  address: string,
+  onChange: () => void,
+): CommentBook<Kept> {
+  const unsaved = createUnsaved(address, readNote);
+
+  let saved: readonly Submission<Kept>[] = [];
+
+  let handled: Saved<Kept>["handled"] = {};
+
+  let sent: Saved<Kept>["sent"] = {};
+
+  let tags: Saved<Kept>["tags"] = [];
+
+  let queue: Promise<void> = toPromise(undefined);
+
+  let timer = 0;
+
+  let failure: ReturnType<CommentBook<Kept>["failure"]> = null;
+
+  function submissions(): readonly Submission<Kept>[] {
+    const pending = unsaved.all();
+
+    return toSorted(
+      [
+        ...filter(saved, ({ comment }) => !pending.has(comment.id)),
+        ...filter([...pending.values()], (entry) => entry !== null),
+      ],
+      (a, b) => a.comment.written.localeCompare(b.comment.written),
+    );
+  }
+
+  function all(): readonly Kept[] {
+    return map(submissions(), ({ comment }) => comment);
+  }
+
+  function isHandled({ id, changed }: Kept): boolean {
+    return handled[id] === changed;
+  }
+
+  function isWaiting(comment: Kept): boolean {
+    return !isHandled(comment) && sent[comment.id] !== comment.changed;
+  }
+
+  function submission(id: string): Submission<Kept> | null {
+    return find(submissions(), ({ comment }) => comment.id === id) ?? null;
+  }
+
+  async function saveAll(): Promise<void> {
+    for (const [id, entry] of unsaved.all()) {
+      if (entry) {
+        await client.save(entry);
+      } else {
+        await client.remove(id);
+      }
+
+      saved = [
+        ...filter(saved, ({ comment }) => comment.id !== id),
+        ...(entry ? [entry] : []),
+      ];
+
+      unsaved.settle(id, entry);
+    }
+  }
+
+  function enqueue(run: () => Promise<void>): Promise<void> {
+    const done = queue
+      .then(run)
+      .then(
+        () => {
+          failure = null;
+        },
+        (error: unknown) => {
+          failure = isUnanswered(error) ? "unanswered" : "refused";
+
+          throw error;
+        },
+      )
+      .finally(onChange);
+
+    queue = done.catch(() => {});
+
+    return done;
+  }
+
+  function flush(): Promise<void> {
+    clearTimeout(timer);
+
+    return enqueue(saveAll);
+  }
+
+  function flushQuietly(): void {
+    flush().catch((error: unknown) => {
+      console.error("What is written is kept in this page until saved", error);
+    });
+  }
+
+  function keep(id: string, entry: Submission<Kept> | null): void {
+    unsaved.keep(id, entry);
+    clearTimeout(timer);
+    timer = globalThis.setTimeout(flushQuietly, pause);
+    onChange();
+  }
+
+  function refresh(): Promise<void> {
+    return enqueue(async () => {
+      await saveAll();
+
+      const read = await client.read();
+
+      saved = read.submissions;
+      handled = read.handled;
+      sent = read.sent;
+      tags = read.tags;
+    });
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (unsaved.all().size > 0) {
+      flushQuietly();
+    }
+  });
+
+  return {
+    all,
+    isHandled,
+    isWaiting,
+    submission,
+    tags: () => tags,
+    isBehind: () => unsaved.all().size > 0,
+    unsaved: () => {
+      return filter(all(), ({ id }) => unsaved.all().has(id));
+    },
+    failure: () => failure,
+    refresh,
+    write: (entry) => void keep(entry.comment.id, entry),
+    remove: (id) => void keep(id, null),
+    flush,
+  };
+}

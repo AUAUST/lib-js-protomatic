@@ -3,7 +3,7 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 import { round } from "@auaust/toolkit/math";
 import { startsWith } from "@auaust/toolkit/string";
 
-import type { PlacedBox } from "#checks/types";
+import type { PlacedBox } from "#exchange";
 
 const listed = 4;
 

@@ -11,6 +11,7 @@ import { expect, onTestFinished, test } from "vitest";
 import { isNumber, isPlainObject } from "@auaust/toolkit";
 
 import { askServer } from "#calls";
+import { routes } from "#exchange/constants";
 
 const run = promisify(execFile);
 
@@ -30,7 +31,7 @@ async function listen(server: Server): Promise<number> {
 }
 
 function ask(address: string, patience: number): Promise<unknown> {
-  return askServer(address, "check", { method: "POST", patience });
+  return askServer(address, routes.check, { patience });
 }
 
 test(

@@ -12,7 +12,8 @@ import { startsWith } from "@auaust/toolkit/string";
 
 import { compareBox } from "#checks/utils/compareBox.ts";
 import { compareText } from "#checks/utils/compareText.ts";
-import type { CommentedElement, MeasuredElement } from "#checks/types";
+import type { CommentedElement } from "#checks/types";
+import type { MeasuredElement } from "#exchange";
 
 const longest = 60;
 

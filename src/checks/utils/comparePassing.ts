@@ -8,7 +8,7 @@ import {
 } from "@auaust/toolkit/array";
 import { groupByToMap } from "@auaust/toolkit/iterable";
 
-import type { MeasuredPart, PassingRule } from "#checks/types";
+import type { MeasuredPart, PassingRule } from "#exchange";
 
 const ring = [
   "outline-color",

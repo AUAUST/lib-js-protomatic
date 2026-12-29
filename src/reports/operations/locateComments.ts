@@ -7,7 +7,8 @@ import {
   type SourceFinder,
   type SourceScope,
 } from "#sources";
-import { createStateStore, type KeptPage } from "#states";
+import { createStateStore } from "#states";
+import type { KeptPage } from "#exchange";
 import type { CommentEntry, LocatedComment } from "#reports/types";
 
 async function locate(

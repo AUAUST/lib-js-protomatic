@@ -9,7 +9,7 @@ entries:
   - id: BL-710ca1
     title: A project cannot plug an extension of its own into the bar
     sites:
-      - browser/bar
+      - page/bar
     why: "The contract stays internal until its shape settles: publishing it early makes each change a breaking one"
     want: A published contract, drawn from what the internal extensions proved necessary
     done: Interscript, or another project, runs an extension of its own through it

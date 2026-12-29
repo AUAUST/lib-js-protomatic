@@ -24,13 +24,10 @@
       "path": "./tooling/tsconfig.json"
     },
     {
-      "path": "./browser/tsconfig.json"
+      "path": "./contract/tsconfig.json"
     },
     {
-      "path": "./injected/page/tsconfig.json"
-    },
-    {
-      "path": "./injected/session/tsconfig.json"
+      "path": "./page/tsconfig.json"
     }
   ]
 }

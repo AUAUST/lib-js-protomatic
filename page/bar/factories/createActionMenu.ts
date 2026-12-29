@@ -1,0 +1,97 @@
+import { filter, flatMap, map, some } from "@auaust/toolkit/array";
+
+import { createMenu, type MenuEntry } from "#page/menus";
+import type { ActionMenu } from "#page/bar/apis";
+import type { ActionMenuOptions, BarAction } from "#page/bar/types";
+import type { LayerHost } from "#page/host";
+
+export function createActionMenu(
+  host: LayerHost,
+  { extensions, around, beside, onMove, onTell }: ActionMenuOptions,
+): ActionMenu {
+  let isRunning = false;
+
+  const menu = createMenu(host, {
+    around,
+    isHeld: () => isRunning,
+    onMove,
+    onClose: () => void onTell(null),
+  });
+
+  async function press({ run }: BarAction): Promise<void> {
+    const ending = run?.();
+
+    if (!ending) {
+      return void menu.close();
+    }
+
+    isRunning = true;
+    onTell(null);
+
+    const told = await ending;
+
+    isRunning = false;
+
+    if (!menu.isOpen()) {
+      menu.open(listEntries, { beside }, false);
+    }
+
+    onTell(told);
+  }
+
+  function toEntry(action: BarAction): MenuEntry {
+    const { actions, run, ...entry } = action;
+
+    return {
+      ...entry,
+      ...(actions && { entries: () => map(actions(), toEntry) }),
+      ...(run && { run: () => void press(action) }),
+    };
+  }
+
+  function offered(isPrimary: boolean): readonly MenuEntry[] {
+    return flatMap(extensions, ({ actions }, index) => {
+      return map(
+        filter(actions(), (action) => {
+          return (action.isPrimary ?? false) === isPrimary;
+        }),
+        (action) => {
+          return {
+            ...toEntry(action),
+            id: `${index}:${action.id}`,
+          };
+        },
+      );
+    });
+  }
+
+  function listEntries(): readonly MenuEntry[] {
+    return [
+      ...offered(true),
+      {
+        id: "more",
+        text: "⋯",
+        label: "More",
+        entries: () => offered(false),
+      },
+    ];
+  }
+
+  return {
+    toggle(place) {
+      if (menu.isOpen()) {
+        menu.close();
+      } else {
+        menu.open(listEntries, place);
+      }
+    },
+    close: menu.close,
+    refresh: menu.refresh,
+    bounds: menu.bounds,
+    hasShortcut(code) {
+      return some([...offered(true), ...offered(false)], ({ shortcut }) => {
+        return shortcut !== undefined && code === `Key${shortcut}`;
+      });
+    },
+  };
+}

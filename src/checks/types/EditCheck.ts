@@ -1,7 +1,7 @@
 import type { EditedFile } from "#checks/types/EditedFile.ts";
 import type { EditError } from "#checks/types/EditError.ts";
 import type { EditStart } from "#checks/types/EditStart.ts";
-import type { PageMeasure } from "#checks/types/PageMeasure.ts";
+import type { PageMeasure } from "#exchange";
 
 export interface EditCheck {
   /**

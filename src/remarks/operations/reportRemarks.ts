@@ -4,10 +4,10 @@ import { flatMap, join, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import { createCommentStore, listOpen, marksOf } from "#comments";
+import { print, quote } from "#printing";
 import { remarksIn } from "#remarks/utils/remarksIn.ts";
 import { writeRemark } from "#remarks/utils/writeRemark.ts";
 import { writeTags } from "#remarks/utils/writeTags.ts";
-import { print, quote } from "#reports";
 import { createTagStore } from "#tags";
 
 /**
