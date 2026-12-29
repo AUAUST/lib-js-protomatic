@@ -26,3 +26,15 @@ entries:
     why: Checking reports go to the tweaking agent at the next Send; after the last, none comes.
     want: They reach the next prototype's builder.
     created: 2026-12-28T17:36:17Z
+  - id: BL-099325
+    title: An edit adding an exception to the design system goes unseen until the person complains
+    sites:
+      - src/checks
+    why: Column layouts doubled in one product in a day and a half, where values, refused by its tooling, held
+    want: check tells new values off the scale, new column layouts and new rules drawing one element, refusing none; a round gets the counts before and after
+    related:
+      - BL-061351
+    wait:
+      on: design
+      why: "the trial of variants and #20 show what still goes unseen"
+    created: 2026-12-29T18:39:34Z
