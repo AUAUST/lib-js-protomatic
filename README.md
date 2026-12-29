@@ -69,9 +69,18 @@ Whatever follows `browser`, `--layer` aside, reaches [`playwright-cli`](https://
 pnpm protomatic wait design/comments
 ```
 
-It ends at the author's next `Send`, printing a report an agent can act on without searching: the comments written or changed since the last one reported, in the order they were written, and how many others there are.
+It ends at the author's next `Send` holding a comment to act on, printing a report an agent can act on without searching: the address the author sent from, the comments written or changed since the last one reported, in the order they were written, and how many others there are.
+
+Protomatic answers at the `Send`, in the page, what needs no agent to read it first:
+
+| Comment                                     | Its state   | Ends `wait`            |
+| ------------------------------------------- | ----------- | ---------------------- |
+| Good reactions alone, without a word        | `done`      | No                     |
+| Later alone                                 | `open`      | No                     |
+| Holding the reaction Bad › Place › Floating | `passed-on` | Yes, told as passed on |
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
+- **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, and ends at once for those passed on before it started that no such run printed. One agent can then wait for each `Send`, another one for what the first passes on.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
 - **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several. Files the page did not load are named only when none it loaded matches, and said as such. A page written by another server than the project's Vite tells nothing of the files behind it, so nothing is said of their loading. A file git ignores is never named, as a build would write over it.
@@ -131,7 +140,7 @@ It tells the author where comments stand, in the page they have open, within a s
 `--note` adds a short text, and each answer replaces the one before. The report of `protomatic wait` ends with the command answering all of its comments as done. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
 
 - **Only done closes a comment**: it loses its mark, is listed apart, and leaves `protomatic comments`, `protomatic check` and every count. The others stay in them.
-- **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it.
+- **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it. `protomatic wait --passed-on` reports one each time it is passed on.
 - **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in an answered comment opens it again the same way.
 
 ## Remarking on Protomatic itself
@@ -179,7 +188,7 @@ protomatic({
 
 ## Tracking the comments
 
-Git may track the folder. The server writes a `.gitignore` there leaving out `sources.json`, `sent.json` and `reported.json`, the state of one machine, unless one exists. A saved comment tells files from Vite's root, or from the home folder as `~`, never by their path on the machine.
+Git may track the folder. The server writes a `.gitignore` there leaving out `sources.json`, `sent.json`, `reported.json` and `passed-on.json`, the state of one machine, unless one exists. A saved comment tells files from Vite's root, or from the home folder as `~`, never by their path on the machine.
 
 ## Declaring the scales
 
@@ -326,13 +335,14 @@ Pressing it in the bar clicks the page's. The bar follows what the page does to 
 
 An agent reads the folder without this package.
 
-| File            | Holds                                                                                                                                                                                                                                                           |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `comments.json` | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                                                                                                                            |
-| `sent.json`     | `at`, when the author last pressed Send, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it                                                                                                                   |
-| `sources.json`  | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                       |
-| `reported.json` | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                                                                                                                         |
-| `answers.json`  | `comments`: the last answer to each comment, by its id: its `state`, its `note`, when it was given, `at`, and when the comment had last `changed`. One whose `changed` differs is open again. Comments an earlier version marked in `handled.json` read as done |
+| File             | Holds                                                                                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comments.json`  | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                                                                                                                            |
+| `sent.json`      | `at`, when the author last pressed Send, the `address` they were on, private parameters left out, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it                                                          |
+| `sources.json`   | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                       |
+| `reported.json`  | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                                                                                                                         |
+| `passed-on.json` | What `protomatic wait --passed-on` printed: when each comment was passed on, `at`, and had last `changed`, by its id                                                                                                                                            |
+| `answers.json`   | `comments`: the last answer to each comment, by its id: its `state`, its `note`, when it was given, `at`, and when the comment had last `changed`. One whose `changed` differs is open again. Comments an earlier version marked in `handled.json` read as done |
 
 `tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.
 

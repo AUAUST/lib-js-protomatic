@@ -51,22 +51,38 @@ What may surprise:
 
 const wait = command({
   name: "wait",
-  description: "Wait for the author's next Send, print what it asks and the files and lines to edit, then end.",
+  description: "Wait for the author's next Send asking something, print it with the files and lines to edit, then end.",
   annotations: [
     helpNotes({
       consider: "Run in the background, whenever the author may comment.",
-      after: "A Send no run printed yet counts as the next. For a report already printed, run `comments`.\nIts last line tells how many remarks on Protomatic itself are open, if any.",
+      after: `A Send no run printed yet counts as the next. For a report already printed, run \`comments\`.
+A Send of praise without a word, or of texts for later alone, ends nothing: Protomatic answers it. A "Floating" reaction is printed as already passed on.
+With \`--passed-on\`, it ends once a comment is passed on, at a Send or by \`answer\`, or at once for those no such run printed yet. Both kinds of run can wait at once, one of each.
+Its last line tells how many remarks on Protomatic itself are open, if any.`,
     }),
   ],
   arguments: [folder],
+  options: [
+    option({
+      name: "passed-on",
+      type: "boolean",
+      description: "wait for the comments passed on alone",
+    }),
+  ],
   async action() {
-    const [{ reportNextSend }, { announceRemarks }] = await awaitAll([
+    const [
+      { reportNextSend, reportPassedOn },
+      { announceRemarks },
+    ] = await awaitAll([
       import("#reporting/reports"),
       import("#reporting/remarks"),
     ]);
 
-    return async (path) => {
-      await reportNextSend(path);
+    return async (
+      path: string,
+      { passedOn }: { passedOn: boolean | undefined },
+    ) => {
+      await (passedOn ? reportPassedOn(path) : reportNextSend(path));
 
       await announceRemarks(path);
     };

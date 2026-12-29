@@ -5,8 +5,14 @@ import { awaitAll } from "@auaust/toolkit/async";
 
 import { print } from "#foundation/printing";
 import { room } from "#foundation/printing/constants";
-import { createCommentStore, isReported, listOpen } from "#records/comments";
+import {
+  createCommentStore,
+  isKept,
+  isReported,
+  listOpen,
+} from "#records/comments";
 import { printComments } from "#reporting/reports/operations/printComments.ts";
+import type { SavedNote } from "#notes";
 
 /**
  * Prints the comments not done, those no report told apart, reading nothing but
@@ -36,16 +42,20 @@ export async function reportOpen(folder: string): Promise<void> {
     return;
   }
 
-  const comments = filter(open, (comment) => isReported(comment, reported));
+  function isPending(comment: SavedNote): boolean {
+    return !isReported(comment, reported) && !isKept(comment, answers);
+  }
 
-  const pending = filter(open, (comment) => !isReported(comment, reported));
+  const comments = filter(open, (comment) => !isPending(comment));
+
+  const pending = filter(open, isPending);
 
   await printComments({
     savedIn: folder,
     file,
     answers,
     scope,
-    opening: `Not done: ${comments.length} already reported by \`wait\`, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
+    opening: `Not done: ${comments.length} already reported by \`wait\` or kept for later, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
     comments,
     pending,
     room,

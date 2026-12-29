@@ -9,25 +9,67 @@ import { askServer } from "#foundation/calls";
 import { room } from "#foundation/printing/constants";
 import {
   createCommentStore,
+  isKept,
   isReported,
   listOpen,
   marksOf,
   type CommentStore,
+  type Reported,
+  type Sent,
 } from "#records/comments";
 import { printComments } from "#reporting/reports/operations/printComments.ts";
 import { writeSent } from "#reporting/reports/utils/writeSent.ts";
+import type { Answers } from "#exchange";
+import type { NoteFile, SavedNote } from "#notes";
 
 const interval = 100;
 
+interface FoundSend {
+  sent: Sent;
+  file: NoteFile;
+  answers: Answers;
+  /**
+   * Those not done, and those of them to report.
+   */
+  open: readonly SavedNote[];
+  fresh: readonly SavedNote[];
+}
+
+/**
+ * The next Send holding a comment an agent must read.
+ */
 async function nextSend(
   store: CommentStore,
-  reported: string | undefined,
-): Promise<string> {
+  reported: Reported | null,
+): Promise<FoundSend> {
+  let seen = reported?.at;
+
   for (;;) {
     const sent = await store.readSent();
 
-    if (sent && sent.at !== reported) {
-      return sent.at;
+    if (sent && sent.at !== seen) {
+      const [
+        file,
+        answers,
+      ] = await awaitAll([store.read(), store.readAnswers()]);
+
+      const open = listOpen(file, answers);
+
+      const fresh = filter(open, (comment) => {
+        return !isReported(comment, reported) && !isKept(comment, answers);
+      });
+
+      if (fresh.length > 0) {
+        return {
+          sent,
+          file,
+          answers,
+          open,
+          fresh,
+        };
+      }
+
+      seen = sent.at;
     }
 
     await wait(interval);
@@ -35,35 +77,33 @@ async function nextSend(
 }
 
 /**
- * Waits for a Send no report told, prints its report, then remembers it: a run
- * stopped before leaves it to the next.
+ * Waits for a Send no report told and holding a comment an agent must read, prints
+ * its report, then remembers it: a run stopped before leaves it to the next.
  */
 export async function reportNextSend(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const reported = await store.readReported();
-
-  const at = await nextSend(store, reported?.at);
-
-  const [
+  const {
+    sent,
     file,
-    scope,
     answers,
-  ] = await awaitAll([store.read(), store.readScope(), store.readAnswers()]);
+    open,
+    fresh,
+  } = await nextSend(store, await store.readReported());
 
-  const open = listOpen(file, answers);
-
-  const fresh = filter(open, (comment) => !isReported(comment, reported));
+  const scope = await store.readScope();
 
   await printComments({
     savedIn: folder,
     file,
     answers,
     scope,
-    opening: writeSent(at, fresh.length, file.comments.length - fresh.length),
+    opening: writeSent(sent, fresh.length, file.comments.length - fresh.length),
     comments: fresh,
     room,
   });
+
+  const { at } = sent;
 
   await store.saveReported({ at, comments: marksOf(file.comments) });
 

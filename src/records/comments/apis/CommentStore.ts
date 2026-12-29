@@ -20,9 +20,11 @@ export interface CommentStore {
    */
   remove(id: string): Promise<void>;
   /**
-   * Tells the agent the author is done, and where the pages' files are.
+   * Answers the comments needing no agent to read them first, unless a report
+   * told them, then tells the agent the author is done, where they were, and
+   * where the pages' files are.
    */
-  send(scope: SourceScope): Promise<void>;
+  send(scope: SourceScope, address: string | null): Promise<void>;
   /**
    * The last Send, `null` before the first.
    */
@@ -40,8 +42,9 @@ export interface CommentStore {
    */
   readAnswers(): Promise<Answers>;
   /**
-   * Answers comments, each as last reported, so that what its author changed since
-   * stays open. Gives the ids it does not hold, answering none when there is any.
+   * Answers comments, each as an agent was last told it, so that what its
+   * author changed since stays open. Gives the ids it does not hold, answering
+   * none when there is any.
    */
   answer(
     ids: readonly string[],

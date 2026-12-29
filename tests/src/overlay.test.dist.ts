@@ -1550,7 +1550,9 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   const unsent = (await printOpen()).stdout;
 
-  expect(unsent).toContain("Not done: 0 already reported by `wait`, 1 not");
+  expect(unsent).toContain(
+    "Not done: 0 already reported by `wait` or kept for later, 1 not",
+  );
 
   expect(unsent).toContain("Places not found: no Send told");
 
@@ -2143,6 +2145,30 @@ test("a comment done frees its element, and comes back as new only once amended"
   expect(amended).toContain("Still");
 
   expect(amended).not.toContain("Now bolder");
+});
+
+test("praise sent alone is answered in its page", async () => {
+  await open(project.address);
+
+  await pick();
+
+  await page.click("document.querySelector('h1')");
+
+  await page.click(buttonNamed("Good"));
+
+  await page.press("Escape");
+
+  await page.press("Escape");
+
+  await send();
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(status)).toBe("0 comments");
+  });
+
+  expect(
+    await page.evaluate(`${layer}.shadowRoot.querySelector('.mark')`),
+  ).toBeNull();
 });
 
 test("an answer shows in the page left alone, one given while its stream was cut too", async () => {

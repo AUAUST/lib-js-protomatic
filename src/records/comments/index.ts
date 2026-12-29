@@ -1,8 +1,12 @@
 export { createCommentStore } from "#records/comments/factories/createCommentStore.ts";
+export { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
 export { answerComments } from "#records/comments/operations/answerComments.ts";
+export { isKept } from "#records/comments/utils/isKept.ts";
 export { isReported } from "#records/comments/utils/isReported.ts";
 export { listOpen } from "#records/comments/utils/listOpen.ts";
+export { listPassedOn } from "#records/comments/utils/listPassedOn.ts";
 export { marksOf } from "#records/comments/utils/marksOf.ts";
 export { writeAnswer } from "#records/comments/utils/writeAnswer.ts";
 export type { CommentStore } from "#records/comments/apis/CommentStore.ts";
 export type { Reported } from "#records/comments/types/Reported.ts";
+export type { Sent } from "#records/comments/types/Sent.ts";

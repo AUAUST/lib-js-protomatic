@@ -437,3 +437,8 @@ entries:
     tried: vitest:dist
     stopped: first run failed at 10 s, second passed
     created: 2026-12-29T20:14:14Z
+  - id: FR-a80cac
+    subject: extendo boolean option value typed true or undefined
+    tried: annotating a loaded action with an optional boolean
+    stopped: overload errors never naming undefined; read its types
+    created: 2026-12-29T20:29:29Z

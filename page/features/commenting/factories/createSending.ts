@@ -20,6 +20,8 @@ export function createSending({
 
       await book.flush();
 
+      const saved = countComments(places.listOpen());
+
       await client.send();
 
       await reread();
@@ -31,7 +33,7 @@ export function createSending({
 
       return {
         isGood: true,
-        text: `✓ Sent at ${at}, ${countComments(places.listOpen())} saved`,
+        text: `✓ Sent at ${at}, ${saved} saved`,
       };
     } catch (error) {
       console.error(error);

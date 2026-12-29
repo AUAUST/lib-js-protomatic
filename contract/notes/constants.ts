@@ -28,6 +28,15 @@ export const textNames: Readonly<Record<keyof CommentTexts, string>> = {
 };
 
 /**
+ * The reaction asking where an element belongs, a matter of layout.
+ */
+export const floating = {
+  verdict: "bad",
+  subject: "Place",
+  point: "Floating",
+} as const;
+
+/**
  * What each verdict offers before anything is named in a project: its subjects,
  * and each subject's points.
  */
@@ -53,7 +62,7 @@ export const defaultPoints: Readonly<
       "Wrong order",
       "Belongs elsewhere",
       "In the way",
-      "Floating",
+      floating.point,
     ],
     Behavior: ["Unexpected", "No feedback", "Too slow", "Broken"],
     Idea: ["Not needed", "Repeats", "Something is missing"],

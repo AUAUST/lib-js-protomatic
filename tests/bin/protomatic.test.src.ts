@@ -5,8 +5,12 @@ import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 
 import { captureProgram, checkProgram } from "@auaust/extendo/testing";
+import { isPlainObject, sleep } from "@auaust/toolkit";
+import { entries } from "@auaust/toolkit/object";
 
 import { protomatic } from "#bin/protomatic";
+import { allowedOrigin } from "#tests/constants.ts";
+import { startProject } from "#tests/helpers/startProject.ts";
 
 test("every command is declared soundly", async () => {
   await checkProgram(protomatic);
@@ -88,4 +92,152 @@ test("a comment an earlier version marked as handled reads as done, and no unkno
   ]);
 
   expect(failure).toBeDefined();
+});
+
+const praise = {
+  verdict: "good",
+  subject: "Text",
+  point: "Clear",
+};
+
+const floating = {
+  verdict: "bad",
+  subject: "Place",
+  point: "Floating",
+};
+
+async function startCommented() {
+  const project = await startProject();
+
+  onTestFinished(() => project.stop());
+
+  function post(path: string, body?: unknown) {
+    return fetch(new URL(`@protomatic/${path}`, project.address), {
+      method: "POST",
+      headers: { "origin": allowedOrigin, "content-type": "application/json" },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+  }
+
+  return {
+    folder: project.folder,
+    /**
+     * Sends comments written now, as a page does.
+     */
+    async send(
+      comments: Readonly<Record<string, object>>,
+      address?: string,
+    ): Promise<void> {
+      for (const [id, comment] of entries(comments)) {
+        await post("comments", {
+          comment: {
+            id,
+            visit: "visit",
+            changed: new Date().toISOString(),
+            ...comment,
+          },
+          visit: {
+            id: "visit",
+            session: "session",
+          },
+          session: {
+            id: "session",
+          },
+        });
+      }
+
+      await post("send", address === undefined ? undefined : { address });
+    },
+    async readAnswers(): Promise<unknown> {
+      const file: unknown = JSON.parse(
+        await readFile(join(project.folder, "answers.json"), "utf-8"),
+      );
+
+      return isPlainObject(file) ? file.comments : null;
+    },
+    async wait(...options: string[]): Promise<string> {
+      const { output } = await captureProgram(protomatic, [
+        "wait",
+        project.folder,
+        ...options,
+      ]);
+
+      return output;
+    },
+  };
+}
+
+test("a Send answers what needs no agent, and ends the wait only once one is needed", async () => {
+  const { send, wait, readAnswers } = await startCommented();
+
+  let isEnded = false;
+
+  const waiting = wait().finally(() => {
+    isEnded = true;
+  });
+
+  await send({
+    praised: { reactions: [praise] },
+    later: { remember: "Try it wider" },
+  });
+
+  expect(await readAnswers()).toMatchObject({
+    praised: { state: "done" },
+    later: { state: "open", note: "Kept for later" },
+  });
+
+  await sleep(500);
+
+  expect(isEnded).toBe(false);
+
+  await send(
+    {
+      worded: { reactions: [{ ...praise, text: "but larger" }] },
+      moved: { reactions: [floating], confident: "Lost here" },
+    },
+    "http://localhost/last#step=3",
+  );
+
+  const report = await waiting;
+
+  expect(report).toContain(
+    " from http://localhost/last#step=3: 2 written or changed, 2 others",
+  );
+
+  expect(report).toContain("Id: worded");
+  expect(report).toMatch(/Id: moved\nState: passed on since/u);
+  expect(report).not.toMatch(/Id: (?:praised|later)/u);
+});
+
+test("a wait for what is passed on tells each once, passed on before it or while it runs", async () => {
+  const { folder, send, wait } = await startCommented();
+
+  await send({
+    moved: { reactions: [floating] },
+    plain: { confident: "Larger" },
+  });
+
+  const first = await wait("--passed-on");
+
+  expect(first).toContain("Id: moved");
+  expect(first).not.toContain("Id: plain");
+
+  const waiting = wait("--passed-on");
+
+  await sleep(500);
+
+  await captureProgram(protomatic, [
+    "answer",
+    folder,
+    "plain",
+    "--state",
+    "passed-on",
+    "--note",
+    "Shared by every page",
+  ]);
+
+  const second = await waiting;
+
+  expect(second).toContain("Shared by every page");
+  expect(second).not.toContain("Id: moved");
 });

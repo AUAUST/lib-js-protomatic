@@ -33,7 +33,7 @@ export async function reportStyles(folder: string, id: string): Promise<void> {
     file,
     answers,
     scope,
-    opening: writeSent(sent?.at ?? "never", 1, file.comments.length - 1),
+    opening: writeSent(sent, 1, file.comments.length - 1),
     comments: [comment],
     room: null,
   });

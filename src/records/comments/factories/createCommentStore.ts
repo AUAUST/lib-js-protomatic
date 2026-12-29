@@ -6,8 +6,12 @@ import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import { createJsonFolder } from "#foundation/files";
+import { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
+import { lastTold } from "#records/comments/utils/lastTold.ts";
+import { marksOf } from "#records/comments/utils/marksOf.ts";
 import { readFormerAnswers } from "#records/comments/utils/readFormerAnswers.ts";
+import { settleSent } from "#records/comments/utils/settleSent.ts";
 import type { Answer, Answers } from "#exchange";
 import type { NoteFile, SavedEntry, SavedSubmission } from "#notes";
 import type { SourceScope } from "#project/sources";
@@ -51,6 +55,8 @@ export function createCommentStore(folder: string): CommentStore {
   let queue: Promise<unknown> = toPromise(undefined);
 
   const { read: readEntry, write: writeEntry } = createJsonFolder(folder);
+
+  const passedOnLog = createPassedOnLog(folder);
 
   async function write(name: string, value: unknown): Promise<void> {
     await ignoreMachineFiles(folder);
@@ -103,11 +109,12 @@ export function createCommentStore(folder: string): CommentStore {
     { state, note }: Pick<Answer, "state" | "note">,
   ): Promise<readonly string[]> {
     return enqueue(async () => {
-      const [
-        { comments },
-        reported,
-        answers,
-      ] = await awaitAll([read(), readReported(), readAnswers()]);
+      const [{ comments }, reported, passedOn, answers] = await awaitAll([
+        read(),
+        readReported(),
+        passedOnLog.read(),
+        readAnswers(),
+      ]);
 
       const unknown = filter(ids, (id) => {
         return !some(comments, (comment) => comment.id === id);
@@ -125,7 +132,7 @@ export function createCommentStore(folder: string): CommentStore {
               state,
               note,
               at,
-              changed: reported?.comments[id] ?? changed,
+              changed: lastTold(id, reported, passedOn) ?? changed,
             }
           : answers[id];
 
@@ -163,17 +170,27 @@ export function createCommentStore(folder: string): CommentStore {
     });
   }
 
-  function send(scope: SourceScope): Promise<void> {
+  function send(scope: SourceScope, address: string | null): Promise<void> {
     return enqueue(async () => {
       await write("sources.json", scope);
 
       const { comments } = await read();
 
+      const at = new Date().toISOString();
+
+      const [
+        reported,
+        answers,
+      ] = await awaitAll([readReported(), readAnswers()]);
+
+      await write(answersFile, {
+        comments: settleSent(comments, answers, reported, at),
+      });
+
       const sent: Sent = {
-        at: new Date().toISOString(),
-        comments: fromEntries(
-          map(comments, ({ id, changed = "" }) => [id, changed] as const),
-        ),
+        at,
+        address,
+        comments: marksOf(comments),
       };
 
       await write("sent.json", sent);

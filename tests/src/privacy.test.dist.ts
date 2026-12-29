@@ -191,6 +191,8 @@ test.each([
 
     expect(stdout).toContain(text);
 
+    expect(stdout).toMatch(/^Sent \S+ from \S+\/account\?view=all: /u);
+
     expect(stdout).toMatch(/shop\.css:[12] /u);
 
     expect(stdout).toContain(
@@ -213,7 +215,7 @@ test.each([
     }
 
     expect(await readFile(join(project.folder, ".gitignore"), "utf-8")).toBe(
-      "sources.json\nsent.json\nreported.json\n",
+      "sources.json\nsent.json\nreported.json\npassed-on.json\n",
     );
 
     await rm(join(project.folder, "sent.json"));

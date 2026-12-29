@@ -15,6 +15,7 @@ import { remarksAddress } from "#exchange/constants";
 import { isSubmission, type CodeVersion } from "#notes";
 import { leaveOutMachine, type SourceScope } from "#project/sources";
 import { isReportedSend, type EditWatch } from "#reporting/checks";
+import { readAddress } from "#serving/requests/operations/readAddress.ts";
 import { arePageErrors } from "#serving/requests/utils/arePageErrors.ts";
 import { areTexts } from "#serving/requests/utils/areTexts.ts";
 import { isAllowedRequest } from "#serving/requests/utils/isAllowedRequest.ts";
@@ -203,7 +204,7 @@ export async function answerRequest(
 
     await tags.count(comments);
 
-    await store.send(readScope());
+    await store.send(readScope(), await readAddress(request));
 
     reply(response, 204);
   } else if (route === "check") {
