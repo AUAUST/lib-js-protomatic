@@ -11,12 +11,12 @@ Design an interface with the user, its judge. Your session runs one round, on on
 
 The findings live in Markdown in the project's `.ai/design/<subject>/`. One agent at a time writes them, from what you give it, and reports each contradicting a settled one:
 
-| File                | Holds                                                                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `brief`             | Only what is live: the direction in a paragraph, the map, the round under way, open points, how its prototypes run, links  |
-| `settled/<surface>` | What is decided on that surface, each reason the user gave turned into a rule; `settled/everywhere` for all surfaces       |
-| `rounds`            | Each round's prototype, the views withheld on it, its figures (§Improving) and, once judged, its outcome                   |
-| `personas`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page |
+| File                | Holds                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brief`             | Only what is live: the direction in a paragraph, the map, the round under way, open points, how its prototypes run, links                                   |
+| `settled/<surface>` | What is decided on that surface, each reason the user gave turned into a rule, naming the shared piece that holds it; `settled/everywhere` for all surfaces |
+| `rounds`            | Each round's prototype, the views withheld on it, its figures (§Improving) and, once judged, its outcome                                                    |
+| `personas`          | The people every design is tried as, awkward cases included, each told as a life, never by an answer or a word of the page                                  |
 
 How the prototypes run is where they live and their server command, each persona's account and data, and the steps only the user reaches.
 
@@ -39,7 +39,7 @@ All of a round is tracked in the project designed, bar what the comments' folder
 2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Give briefly where the subject stands, what is new, what was asked for but not ready, the address, persona, question, what ends the round, and that comments are read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session. Dispatch at once the check of its pages and all ready work.
 3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype.
 4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
-5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`, as no report brings you those answered without you: what is kept for later joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists.
+5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`, as no report brings you those answered without you: what is kept for later joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
 
 **Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype, only edits no open choice holds being committed.
@@ -60,12 +60,17 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **Ground.** What is missing, for whom?            | The direction, the map, the personas, and each settled decision of the project the user's wishes contradict          |
 | **Flow.** What is asked, in what order?           | Each flow as a written dialogue, no interface, told in full on one persona; then the merged survivor on each persona |
-| **Form.** What shape does it take?                | About three working pages, each on an organising idea of its own, with today's design, if any, as the control        |
-| **Hard part.** How does one difficult piece work? | That piece alone, full screen, a page per idea                                                                       |
+| **Form.** What shape does it take?                | Variants (§Variants), with today's design, if any, as the control                                                    |
+| **Hard part.** How does one difficult piece work? | That piece alone, full screen, in variants                                                                           |
 | **Whole.** Does it hold together?                 | Every page from the first to the last, in the product's own header, type, colors and grid, played as one persona     |
 
-- Each option stands on a page of its own.
 - Real data from the first prototype; every figure shown computed.
+
+## Variants
+
+- **Rounds on one question narrow to one design**: around ten variants early on, about three of them picked and each explored again, and so on down to one. Take fewer rather than force any: each has an idea of its own, two or three truly apart being worth more than ten.
+- **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
+- **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
 
 ## Sends
 
@@ -96,9 +101,9 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
   {{building}}
 
-- **It holds one new page or persona, or the shared logic**, and the clock time, inside the five minutes, at which to stop and return what there is.
+- **It holds one new page or persona, one stage's variants, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
 - **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched and where the prototype lives.
-- **Rival pages are built at once**, an agent each, only drawing the logic they share, written first. Ideas are joined once every rival is tried, on trial by adding the others' parts to the page the user chose.
+- **One agent draws all the variants of a stage**, having read once. Ideas are joined once every variant is tried, on trial by adding the others' parts to the one the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
 
@@ -119,14 +124,14 @@ Ask at most three questions, those the next build rests on most, in one message,
 
 On trial:
 
-- For a fault named without its cause, the default is a rival page per likely cause, sharing every other fix.
+- For a fault named without its cause, the default is a variant per likely cause, sharing every other fix.
 - Ask no verdict on a page only passed through: it stays in the open points until a prototype following the changes before it brings it back; log whether it is judged then.
 
 ## Improving
 
 **Log at once** as a `pending` lesson what the round cost, repeated or left undone.
 
-**By the round's end**, read what slowed it in `pnpm metalbrain friction list --since <its start>`, and have the costliest fixable cause fixed. With the next round's prompt, tell in two lines the time from each Send to its last answer and from the last to that prompt, second tries, and what you opened yourself against your context's limit, kept in `rounds` with each fault that reached the user.
+**By the round's end**, read what slowed it in `pnpm metalbrain friction list --since <its start>`, and have the costliest fixable cause fixed. With the next round's prompt, tell briefly the time from each Send to its last answer and from the last to that prompt, second tries, the shared pieces, scale steps and column layouts the round added to the design system and removed from it, and what you opened yourself against your context's limit, kept in `rounds` with each fault that reached the user.
 
 **Route** each lesson: one that would hold in a project selling something else, on another stack, goes to protomatic, told without the project; any other to §Findings, its fix to a builder. Split one that is both.
 

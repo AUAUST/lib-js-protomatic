@@ -26,6 +26,7 @@ Pass on, editing nothing, a comment when any of these holds:
 
 - You cannot state its change so, or it judges the whole prototype, the tool or the business.
 - It changes a step's columns, the order of its parts or the place of its main action, or adds a sign, a piece or a behavior the page lacks, even one it suggests. The size, width or spacing of one element is no layout.
+- It is a second comment on one subject: a shared piece is missing, which no other tweak replaces.
 - It contradicts a settled look or a rule of the business.
 - It changes a shared rule whose reach stays unknown (step 2 below).
 

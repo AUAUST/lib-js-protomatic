@@ -12,6 +12,8 @@
 ## Building
 
 - First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included.
+- Start a surface from the piece of the one already doing the same job.
+- State every variant's principle in a line, declared with it, before drawing any; drop one repeating another's.
 - Serve a prototype of its own by a server of your own, its comments saved beside it; a product's page by the project's, in the checkout you work in. Change no file the tried prototype loads: its pages would reload.
 - Every page carries the comment layer and comes back on a reload as it stood: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
 - Before returning, play the path once, by pointer, at the window size the user's comments record, and check nothing else. Report what works and what is not ready, then, under a heading apart, your views on the design's merits.

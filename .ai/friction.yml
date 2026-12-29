@@ -452,3 +452,8 @@ entries:
     tried: a build log named build.log there
     stopped: another agent overwrote it, its log read as mine
     created: 2026-12-29T21:04:45Z
+  - id: FR-d0a0a3
+    subject: trying the contributed skill in a project
+    tried: metalbrain sync in a scratch copy of this repository, extension listed
+    stopped: "the package resolves itself by its own name, without dist: copy renamed, package built first"
+    created: 2026-12-29T21:20:45Z
