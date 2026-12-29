@@ -32,7 +32,6 @@ Layers run from top to bottom in each directory.
 
 - **`shared/` is added**, not only lint over the existing directories: the page imports the inside of server domains, and the routes are written once on each side, so a renamed one fails only in a real browser.
 - **One package**, not one each for the layer, server and skill: they have the same consumers and release together, and separate versions of page and server would have to be matched.
-- **The namespaces of `src/` and `browser/` come last**: they are internal, and checks update every dependent.
 - **First release: 0.1.0**, by one `minor` changeset replacing the pending ones: all are `patch`, giving 0.0.1, whose `^` range accepts no later version, and several tell fixes to things never released.
 - **`./injected/*.js` leaves the public entries**, provided the packed package still finds its scripts: only the package reads them.
 - **`ProjectFacts` becomes `ProjectDeclaration`**: personas and actions are declared beside its three keys and are no facts.
@@ -42,14 +41,7 @@ Layers run from top to bottom in each directory.
 
 ## Order
 
-1. The menus of `layer.md`.
-2. `browser/` and `injected/` under `src.dirs`, linted and mapped.
-3. `shared/`, routes stated once, a malformed body answered 400 on every route.
-4. What a comment holds of the machine and of the person signed in, then the live loop (`rounds.md`). Before personas: quick iterations are where the user expects most of the gain.
-5. Personas and actions (`layer.md` › Next), landing on what 2 and 3 set.
-6. Upgrade of engrenage and metalbrain, `publish.yml` created by `pnpm engrenage init`.
-7. Public entries closed, one changeset, the packed package tried in an empty project: before 0.1.0.
-8. `printing`, then the namespaces of `src/` and `browser/`: may follow the release.
+Issue 1 of the repository holds it, in its Roadmap. The structure, the upgrade and the checks come before any capability. Premise: what follows is then built once, in its final place. Decided by the user: "The project restructuring into namespaces, engrenage and metalbrain update and anything that touches code quality and checks must come upfront so the rest builds cleanly."
 
 ## Release
 

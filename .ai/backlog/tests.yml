@@ -1,18 +1,5 @@
 purpose: The reliability of the package test suite, its browser runs included.
-taps:
-  - {id: BL-387016, at: 2026-12-28T22:32:33Z, note: '"a remark on Protomatic is left while picking" timed out at 5 s in a whole run, passed alone'}
-  - {id: BL-387016, at: 2026-12-28T23:34:25Z, note: '"a check tells an edit to a focus style" failed at once in a whole build with "Inspected target navigated or closed", passed alone, load average 21, 2026-12-29'}
 entries:
-  - id: BL-387016
-    title: Browser tests of the layer fail at random
-    sites:
-      - tests/src/overlay.test.dist.ts:54
-      - tests/src/overlay.test.dist.ts:106
-      - tests/helpers/openBrowser.ts
-    done: Repeated runs of the file pass on a loaded machine
-    leads:
-      - 3 of 6 runs of the file alone timed out closing the browser, 2026-12-27, load average above 100
-    created: 2026-12-26T23:29:14Z
   - id: BL-bdef2e
     title: Layer tests drive Chrome by a handwritten client
     sites:
@@ -20,6 +7,4 @@ entries:
     want: The layer tests drive Chrome through the Playwright release @playwright/cli brings
     leads:
       - Playwright sets --disable-blink-features=AutomationControlled only in its CLI; the layer stays away only from pages holding protomaticDriven, seen 2026-12-27
-    related:
-      - BL-387016
     created: 2026-12-27T18:47:26Z

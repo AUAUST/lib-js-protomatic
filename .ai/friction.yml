@@ -7,6 +7,7 @@ taps:
   - {id: FR-c94a6f, at: 2026-12-28T03:00:25Z, note: "a table cell over 25 words failed table-cells too, seen only in a trial project sync"}
   - {id: FR-ab3885, at: 2026-12-28T20:14:57Z, note: "not reproduced at 9bf991f: 14 opens with --layer on Vite, output discarded or piped, 8 at once, each 1 to 2 s; FR-6bb2ec shows a 30 s hang without the layer"}
   - {id: FR-ab3885, at: 2026-12-28T20:15:09Z, note: "correction to the last note: five opens one at a time ended in 1 to 2 s, eight at once all within 25 s"}
+  - {id: FR-3cfe10, at: 2026-12-29T00:14:14Z, note: library build with several runtimes under src}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -268,3 +269,8 @@ entries:
     tried: committing by path while another session edited .ai/issues in the same checkout
     stopped: gate reported files changed while verifying, and an outdated planning sheet; synced and committed again
     created: 2026-12-28T23:54:27Z
+  - id: FR-04b22c
+    subject: browser tests failing under load
+    tried: remark test alone, 5 s limit, load 30 to 76
+    stopped: over 5 s on base and changed layer alike; passes at 30 s
+    created: 2026-12-29T00:14:04Z

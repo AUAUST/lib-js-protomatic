@@ -1,13 +1,5 @@
 purpose: What the designer skill makes its session do, and its log.
 entries:
-  - id: BL-083113
-    title: Send does not record where the user stopped on a prototype
-    sites:
-      - src/comments/factories/createCommentStore.ts
-    want: A session knows from Send alone that a prototype's last step was reached
-    facts:
-      - sent.json holds its time and the comments sent, not the address open at the Send; visits without a comment are pruned, in src/comments/factories/createCommentStore.ts
-    created: 2026-12-27T02:03:53Z
   - id: BL-f4a0ad
     title: A Send report gives the designing session lines only its tweaking agent edits
     sites:

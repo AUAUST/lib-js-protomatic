@@ -6,94 +6,100 @@
       "nodeId": "R_kgDOWi1-9w",
       "labels": [
         {
-          "id": 13641430354,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1Ug",
-          "name": "⏳️ — Awaiting others",
-          "description": "Waiting for approval, information or feedback from non-developers"
+          "id": 13671179842,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2mQg",
+          "name": "Agents",
+          "description": "The instructions Protomatic contributes: the designer skill and the live agent."
         },
         {
-          "id": 13641430377,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1aQ",
-          "name": "⏳️ — Delayed",
-          "description": "Waiting for a better time to work on this."
+          "id": 13671179987,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2m0w",
+          "name": "CLI",
+          "description": "Commands: their arguments, output and process handling."
         },
         {
-          "id": 13641430392,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1eA",
-          "name": "⏳️ — High priority",
-          "description": "The sooner the better!"
+          "id": 13671180064,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2nIA",
+          "name": "Comments",
+          "description": "What a comment holds: its format, storage, states, tags and privacy."
         },
         {
-          "id": 13641430406,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1hg",
-          "name": "⏳️ — On Hold",
-          "description": "Blocked by something out of our reach, such as a dependency's issue."
+          "id": 13671180110,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2nTg",
+          "name": "Declarations",
+          "description": "What a project declares to Protomatic: options, scales, personas and actions."
         },
         {
-          "id": 13641430417,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1kQ",
-          "name": "🐛 – Bug: Medium",
-          "description": "Something isn't working. The sooner the fix the better."
+          "id": 13671180151,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2ndw",
+          "name": "Dependencies",
+          "description": "Dependencies and their upgrades."
         },
         {
-          "id": 13641430427,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1mw",
-          "name": "🐛 — Bug: Critical",
-          "description": "Something isn't working, and it's really bad."
+          "id": 13671180198,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2npg",
+          "name": "Documentation",
+          "description": "Public documentation: README and JSDoc."
         },
         {
-          "id": 13641430437,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1pQ",
-          "name": "🐛 — Bug: Soft",
-          "description": "Something isn't working but has little consequences."
+          "id": 13671180250,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2n2g",
+          "name": "Driver",
+          "description": "The browser an agent drives, its steps, measures and checks."
         },
         {
-          "id": 13641430448,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1sA",
-          "name": "🔁 — Duplicate",
-          "description": "This will not be worked on."
+          "id": 13671180315,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2oGw",
+          "name": "Layer",
+          "description": "What is drawn over a page: handle, bar, menus, picking, marks and panels."
         },
         {
-          "id": 13641430460,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1vA",
-          "name": "🔍 — Discussion",
-          "description": "Let's think about it twice, with twice as much brains"
+          "id": 13671180356,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2oRA",
+          "name": "Linting",
+          "description": "Lint rules, types and conventions, other than structure boundaries."
         },
         {
-          "id": 13641430474,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1yg",
-          "name": "🔍 — Information required",
-          "description": "Further information is requested"
+          "id": 13671180422,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2ohg",
+          "name": "Live loop",
+          "description": "A Send and its answer: sorting, waiting, answering and telling the page."
         },
         {
-          "id": 13641430486,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe11g",
-          "name": "🗓️ — Low priority",
-          "description": "Consider working on it when you get bored."
+          "id": 13671180504,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2o2A",
+          "name": "Packaging",
+          "description": "Build outputs, entries and exports, and the packed package."
         },
         {
-          "id": 13641430497,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe14Q",
-          "name": "🚀 — Feature",
-          "description": "An entirely new feature that should be implemented."
+          "id": 13671180579,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2pIw",
+          "name": "Release",
+          "description": "Changesets, versions, changelogs and publishing workflows."
         },
         {
-          "id": 13641430506,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe16g",
-          "name": "🚀 — Improvement",
-          "description": "Enhancement, feature request or suggestion."
+          "id": 13671180644,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2pZA",
+          "name": "Reports",
+          "description": "What an agent is told of comments, remarks, edits and the places to edit."
         },
         {
-          "id": 13641430517,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe19Q",
-          "name": "🧠 — Documentation",
-          "description": "Improvements or additions to the documentation or wiki."
+          "id": 13671180688,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2pkA",
+          "name": "Server",
+          "description": "The plugin and the requests a development server answers."
         },
         {
-          "id": 13641430525,
-          "nodeId": "LA_kwDOWi1-988AAAADLRe1_Q",
-          "name": "🧪 — Tests",
-          "description": "Related to test suites, code security and quality."
+          "id": 13671180718,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2prg",
+          "name": "Structure",
+          "description": "Namespaces, domains, shared contracts, project maps and import boundaries."
+        },
+        {
+          "id": 13671180780,
+          "nodeId": "LA_kwDOWi1-988AAAADLt2p7A",
+          "name": "Tests",
+          "description": "The test suites, browser runs included, their helpers and fixtures."
         }
       ]
     }

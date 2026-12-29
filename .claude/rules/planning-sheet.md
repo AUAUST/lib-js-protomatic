@@ -23,21 +23,22 @@ Labels are each repository's own: pick them by their description.
 
 | Label | Description |
 | --- | --- |
-| ⏳️ — Awaiting others | Waiting for approval, information or feedback from non-developers |
-| ⏳️ — Delayed | Waiting for a better time to work on this. |
-| ⏳️ — High priority | The sooner the better! |
-| ⏳️ — On Hold | Blocked by something out of our reach, such as a dependency's issue. |
-| 🐛 – Bug: Medium | Something isn't working. The sooner the fix the better. |
-| 🐛 — Bug: Critical | Something isn't working, and it's really bad. |
-| 🐛 — Bug: Soft | Something isn't working but has little consequences. |
-| 🔁 — Duplicate | This will not be worked on. |
-| 🔍 — Discussion | Let's think about it twice, with twice as much brains |
-| 🔍 — Information required | Further information is requested |
-| 🗓️ — Low priority | Consider working on it when you get bored. |
-| 🚀 — Feature | An entirely new feature that should be implemented. |
-| 🚀 — Improvement | Enhancement, feature request or suggestion. |
-| 🧠 — Documentation | Improvements or additions to the documentation or wiki. |
-| 🧪 — Tests | Related to test suites, code security and quality. |
+| Agents | The instructions Protomatic contributes: the designer skill and the live agent. |
+| CLI | Commands: their arguments, output and process handling. |
+| Comments | What a comment holds: its format, storage, states, tags and privacy. |
+| Declarations | What a project declares to Protomatic: options, scales, personas and actions. |
+| Dependencies | Dependencies and their upgrades. |
+| Documentation | Public documentation: README and JSDoc. |
+| Driver | The browser an agent drives, its steps, measures and checks. |
+| Layer | What is drawn over a page: handle, bar, menus, picking, marks and panels. |
+| Linting | Lint rules, types and conventions, other than structure boundaries. |
+| Live loop | A Send and its answer: sorting, waiting, answering and telling the page. |
+| Packaging | Build outputs, entries and exports, and the packed package. |
+| Release | Changesets, versions, changelogs and publishing workflows. |
+| Reports | What an agent is told of comments, remarks, edits and the places to edit. |
+| Server | The plugin and the requests a development server answers. |
+| Structure | Namespaces, domains, shared contracts, project maps and import boundaries. |
+| Tests | The test suites, browser runs included, their helpers and fixtures. |
 
 ## Types: AUAUST
 

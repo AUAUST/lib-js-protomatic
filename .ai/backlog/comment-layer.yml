@@ -1,14 +1,5 @@
 purpose: The layer a person comments with, laid over the pages.
 entries:
-  - id: BL-97b34a
-    title: A comment is open or handled, with nothing between
-    sites:
-      - src/comments/operations/handleComments.ts
-      - browser/tracking
-    want: A comment acted on in part, awaiting an answer, or being built for a later prototype is told apart from both, and its element takes a new one
-    leads:
-      - "Comments half acted on stayed open, those being built for later were marked handled: round 23 of the license design, 2026-12-28"
-    created: 2026-12-28T00:55:08Z
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
     sites:
@@ -30,16 +21,6 @@ entries:
     want: A published contract, drawn from what the internal extensions proved necessary
     done: Interscript, or another project, runs an extension of its own through it
     created: 2026-12-28T19:43:40Z
-  - id: BL-8bb5a5
-    title: A saved comment holds personal data read from the page
-    sites:
-      - browser/visits/operations/readVisit.ts
-      - browser/elements
-    why: "On a signed-in page of a real store, that is a customer: comments.json lies in the project files, where git may take it"
-    want: A project declares what of a page is private, beyond storage keys
-    facts:
-      - readVisit.ts keeps the full address, query and fragment included, and the title; the element text and the facts of window.protomatic are kept too.
-    created: 2026-12-28T22:20:27Z
   - id: BL-538414
     title: Node 24.0 to 24.4 does not trust the certificates of the machine
     sites:
@@ -50,18 +31,3 @@ entries:
     facts:
       - tls.setDefaultCACertificates exists from Node 24.5, by the Node documentation.
     created: 2026-12-28T22:20:28Z
-  - id: BL-92d31a
-    title: Saved comments hold absolute paths of the author’s machine
-    why: A design project commits its comments folder
-    want: Paths in comments.json relative to the project; sources.json, sent.json and reported.json ignored by git
-    facts:
-      - comments.json holds an absolute path in each rule, from Vite’s mark on a style, read in browser/sources/utils/rulesAround.ts:23
-    related:
-      - BL-8bb5a5
-    created: 2026-12-28T23:04:37Z
-  - id: BL-9098db
-    title: The page learns that a comment was handled only once it gains focus
-    want: The live loop of .ai/design/rounds.md tells it at once
-    related:
-      - BL-97b34a
-    created: 2026-12-28T23:21:06Z

@@ -11,18 +11,6 @@ entries:
     why: Left to trial
     owner: "shape session: remarks, wheel, friction"
     created: 2026-12-28T20:29:06Z
-  - id: PD-acc4c7
-    subject: Menus of the layer
-    what: "Worker on outcomes 2 to 7 of the brief behind .ai/reports/layer-menus-worker-5.md: tags, lint, shared/, private data and paths, live loop, personas and actions"
-    why: Stopped on a low quota, nothing half-done
-    owner: "shape session: invisible layer"
-    created: 2026-12-28T22:28:02Z
-  - id: PD-70088e
-    subject: Structure before the first release
-    what: Orders 2 to 5 of .ai/design/structure.md, with the code worker in flight; issues 3, 4, 5 and 7 hold the rest
-    why: "Starts once the menus are committed: the worker edits the same files"
-    owner: "shape session: invisible layer"
-    created: 2026-12-28T22:58:24Z
   - id: PD-0eda96
     subject: Live loop and rounds inside the project
     what: Keep live-loop-trial-analyser.md until issue 2 lands, its writer drawing on the draft; keep live-loop-analyser.md until the shop has moved the sketches
@@ -30,8 +18,8 @@ entries:
     owner: "shape session: invisible layer"
     created: 2026-12-28T23:14:24Z
   - id: PD-fa492c
-    subject: Plan published over the code work in flight
-    what: File as sub-issues of issue 1 whatever .ai/reports/layer-code-worker-6.md leaves; commit the GitHub snapshot, planning sheet and rounds.md; confirm what the rewrite pass covers beyond issues 2 and 6
-    why: The worker is changing the main checkout
+    subject: Reach of the rewrite pass
+    what: Confirm what the rewrite pass covers beyond issues 2 and 6
+    why: Only the user knows it; look first for it in the notes of the upgrade, issue 3
     owner: plan, issue 1
     created: 2026-12-28T23:54:36Z

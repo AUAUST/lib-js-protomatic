@@ -2,23 +2,17 @@
 comment-layer:
   purpose: The layer a person comments with, laid over the pages.
   entries:
-    - BL-97b34a
     - BL-099212
     - BL-1d8e8f
     - BL-710ca1
-    - BL-8bb5a5
     - BL-538414
-    - BL-92d31a
-    - BL-9098db
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
-    - BL-083113
     - BL-f4a0ad
     - BL-8a9e48
     - BL-fc2337
 tests:
   purpose: The reliability of the package test suite, its browser runs included.
   entries:
-    - BL-387016
     - BL-bdef2e
