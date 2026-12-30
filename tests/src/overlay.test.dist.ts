@@ -31,7 +31,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { hypot, max } from "@auaust/toolkit/math";
 import { endsWith, includes, raw, repeat, split } from "@auaust/toolkit/string";
 
-import { closingLimit, launchLimit, longLimit } from "#tests/constants.ts";
+import { closingLimit, longLimit, openingLimit } from "#tests/constants.ts";
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -88,7 +88,7 @@ let project: Awaited<ReturnType<typeof startProject>>;
 
 beforeAll(async () => {
   browser = await openBrowser();
-}, launchLimit);
+}, openingLimit);
 
 afterAll(() => browser.close());
 

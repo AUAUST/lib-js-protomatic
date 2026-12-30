@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 
 import { map } from "@auaust/toolkit/array";
 
+import { launchLimit } from "#tests/constants.ts";
 import { takeStep } from "#tests/helpers/takeStep.ts";
 
 interface Session {
@@ -154,7 +155,10 @@ async function control(page: Page) {
   };
 }
 
-export async function openBrowser() {
+/**
+ * Opens Chrome and reaches it, leaving none running when either is stuck.
+ */
+async function launch() {
   const {
     chromium,
   }: Playwright = createRequire(import.meta.url)("playwright-core");
@@ -165,14 +169,33 @@ export async function openBrowser() {
     ...(path === undefined ? { channel: "chrome" } : { executablePath: path }),
     args: ["--disable-features=OverlayScrollbar"],
     ignoreDefaultArgs: ["--hide-scrollbars", "--disable-back-forward-cache"],
+    timeout: launchLimit,
   });
 
-  const browser = await chromium.connect(server.wsEndpoint());
+  async function reach(): Promise<Context> {
+    const browser = await chromium.connect(server.wsEndpoint());
 
-  const context = await browser.newContext({
-    ignoreHTTPSErrors: true,
-    viewport: null,
-  });
+    return browser.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: null,
+    });
+  }
+
+  try {
+    return { server, context: await takeStep("reaching Chrome", reach()) };
+  } catch (error) {
+    await server.kill();
+
+    throw error;
+  }
+}
+
+/**
+ * A launch that works takes under a second, so one past its limit is stuck,
+ * which another is not.
+ */
+export async function openBrowser() {
+  const { server, context } = await launch().catch(launch);
 
   return {
     openPage: async () => control(await context.newPage()),

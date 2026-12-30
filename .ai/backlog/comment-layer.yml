@@ -99,13 +99,3 @@ entries:
     leads:
       - "round of 2026-12-29: both waits had woken as designed"
     created: 2026-12-29T23:43:23Z
-  - id: BL-675f18
-    title: The suite of the built package fails when a launch of Chrome gets stuck
-    sites:
-      - tests/helpers/openBrowser.ts
-      - tests/src/overlay.test.dist.ts
-    why: publish.yml runs it, so a release can fail at random; a hook ending first leaves Chrome running
-    want: A stuck launch is stopped after a short limit and tried once more
-    leads:
-      - "review of 2026-12-30: once in about twenty runs, cause unknown"
-    created: 2026-12-30T00:00:30Z

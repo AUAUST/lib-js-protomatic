@@ -27,6 +27,7 @@ taps:
   - {id: FR-0e834d, at: 2026-12-29T23:30:04Z, note: pnpm install --offline in a fresh worktree too}
   - {id: FR-e9539a, at: 2026-12-29T23:30:06Z, note: "again in one of four runs, no gate beside it, 60 tests skipped; publish.yml runs this suite"}
   - {id: FR-e9539a, at: 2026-12-30T00:00:29Z, note: "passed 30 s once in about twenty runs, a normal launch taking under 0.5 s: stuck, not slow; it may leave Chrome running"}
+  - {id: FR-843c65, at: 2026-12-30T00:15:55Z, note: "worktree gate in the sandbox again, jscpd finding no report either; both pass outside"}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
