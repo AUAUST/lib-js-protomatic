@@ -28,7 +28,7 @@ The **map** lists every surface with its question, its depth (`none`, `rough` se
 All of a round is tracked in the project designed, bar what the comments' folder ignores by itself.
 
 - **The product has the surface.** Its own page is the prototype, edited by the project's rules. A round tunes what is built or compares **variants** of it; larger work joins the open points, for `/shape`. Variants stand in the page's code behind a switch only development shows. A choice deletes the losers in the same round, those a joined design draws from once the user kept it, the last one left becoming the page: none ships.
-- **The product lacks it.** A prototype stands in the project's one environment for rounds, linted, in a folder of its own with its comments beside it. Neither the product nor another prototype imports it, and it is deleted once judged and built.
+- **The product lacks it.** A prototype stands in the project's one environment for rounds, linted, in a folder of its own with its comments beside it. Neither the product nor another prototype imports it, and it is deleted once judged and built, and once `pnpm protomatic comments <folder>` prints no `code:` text.
 - **The product's service is real.** No agent writes to it, an order, account or sign-in included, unless the user allows that write.
 
 ## Round
@@ -56,7 +56,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 
 1. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session:
    - the next round: all step 2 tells of a ready prototype, with its server command and comments' folder, or only the work left to make one ready;
-   - `/shape` in the repository the design is for, on what is settled enough to plan, on the comments holding a `code:` text, for review, or on both. Give of these comments only the ids `pnpm protomatic comments <folder> | grep -E '^(Id|code): ' | grep -B 1 '^code: ' | grep '^Id: '` lists, the command printing them, `pnpm protomatic comments <folder>`, and that `pnpm protomatic answer` tells each author, once reviewed, what became of it;
+   - `/shape` in the repository the design is for, on what is settled enough to plan, on the comments holding a `code:` text, for review, or on both. Of these comments, give only the ids `pnpm protomatic comments <folder> | grep -E '^(Id|code): ' | grep -B 1 '^code: ' | grep '^Id: '` lists, the command printing them, `pnpm protomatic comments <folder>`, and that each, once reviewed, is answered `done` by `pnpm protomatic answer`, its note telling what became of it;
    - protomatic, on what the tool cost or lacked and on each remark, told without the project; then answer those remarks as done, with `protomatic answer`.
 2. **Then commit**, take up `pending` entries and have protomatic's lessons logged (§Improving).
 

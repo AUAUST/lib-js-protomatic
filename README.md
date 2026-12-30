@@ -52,7 +52,7 @@ A round is part of the project it designs, tracked with it:
 ```
 src/                      the product: variants of a page stand in its code during a round, behind import.meta.env.DEV
 sketches/                 the rounds' environment, linted, its own Vite root; only for what the product lacks
-└─ gift-wrapping/         one prototype, importing no other and imported by nothing, deleted once built
+└─ gift-wrapping/         one prototype, importing no other and imported by nothing, deleted once built and its comments for the code reviewed
    └─ comments/           its comments and answers, tracked
 design/comments/          the comments on the product's own pages, tracked
 ```

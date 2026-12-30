@@ -33,12 +33,3 @@ entries:
     leads:
       - Remark my9jhqqs-gv30f7 on Protomatic, left in Interscript on 2026-12-30
     created: 2026-12-30T13:52:07Z
-  - id: BL-edb169
-    title: A prototype deleted once built takes its unreviewed Code comments with it
-    sites:
-      - data/metalbrain/skills/designer.md
-    why: Its comments folder stands beside it, and Code comments wait for a shaping session
-    want: No Code comment lost before its review
-    leads:
-      - "reading of the designer skill on 2026-12-30: Where it lives deletes the prototype, naming no condition on its comments"
-    created: 2026-12-30T14:09:19Z

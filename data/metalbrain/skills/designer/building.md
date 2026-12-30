@@ -5,7 +5,7 @@
 - Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by `playwright-cli` or a browser of your own. `browser run-code` takes a script, to measure a page at several widths at once.
 - Run `pnpm protomatic` and local servers outside any command sandbox: inside one they fail.
 - A page declares its personas, variants and what serves trying it, as filling a cart, to Protomatic, drawing neither a switcher nor a label of its own: `node_modules/@auaust/protomatic/README.md` › Declaring personas, variants and actions. List the variants in the order to try them.
-- The `code:` text of a comment is for the product's code, after the round: neither act on it nor copy it, and answer `passed-on` where you would answer `done`.
+- The `code:` text of a comment is for the product's code, after the round: neither act on it nor copy it, and answer `passed-on` where you would answer `done`, a comment holding nothing else keeping its answer.
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.

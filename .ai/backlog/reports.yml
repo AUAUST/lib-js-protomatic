@@ -29,3 +29,10 @@ entries:
     why: The star marking the step name is also the multiplication sign, and generated style sheets write steps this way
     want: A form can hold a literal star
     created: 2026-12-30T00:16:24Z
+  - id: BL-6fa24c
+    title: A comment passed on for its Code text alone, its design settled, wakes the session
+    sites:
+      - src/records/comments/utils/listPassedOn.ts
+    why: Only a Code comment passed on at its Send is left out, not one answered so by an agent
+    want: wait --passed-on ends only for comments with something left to route
+    created: 2026-12-30T14:12:01Z
