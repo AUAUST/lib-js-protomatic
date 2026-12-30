@@ -64,3 +64,55 @@ entries:
     why: An overview draws one variant for several subjects at one address. Seen once, in the trial of 2026-12-29.
     want: A container can name the page it draws, beside its variant.
     created: 2026-12-29T21:36:12Z
+  - id: BL-135799
+    title: The picker does not show the text it is about to place, nor that it was placed
+    why: "The user, trying the field of the bar: clear that it assigns something"
+    want: The first words of the comment show on the picker, and a light sign tells it was placed
+    leads:
+      - asked through a remark of the bar, 2026-12-29
+    created: 2026-12-29T23:43:15Z
+  - id: BL-16451a
+    title: A check cannot measure a page behind a password
+    why: Cookies are never kept, so each step reopened lands on the password page
+    want: A check reaches the page its author has open, without keeping what signs them in
+    leads:
+      - "round of 2026-12-29: pages were saved with curl, served and rendered by hand"
+    related:
+      - BL-a14e53
+    created: 2026-12-29T23:43:16Z
+  - id: BL-fc5faa
+    title: No command renders a saved copy of a page
+    why: Where one visit of a browser makes the development server lose its session, each agent builds its own copy
+    want: One command opens a saved page with its styles and fonts
+    leads:
+      - "round of 2026-12-29: interception lost the styles, a plain server the fonts"
+    created: 2026-12-29T23:43:17Z
+  - id: BL-82923f
+    title: An agent cannot reload the page its author has open
+    why: Where the server does not reload it, the author judges old content after an edit
+    leads:
+      - "round of 2026-12-29: notes asked the author to reload; check did tell the page was old"
+    created: 2026-12-29T23:43:18Z
+  - id: BL-3c820a
+    title: Checkers script their own measures of overlaps, cut text and misaligned marks
+    why: Two checkers and a builder each wrote one, over widths, schemes, subjects and enlarged text
+    want: One command sweeps them and lists what overlaps or is cut
+    leads:
+      - "round of 2026-12-29: text was enlarged by doubling the root size, which may differ from a browser setting"
+    created: 2026-12-29T23:43:19Z
+  - id: BL-3c82a0
+    title: The author is not told which agent a Send wakes
+    why: The user took a Send handled by the answering agent for one that woke nobody
+    leads:
+      - "round of 2026-12-29: both waits had woken as designed"
+    created: 2026-12-29T23:43:23Z
+  - id: BL-675f18
+    title: The suite of the built package fails when a launch of Chrome gets stuck
+    sites:
+      - tests/helpers/openBrowser.ts
+      - tests/src/overlay.test.dist.ts
+    why: publish.yml runs it, so a release can fail at random; a hook ending first leaves Chrome running
+    want: A stuck launch is stopped after a short limit and tried once more
+    leads:
+      - "review of 2026-12-30: once in about twenty runs, cause unknown"
+    created: 2026-12-30T00:00:30Z

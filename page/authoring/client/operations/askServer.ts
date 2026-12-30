@@ -7,6 +7,12 @@ import { leaveOutPrivate } from "#page/reading/privacy";
  */
 const patience = 10_000;
 
+/**
+ * The most bytes a browser sends once the page is left, those of requests
+ * under way included.
+ */
+const mostKept = 60_000;
+
 interface Asked {
   /**
    * What a named route is about.
@@ -14,7 +20,7 @@ interface Asked {
   name?: string;
   body?: unknown;
   /**
-   * Whether it goes on once the page is left, which a browser refuses above 64 KB.
+   * Whether it goes on once the page is left, where it is small enough to.
    */
   isKept?: boolean;
 }
@@ -29,16 +35,22 @@ export async function askServer(
 ): Promise<Response> {
   const { method } = route;
 
+  const sent = body === undefined
+    ? null
+    : new Blob([JSON.stringify(leaveOutPrivate(body))], {
+        type: "application/json",
+      });
+
   const response = await fetch(
     new URL(addressIn(address, pathOf(route, name)), location.href),
     {
       method,
-      keepalive: isKept,
+      keepalive: isKept && (sent?.size ?? 0) <= mostKept,
       referrerPolicy: "strict-origin",
       signal: AbortSignal.timeout(patience),
-      ...(body !== undefined && {
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(leaveOutPrivate(body)),
+      ...(sent && {
+        headers: { "Content-Type": sent.type },
+        body: sent,
       }),
     },
   );

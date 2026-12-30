@@ -44,7 +44,12 @@ export function createUnsaved<Kept extends Note>(
 
   function keep(id: string, entry: Submission<Kept> | null): void {
     entries.set(id, entry);
-    localStorage.setItem(`${prefix}${id}`, JSON.stringify(entry));
+
+    try {
+      localStorage.setItem(`${prefix}${id}`, JSON.stringify(entry));
+    } catch (error) {
+      console.error("What is written is lost if the page closes now", error);
+    }
   }
 
   function settle(id: string, entry: Submission<Kept> | null): void {

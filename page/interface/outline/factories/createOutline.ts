@@ -41,6 +41,8 @@ export function createOutline(root: ShadowRoot): Outline {
 
   let shown: Element | null = null;
 
+  let frame = 0;
+
   function follow(): void {
     if (!shown) {
       return;
@@ -65,7 +67,7 @@ export function createOutline(root: ShadowRoot): Outline {
     label.style.left = `${max(labelLeft, 0) - left - 2}px`;
     label.style.top = `${labelTop - top - 2}px`;
 
-    requestAnimationFrame(follow);
+    frame = requestAnimationFrame(follow);
   }
 
   function show(element: Element | null): void {
@@ -75,7 +77,7 @@ export function createOutline(root: ShadowRoot): Outline {
     box.hidden = element === null;
 
     if (!element) {
-      return;
+      return void cancelAnimationFrame(frame);
     }
 
     label.textContent = readName(element);

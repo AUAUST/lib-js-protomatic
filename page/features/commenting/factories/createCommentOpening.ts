@@ -1,4 +1,5 @@
 import { find } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { textNames } from "#notes/constants";
 import { completeSubmission, readVariantOn } from "#page/authoring/visits";
@@ -18,6 +19,8 @@ export function createCommentOpening({
   showVariant,
   onOpen,
 }: CommentOpeningOptions): CommentOpening {
+  let completing: Promise<void> = toPromise(undefined);
+
   async function complete(submission: Submission): Promise<void> {
     const {
       visit,
@@ -53,7 +56,12 @@ export function createCommentOpening({
 
     onOpen();
     writer.start(started);
-    void complete(started);
+
+    const completed = complete(started).catch((error: unknown) => {
+      console.error("protomatic: a comment is without its facts", error);
+    });
+
+    completing = completing.then(() => completed);
 
     return id;
   }
@@ -145,5 +153,6 @@ export function createCommentOpening({
     open,
     openPage,
     reopen,
+    settle: () => completing,
   };
 }

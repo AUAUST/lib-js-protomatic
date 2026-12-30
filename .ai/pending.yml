@@ -6,8 +6,8 @@ taps:
 entries:
   - id: PD-6cf31f
     subject: Code review of the layer work
-    what: "First run done. Next runs: Files left unread and Leads of .ai/reports/plan-1/reviewer-1.md; then measure the launch of Chrome (FR-e9539a) and raise that hook limit alone, publish.yml running the suite"
-    why: The user wants to prototype first; each diff was reviewed as it landed
+    what: "Two runs done. A third, once the work of PD-88052f landed: Files left unread of .ai/reports/plan-1/reviewer-2.md, src/reporting first, with that work"
+    why: It writes what an agent acts on; the page itself needs no other run
     owner: "shape session: remarks, wheel, friction"
     created: 2026-12-28T20:29:03Z
   - id: PD-1b4202
@@ -54,14 +54,14 @@ entries:
     created: 2026-12-29T20:00:52Z
   - id: PD-e9c345
     subject: Designer instructions from the variant trial
-    what: "One writer, once the trial ends: ask for missing facts before drawing; list what a stage keeps or replaces; draw variants with the least data too; make them differ in structure, not degree, as three timelines by precision read as equivalent."
-    why: Trial still running.
+    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, with its sections 2 to 7; and the end of .ai/reports/plan-1/worker-27.md"
+    why: Round closed on 2026-12-30; one file-changing agent at a time, the reviewer of PD-6cf31f running
     owner: AUAUST/lib-js-protomatic#21
     created: 2026-12-29T21:36:15Z
   - id: PD-09bb9b
     subject: "Variant trial evidence on #21 and #6"
-    what: "Six overviews drawn, last in 12 and 9 min; at most 17 min to judge each: supports #21 Decision 5. No element dropped since stages list what they keep, one judged. Winner becoming the page unredrawn, #6 Decisions 5 and 6: awaited."
-    why: Trial not over.
+    what: "Weigh sections 2 to 5 of .ai/reports/person-page/wrap-up.md: the winner was not the page and is redrawn by a later session; ideas were joined once the others were gone; no shared piece built"
+    why: "Round closed on 2026-12-30; #6 Decisions 5 and 6 still lack a winner turned into its page"
     owner: PD-817ab4
     created: 2026-12-29T21:36:17Z
   - id: PD-c63caf
@@ -72,7 +72,7 @@ entries:
     created: 2026-12-29T21:37:48Z
   - id: PD-a85a19
     subject: Tell the user when 0.1.0 can be released
-    what: "Told on 2026-12-30 what is open: the round, building and trying #25 to #27, the designer writer, the review of PD-6cf31f. Tell again once closed; first add page/authoring/verdicts to the Structure of #1"
+    what: "Told on 2026-12-30 what is open: trying #25 to #27, the designer writer, the review of PD-6cf31f, the picker of #24. Tell again once closed; first add page/authoring/verdicts to the Structure of #1"
     why: Asked by the user, without rush, so that open points close first
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T22:16:32Z
@@ -88,9 +88,9 @@ entries:
     why: "Review of 602ff6d to fc443a5: needs a decision, #6 Decision 6 on trial"
     owner: AUAUST/lib-js-protomatic#6
     created: 2026-12-29T22:19:53Z
-  - id: PD-681ec2
-    subject: Build main once the linked round is over
-    what: "Run pnpm build in main only once the user says the person-page round ended, for #25 to #27, then give the designer prompt of .ai/reports/plan-1/worker-27.md: servers and both waits restart"
-    why: The linked page loads this dist/, and the layer must not change while a page is judged
-    owner: AUAUST/lib-js-protomatic#1
-    created: 2026-12-29T22:23:51Z
+  - id: PD-88052f
+    subject: Next worker after the review
+    what: "The picker showing the text it places, with a sign once placed: the user asked for it. Then the defects of the round under reports in the backlog"
+    why: One file-changing agent at a time
+    owner: AUAUST/lib-js-protomatic#24
+    created: 2026-12-29T23:43:28Z

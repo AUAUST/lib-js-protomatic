@@ -92,13 +92,14 @@ export function createWriter<Kept extends Note>(
   }
 
   function open(id: string, field?: string): void {
+    makeRoom();
+
     const opening = submission(id);
 
     if (!opening) {
       return;
     }
 
-    makeRoom();
     editor.open(opening.comment, field);
     editor.showAnswer(describeAnswerIn(book, id));
     openLater(id);

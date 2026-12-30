@@ -10,6 +10,7 @@ import {
   type Submission,
 } from "#page/authoring/client";
 import { createUnsaved } from "#page/authoring/comments/factories/createUnsaved.ts";
+import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
 import { answerToldIn } from "#page/authoring/comments/utils/answerToldIn.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
@@ -76,21 +77,22 @@ export function createCommentBook<Kept extends Note>(
     return find(submissions(), ({ comment }) => comment.id === id) ?? null;
   }
 
-  async function saveAll(): Promise<void> {
-    for (const [id, entry] of unsaved.all()) {
-      if (entry) {
-        await client.save(entry);
-      } else {
-        await client.remove(id);
-      }
+  async function saveOne(
+    id: string,
+    entry: Submission<Kept> | null,
+  ): Promise<void> {
+    await (entry ? client.save(entry) : client.remove(id));
 
-      saved = [
-        ...filter(saved, ({ comment }) => comment.id !== id),
-        ...(entry ? [entry] : []),
-      ];
+    saved = [
+      ...filter(saved, ({ comment }) => comment.id !== id),
+      ...(entry ? [entry] : []),
+    ];
 
-      unsaved.settle(id, entry);
-    }
+    unsaved.settle(id, entry);
+  }
+
+  function saveAll(): Promise<void> {
+    return saveEach(unsaved.all(), saveOne);
   }
 
   function enqueue(run: () => Promise<void>): Promise<void> {
@@ -134,14 +136,11 @@ export function createCommentBook<Kept extends Note>(
 
   function refresh(): Promise<void> {
     return enqueue(async () => {
-      await saveAll();
-
-      const read = await client.read();
-
-      saved = read.submissions;
-      answers = read.answers;
-      sent = read.sent;
-      tags = read.tags;
+      try {
+        await saveAll();
+      } finally {
+        ({ submissions: saved, answers, sent, tags } = await client.read());
+      }
     });
   }
 

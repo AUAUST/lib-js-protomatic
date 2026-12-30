@@ -1,6 +1,9 @@
 purpose: What an agent is told of comments, remarks, edits and the places to edit
 taps:
   - {id: BL-c616cb, at: 2026-12-29T22:12:15Z, note: "ended a third wait in the same sandbox, 2026-12-29"}
+  - {id: BL-6068e4, at: 2026-12-29T23:43:10Z, note: "round closed 2026-12-30: a comment on a whole variant again named data, test and legal files"}
+  - {id: BL-d843d4, at: 2026-12-29T23:43:11Z, note: "round closed 2026-12-30: again for styles written in a template"}
+  - {id: BL-c616cb, at: 2026-12-29T23:43:13Z, note: "round closed 2026-12-30: again, seen only inside a sandbox"}
 entries:
   - id: BL-6068e4
     title: Text found in too many places to tell an element still has its files named
@@ -18,3 +21,18 @@ entries:
     leads:
       - wait said "Not found in <page address>" for variants own style rules, trial of 2026-12-29; perhaps written in the page template, unchecked
     created: 2026-12-29T22:12:14Z
+  - id: BL-0ea935
+    title: The answer command a report suggests marks as done the comments to pass on
+    sites:
+      - src/reporting/reports/utils/arrangeComments.ts
+    why: It lists every comment, so an agent answers each alone; answer prints nothing on success
+    want: It lists only what the reader answers
+    leads:
+      - round of 2026-12-29, not reproduced here
+    created: 2026-12-29T23:43:20Z
+  - id: BL-4f6192
+    title: A session is woken once per comment passed on, not once per Send
+    why: It starts on the first comment and must send the next to an agent already building
+    leads:
+      - "round of 2026-12-29: woken twice for one Send"
+    created: 2026-12-29T23:43:22Z

@@ -7,6 +7,7 @@ export function createSending({
   book,
   writer,
   client,
+  opening,
   keeper,
   places,
   reread,
@@ -16,6 +17,8 @@ export function createSending({
 
   async function deliver(): Promise<BarOutcome> {
     try {
+      await opening.settle();
+
       await keeper.settle();
 
       await book.flush();

@@ -121,6 +121,7 @@ export function createCommenting(
     book,
     writer,
     client,
+    opening,
     keeper,
     places,
     reread,

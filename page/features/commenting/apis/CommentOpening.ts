@@ -20,4 +20,9 @@ export interface CommentOpening {
    * Opens again the one a load of the page closed, if any.
    */
   reopen(): void;
+  /**
+   * Resolves once those started hold the version of the code and the facts of
+   * the project, or lack them for good.
+   */
+  settle(): Promise<void>;
 }

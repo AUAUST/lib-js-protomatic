@@ -29,9 +29,9 @@ import { isPlainObject, sleep } from "@auaust/toolkit";
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { hypot, max } from "@auaust/toolkit/math";
-import { endsWith, includes, raw, split } from "@auaust/toolkit/string";
+import { endsWith, includes, raw, repeat, split } from "@auaust/toolkit/string";
 
-import { closingLimit, longLimit } from "#tests/constants.ts";
+import { closingLimit, launchLimit, longLimit } from "#tests/constants.ts";
 import { openBrowser } from "#tests/helpers/openBrowser.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
@@ -88,7 +88,7 @@ let project: Awaited<ReturnType<typeof startProject>>;
 
 beforeAll(async () => {
   browser = await openBrowser();
-});
+}, launchLimit);
 
 afterAll(() => browser.close());
 
@@ -2873,6 +2873,116 @@ test("an unsent comment that cannot be read stays in the page, others being sent
       reactions: [],
     },
   ]);
+});
+
+test("a comment the server refuses holds back no other, however long", async () => {
+  await open(project.address);
+
+  await page.evaluate(`(() => {
+    const ask = window.fetch;
+    window.fetch = async (url, options) => {
+      const text = await new Response(options?.body).text();
+      return text.includes("Refused") ? new Response(null, { status: 400 }) : ask(url, options);
+    };
+  })()`);
+
+  await comment("document.querySelector('h1')", "Refused");
+
+  await page.press("Escape");
+
+  await comment("document.querySelector('a')", "Taken");
+
+  await expect
+    .poll(() => page.evaluate(`${editor}.querySelector('footer').textContent`))
+    .toContain("Saved");
+
+  expect(await readComments()).toMatchObject([{ confident: "Taken" }]);
+
+  const [{ id }] = await readComments();
+
+  await answer([id], "taken", "On it");
+
+  await expect
+    .poll(() => page.evaluate(`${editor}.textContent`))
+    .toContain("On it");
+
+  await page.evaluate(`${field("Unsure")}.focus()`);
+
+  await page.call("Input.insertText", { text: repeat("long ", 14_000) });
+
+  await expect
+    .poll(async () => (await readComments())[0].unsure.length)
+    .toBe(70_000);
+});
+
+test("a comment is saved though the browser has no room to keep it", async () => {
+  await open(project.address);
+
+  await page.evaluate(`(() => {
+    for (let size = 2 ** 22, key = 0; size >= 1; key += 1) {
+      try {
+        localStorage.setItem("full" + key, "x".repeat(size));
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+  })()`);
+
+  await comment("document.querySelector('h1')", "Kept");
+
+  await expect.poll(readComments).toMatchObject([{ confident: "Kept" }]);
+});
+
+test("a Send right after a comment waits for what the project adds to it", async () => {
+  await open(project.address);
+
+  await page.evaluate(
+    "window.protomatic = { comment: () => new Promise((done) => { window.tellFacts = () => done({ step: 1 }); }) }",
+  );
+
+  await comment("document.querySelector('h1')", "Quick");
+
+  await openBar();
+
+  await page.click(buttonNamed("Send 1"));
+
+  await expect.poll(readComments).toMatchObject([{ draft: false }]);
+
+  await expect(readFile(join(project.folder, "sent.json"))).rejects.toThrow(
+    "ENOENT",
+  );
+
+  await page.evaluate("window.tellFacts()");
+
+  await expect.poll(() => page.evaluate(outcome)).toContain("Sent at");
+
+  expect(await readComments()).toMatchObject([
+    {
+      facts: { step: 1 },
+    },
+  ]);
+});
+
+test("a comment emptied then opened again from its mark is gone, rather than written in for nothing", async () => {
+  const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+
+  await open(project.address);
+
+  await comment("document.querySelector('h1')", "Hasty");
+
+  await page.press("Escape");
+
+  await page.click(mark);
+
+  await page.evaluate(
+    `(() => { const area = ${field("Confident")}; area.value = ""; area.dispatchEvent(new Event("input", { bubbles: true })); })()`,
+  );
+
+  await page.click(mark);
+
+  expect(await page.evaluate(`${editor} === null`)).toBe(true);
+
+  await expect.poll(readComments).toEqual([]);
 });
 
 test("a remark the server does not take is told and kept until it does", async () => {
