@@ -1,5 +1,17 @@
 # @auaust/protomatic
 
+## 0.1.1
+
+### Patch Changes
+
+- Add Code, a text beside Confident, Unsure and Later for what must change in the product's code; alone, it is passed on at the Send without ending `protomatic wait`, and `protomatic comments` keeps printing it (3c236b9fc)
+- Add Good and Bad, with their subjects and points, to the choice shown once an element is picked for a text already written, the reaction chosen holding the text (3c236b9fc)
+- Change the designer skill to leave Code texts to the end of the round, its `/shape` prompt then giving the ids of their comments, and to keep a prototype until each is reviewed (3c236b9fc)
+- Change `protomatic` run without a command at a person's terminal to open a list of its commands, to search, fill in and run, instead of failing with help; an agent, CI or a pipe still gets the failure (cb54aabac)
+- Change `protomatic --help` for a person to print the notes of a command under a `notes` heading, after the commands (cb54aabac)
+- Fix the layer appearing in the PDFs and prints of a page (93dda527b)
+- Fix the layer losing its presses over the drag regions of a desktop app's window (93dda527b)
+
 ## 0.1.0
 
 ### Minor Changes
