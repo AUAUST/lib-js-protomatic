@@ -15,6 +15,22 @@ const states = /(?<!\\):(?:hover|active|focus-visible|focus-within|focus|placeho
  */
 const any = ":is(*)";
 
+/**
+ * Stands for a state a selector asks not to hold.
+ */
+const none = ":is()";
+
+const excluded = /:not\([^()]*\)/gu;
+
+/**
+ * A selector as if its passing states held, those it excludes not holding.
+ */
+function withStates(selector: string): string {
+  return selector
+    .replaceAll(excluded, (part) => part.replaceAll(states, () => none))
+    .replaceAll(states, () => any);
+}
+
 const painted = /^--|color|shadow|outline|opacity|decoration|cursor|filter|background|transition|animation|transform|translate|scale|rotate|fill|stroke/u;
 
 function isPassing({ selector, style }: PageRule): boolean {
@@ -29,10 +45,7 @@ function withoutPseudo(selector: string, pseudo: string): string {
  * Whether a rule would select an element, its passing states holding or not.
  */
 function mayMatch(element: Element, selector: string): boolean {
-  return (
-    element.matches(selector) ||
-    element.matches(selector.replaceAll(states, () => any))
-  );
+  return element.matches(selector) || element.matches(withStates(selector));
 }
 
 /**
@@ -40,6 +53,8 @@ function mayMatch(element: Element, selector: string): boolean {
  */
 export function createPassingReader(): PassingReader {
   const byRoot = new Map<Node, readonly PageRule[]>();
+
+  const passingByRoot = new Map<Node, readonly PageRule[]>();
 
   const byElement = new Map<Element, readonly PageRule[]>();
 
@@ -51,9 +66,15 @@ export function createPassingReader(): PassingReader {
     });
   }
 
+  function passingAround(element: Element): readonly PageRule[] {
+    return getOrSet(passingByRoot, element.getRootNode(), () => {
+      return filter(rulesOf(element), isPassing);
+    });
+  }
+
   function passingOn(element: Element): readonly PageRule[] {
     return getOrSet(byElement, element, () => {
-      return filter(filter(rulesOf(element), isPassing), ({ selector }) => {
+      return filter(passingAround(element), ({ selector }) => {
         return mayMatch(element, selector);
       });
     });
@@ -64,7 +85,7 @@ export function createPassingReader(): PassingReader {
 
     const own = pseudo === ""
       ? passingOn(element)
-      : filter(filter(rulesOf(element), isPassing), ({ selector }) => {
+      : filter(passingAround(element), ({ selector }) => {
           return (
             includes(selector, pseudo) &&
             mayMatch(element, withoutPseudo(selector, pseudo))
@@ -134,15 +155,12 @@ export function createPassingReader(): PassingReader {
 
   function shifting(): readonly string[] {
     return map(
-      filter(
-        filter(rulesOf(document.documentElement), isPassing),
-        ({ selector, style }) => {
-          return (
-            some([...style], (name) => !painted.test(name)) &&
-            document.querySelector(selector) !== null
-          );
-        },
-      ),
+      filter(passingAround(document.documentElement), ({ selector, style }) => {
+        return (
+          some([...style], (name) => !painted.test(name)) &&
+          document.querySelector(selector) !== null
+        );
+      }),
       ({ selector }) => selector,
     );
   }

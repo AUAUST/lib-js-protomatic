@@ -4,9 +4,12 @@ import { split } from "@auaust/toolkit/string";
 import { readLabel } from "#page/reading/elements/operations/readLabel.ts";
 import { textsIn } from "#page/reading/elements/operations/textsIn.ts";
 
-const limit = 200;
+const usual = 200;
 
-export function readText(element: Element): string {
+/**
+ * The words of an element, cut past `limit` characters.
+ */
+export function readText(element: Element, limit = usual): string {
   let text = "";
 
   for (const piece of textsIn(element)) {

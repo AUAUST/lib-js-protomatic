@@ -1,7 +1,7 @@
 import { flatMap } from "@auaust/toolkit/array";
 import { fromEntries } from "@auaust/toolkit/object";
 
-const derived = /^-webkit-|-(?:inline|block)(?:-|$)|^(?:inline|block)-size$|^(?:min|max)-(?:inline|block)-size$|^(?:width|height|top|right|bottom|left|perspective-origin|transform-origin)$/u;
+const derived = /^-webkit-(?!font-smoothing$|line-clamp$|text-fill-color$|text-stroke-)|-(?:inline|block)(?:-|$)|^(?:inline|block)-size$|^(?:min|max)-(?:inline|block)-size$|^(?:width|height|top|right|bottom|left|perspective-origin|transform-origin)$/u;
 
 const followsText = /-color$|^(?:fill|stroke)$/u;
 

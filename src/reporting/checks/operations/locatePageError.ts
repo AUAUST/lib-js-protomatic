@@ -4,15 +4,29 @@ import type { ViteDevServer } from "vite";
 
 import { map as toolkitMap } from "@auaust/toolkit/array";
 import { toNumber } from "@auaust/toolkit/number";
+import { startsWith } from "@auaust/toolkit/string";
 
 import type { PageError } from "#exchange";
 import type { EditError } from "#reporting/checks/types";
 
 /**
+ * An address as the server names its modules: from its base, and decoded.
+ */
+function nameServed(path: string, base: string): string {
+  const served = startsWith(path, base) ? path.slice(base.length - 1) : path;
+
+  try {
+    return decodeURI(served);
+  } catch {
+    return served;
+  }
+}
+
+/**
  * Finds the file and line a script of the page was written at.
  */
 export async function locatePageError(
-  { environments: { client } }: ViteDevServer,
+  { config: { base }, environments: { client } }: ViteDevServer,
   { message, address, line, column }: PageError,
 ): Promise<EditError> {
   const { pathname, search } = URL.canParse(address)
@@ -20,7 +34,7 @@ export async function locatePageError(
     : { pathname: address, search: "" };
 
   const module = await client.moduleGraph.getModuleByUrl(
-    `${pathname}${search}`,
+    `${nameServed(pathname, base)}${search}`,
   );
 
   const map = module?.transformResult?.map;

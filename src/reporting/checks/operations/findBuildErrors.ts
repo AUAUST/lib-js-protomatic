@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 import type { EnvironmentModuleNode, ViteDevServer } from "vite";
 
 import { filter, find, flat, flatMap, map } from "@auaust/toolkit/array";
@@ -17,6 +19,15 @@ function isEmbedded({ url }: EnvironmentModuleNode): boolean {
 
 function isEmbeddedStyle(module: EnvironmentModuleNode): boolean {
   return isEmbedded(module) && endsWith(module.url, ".css");
+}
+
+/**
+ * Whether its file is gone and nothing imports it any more, once those importing
+ * it are built again: its server keeps it all the same.
+ */
+// @debt a script or style deleted while a page still names it is not told as an error
+function isDropped({ file, importers }: EnvironmentModuleNode): boolean {
+  return file !== null && importers.size === 0 && !existsSync(file);
 }
 
 /**
@@ -96,12 +107,14 @@ export async function findBuildErrors(
     map([...pages], ([file, url]) => buildPage(file, url)),
   );
 
-  const ofModules = await awaitAll(
-    map(
-      filter(waiting, (module) => !isEmbeddedStyle(module)),
-      build,
-    ),
-  );
+  const modules = filter(waiting, (module) => !isEmbeddedStyle(module));
 
-  return flat([...ofPages, ...ofModules]);
+  const ofModules = await awaitAll(map(modules, build));
+
+  return [
+    ...flat(ofPages),
+    ...flatMap(modules, (module, index) => {
+      return isDropped(module) ? [] : (ofModules[index] ?? []);
+    }),
+  ];
 }

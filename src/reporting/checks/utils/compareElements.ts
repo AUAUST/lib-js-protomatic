@@ -13,6 +13,14 @@ import { comparePassing } from "#reporting/checks/utils/comparePassing.ts";
 import { compareText } from "#reporting/checks/utils/compareText.ts";
 import type { MeasuredElement, MeasuredPart } from "#exchange";
 
+const longest = 120;
+
+function writeValue(value: string | undefined): string {
+  return value && value.length > longest
+    ? `${value.slice(0, longest)}…`
+    : value || "none";
+}
+
 interface StyleChanges {
   edited: readonly string[];
   /**
@@ -24,20 +32,23 @@ interface StyleChanges {
 function compareStyles(
   before: MeasuredPart,
   after: MeasuredPart,
+  leftOut: readonly string[] = [],
 ): StyleChanges {
   const { unsettled, edited } = comparePassing(before, after);
 
-  const names = filter(
-    keys({ ...before.styles, ...after.styles }),
-    (name) => (before.styles[name] ?? "") !== (after.styles[name] ?? ""),
-  );
+  const names = filter(keys({ ...before.styles, ...after.styles }), (name) => {
+    return (
+      !includes(leftOut, name) &&
+      (before.styles[name] ?? "") !== (after.styles[name] ?? "")
+    );
+  });
 
   return {
     edited: [
       ...map(
         filter(names, (name) => !unsettled.has(name)),
         (name) => {
-          return `${name} ${before.styles[name] || "none"} → ${after.styles[name] || "none"}`;
+          return `${name} ${writeValue(before.styles[name])} → ${writeValue(after.styles[name])}`;
         },
       ),
       ...edited,
@@ -47,16 +58,26 @@ function compareStyles(
 }
 
 /**
+ * What a part takes from its element, told only when that one is as before.
+ */
+const drawn = ["size", "place"];
+
+/**
  * The changes of each part that are not those of the element holding it.
  */
 function compareParts(
   before: MeasuredElement,
   after: MeasuredElement,
   own: StyleChanges,
+  isResized: boolean,
 ): StyleChanges {
-  if (before.parts.length !== after.parts.length) {
+  const were = before.parts.length + before.unread;
+
+  const are = after.parts.length + after.unread;
+
+  if (were !== are) {
     return {
-      edited: [`parts ${before.parts.length} → ${after.parts.length}`],
+      edited: [`parts ${were} → ${are}`],
       unsettled: [],
     };
   }
@@ -76,6 +97,7 @@ function compareParts(
               ...part,
               styles: { ...after.styles, ...part.styles },
             },
+            isResized || own.edited.length > 0 ? drawn : [],
           ),
         }
       : [];
@@ -102,7 +124,12 @@ export function compareElements(
 ): string {
   const own = compareStyles(before, after);
 
-  const parts = compareParts(before, after, own);
+  const isResized = (
+    before.box.width !== after.box.width ||
+    before.box.height !== after.box.height
+  );
+
+  const parts = compareParts(before, after, own, isResized);
 
   const changes = [
     ...compareText(before.text, after.text),
@@ -124,5 +151,9 @@ export function compareElements(
     ? ` (not counted, focus or hover having changed: ${join(unsettled.slice(0, listed), ", ")})`
     : "";
 
-  return `${told || "nothing changed"}${aside}`;
+  const unread = after.unread > 0
+    ? `, the last ${after.unread} of its ${after.parts.length + after.unread} parts not compared`
+    : "";
+
+  return `${told || "nothing changed"}${unread}${aside}`;
 }

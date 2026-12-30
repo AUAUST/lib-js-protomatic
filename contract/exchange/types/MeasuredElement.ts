@@ -14,6 +14,10 @@ export interface MeasuredElement extends MeasuredPart {
    */
   parts: readonly MeasuredPart[];
   /**
+   * How many more parts it has, left unmeasured.
+   */
+  unread: number;
+  /**
    * Whether only its place told it, its words having changed.
    */
   isByPlace: boolean;

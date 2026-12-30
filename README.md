@@ -256,7 +256,7 @@ pnpm protomatic check design/comments
 Run after an edit, it tells within seconds, whether a page is open or not, and without a screenshot:
 
 - **Errors** the edits left, from the build or thrown in a page, with file and line. Any makes the command fail; one met on several steps is told once.
-- **Each element of a comment reported and not done yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not.
+- **Each element of a comment reported and not done yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not. The size and place of what it holds are told when its own size and styles did not change; of its parts, the first 40 are compared, the result saying how many were not.
 - **What else** moved, began to overflow, came or went, in the page the author has open.
 
 Two kinds of page are measured:

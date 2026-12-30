@@ -8,7 +8,7 @@ import {
 } from "@auaust/toolkit/array";
 import { abs } from "@auaust/toolkit/math";
 import { entries } from "@auaust/toolkit/object";
-import { startsWith } from "@auaust/toolkit/string";
+import { endsWith, startsWith } from "@auaust/toolkit/string";
 
 import { compareBox } from "#reporting/checks/utils/compareBox.ts";
 import { compareText } from "#reporting/checks/utils/compareText.ts";
@@ -46,6 +46,17 @@ function writeStyle(
 }
 
 /**
+ * The text an element has now, cut where its comment cut the one it saved.
+ */
+function cutAlike(saved: string, is: string): string {
+  const kept = saved.length - 1;
+
+  return endsWith(saved, "…") && is.length > kept
+    ? `${is.slice(0, kept)}…`
+    : is;
+}
+
+/**
  * Leaves out what a scroll kept in whole pixels alone may explain.
  */
 function settleBox(
@@ -72,7 +83,9 @@ export function describeSaved(
   const isAlike = saved.window === width;
 
   const changes = [
-    ...(saved.text === null ? [] : compareText(saved.text, is.text)),
+    ...(saved.text === null
+      ? []
+      : compareText(saved.text, cutAlike(saved.text, is.text))),
     ...(saved.box && isAlike
       ? compareBox(settleBox(saved.box, is.box), is.box)
       : []),

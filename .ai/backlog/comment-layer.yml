@@ -99,3 +99,36 @@ entries:
     leads:
       - "round of 2026-12-29: both waits had woken as designed"
     created: 2026-12-29T23:43:23Z
+  - id: BL-a55ad5
+    title: Two `isPageMeasure` decide what a valid page measure is, one looser than the other
+    sites:
+      - contract/exchange/utils
+      - src/reporting/checks/utils
+    want: One in the contract, once the callers of both are checked
+    leads:
+      - Review run 4 of 2026-12-30, read in the code at 93a17f0
+    created: 2026-12-30T00:52:30Z
+  - id: BL-2fa7d5
+    title: "`check` tells a false change or misses one in cases rarer than those fixed"
+    sites:
+      - page/reading/measures/utils/measureBoxes.ts
+      - src/reporting/checks/utils/writeCheck.ts
+      - src/reporting/checks/factories/createEditWatch.ts
+    why:
+      - Past 4,000 boxes, one added pushes the last out, told as gone
+      - A window resized is told only against the oldest Send, and only by its width
+      - A folder created is listed among the edited files
+    leads:
+      - Review run 4 of 2026-12-30, read in the code at 93a17f0, none reproduced
+    related:
+      - BL-a55ad5
+    created: 2026-12-30T00:52:41Z
+  - id: BL-3316fe
+    title: "`check` may measure a page before it has applied the update"
+    sites:
+      - page/reading/measures
+    why: "Read as settled once two readings 60 ms apart agree, nothing saying the update was applied: a slow plugin could give a false `nothing changed`"
+    want: The page tells when it has applied the update, if this is ever seen
+    leads:
+      - Review run 4 of 2026-12-30, read in the code at 93a17f0, not reproduced
+    created: 2026-12-30T00:52:42Z

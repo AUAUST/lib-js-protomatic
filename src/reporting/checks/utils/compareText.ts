@@ -1,5 +1,3 @@
-import { findIndex } from "@auaust/toolkit/array";
-
 const longest = 80;
 
 function shorten(text: string): string {
@@ -14,9 +12,11 @@ export function compareText(before: string, after: string): readonly string[] {
     return [];
   }
 
-  const common = findIndex([...before], (letter, index) => {
-    return letter !== [...after][index];
-  });
+  let common = 0;
+
+  while (common < before.length && before[common] === after[common]) {
+    common += 1;
+  }
 
   const from = common > longest / 2 ? common - 20 : 0;
 

@@ -1945,6 +1945,70 @@ test(
 );
 
 test(
+  "a check tells what changed inside an element of the same size, and ignores a file deleted with its import",
+  { timeout: 30_000 },
+  async () => {
+    const card = `.card { width: 300px; height: 600px; } .dot { width: 10px; height: 10px; }
+.card:hover:not(:active) { color: red; }`;
+
+    const words = repeat("word ", 60);
+
+    const page = `<!doctype html><link rel="stylesheet" href="/card.css">
+<section class="card"><p>${words}end</p><div class="dot"></div></section>
+<script type="module" src="/main.js"></script>`;
+
+    await project.stop();
+
+    project = await startProject({
+      page,
+      files: {
+        "card.css": card,
+        "main.js": 'import "./extra.js";',
+        "extra.js": "globalThis.extra = 1;",
+      },
+      server: {
+        cors: {},
+        watch: {},
+      },
+    });
+
+    const main = join(project.root, "main.js");
+
+    await open(project.address);
+
+    await comment("document.querySelector('.card')", "Bigger dot");
+
+    await send();
+
+    await waitForSend();
+
+    expect((await checkEdit()).stdout).toContain("nothing changed");
+
+    await writeFile(
+      join(project.root, "card.css"),
+      card.replace("width: 10px", "width: 24px"),
+    );
+
+    expect((await checkEdit()).stdout).toMatch(
+      /in div\.dot: size 10×10 → 24×10\n/u,
+    );
+
+    await writeFile(
+      join(project.root, "index.html"),
+      page.replace("end</p>", "END</p>"),
+    );
+
+    expect((await checkEdit()).stdout).toMatch(/text “….*end” → “….*END”/u);
+
+    await writeFile(main, "globalThis.extra = 2;");
+
+    await rm(join(project.root, "extra.js"));
+
+    expect((await checkEdit()).stdout).not.toContain("Error in");
+  },
+);
+
+test(
   "a check measures every commented step, whichever the author's page shows",
   { timeout: 60_000 },
   async () => {

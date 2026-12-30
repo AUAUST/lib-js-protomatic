@@ -4,12 +4,6 @@ taps:
   - {id: PD-514ce7, at: 2026-12-29T23:02:17Z, note: "#26: variants are drawn in place through applyVariant, declared in the order the keys Alt+1 to Alt+9 follow, with no switcher or bar of the page itself"}
   - {id: PD-514ce7, at: 2026-12-29T23:11:18Z, note: "#27: a report opens on the verdicts; the session needs a route for them, asks about a variant without one, and tells the user to choose by Keep and Drop. Details: .ai/reports/plan-1/worker-27.md"}
 entries:
-  - id: PD-6cf31f
-    subject: Code review of the layer work
-    what: "Third run dispatched on 2026-12-30: Files left unread of .ai/reports/plan-1/reviewer-2.md, with 6490097 to b8727a0"
-    why: It writes what an agent acts on; the page itself needs no other run
-    owner: "shape session: remarks, wheel, friction"
-    created: 2026-12-28T20:29:03Z
   - id: PD-1b4202
     subject: Bar place after a scroll of the page itself
     what: "A step change scrolling the page sends the bar mid-screen, though the mouse was last used: tune in createSightReader.ts by what the user reports"
@@ -54,7 +48,7 @@ entries:
     created: 2026-12-29T20:00:52Z
   - id: PD-e9c345
     subject: Designer instructions from the variant trial
-    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, its sections 2 to 7; what the skill must learn at the end of worker-27.md and worker-round.md, in .ai/reports/plan-1/"
+    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, its sections 2 to 7; what the skill must learn at the end of worker-27.md, worker-round.md and reviewer-3.md, in .ai/reports/plan-1/, and of reviewer-4.md once written; BL-d6eaae"
     why: Round closed on 2026-12-30; one file-changing agent at a time, the reviewer of PD-6cf31f running
     owner: AUAUST/lib-js-protomatic#21
     created: 2026-12-29T21:36:15Z
@@ -88,3 +82,9 @@ entries:
     why: "Review of 602ff6d to fc443a5: needs a decision, #6 Decision 6 on trial"
     owner: AUAUST/lib-js-protomatic#6
     created: 2026-12-29T22:19:53Z
+  - id: PD-5f5c58
+    subject: A deleted script a page still names is not told by check
+    what: "After the writer of PD-e9c345: one debugger, from the @debt marker in src/reporting/checks/operations/findBuildErrors.ts, a file deleted with its import staying untold; then rebuild"
+    why: Bug left by review run 4, whose reviewer cannot be resumed; before 0.1.0
+    owner: PD-a85a19
+    created: 2026-12-30T00:52:57Z
