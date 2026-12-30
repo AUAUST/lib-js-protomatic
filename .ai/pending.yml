@@ -53,12 +53,6 @@ entries:
     why: its 65 tests run in sequence, 169 of 201 s in run 52654834701; vitest shards by file, github.testShards skips the built suite
     owner: the user, asked on 2026-12-30
     created: 2026-12-30T01:37:44Z
-  - id: PD-b1b73b
-    subject: extendo 0.3.1 upgrade
-    what: Upgrade @auaust/extendo to 0.3.1 and apply its migration notes, once the toolkit debugger reports
-    why: the debugger is changing package.json and the lockfile
-    owner: toolkit 0.12.0 upgrade
-    created: 2026-12-30T14:23:41Z
   - id: PD-4b3ca2
     subject: engrenage and metalbrain upgrade
     what: Upgrade both to their releases built on extendo 0.3.1 and apply their migration notes

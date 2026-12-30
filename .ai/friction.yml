@@ -29,6 +29,7 @@ taps:
   - {id: FR-aa15dc, at: 2026-12-30T14:15:44Z, note: "Two files timed out in a full vitest:dist at load average 43: answers (5 s) and checks/reloads (15 s measure); both pass alone"}
   - {id: FR-0e834d, at: 2026-12-30T14:23:38Z, note: command sandbox blocks pnpm install}
   - {id: FR-aa15dc, at: 2026-12-30T14:25:41Z, note: answers timed out again in a full vitest:dist at load average 20 to 30; passes alone}
+  - {id: FR-aa15dc, at: 2026-12-30T14:29:45Z, note: answers takes 4.3 s alone against a 5 s limit; its own limit raised to 30 s}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

@@ -1,0 +1,16 @@
+purpose: The test suites and the helpers and settings they run with.
+entries:
+  - id: BL-ceed36
+    title: Browser tests time out in a full run on a busy machine
+    sites:
+      - tests/page/features/commenting/answers.test.dist.ts
+      - tests/page/features/trying/variants.test.dist.ts
+      - tests/src/reporting/reports/reports.test.dist.ts
+      - tests/src/driving/steps/steps.test.dist.ts
+      - tests/src/reporting/checks/reloads.test.dist.ts
+    why: A build then fails for no defect
+    want: Each limit leaves room over what the test takes alone
+    leads:
+      - "2026-12-30, full vitest:dist at load average near 50: five tests failed in the first four files, all passing when those files ran alone"
+      - "2026-12-30, same run: praise in answers.test.dist.ts failed on a missing element right after a test timed out, maybe still driving the shared page"
+    created: 2026-12-30T14:34:02Z
