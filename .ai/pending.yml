@@ -6,7 +6,7 @@ taps:
 entries:
   - id: PD-6cf31f
     subject: Code review of the layer work
-    what: "Two runs done. A third, once the work of PD-88052f landed: Files left unread of .ai/reports/plan-1/reviewer-2.md, src/reporting first, with that work"
+    what: "Third run dispatched on 2026-12-30: Files left unread of .ai/reports/plan-1/reviewer-2.md, with 6490097 to b8727a0"
     why: It writes what an agent acts on; the page itself needs no other run
     owner: "shape session: remarks, wheel, friction"
     created: 2026-12-28T20:29:03Z
@@ -54,7 +54,7 @@ entries:
     created: 2026-12-29T20:00:52Z
   - id: PD-e9c345
     subject: Designer instructions from the variant trial
-    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, with its sections 2 to 7; and the end of .ai/reports/plan-1/worker-27.md"
+    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, its sections 2 to 7; what the skill must learn at the end of worker-27.md and worker-round.md, in .ai/reports/plan-1/"
     why: Round closed on 2026-12-30; one file-changing agent at a time, the reviewer of PD-6cf31f running
     owner: AUAUST/lib-js-protomatic#21
     created: 2026-12-29T21:36:15Z
@@ -66,13 +66,13 @@ entries:
     created: 2026-12-29T21:36:17Z
   - id: PD-c63caf
     subject: "Release of #4"
-    what: "main is pushed to a branch with a pull request, never directly: see plan-1-worker-13.md, Steps for #5. Issues landing before 0.1.0 extend first-release.md."
-    why: ci.yml ignores main; agents cannot push.
+    what: "Pull request 28 for 0.1.0 is open, and merging it publishes: hold until PD-a85a19 closes, then the user pushes main, waits for its workflow, merges, and confirms an install of ^0.1.0. Checks and build passed on the runner on 2026-12-30"
+    why: Agents cannot push. The user confirmed the trusted publisher of npm on 2026-12-30
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T21:37:48Z
   - id: PD-a85a19
     subject: Tell the user when 0.1.0 can be released
-    what: "Told on 2026-12-30 what is open: trying #25 to #27, the designer writer, the review of PD-6cf31f, the picker of #24. Tell again once closed; first add page/authoring/verdicts to the Structure of #1"
+    what: "Told on 2026-12-30: green once the third review of PD-6cf31f and the writer of PD-e9c345 landed and main is pushed with its workflow passing. The trial of #25 to #27 is wanted, not required"
     why: Asked by the user, without rush, so that open points close first
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T22:16:32Z
@@ -88,9 +88,3 @@ entries:
     why: "Review of 602ff6d to fc443a5: needs a decision, #6 Decision 6 on trial"
     owner: AUAUST/lib-js-protomatic#6
     created: 2026-12-29T22:19:53Z
-  - id: PD-88052f
-    subject: Next worker after the review
-    what: "The picker showing the text it places, with a sign once placed: the user asked for it. Then the defects of the round under reports in the backlog"
-    why: One file-changing agent at a time
-    owner: AUAUST/lib-js-protomatic#24
-    created: 2026-12-29T23:43:28Z

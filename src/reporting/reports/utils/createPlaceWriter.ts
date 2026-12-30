@@ -1,4 +1,4 @@
-import { join, map } from "@auaust/toolkit/array";
+import { filter, join, map } from "@auaust/toolkit/array";
 import { trim } from "@auaust/toolkit/string";
 
 import type { FoundMarkup, MarkupSearch, Place } from "#project/sources";
@@ -32,12 +32,16 @@ export function createPlaceWriter(
   }
 
   /**
-   * Names no file, which would read as where to edit.
+   * Names no file where many hold it, which would read as where to edit.
    */
   function writeCount({ trait, places }: FoundMarkup): string {
-    return places.length === 0
-      ? `${trait} not found`
-      : `${trait} in ${places.length} places`;
+    if (places.length === 0) {
+      return `${trait} not found`;
+    }
+
+    return places.length > listed
+      ? `${trait} in ${places.length} places`
+      : `${trait} in ${writePlaces(places)}`;
   }
 
   function writeScripts({ scripts }: MarkupSearch): readonly string[] {
@@ -74,9 +78,18 @@ export function createPlaceWriter(
       ? `one of ${found.places.length}: `
       : "";
 
-    const why = isShort
-      ? trim(found.trait.replace(/“.*”/u, ""))
-      : join([found.trait, ...map(rest.slice(0, 1), writeCount)], "; ");
+    const beside = filter(rest.slice(0, 1), ({ places }) => {
+      return !isShort || (places.length > 0 && places.length <= listed);
+    });
+
+    const traits = [found.trait, ...map(beside, writeCount)];
+
+    const why = join(
+      isShort
+        ? map(traits, (trait) => trim(trait.replace(/“.*”/u, "")))
+        : traits,
+      "; ",
+    );
 
     const lines = found.isPart && detail === "full"
       ? map(found.places, ({ text }) => `\n  written there: ${text}`)

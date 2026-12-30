@@ -110,7 +110,7 @@ export function createReachWriter(
 
     return join(
       [
-        `${selector} ${drawn === null ? "" : `${drawn}×`}`,
+        `${selector}${drawn === null ? "" : ` ${drawn}×`}`,
         ...(uses ? [files] : []),
       ],
       ", ",

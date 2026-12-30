@@ -23,6 +23,11 @@ export interface SourceReader {
    */
   rulesOf(file: string): Promise<readonly AuthoredRule[]>;
   /**
+   * The rules the `<style>` elements of every file of the project write, those
+   * not read as CSS left out.
+   */
+  embeddedRules(): Promise<readonly AuthoredRule[]>;
+  /**
    * The files the page at `address` loaded, in order, style sheets and those
    * git ignores aside, from their paths, or without these from what the
    * page and server tell.

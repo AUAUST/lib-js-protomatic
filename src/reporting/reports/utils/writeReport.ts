@@ -168,11 +168,11 @@ function writeAt(
 
         const isSameFile = found[index - 1]?.file === file;
 
-        const body = told.has(place)
-          ? "(above)"
-          : `{ ${writeDeclarations(declarations)} }`;
+        const block = `{ ${writeDeclarations(declarations)} }`;
 
-        told.add(place);
+        const body = told.has(place + block) ? "(above)" : block;
+
+        told.add(place + block);
 
         return `  ${join([isSameFile ? `:${line}` : place, ...conditions, selector, body], " ")}${rule.isCertain ? "" : " (or another written alike)"}`;
       }),

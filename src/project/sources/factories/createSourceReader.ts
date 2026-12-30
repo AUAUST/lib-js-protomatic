@@ -1,30 +1,19 @@
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, extname, join } from "node:path";
+import { extname, join } from "node:path";
 
-import {
-  filter,
-  flat,
-  flatMap,
-  map,
-  toDeduplicated,
-} from "@auaust/toolkit/array";
+import { filter, flat, map, toDeduplicated } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
-import { includes, startsWith } from "@auaust/toolkit/string";
+import { includes } from "@auaust/toolkit/string";
 
 import { createIgnoreReader } from "#project/sources/factories/createIgnoreReader.ts";
+import { createRuleReader } from "#project/sources/factories/createRuleReader.ts";
 import { listFiles } from "#project/sources/operations/listFiles.ts";
-import { parseRules } from "#project/sources/utils/parseRules.ts";
 import { resolveSource } from "#project/sources/utils/resolveSource.ts";
 import { scriptsIn } from "#project/sources/utils/scriptsIn.ts";
-import { styleTextsIn } from "#project/sources/utils/styleTextsIn.ts";
 import type { SourceReader } from "#project/sources/apis";
-import type {
-  AuthoredRule,
-  SourceScope,
-  TextFile,
-} from "#project/sources/types";
+import type { SourceScope, TextFile } from "#project/sources/types";
 
 const largest = 512 * 1024;
 
@@ -42,8 +31,6 @@ async function load(file: string): Promise<string | null> {
 
 export function createSourceReader(scope: SourceScope): SourceReader {
   const texts = new Map<string, Promise<string | null>>();
-
-  const sheets = new Map<string, Promise<readonly AuthoredRule[]>>();
 
   const ignores = createIgnoreReader();
 
@@ -108,37 +95,6 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     );
   }
 
-  async function parse(file: string): Promise<readonly AuthoredRule[]> {
-    if (await isIgnored(file)) {
-      return [];
-    }
-
-    const parsed = map(
-      styleTextsIn(file, (await read(file)) ?? ""),
-      ({ text, first }) => parseRules(text, file, first),
-    );
-
-    const imported = await awaitAll(
-      map(
-        filter(
-          flatMap(parsed, ({ imports }) => {
-            return imports;
-          }),
-          (path) => {
-            return startsWith(path, ".");
-          },
-        ),
-        (path) => rulesOf(join(dirname(file), path)),
-      ),
-    );
-
-    return [...flat(imported), ...flatMap(parsed, ({ rules }) => rules)];
-  }
-
-  function rulesOf(file: string): Promise<readonly AuthoredRule[]> {
-    return getOrSet(sheets, file, parse);
-  }
-
   async function readLoaded(
     address: string,
     paths: readonly string[] | null,
@@ -186,8 +142,12 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     fileOf,
     isIgnored,
     isServed,
-    rulesOf,
     readLoaded,
     readEvery,
+    ...createRuleReader({
+      read,
+      isIgnored,
+      readEvery,
+    }),
   };
 }

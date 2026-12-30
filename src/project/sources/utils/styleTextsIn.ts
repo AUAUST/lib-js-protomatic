@@ -1,16 +1,9 @@
 import { extname } from "node:path";
 
-import { map } from "@auaust/toolkit/array";
-
-import { lineAt } from "#project/sources/utils/lineAt.ts";
-
-interface StyleText {
-  text: string;
-  /**
-   * The line it starts on.
-   */
-  first: number;
-}
+import {
+  embeddedStylesIn,
+  type StyleText,
+} from "#project/sources/utils/embeddedStylesIn.ts";
 
 const pages = new Set([
   ".html",
@@ -29,10 +22,5 @@ export function styleTextsIn(file: string, text: string): readonly StyleText[] {
     return [{ text, first: 1 }];
   }
 
-  return map(
-    [...text.matchAll(/(?<=<style[^>]*>)[^]*?(?=<\/style>)/gu)],
-    ({ 0: style, index }) => {
-      return { text: style, first: lineAt(text, index) };
-    },
-  );
+  return embeddedStylesIn(text);
 }

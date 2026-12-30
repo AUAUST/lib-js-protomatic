@@ -2,6 +2,8 @@ purpose: What an agent is told of comments, remarks, edits and the places to edi
 taps:
   - {id: BL-6068e4, at: 2026-12-29T23:43:10Z, note: "round closed 2026-12-30: a comment on a whole variant again named data, test and legal files"}
   - {id: BL-d843d4, at: 2026-12-29T23:43:11Z, note: "round closed 2026-12-30: again for styles written in a template"}
+  - {id: BL-6068e4, at: 2026-12-30T00:32:37Z, note: "review run 3: an element of several texts is now found by its own id, class or attribute first; left: one with no telling name of its own"}
+  - {id: BL-d843d4, at: 2026-12-30T00:32:38Z, note: "review run 3: style elements of a page written by another server are now searched in every file; reproduced in a test, unchecked where it was seen; left: styles written otherwise, as in a Liquid style tag"}
 entries:
   - id: BL-6068e4
     title: One to three files merely holding the text of an element are named as where it is written
@@ -20,3 +22,10 @@ entries:
     leads:
       - "round of 2026-12-29: woken twice for one Send"
     created: 2026-12-29T23:43:22Z
+  - id: BL-89667a
+    title: A scale cannot declare a step written inside a calculation, such as calc(var(--spacing) * 16)
+    sites:
+      - src/project/scales/utils/describeNeighbours.ts
+    why: The star marking the step name is also the multiplication sign, and generated style sheets write steps this way
+    want: A form can hold a literal star
+    created: 2026-12-30T00:16:24Z

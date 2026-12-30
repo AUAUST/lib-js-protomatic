@@ -6,8 +6,8 @@ import { promisify } from "node:util";
 
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 
-import { toSorted } from "@auaust/toolkit/array";
-import { entries } from "@auaust/toolkit/object";
+import { map, toSorted } from "@auaust/toolkit/array";
+import { entries, fromEntries } from "@auaust/toolkit/object";
 import { raw } from "@auaust/toolkit/string";
 
 import { createSourceFinder } from "#project/sources";
@@ -142,6 +142,105 @@ test("whether a page loaded the files found is told only of pages the project's 
   expect(other.isLoaded).toBeNull();
 
   expect(other.found?.places).toEqual(own.found?.places);
+});
+
+test("an element holding several texts is found by its own name before a file of data holding one of them", async () => {
+  const { root, finder } = await openProject({
+    "hero.liquid": '<section class="hero-tall">{{ content }}</section>',
+    "content.json": '{ "title": "Shoes made to last" }',
+  });
+
+  const hero = {
+    ...element(["Shoes made to last", "Buy"], null),
+    classes: ["hero-tall"],
+  };
+
+  const { found } = await finder.findMarkup(hero, "https://shop.test/");
+
+  expect(found?.places).toEqual([
+    expect.objectContaining({ file: join(root, "hero.liquid") }),
+  ]);
+
+  const { found: title } = await finder.findMarkup(
+    { ...hero, texts: ["Shoes made to last"] },
+    "https://shop.test/",
+  );
+
+  expect(title?.places).toEqual([
+    expect.objectContaining({ file: join(root, "content.json") }),
+  ]);
+});
+
+test("rules of a style element are found in the template writing it, whatever server wrote the page", async () => {
+  const card = "<style>.card { color: red }</style>";
+
+  const { root, finder } = await openProject({
+    "buy.liquid": "<p>Buy</p>\n<style>\n  .buy { color: red }\n</style>",
+    ...fromEntries(
+      map(["a", "b", "c", "d"], (name) => {
+        return [`${name}.php`, card];
+      }),
+    ),
+  });
+
+  const address = "https://shop.test/shoes";
+
+  const { found, missing } = await finder.findRules(
+    map([".buy", ".card", ".gone"], (selector) => {
+      return {
+        ...rule,
+        selector,
+        file: address,
+      };
+    }),
+    `${address}?size=40#top`,
+  );
+
+  expect(found).toEqual([
+    expect.objectContaining({
+      file: join(root, "buy.liquid"),
+      declarations: [{ line: 3, text: "color: red" }],
+      isCertain: true,
+    }),
+  ]);
+
+  expect(missing).toMatchObject([
+    { selectors: [".gone"] },
+    { selectors: [".card"] },
+  ]);
+});
+
+test("style sheets importing each other are read, and an address no one can decode is not", async () => {
+  const { root, finder } = await openProject({
+    "one.css": '@import "./other.css"; .buy { color: red }',
+    "other.css": '@import "./one.css"; .sell { color: blue }',
+  });
+
+  const { found, missing } = await finder.findRules(
+    [
+      {
+        ...rule,
+        file: `${page}one.css`,
+      },
+      {
+        ...rule,
+        selector: ".sell",
+        file: `${page}one.css`,
+      },
+      {
+        ...rule,
+        file: `${page}50%.css`,
+      },
+    ],
+    `${page}50%`,
+  );
+
+  expect(map(found, ({ file }) => file)).toEqual([
+    join(root, "one.css"),
+    join(root, "other.css"),
+  ]);
+
+  expect(missing).toHaveLength(1);
 });
 
 test("the files using a rule are told, and those that may, by composing its name or writing part of it", async () => {

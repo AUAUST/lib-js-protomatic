@@ -4,6 +4,14 @@ import { startsWith } from "@auaust/toolkit/string";
 
 import type { SourceScope } from "#project/sources/types";
 
+function decode(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 /**
  * The paths a style sheet or page may have on disk, the likeliest first. Its
  * address tells one only when it is of the same server as the page's.
@@ -28,7 +36,7 @@ export function resolveSource(
     return [];
   }
 
-  const path = decodeURIComponent(pathname);
+  const path = decode(pathname);
 
   if (startsWith(path, `${base}@fs/`)) {
     return [path.slice(`${base}@fs`.length)];

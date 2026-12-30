@@ -50,9 +50,9 @@ function besideMarks(
 }
 
 /**
- * Finds an element in these files by its text, or when too many places hold
- * it, by the name the fewest do, or else by those of the nearest element
- * holding it that tell one.
+ * Finds an element by its text, unless too many places hold it, or it is one of
+ * several the element holds and away from its names, as data is: then by the
+ * name the fewest do, or else by those of the nearest element holding it.
  */
 function findIn(
   files: readonly TextFile[],
@@ -76,10 +76,6 @@ function findIn(
       }
   );
 
-  if (isTelling(text)) {
-    return { found: text, others: [] };
-  }
-
   function search(element: ElementNames): readonly FoundMarkup[] {
     return map(createMarkPatterns(element), ({ trait, pattern }) => {
       return searchFiles(files, trait, pattern);
@@ -96,7 +92,16 @@ function findIn(
 
   const marks = search(names);
 
-  const own = fewest([besideMarks(text, marks), ...marks]);
+  const beside = besideMarks(text, marks);
+
+  if (
+    isTelling(text) &&
+    (pieces.length < 2 || isWritten(beside) || !some(marks, isTelling))
+  ) {
+    return { found: text, others: [] };
+  }
+
+  const own = fewest([beside, ...marks]);
 
   if (own) {
     return {
