@@ -132,3 +132,25 @@ entries:
     leads:
       - Review run 4 of 2026-12-30, read in the code at 93a17f0, not reproduced
     created: 2026-12-30T00:52:42Z
+  - id: BL-eeeb30
+    title: A comment left on the wrong element cannot be moved to another
+    why: Fixing one takes cutting its text, deleting it, picking again and pasting
+    want: A comment not yet sent moves to another element; one sent may stay locked
+    leads:
+      - Remark my9ii6ht-rd7l9n on Protomatic, left in Interscript on 2026-12-30
+    created: 2026-12-30T13:51:55Z
+  - id: BL-0dac17
+    title: Nothing shows where on the page a variant differs
+    why: In a tuning round the changed element is often outside the viewport, and a principle alone does not tell what changes
+    want: The person is told what visibly changes and led to it
+    leads:
+      - Remark my9iqkvo-hrwuz8 on Protomatic, left in Interscript on 2026-12-30
+      - "PD-26a8c3 of Interscript, 2026-12-30: three principles read, what the variants change still unclear"
+    created: 2026-12-30T13:52:02Z
+  - id: BL-867830
+    title: Reactions stop at a fixed depth of subject and point
+    why: "Meaning decides the depth: Spacing, Too close, Top is sound at three, others need two"
+    want: Reactions nest as deep as their meaning needs, and names of ones own can be added at any depth
+    leads:
+      - Remark my9iz16v-jzk0ja on Protomatic, left in Interscript on 2026-12-30
+    created: 2026-12-30T13:52:04Z

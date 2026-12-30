@@ -11,8 +11,11 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **At rest, only a handle shows**, just large enough to be grabbed, dragged where it hides nothing, its place kept. A click opens the bar beside it; it shows when picking is on.
   - Premise: the layer lies over a real page, and must work without a keyboard.
 - **`Alt+Space` opens the bar with Pick under the pointer, and closes it.** The handle does not move.
-- **A text field stands under the row, focused unless the bar was opened by touch.** Empty, it leaves `Enter` and the arrows to the row; `Cmd` or `Ctrl` and `Enter`, or Pick, picks the element of the text in it, and Page puts it on the whole page. Once picked, only Confident, Unsure, Later and the kinds of one's own show, Confident focused; leaving them keeps the text as Confident, and leaving earlier keeps it in the field, across a reload.
+- **A text field stands under the row, focused unless the bar was opened by touch.** Empty, it leaves `Enter` and the arrows to the row; `Cmd` or `Ctrl` and `Enter`, or Pick, picks the element of the text in it, and Page puts it on the whole page. Once picked, Confident, Unsure, Later, Code, the kinds of one's own, then Good and Bad show, Confident focused; leaving them keeps the text as Confident, and leaving earlier keeps it in the field, across a reload.
   - Premise: a thought met while looking is typed at once, then attached by the gestures already known. Provisional until the author used it in a round: overturned if the field slows a plain Pick.
+- **Good and Bad, chosen for a text already written, hold it**, their subjects and points as in the element menu; the choice made places it and closes the menu, the text standing nowhere else in the comment.
+  - Premise: writing first became the usual way, leaving the reactions hardly reached; a reaction may hold a text of its own, printed with it.
+  - Without the pencil, the text being written; by touch, a first tap opens the subjects or points and a second one chooses, as a finger has no hover and choosing closes.
 - **While its element is picked, the first words of the text stand before the name of the element**, and stay as its kind is chosen; once placed, a ✓ before them shows there about a second, then fades. A plain Pick shows neither.
   - Premise: it is then clear that a pick places something, and that it did. The look alone is provisional until the author has tried it.
 - **The page is not told that its focus went to the layer**, until another of its elements takes it.
@@ -41,7 +44,11 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **Picking an element opens Comment, Good and Bad, Comment under the pointer.** Choosing depth while picking stays as it is: arrows, or Alt and the wheel.
 - **An element already commented on opens the same menu**, acting on its comment; its mark opens the comment itself.
   - Premise: one gesture gives one result, and adding a reaction to it stays as quick.
-- **Comment** opens every field, the element's reactions included; its children, Confident, Unsure and Later, open that field alone.
+- **Comment** opens every field, the element's reactions included; its children, Confident, Unsure, Later and Code, open that field alone.
+- **Code is the text for what must change in the code of the product**, no matter of looks: data, content, behavior, structure, tooling.
+  - Premise: it is mostly noticed about an element, beside a point of design, so it is a text of the comment and no remark; and a kind of one's own reaches the designer as any other, so none could be routed.
+- **A comment asking nothing now but its Code text is passed on at its Send, waking nobody**, and stays among the open ones; one also holding a point of design stays open and is reported.
+  - Premise: nothing is built from it while the page is judged, and the session shaping the work after the round reads these comments itself; told as passed on, a mixed one would lose its point of design.
 - **Good and Bad** nest their subjects, then their points. An entry clicked adds the reaction at its level, the menu staying open; a deeper choice replaces it, so one path adds one reaction.
 - **A reaction may hold a text of its own**, which the pencil at the right of each entry opens. The reports print it with its reaction.
   - Premise: a reaction alone often leaves nothing to act on.
@@ -49,7 +56,7 @@ Protomatic is invisible until called, and one gesture away when called: a person
 
 ## Tags of one's own
 
-- **Every nested menu of Comment, Good and Bad ends in "Other…"**, where a name typed adds a subject, a point, or a kind of comment beside Confident, Unsure and Later. It is offered again in that project from then on.
+- **Every nested menu of Comment, Good and Bad ends in "Other…"**, where a name typed adds a subject, a point, or a kind of comment beside Confident, Unsure, Later and Code. It is offered again in that project from then on.
 - **The server answers the names to offer again**, from its counts.
   - Premise: they then outlive a cleared browser and serve each browser of the project.
 - **The panel shows a kind of one's own only on a comment holding it, or once its entry is chosen**, though Comment opens every other field.

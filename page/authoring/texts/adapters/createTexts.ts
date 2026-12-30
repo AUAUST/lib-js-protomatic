@@ -5,7 +5,7 @@ import { textNames } from "#notes/constants";
 import { nameField } from "#page/authoring/texts/utils/nameField.ts";
 import { readField } from "#page/authoring/texts/utils/readField.ts";
 import { build } from "#page/interface/dom";
-import type { CommentKind } from "#notes";
+import type { CommentKind, CommentTexts } from "#notes";
 import type { Attachment } from "#page/authoring/attachments";
 import type { PageComment } from "#page/authoring/client";
 
@@ -15,13 +15,20 @@ interface Written {
   area: HTMLTextAreaElement;
 }
 
-type Texts = Pick<PageComment, "confident" | "unsure" | "remember" | "kinds">;
+type Texts = Pick<PageComment, keyof CommentTexts | "kinds">;
 
-function writtenIn({ confident, unsure, remember, kinds }: Texts): string {
+function writtenIn({
+  confident,
+  unsure,
+  remember,
+  code,
+  kinds,
+}: Texts): string {
   const texts = [
     confident,
     unsure,
     remember,
+    code,
     ...map(kinds, ({ text }) => {
       return text;
     }),
@@ -47,7 +54,9 @@ export function createTexts(): Attachment {
 
   const remember = draw({ name: textNames.remember, text: "" });
 
-  const own = [confident, unsure, remember];
+  const code = draw({ name: textNames.code, text: "" });
+
+  const own = [confident, unsure, remember, code];
 
   const element = build("div", { className: "texts" });
 
@@ -60,6 +69,7 @@ export function createTexts(): Attachment {
       confident.area.value = comment.confident;
       unsure.area.value = comment.unsure;
       remember.area.value = comment.remember;
+      code.area.value = comment.code;
       named = map(comment.kinds, draw);
 
       const started = field === null ? null : readField(field);
@@ -83,6 +93,7 @@ export function createTexts(): Attachment {
         confident: confident.area.value,
         unsure: unsure.area.value,
         remember: remember.area.value,
+        code: code.area.value,
         kinds: filter(
           map(named, ({ name, area }) => {
             return { name, text: area.value };

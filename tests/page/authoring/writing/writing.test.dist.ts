@@ -16,7 +16,7 @@ import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
 
-const { reload, open, readComments } = shop;
+const { pick, openBar, reload, open, readComments } = shop;
 
 test("a text written first is kept until its element is picked, the page not told of the focus it lost", async () => {
   await open(shop.project.address);
@@ -197,4 +197,189 @@ test("a component of the page is told the focus it lost to the layer once anothe
     "focusout One",
     "focusin Two",
   ]);
+});
+
+test("a text written first goes on the reaction chosen for it, its subjects and points within reach of a mouse, keys and a finger", async () => {
+  await open(shop.project.address);
+
+  async function place(text: string, element: string): Promise<void> {
+    await openBar();
+
+    await shop.page.evaluate(`${draft}.focus()`);
+
+    await shop.page.call("Input.insertText", { text });
+
+    await shop.page.press("Enter", { key: "Enter", ctrl: true });
+
+    await shop.page.click(`document.querySelector('${element}')`);
+  }
+
+  await place("By mouse", "h1");
+
+  await shop.page.point(buttonNamed("Bad"));
+
+  await shop.page.point(buttonNamed("Spacing"));
+
+  await shop.page.click(buttonNamed("Too close"));
+
+  expect(await shop.page.evaluate(bar)).toBeNull();
+
+  await place("Again", "h1");
+
+  await shop.page.point(buttonNamed("Bad"));
+
+  await shop.page.point(buttonNamed("Spacing"));
+
+  await shop.page.click(buttonNamed("Too close"));
+
+  await place("By keys", "a");
+
+  await shop.page.press("ArrowLeft");
+
+  await shop.page.press("ArrowLeft");
+
+  await shop.page.press("ArrowDown");
+
+  await shop.page.press("ArrowDown");
+
+  await shop.page.press("Enter", { text: "\r" });
+
+  expect(await shop.page.evaluate(bar)).toBeNull();
+
+  await place("At once", "price-tag");
+
+  await shop.page.click(buttonNamed("Bad"));
+
+  expect(await shop.page.evaluate(bar)).toBeNull();
+
+  await place("By finger", "li button");
+
+  await shop.page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+
+  for (const name of ["Good", "Text", "Clear"]) {
+    await shop.page.tap(buttonNamed(name));
+  }
+
+  expect(await shop.page.evaluate(bar)).toBeNull();
+
+  const unwritten = {
+    confident: "",
+    unsure: "",
+    remember: "",
+    code: "",
+    kinds: [],
+    draft: false,
+  };
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        ...unwritten,
+        reactions: [
+          {
+            verdict: "bad",
+            subject: "Spacing",
+            point: "Too close",
+            text: "By mouse\n\nAgain",
+          },
+        ],
+      },
+      {
+        ...unwritten,
+        reactions: [
+          {
+            verdict: "good",
+            subject: "Text",
+            point: null,
+            text: "By keys",
+          },
+        ],
+      },
+      {
+        ...unwritten,
+        reactions: [
+          {
+            verdict: "bad",
+            subject: null,
+            point: null,
+            text: "At once",
+          },
+        ],
+      },
+      {
+        ...unwritten,
+        reactions: [
+          {
+            verdict: "good",
+            subject: "Text",
+            point: "Clear",
+            text: "By finger",
+          },
+        ],
+      },
+    ]);
+  });
+});
+
+test("a text for the code is chosen by keys, and written in the menu of an element or on the page", async () => {
+  await open(shop.project.address);
+
+  await openBar();
+
+  await shop.page.evaluate(`${draft}.focus()`);
+
+  await shop.page.call("Input.insertText", { text: "Sort by family" });
+
+  await shop.page.press("Enter", { key: "Enter", ctrl: true });
+
+  await shop.page.click("document.querySelector('h1')");
+
+  for (let moved = 0; moved < 3; moved += 1) {
+    await shop.page.press("ArrowRight");
+  }
+
+  await shop.page.press("Enter", { text: "\r" });
+
+  await pick();
+
+  await shop.page.click("document.querySelector('a')");
+
+  await shop.page.point(buttonNamed("Comment"));
+
+  await shop.page.click(buttonNamed("Code"));
+
+  await shop.page.call("Input.insertText", { text: "A field for it" });
+
+  await shop.page.press("Escape");
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Page"));
+
+  await shop.page.evaluate(`${fieldNamed("Code")}.focus()`);
+
+  await shop.page.call("Input.insertText", { text: "Loads twice" });
+
+  await shop.page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        element: { tag: "h1" },
+        confident: "",
+        code: "Sort by family",
+      },
+      {
+        element: { tag: "a" },
+        confident: "",
+        code: "A field for it",
+      },
+      {
+        element: null,
+        confident: "",
+        code: "Loads twice",
+        draft: false,
+      },
+    ]);
+  });
 });

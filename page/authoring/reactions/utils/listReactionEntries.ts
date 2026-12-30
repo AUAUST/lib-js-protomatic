@@ -18,9 +18,10 @@ interface ReactionEntriesOptions {
   known: readonly Tag[];
   onChoose(reaction: Reaction): void;
   /**
-   * Its author wants to say more of one, chosen or not.
+   * Its author wants to say more of one, chosen or not, missing where choosing
+   * one ends the choice.
    */
-  onWrite(reaction: Reaction): void;
+  onWrite?(reaction: Reaction): void;
 }
 
 /**
@@ -49,12 +50,14 @@ export function listReactionEntries({
       tone: verdict,
       isChosen: names.has(writeReactionName(reaction)),
       run: () => void onChoose(reaction),
-      aside: {
-        text: "✎",
-        label: `${text}, with a text`,
-        run: () => void onWrite(reaction),
-      },
-      ...(entries && { entries }),
+      ...(onWrite && {
+        aside: {
+          text: "✎",
+          label: `${text}, with a text`,
+          run: () => void onWrite(reaction),
+        },
+      }),
+      ...(entries && { entries, isOpenedFirst: !onWrite }),
     };
   }
 

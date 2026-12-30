@@ -1,11 +1,28 @@
 import { filter } from "@auaust/toolkit/array";
 
-import { answerTo, type Answers } from "#exchange";
+import { answerTo, type Answer, type Answers } from "#exchange";
+import { settleComment } from "#records/comments/utils/settleComment.ts";
 import type { NoteFile, SavedNote } from "#notes";
 import type { PassedOn } from "#records/comments/types";
 
 /**
- * The comments passed on, those told since they were left out.
+ * Whether a comment was passed on as it was sent, for nobody to act on now, no
+ * other answer given since.
+ */
+function isLeft(comment: SavedNote, { state, note }: Answer): boolean {
+  const settled = settleComment(comment);
+
+  return (
+    settled !== null &&
+    settled.isKept &&
+    settled.state === state &&
+    settled.note === note
+  );
+}
+
+/**
+ * The comments passed on for someone to act on, those told since they
+ * were left out.
  */
 export function listPassedOn(
   { comments }: NoteFile,
@@ -17,7 +34,8 @@ export function listPassedOn(
 
     return (
       answer?.state === "passed-on" &&
-      answer.at !== told?.comments[comment.id]?.at
+      answer.at !== told?.comments[comment.id]?.at &&
+      !isLeft(comment, answer)
     );
   });
 }

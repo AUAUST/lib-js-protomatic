@@ -7,7 +7,7 @@ import type { PageComment } from "#notes";
  */
 export function writeTexts(comment: PageComment): readonly string[] {
   const texts = map(
-    filter(["confident", "unsure", "remember"] as const, (name) => {
+    filter(["confident", "unsure", "remember", "code"] as const, (name) => {
       return comment[name] !== "";
     }),
     (name) => {

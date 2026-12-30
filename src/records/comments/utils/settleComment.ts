@@ -4,7 +4,12 @@ import { readComment, type SavedNote } from "#notes";
 import { floating } from "#notes/constants";
 import type { Answer } from "#exchange";
 
-type Settled = Pick<Answer, "state" | "note">;
+interface Settled extends Pick<Answer, "state" | "note"> {
+  /**
+   * Whether it asks nothing now, waking no agent though it is not done.
+   */
+  isKept: boolean;
+}
 
 /**
  * The answer a comment gets as it is sent, needing no agent to read it, `null`
@@ -15,6 +20,7 @@ export function settleComment(saved: SavedNote): Settled | null {
     confident,
     unsure,
     remember,
+    code,
     kinds,
     reactions,
     verdict: choice,
@@ -24,6 +30,7 @@ export function settleComment(saved: SavedNote): Settled | null {
     return {
       state: "passed-on",
       note: "A choice between variants closes a stage",
+      isKept: false,
     };
   }
 
@@ -39,6 +46,7 @@ export function settleComment(saved: SavedNote): Settled | null {
     return {
       state: "passed-on",
       note: "Where it belongs is a matter of layout",
+      isKept: false,
     };
   }
 
@@ -46,16 +54,37 @@ export function settleComment(saved: SavedNote): Settled | null {
     return null;
   }
 
-  if (reactions.length === 0) {
-    return remember === "" ? null : { state: "open", note: "Kept for later" };
+  const isPraise = every(reactions, ({ verdict, text }) => {
+    return verdict === "good" && text === "";
+  });
+
+  if (!isPraise) {
+    return null;
   }
 
-  const isPraise = (
-    remember === "" &&
-    every(reactions, ({ verdict, text }) => {
-      return verdict === "good" && text === "";
-    })
-  );
+  if (code !== "") {
+    return {
+      state: "passed-on",
+      note: "Kept for the code, outside the design",
+      isKept: true,
+    };
+  }
 
-  return isPraise ? { state: "done", note: "Noted" } : null;
+  if (reactions.length === 0) {
+    return remember === ""
+      ? null
+      : {
+          state: "open",
+          note: "Kept for later",
+          isKept: true,
+        };
+  }
+
+  return remember === ""
+    ? {
+        state: "done",
+        note: "Noted",
+        isKept: false,
+      }
+    : null;
 }

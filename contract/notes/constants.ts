@@ -33,6 +33,7 @@ export const textNames: Readonly<Record<keyof CommentTexts, string>> = {
   confident: "Confident",
   unsure: "Unsure",
   remember: "Later",
+  code: "Code",
 };
 
 /**

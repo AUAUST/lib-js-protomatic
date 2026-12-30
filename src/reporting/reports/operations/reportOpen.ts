@@ -55,7 +55,7 @@ export async function reportOpen(folder: string): Promise<void> {
     file,
     answers,
     scope,
-    opening: `Not done: ${comments.length} already reported by \`wait\` or kept for later, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
+    opening: `Not done: ${comments.length} already reported by \`wait\` or kept for later or for the code, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
     comments,
     pending,
     room,

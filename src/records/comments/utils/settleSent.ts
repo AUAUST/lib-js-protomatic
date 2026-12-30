@@ -28,7 +28,8 @@ export function settleSent(
           [
             comment.id,
             {
-              ...given,
+              state: given.state,
+              note: given.note,
               at,
               changed: comment.changed ?? "",
             },

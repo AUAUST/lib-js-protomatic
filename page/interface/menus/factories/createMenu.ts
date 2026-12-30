@@ -8,6 +8,7 @@ import { createMenuLevels } from "#page/interface/menus/factories/createMenuLeve
 import { focusElement } from "#page/interface/menus/operations/focusElement.ts";
 import { takeMenuKey } from "#page/interface/menus/operations/takeMenuKey.ts";
 import { enabledIn } from "#page/interface/menus/utils/enabledIn.ts";
+import { isOnlyOpening } from "#page/interface/menus/utils/isOnlyOpening.ts";
 import { readFocused } from "#page/interface/menus/utils/readFocused.ts";
 import type { Menu } from "#page/interface/menus/apis";
 import type {
@@ -15,6 +16,7 @@ import type {
   MenuLevel,
   MenuOptions,
   MenuPlace,
+  PressSource,
 } from "#page/interface/menus/types";
 import type { LayerHost } from "#page/reading/host";
 
@@ -58,20 +60,22 @@ export function createMenu(
     onClose?.();
   }
 
-  function press(level: MenuLevel, drawn: DrawnEntry, isByKey: boolean): void {
+  function press(level: MenuLevel, drawn: DrawnEntry, by: PressSource): void {
     typing.stop();
 
     if (drawn.entry.onType) {
       return void typing.start(level, drawn);
     }
 
-    drawn.entry.run?.();
+    if (!isOnlyOpening(level, drawn, by)) {
+      drawn.entry.run?.();
+    }
 
     if (!includes(levels.list(), level)) {
       return;
     }
 
-    if (isByKey) {
+    if (by === "key") {
       return void levels.enter(level, drawn);
     }
 

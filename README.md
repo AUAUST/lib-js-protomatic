@@ -104,11 +104,12 @@ Protomatic answers at the `Send`, in the page, what needs no agent to read it fi
 | ------------------------------------------- | ----------- | ---------------------- |
 | Good reactions alone, without a word        | `done`      | No                     |
 | Later alone                                 | `open`      | No                     |
+| Code, with nothing else asked now           | `passed-on` | No                     |
 | Holding the reaction Bad › Place › Floating | `passed-on` | Yes, told as passed on |
 | Keep or Drop, given on a variant            | `passed-on` | Yes, told as passed on |
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
-- **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, and ends at once for those passed on before it started that no such run printed. One agent can then wait for each `Send`, another one for what the first passes on.
+- **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, those for the code left out unless an answer passes them on, and ends at once for those passed on before it started that no such run printed. One agent can then wait for each `Send`, another one for what the first passes on.
 - **The verdicts on variants** come first: those kept, dropped and without any, each with its texts, those reported before included. One without a verdict is not dropped.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
@@ -135,6 +136,12 @@ It prints at once, as often as it is run, every comment not done, or changed sin
 - **Those no `wait` printed as they stand** come last, apart: their author may still be writing them.
 - **It changes nothing**: the next `protomatic wait` prints what it would have.
 - **It needs no development server.** Before the first `Send`, it cannot tell the places to edit.
+
+- **Those for the code** hold a line starting with `code:`, whether passed on at their Send or also asking something of the design. Their ids alone, each before its text:
+
+  ```sh
+  pnpm protomatic comments design/comments | grep -E '^(Id|code): ' | grep -B 1 '^code: '
+  ```
 
 ## Reaching a commented step again
 
@@ -310,7 +317,7 @@ An element is found again after a redraw by its position, its text and the text 
 
 ## Writing before picking
 
-The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later** and the kinds of text of your own show there, and `Enter` leaves it as Confident. Its first words show beside the name of the element while you pick, and a ✓ before them once it is placed. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
+The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later**, **Code**, the kinds of text of your own, **Good** and **Bad** show there, and `Enter` leaves it as Confident. Good and Bad open their subjects and points as on any element, and the one chosen holds the text; by touch, a first tap opens them and a second one chooses. Its first words show beside the name of the element while you pick, and a ✓ before them once it is placed. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
 
 - **Leaving the choice** keeps the text as Confident. Leaving before it, or closing the bar, keeps it in the field, across a reload too.
 - **`Alt+C`** picks without the text, which stays in the field.
@@ -328,13 +335,13 @@ Press **Good** or **Bad**, or go on to a subject, then a precise point: `Bad` �
 - **The pencil**, at the right of each choice, leaves the reaction and opens a text of its own. `Tab` reaches it by keys.
 - **To take one back**, open the comment and press its `×`.
 
-- **Other…**, last in each menu of Comment, Good and Bad, takes a name of your own, `Enter` keeping it: a subject, a point, or a kind of text beside Confident, Unsure and Later. Once on a comment, it is offered again on every page of the project.
+- **Other…**, last in each menu of Comment, Good and Bad, takes a name of your own, `Enter` keeping it: a subject, a point, or a kind of text beside Confident, Unsure, Later and Code. Once on a comment, it is offered again on every page of the project.
 
 The names offered before any of your own are one declaration, `defaultPoints` in `contract/notes/constants.ts`.
 
 ## Writing a comment
 
-A comment holds up to three texts, by how sure its author is, praise included: confident, unsure, and later, what is not to be forgotten. **Comment** opens a panel with all three and the texts of the reactions; **Confident**, **Unsure** and **Later**, in its menu, open that one alone.
+A comment holds up to four texts. Three go by how sure its author is, praise included: confident, unsure, and later, what is not to be forgotten. The fourth, code, is what must change in the code of the product rather than in its looks: its data, content, behavior or tooling. It waits for the round to end, waking no agent by itself. **Comment** opens a panel with all four and the texts of the reactions; **Confident**, **Unsure**, **Later** and **Code**, in its menu, open that one alone.
 
 `Alt+C` starts nothing while the focus is in a text field, of the page too, where it types what the keyboard has there; `Alt+Space` works there as well.
 
@@ -466,18 +473,18 @@ An agent reads the folder without this package.
 
 Each comment holds all that was left on one element, its reactions included:
 
-| Key                               | Holds                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `confident`, `unsure`, `remember` | Its three texts, empty when not written                                                                                        |
-| `kinds`                           | A list of `{ name, text }`, the texts under a name of its author's own                                                         |
-| `reactions`                       | A list of `{ verdict, subject, point, text }`, empty when there is none                                                        |
-| `draft`                           | `true` until its author closes it: it may stop short                                                                           |
-| `page`                            | The path of the page it was left on                                                                                            |
-| `element`                         | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
-| `source`                          | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
-| `written`, `changed`              | When it was first written, and last changed                                                                                    |
+| Key                                       | Holds                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `confident`, `unsure`, `remember`, `code` | Its four texts, empty when not written                                                                                         |
+| `kinds`                                   | A list of `{ name, text }`, the texts under a name of its author's own                                                         |
+| `reactions`                               | A list of `{ verdict, subject, point, text }`, empty when there is none                                                        |
+| `draft`                                   | `true` until its author closes it: it may stop short                                                                           |
+| `page`                                    | The path of the page it was left on                                                                                            |
+| `element`                                 | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
+| `source`                                  | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
+| `written`, `changed`                      | When it was first written, and last changed                                                                                    |
 
-In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before `kinds` existed lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
+In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before `kinds` or `code` existed lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
 
 ```json
 { "verdict": "bad", "subject": "Spacing", "point": "Too close", "text": "" }

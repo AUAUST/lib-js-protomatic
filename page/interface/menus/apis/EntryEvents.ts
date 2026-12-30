@@ -1,4 +1,8 @@
-import type { DrawnEntry, MenuLevel } from "#page/interface/menus/types";
+import type {
+  DrawnEntry,
+  MenuLevel,
+  PressSource,
+} from "#page/interface/menus/types";
 import type { Point } from "#page/interface/placing";
 
 /**
@@ -6,9 +10,9 @@ import type { Point } from "#page/interface/placing";
  */
 export interface EntryEvents {
   /**
-   * Told an entry pressed, `isByKey` when from the keyboard.
+   * Told an entry pressed.
    */
-  onPress(level: MenuLevel, drawn: DrawnEntry, isByKey: boolean): void;
+  onPress(level: MenuLevel, drawn: DrawnEntry, by: PressSource): void;
   /**
    * Told each move of the mouse over an entry.
    */

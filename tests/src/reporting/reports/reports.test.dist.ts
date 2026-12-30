@@ -210,7 +210,7 @@ test("open comments are printed again at will, those no report told apart, leavi
   const unsent = (await printOpen()).stdout;
 
   expect(unsent).toContain(
-    "Not done: 0 already reported by `wait` or kept for later, 1 not",
+    "Not done: 0 already reported by `wait` or kept for later or for the code, 1 not",
   );
 
   expect(unsent).toContain("Places not found: no Send told");

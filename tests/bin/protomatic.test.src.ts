@@ -212,6 +212,65 @@ test("a Send answers what needs no agent, and ends the wait only once one is nee
   expect(report).not.toMatch(/Id: (?:praised|later)/u);
 });
 
+test("a comment for the code alone is passed on without waking anyone, found among the open ones, until told otherwise", async () => {
+  const { folder, send, wait, readAnswers } = await startCommented();
+
+  await send({
+    alone: {
+      code: "Sort by family",
+    },
+    praised: {
+      code: "Cache it",
+      remember: "Wider",
+      reactions: [praise],
+    },
+    mixed: {
+      code: "Read the stock",
+      unsure: "Greener",
+    },
+    moved: {
+      reactions: [floating],
+    },
+  });
+
+  expect(await readAnswers()).toEqual({
+    alone: expect.objectContaining({ state: "passed-on" }),
+    praised: expect.objectContaining({ state: "passed-on" }),
+    moved: expect.objectContaining({ state: "passed-on" }),
+  });
+
+  const report = await wait();
+
+  expect(report).toContain("Id: mixed");
+  expect(report).toContain("code: Read the stock");
+  expect(report).not.toMatch(/Id: (?:alone|praised)/u);
+
+  const passedOn = await wait("--passed-on");
+
+  expect(passedOn).toContain("Id: moved");
+  expect(passedOn).not.toMatch(/Id: (?:alone|praised)/u);
+
+  const { output } = await captureProgram(protomatic, ["comments", folder]);
+
+  expect(output).toMatch(
+    /Id: alone\nState: passed on .*\ncode: Sort by family/u,
+  );
+
+  expect(output).not.toContain("Not reported yet");
+
+  await captureProgram(protomatic, [
+    "answer",
+    folder,
+    "alone",
+    "--state",
+    "passed-on",
+    "--note",
+    "Yours after all",
+  ]);
+
+  expect(await wait("--passed-on")).toContain("Id: alone");
+});
+
 test("a wait whose server is gone prints its report, then tells what alone was not done", async () => {
   const { folder, send, wait } = await startCommented();
 

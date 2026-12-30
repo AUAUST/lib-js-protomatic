@@ -20,12 +20,16 @@ comment-layer:
     - BL-a55ad5
     - BL-2fa7d5
     - BL-3316fe
+    - BL-eeeb30
+    - BL-0dac17
+    - BL-867830
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
     - BL-099325
     - BL-11f950
     - BL-06ce11
+    - BL-d529c4
 reports:
   purpose: What an agent is told of comments, remarks, edits and the places to edit
   entries:

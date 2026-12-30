@@ -44,6 +44,7 @@ export function startComment(element: Element | null): Submission {
       confident: "",
       unsure: "",
       remember: "",
+      code: "",
       kinds: [],
       reactions: [],
       verdict: null,

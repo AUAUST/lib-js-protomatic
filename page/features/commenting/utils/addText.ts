@@ -1,15 +1,9 @@
-import { filter, find, join, map, some } from "@auaust/toolkit/array";
+import { find, map, some } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { textNames } from "#notes/constants";
+import { followText } from "#page/features/commenting/utils/followText.ts";
 import type { PageComment } from "#page/authoring/client";
-
-function follow(before: string, text: string): string {
-  return join(
-    filter([before, text], (part) => part !== ""),
-    "\n\n",
-  );
-}
 
 /**
  * What a comment changes to hold a text under the name its author gave it, after
@@ -23,7 +17,7 @@ export function addText(
   const own = find(keys(textNames), (key) => textNames[key] === name);
 
   if (own !== undefined) {
-    return { [own]: follow(comment[own], text) };
+    return { [own]: followText(comment[own], text) };
   }
 
   const { kinds } = comment;
@@ -32,7 +26,7 @@ export function addText(
     kinds: some(kinds, (kind) => kind.name === name)
       ? map(kinds, (kind) => {
           return kind.name === name
-            ? { name, text: follow(kind.text, text) }
+            ? { name, text: followText(kind.text, text) }
             : kind;
         })
       : [...kinds, { name, text }],

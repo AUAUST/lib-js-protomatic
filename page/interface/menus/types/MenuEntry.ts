@@ -34,6 +34,11 @@ export interface MenuEntry {
    */
   entries?(): readonly MenuEntry[];
   /**
+   * Whether a first tap only opens that menu, a second one acting, as where
+   * acting closes it.
+   */
+  isOpenedFirst?: boolean;
+  /**
    * Acts once pressed, the menu staying open unless it is closed.
    */
   run?(): void;

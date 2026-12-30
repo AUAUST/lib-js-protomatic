@@ -73,6 +73,8 @@ test("a picked element opens its menu under the pointer, reactions adding up and
 
   await comment("document.querySelector('h1')", "Give it air");
 
+  await shop.page.evaluate(`${buttonNamed("Remove Good")}.scrollIntoView()`);
+
   await shop.page.click(buttonNamed("Remove Good"));
 
   await shop.page.press("Escape");

@@ -4,7 +4,16 @@ import type {
   DrawnEntry,
   MenuEntry,
   MenuLevel,
+  PressSource,
 } from "#page/interface/menus/types";
+
+function sourceOf({ detail, pointerType }: PointerEvent): PressSource {
+  if (detail === 0) {
+    return "key";
+  }
+
+  return pointerType === "touch" ? "touch" : "mouse";
+}
 
 /**
  * Draws what an entry never changes, `amendEntry` giving it the rest.
@@ -34,7 +43,7 @@ export function drawEntry(
   }
 
   item.addEventListener("click", (event) => {
-    const { target, detail, ctrlKey, metaKey, shiftKey, altKey } = event;
+    const { target, ctrlKey, metaKey, shiftKey, altKey } = event;
 
     const isLeft = (
       button instanceof HTMLAnchorElement &&
@@ -46,7 +55,7 @@ export function drawEntry(
     }
 
     event.preventDefault();
-    onPress(level, drawn, detail === 0);
+    onPress(level, drawn, sourceOf(event));
   });
 
   item.addEventListener("pointermove", (event) => {

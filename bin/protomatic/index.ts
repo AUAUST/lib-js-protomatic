@@ -56,7 +56,7 @@ const wait = command({
     helpNotes({
       consider: "Run in the background, whenever the author may comment.",
       after: `A Send no run printed yet counts as the next. For a report already printed, run \`comments\`.
-A Send of praise without a word, or of texts for later alone, ends nothing: Protomatic answers it. A "Floating" reaction is printed as already passed on.
+A Send of praise without a word, or of texts for later or for the code alone, ends nothing, with \`--passed-on\` too: Protomatic answers it. A "Floating" reaction is printed as already passed on.
 With \`--passed-on\`, it ends once a comment is passed on, at a Send or by \`answer\`, or at once for those no such run printed yet. Both kinds of run can wait at once, one of each.
 Its last line tells how many remarks on Protomatic itself are open, if any.`,
     }),

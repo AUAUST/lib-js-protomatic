@@ -1,9 +1,7 @@
 taps:
-  - {id: FR-359c3b, at: 2026-12-27T12:52:12Z}
   - {id: FR-9d8b6a, at: 2026-12-27T23:49:55Z}
   - {id: FR-353400, at: 2026-12-28T01:00:35Z, note: tsx on a scratchpad .ts script}
   - {id: FR-894821, at: 2026-12-28T01:29:10Z, note: "cause: open on a live session waits for its previous browser to finish closing, up to 30 s; step now reuses its session"}
-  - {id: FR-359c3b, at: 2026-12-28T02:09:46Z, note: "echo with equal signs before a digit, and --include=*.ts unquoted"}
   - {id: FR-c94a6f, at: 2026-12-28T03:00:25Z, note: "a table cell over 25 words failed table-cells too, seen only in a trial project sync"}
   - {id: FR-ab3885, at: 2026-12-28T20:14:57Z, note: "not reproduced at 9bf991f: 14 opens with --layer on Vite, output discarded or piped, 8 at once, each 1 to 2 s; FR-6bb2ec shows a 30 s hang without the layer"}
   - {id: FR-ab3885, at: 2026-12-28T20:15:09Z, note: "correction to the last note: five opens one at a time ended in 1 to 2 s, eight at once all within 25 s"}
@@ -12,9 +10,7 @@ taps:
   - {id: FR-e52130, at: 2026-12-29T12:25:49Z, note: reading issues with gh}
   - {id: FR-67e505, at: 2026-12-29T16:01:48Z, note: shell folder kept between calls}
   - {id: FR-8beb73, at: 2026-12-29T16:12:38Z, note: "handled comment frees its element, 5.2 s once at load 44; passes alone and in the next full run"}
-  - {id: FR-93a3e6, at: 2026-12-29T16:56:01Z, note: unquoted --include glob in zsh}
   - {id: FR-8beb73, at: 2026-12-29T18:34:42Z, note: "the open comments printed again test, 5173 ms in the built suite; passed alone"}
-  - {id: FR-fb8052, at: 2026-12-29T18:39:36Z, note: agent sandbox refuses local ports to tests}
   - {id: FR-0a4e54, at: 2026-12-29T18:55:58Z, note: planning issue commands bypass the sandbox proxy}
   - {id: FR-0a4e54, at: 2026-12-29T19:29:10Z, note: planning issue commands fail in the sandbox with ENOTFOUND api.github.com}
   - {id: FR-0e834d, at: 2026-12-29T19:29:11Z, note: pnpm install cannot lock the store in the sandbox}
@@ -56,16 +52,6 @@ entries:
     tried: a dev server started just after its page was written
     stopped: "late file events reload the page mid-test; watch: null in tests/helpers/startProject.ts"
     created: 2026-12-26T20:15:37Z
-  - id: FR-99049e
-    subject: metalbrain skill rename drops the skill
-    tried: metalbrain 0.3.0 migration notes, then sync
-    stopped: sync deleted merging and never wrote reviewing, dropping its word caps; ran metalbrain agents skills add reviewing, then set the caps again
-    created: 2026-12-26T21:13:00Z
-  - id: FR-129140
-    subject: zsh glob in unquoted grep option
-    tried: grep -rn --include=*.ts
-    stopped: "no matches found: quoted the pattern"
-    created: 2026-12-26T23:16:41Z
   - id: FR-a2d1fb
     subject: metalbrain sync never installs a listed skill
     tried: listing a package in extensions, then metalbrain sync
@@ -86,16 +72,6 @@ entries:
     tried: pnpm build, and overlay.test.dist.ts alone
     stopped: browser.close hook times out, once draw is not defined; ran again
     created: 2026-12-26T23:29:11Z
-  - id: FR-359c3b
-    subject: zsh expansion of words starting with =
-    tried: echo with an unquoted separator of equal signs
-    stopped: hook refusal; quoted another separator
-    created: 2026-12-26T23:33:02Z
-  - id: FR-965b56
-    subject: zsh equals expansion in shell separators
-    tried: echo ===== between two files
-    stopped: hook refused it; ran the commands without separators
-    created: 2026-12-27T02:00:36Z
   - id: FR-209388
     subject: zsh kill hook on a pid file
     tried: kill $(cat <pid file>) of a server started earlier
@@ -196,11 +172,6 @@ entries:
     tried: expecting the file and line of index.html in check
     stopped: told as served address and shifted line; test loosened
     created: 2026-12-28T02:41:45Z
-  - id: FR-e05e2e
-    subject: zsh-only expansion in a long command
-    tried: word splitting a file list with ${=C}
-    stopped: the guard hook refused the whole command; resent it with xargs
-    created: 2026-12-28T02:53:31Z
   - id: FR-376436
     subject: designer skill source path in a resume prompt
     tried: opening metalbrain/skills/designer.md as the prompt names it
@@ -216,11 +187,6 @@ entries:
     tried: Adding an entry with four why, want and done items
     stopped: Refused over 3, a cap the help of add leaves out; merged two items
     created: 2026-12-28T16:48:59Z
-  - id: FR-93a3e6
-    subject: zsh expanding unquoted arguments
-    tried: echo === and an --include=*.ts glob unquoted
-    stopped: Hook refusal and no matches found; reran quoted or without
-    created: 2026-12-28T16:49:02Z
   - id: FR-05fce7
     subject: overlay test failing once on a CDP error
     tried: overlay.test.dist.ts run whole on 2026-12-28
@@ -281,11 +247,6 @@ entries:
     tried: writing an ElementTraits and MatchedRule fixture from their use
     stopped: four typechecks to match the types; read the type files
     created: 2026-12-28T22:49:55Z
-  - id: FR-7cf1da
-    subject: zsh modifier read from an unbraced variable before a colon
-    tried: a list of runs written as $id:haiku
-    stopped: zsh read :h as a modifier, bad substitution; braces around the name
-    created: 2026-12-28T23:30:11Z
   - id: FR-8dbf9e
     subject: commit gate refusing over files another session writes
     tried: committing by path while another session edited .ai/issues in the same checkout
@@ -301,11 +262,6 @@ entries:
     tried: the built suite at load 18 to 27, twice
     stopped: other tests failed each run; the failed ones passed alone, all 68 passed with --testTimeout 30000
     created: 2026-12-29T00:30:20Z
-  - id: FR-b7a8c1
-    subject: metalbrain 0.6.2 notice under engrenage 0.37.0
-    tried: each engrenage and metalbrain command
-    stopped: asks to update engrenage, already at its latest release; left as is
-    created: 2026-12-29T00:30:22Z
   - id: FR-4eb2e9
     subject: engrenage workspace silently unmapped without .workspace.json
     tried: declared a workspaces glob and ran engrenage sync in a scratch clone
@@ -366,11 +322,6 @@ entries:
     tried: a check after its page left
     stopped: back/forward cache keeps the connection open; the page now tells it leaves
     created: 2026-12-29T13:38:57Z
-  - id: FR-fb8052
-    subject: agent sandbox refuses local ports to tests
-    tried: pnpm engrenage gate --worktree in the sandbox
-    stopped: listen EPERM fails askServer and entry tests; needs sandbox.network.allowLocalBinding or a run outside
-    created: 2026-12-29T17:47:23Z
   - id: FR-c08706
     subject: entry.test needs a built dist
     tried: gate --worktree in a fresh worktree
@@ -521,3 +472,13 @@ entries:
     tried: gh run list sandboxed, then unsandboxed
     stopped: TLS certificate check fails behind the sandbox proxy
     created: 2026-12-30T01:47:04Z
+  - id: FR-ebe62c
+    subject: Chrome refused in the sandbox
+    tried: vitest:dist browser tests
+    stopped: Profile socket denied; ran outside the sandbox
+    created: 2026-12-30T14:02:21Z
+  - id: FR-aa15dc
+    subject: Browser test over 5 s in a full run
+    tried: answers.test.dist.ts, a comment done frees its element
+    stopped: Timed out once among 10 files, takes 3.3 s alone; reran
+    created: 2026-12-30T14:02:22Z

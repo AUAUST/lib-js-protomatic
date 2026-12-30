@@ -26,3 +26,10 @@ entries:
     leads:
       - "review of the skill on 2026-12-30: found by reading, not seen in a round"
     created: 2026-12-30T01:12:30Z
+  - id: BL-d529c4
+    title: A tuning round never joins the leads of its variants into one version
+    why: Scattered ideas do not prove what works as a whole
+    want: At a point of a tuning round, all comments read together give one concrete version, compared with the original alone
+    leads:
+      - Remark my9jhqqs-gv30f7 on Protomatic, left in Interscript on 2026-12-30
+    created: 2026-12-30T13:52:07Z
