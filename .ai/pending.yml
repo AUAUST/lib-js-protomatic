@@ -47,15 +47,9 @@ entries:
     why: "Round closed on 2026-12-30; #6 Decisions 5 and 6 still lack a winner turned into its page"
     owner: PD-817ab4
     created: 2026-12-29T21:36:17Z
-  - id: PD-c63caf
-    subject: "Release of #4"
-    what: "Pull request 28 for 0.1.0 is open, and merging it publishes: hold until PD-a85a19 closes, then the user pushes main, waits for its workflow, merges, and confirms an install of ^0.1.0. Checks and build passed on the runner on 2026-12-30"
-    why: Agents cannot push. The user confirmed the trusted publisher of npm on 2026-12-30
-    owner: AUAUST/lib-js-protomatic#5
-    created: 2026-12-29T21:37:48Z
-  - id: PD-a85a19
-    subject: Tell the user when 0.1.0 can be released
-    what: "Told on 2026-12-30: green once the third review of PD-6cf31f and the writer of PD-e9c345 landed and main is pushed with its workflow passing. The trial of #25 to #27 is wanted, not required"
-    why: Asked by the user, without rush, so that open points close first
-    owner: AUAUST/lib-js-protomatic#5
-    created: 2026-12-29T22:16:32Z
+  - id: PD-1cd088
+    subject: Built suite slow in CI
+    what: "once the user agrees: a worker splits tests/src/overlay.test.dist.ts into about four files by concern; compare the Build job"
+    why: its 65 tests run in sequence, 169 of 201 s in run 52654834701; vitest shards by file, github.testShards skips the built suite
+    owner: the user, asked on 2026-12-30
+    created: 2026-12-30T01:37:44Z

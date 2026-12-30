@@ -95,3 +95,8 @@ entries:
     happened: five outputs past 10k characters in a scoped review
     expected: only the needed lines printed
     created: 2026-12-30T01:12:08Z
+  - id: IL-fbbd4f
+    subject: command flag guessed without its help
+    happened: gh run watch --compact does not exist here; the watch ended at once
+    expected: read --help before a form the context does not give
+    created: 2026-12-30T01:29:25Z

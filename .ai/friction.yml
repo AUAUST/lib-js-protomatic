@@ -511,3 +511,8 @@ entries:
     tried: "the whole built suite outside the sandbox: 1 of 90 failed"
     stopped: 3 s alone; its limit raised to 30 s as its siblings
     created: 2026-12-30T01:24:41Z
+  - id: FR-7b6449
+    subject: gh with its output redirected runs in the command sandbox
+    tried: "gh run watch and gh run view redirected to a file: host refused"
+    stopped: gh alone in its call, its output not redirected
+    created: 2026-12-30T01:29:26Z
