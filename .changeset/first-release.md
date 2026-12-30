@@ -7,7 +7,7 @@
 - Add the `protomatic` Vite plugin, loading in every page of a development server a layer where the author comments on the page, and saving the comments in a folder of the project; a build never holds it
 - Add the layer to a page with no build, from the development server's `/@protomatic/overlay.js`
 - Add comments on any element or on the whole page, in texts and in reactions, good or bad, with tags of the project's own, each kept in the page until the server confirms it
-- Add writing a comment in the bar before picking its element, kept until then
+- Add writing a comment in the bar before picking its element, kept until then, its first words shown on the element while picking and a sign once it is placed
 - Add Send, giving an agent the comments left, and answering in the page those that ask nothing
 - Add telling the author, in the page and without a reload, where each comment stands and what an agent noted on it
 - Add `personas`, `variants` and `actions` to `window.protomatic`, declared by a project for the layer to offer them and for each comment to tell which it was left on

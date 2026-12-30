@@ -3432,6 +3432,8 @@ test("a text written first is kept until its element is picked, the page not tol
 
   const focused = `${layer}.shadowRoot.activeElement?.firstChild?.data`;
 
+  const isPlaced = `${outline}?.classList.contains('placed')`;
+
   await page.evaluate(openMenu);
 
   await call();
@@ -3458,11 +3460,29 @@ test("a text written first is kept until its element is picked, the page not tol
 
   await page.click(buttonNamed("Pick"));
 
+  await page.point(menuItem);
+
+  expect(await page.evaluate(outlined)).toBe("Too manybutton “Sizes”");
+
   await page.click(menuItem);
 
   expect(await page.evaluate(focused)).toBe("Confident");
 
+  expect(await page.evaluate(outlined)).toBe("Too manybutton “Sizes”");
+
+  expect(await page.evaluate(isPlaced)).toBe(false);
+
   await page.press("Enter", { text: "\r" });
+
+  expect(await page.evaluate(isPlaced)).toBe(true);
+
+  await page.evaluate(
+    `${outline}.getAnimations().forEach((sign) => sign.finish())`,
+  );
+
+  await vi.waitFor(async () => {
+    expect(await page.evaluate(outlined)).toBeUndefined();
+  });
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([

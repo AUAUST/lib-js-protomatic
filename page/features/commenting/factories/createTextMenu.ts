@@ -9,7 +9,7 @@ import type { LayerHost } from "#page/reading/host";
 
 export function createTextMenu(
   host: LayerHost,
-  { elementOf, listTags, onChoose }: TextMenuOptions,
+  { elementOf, listTags, text, onChoose }: TextMenuOptions,
 ): TextMenu {
   const outline = createOutline(host.root);
 
@@ -27,8 +27,15 @@ export function createTextMenu(
     }
 
     opened = null;
-    outline.show(null);
-    onChoose(id, name);
+
+    const words = text();
+
+    if (onChoose(id, name)) {
+      outline.confirm(elementOf(id), words);
+    } else {
+      outline.show(null);
+    }
+
     menu.close();
   }
 
@@ -53,7 +60,7 @@ export function createTextMenu(
       );
 
       opened = id;
-      outline.show(element);
+      outline.show(element, text());
     },
     close: menu.close,
     refresh() {
@@ -62,7 +69,7 @@ export function createTextMenu(
       }
 
       menu.refresh();
-      outline.show(elementOf(opened));
+      outline.show(elementOf(opened), text());
     },
   };
 }

@@ -18,24 +18,55 @@ const style = `
 .outline[hidden] {
   display: none;
 }
-.outline span {
+.outline.placed {
+  border-color: transparent;
+  background: none;
+  animation: placed 1.5s ease-in forwards;
+}
+@keyframes placed {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.outline div {
   position: absolute;
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+  color: #fff;
+  font: 500 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.outline span {
   max-width: 320px;
   overflow: hidden;
   padding: 2px 6px;
-  border-radius: 3px;
   background: #b83505;
-  color: #fff;
-  font: 500 12px/1.4 system-ui, sans-serif;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.outline .words {
+  max-width: 200px;
+  background: #1c1c1c;
+}
+.outline .words:empty {
+  display: none;
+}
+.outline.placed .words::before {
+  content: "✓ ";
 }
 `;
 
 const labelHeight = 24;
 
 export function createOutline(root: ShadowRoot): Outline {
-  const label = build("span");
+  const wordsHeld = build("span", { className: "words" });
+
+  const name = build("span");
+
+  const label = build("div", {}, wordsHeld, name);
 
   const box = build("div", { className: "outline", hidden: true }, label);
 
@@ -43,9 +74,17 @@ export function createOutline(root: ShadowRoot): Outline {
 
   let frame = 0;
 
+  function isConfirming(): boolean {
+    return box.classList.contains("placed");
+  }
+
   function follow(): void {
     if (!shown) {
       return;
+    }
+
+    if (isConfirming() && !shown.isConnected) {
+      return void show(null);
     }
 
     const { left, top, bottom, width, height } = boundsOf(shown);
@@ -70,24 +109,32 @@ export function createOutline(root: ShadowRoot): Outline {
     frame = requestAnimationFrame(follow);
   }
 
-  function show(element: Element | null): void {
+  function show(element: Element | null, words = ""): void {
     const following = shown !== null;
 
     shown = element;
     box.hidden = element === null;
+    box.classList.remove("placed");
 
     if (!element) {
       return void cancelAnimationFrame(frame);
     }
 
-    label.textContent = readName(element);
+    wordsHeld.textContent = words;
+    name.textContent = readName(element);
 
     if (!following) {
       follow();
     }
   }
 
+  function confirm(element: Element | null, words: string): void {
+    show(element, words);
+    box.classList.toggle("placed", element !== null);
+  }
+
+  box.addEventListener("animationend", () => void show(null));
   root.append(build("style", { textContent: style }), box);
 
-  return { show };
+  return { show, confirm };
 }

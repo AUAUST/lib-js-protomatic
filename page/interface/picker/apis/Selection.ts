@@ -5,6 +5,10 @@ import type { Direction } from "#page/reading/elements";
  */
 export interface Selection {
   /**
+   * Shows on each element selected, until cleared, the words to place on it.
+   */
+  hold(words: string): void;
+  /**
    * The element selected, `null` when none is.
    */
   selected(): Element | null;

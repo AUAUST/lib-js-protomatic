@@ -79,6 +79,7 @@ export function createCommentPicking(
   const textMenu = createTextMenu(host, {
     elementOf,
     listTags,
+    text: draft.text,
     onChoose(id, name) {
       const comment = writer.submission(id)?.comment;
 
@@ -88,12 +89,16 @@ export function createCommentPicking(
       }
 
       writer.drop();
+
+      return comment !== undefined;
     },
   });
 
   function start(): void {
-    picker.start();
-    isTextHeld = draft.text() !== "";
+    const text = draft.text();
+
+    picker.start(text);
+    isTextHeld = text !== "";
   }
 
   function leave(): void {

@@ -9,9 +9,10 @@ export interface Picker {
    */
   selected(): Element | null;
   /**
-   * Takes the pointer and the keys from the page.
+   * Takes the pointer and the keys from the page, the element selected showing
+   * the first of the words to place on it, if any.
    */
-  start(): void;
+  start(words?: string): void;
   /**
    * Gives them back to the page.
    */

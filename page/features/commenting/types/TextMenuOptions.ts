@@ -10,7 +10,12 @@ export interface TextMenuOptions {
    */
   listTags(): readonly Tag[];
   /**
-   * Told the name its author gave the text, once for each opening.
+   * The text whose name is chosen.
    */
-  onChoose(id: string, name: string): void;
+  text(): string;
+  /**
+   * Told the name its author gave the text, once for each opening, and tells
+   * whether the comment took it.
+   */
+  onChoose(id: string, name: string): boolean;
 }

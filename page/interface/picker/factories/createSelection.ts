@@ -14,6 +14,8 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
 
   let selected: Element | null = null;
 
+  let held = "";
+
   /**
    * Those stepped out of, the way back inward.
    */
@@ -31,7 +33,7 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
 
   function select(element: Element | null): void {
     selected = element;
-    outline.show(element);
+    outline.show(element, held);
   }
 
   function point({ clientX, clientY }: MouseEvent): void {
@@ -69,6 +71,9 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
   }
 
   return {
+    hold(words) {
+      held = words;
+    },
     selected: () => selected,
     pointed: () => pointed,
     pointer: () => pointer,
@@ -97,6 +102,7 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
       selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
     },
     clear() {
+      held = "";
       left = [];
       pointed = null;
       pointer = null;

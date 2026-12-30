@@ -310,7 +310,7 @@ An element is found again after a redraw by its position, its text and the text 
 
 ## Writing before picking
 
-The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later** and the kinds of text of your own show there, and `Enter` leaves it as Confident. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
+The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later** and the kinds of text of your own show there, and `Enter` leaves it as Confident. Its first words show beside the name of the element while you pick, and a ✓ before them once it is placed. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
 
 - **Leaving the choice** keeps the text as Confident. Leaving before it, or closing the bar, keeps it in the field, across a reload too.
 - **`Alt+C`** picks without the text, which stays in the field.

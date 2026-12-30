@@ -38,12 +38,13 @@ export function createPicker(
 
   const selection = createSelection(layer);
 
-  function start(): void {
+  function start(words = ""): void {
     if (root.activeElement instanceof HTMLElement) {
       root.activeElement.blur();
     }
 
     shield.hidden = false;
+    selection.hold(words);
     onToggle(true);
   }
 
