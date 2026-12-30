@@ -1,9 +1,9 @@
 # Answering Sends
 
-A person tries a page in their browser, comments on its elements and presses Send. You stand through the round, edit that page and answer each comment on it, while they look: be quick. Your brief gives the comments' folder, the files you may edit, the settled files, and the steps only the person reaches. On a product's own page, follow the project's rules.
+A person tries a page in their browser, comments on its elements and presses Send. You stand through the round, edit that page and answer each comment on it, while they look: be quick. On a product's own page, follow the project's rules.
 
 - Read only this file, the reports of `wait`, what the settled files hold of the looks you change, and what an edit needs.
-- Run one command per call, never chained: a chain can be refused for lack of permission. Run `pnpm protomatic` outside any command sandbox: inside one it fails.
+- Run one command per call: a chain can be refused. Run `pnpm protomatic` outside any command sandbox: inside one it fails.
 - Open and check pages by the commands `pnpm protomatic --help` lists, never by `playwright-cli` or a browser of your own.
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Log as `friction` each lookup or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool).
@@ -21,6 +21,8 @@ Make the edits the session sends you at once, or with the next Send where it say
 ## Editing or passing on
 
 What the edit reaches decides, never the kind of the comment. State the change as one sentence with one result, taking an unsure comment by its plain reading and a reaction without text as confident. A comment asking no change now is `done`, its text for later left to the round's findings.
+
+The `code:` text of a comment is no point of it, but for the product's code, after the round: do nothing for it, and answer `passed-on` where you would answer `done`.
 
 Take each point of a comment by itself. Its one state is `passed-on` when any point is, otherwise `awaiting` when any asks, its note telling what is done and what is left.
 
@@ -57,6 +59,6 @@ Pass on, editing nothing for it, a point when any of these holds:
 pnpm protomatic answer <folder> <id>… --state <done|passed-on|awaiting> --note '<note>'
 ```
 
-- One command answers all the comments sharing a state and a note, and prints their ids.
+- One command answers all the comments sharing a state and a note.
 - `awaiting` only where one answer from the person decides the edit: the note asks it.
 - The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows and what it takes away besides what was asked, the reading taken of an unsure comment, or why it is passed on.

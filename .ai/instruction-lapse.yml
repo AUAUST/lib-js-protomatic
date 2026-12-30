@@ -9,6 +9,7 @@ taps:
   - {id: IL-ae3ec0, at: 2026-12-29T22:39:33Z, note: reading whole files in batches before editing}
   - {id: IL-fa8591, at: 2026-12-30T01:01:36Z, note: cd outside a subshell}
   - {id: IL-b1332f, at: 2026-12-30T01:06:58Z, note: "designer writer, 2026-12-30: README, recipe, help texts and config rules printed whole, six outputs past 10k characters"}
+  - {id: IL-adb1b1, at: 2026-12-30T14:06:15Z, note: "writer again: whole skill and lapse list in one start batch, 26k and 13k characters"}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

@@ -4,11 +4,12 @@
 
 - Open, step through and check pages by the commands `pnpm protomatic --help` lists, never by `playwright-cli` or a browser of your own. `browser run-code` takes a script, to measure a page at several widths at once.
 - Run `pnpm protomatic` and local servers outside any command sandbox: inside one they fail.
-- A page declares its personas, variants and what serves trying it, as filling a cart, to Protomatic, drawing neither a switcher nor a label of its own: `node_modules/@auaust/protomatic/README.md` › Declaring personas, variants and actions. It draws each variant in place, without loading, lists them in the order to try them, which the keys follow, and names the variant each container of an overview holds.
+- A page declares its personas, variants and what serves trying it, as filling a cart, to Protomatic, drawing neither a switcher nor a label of its own: `node_modules/@auaust/protomatic/README.md` › Declaring personas, variants and actions. List the variants in the order to try them.
+- The `code:` text of a comment is for the product's code, after the round: neither act on it nor copy it, and answer `passed-on` where you would answer `done`.
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
-- Tell faults apart from views. A **fault** fails whatever design one prefers: broken, cut, out of line, false to the data, or against a settled rule or what the design itself sets out to show. A **view** is a preference on its merits. In doubt, it is a fault.
+- Tell faults apart from views. A **fault** fails whatever design one prefers, or goes against the data, a settled rule or what the design itself sets out to show. A **view** is a preference on its merits. In doubt, it is a fault.
 - Before returning, stop each server and browser session you started. Report briefly.
 
 ## Building

@@ -2,7 +2,7 @@
 
 Design an interface with the user, its judge. Your session runs one round, on one subject and one question, through all its stages (§Variants); the user tries it on a **prototype**, wherever it lives (§Where it lives). Any other question takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
-- **Your context is for the user's comments, over several Sends.** Read only what the standing agent passes on (§Sends), agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do, as an edit's reading costs far more than the edit.
+- **Your context is for the user's comments, over several Sends.** Read only what the standing agent passes on (§Sends), agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
 - **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **Run `pnpm protomatic` and local servers outside any command sandbox**: inside one they fail.
@@ -56,7 +56,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 
 1. **Give the resume prompts**, by `.claude/shared/handoffs.md`, each only where work awaits its session:
    - the next round: all step 2 tells of a ready prototype, with its server command and comments' folder, or only the work left to make one ready;
-   - `/shape` in the repository the design is for, on what is settled enough to plan;
+   - `/shape` in the repository the design is for, on what is settled enough to plan, on the comments holding a `code:` text, for review, or on both. Give of these comments only the ids `pnpm protomatic comments <folder> | grep -E '^(Id|code): ' | grep -B 1 '^code: ' | grep '^Id: '` lists, the command printing them, `pnpm protomatic comments <folder>`, and that `pnpm protomatic answer` tells each author, once reviewed, what became of it;
    - protomatic, on what the tool cost or lacked and on each remark, told without the project; then answer those remarks as done, with `protomatic answer`.
 2. **Then commit**, take up `pending` entries and have protomatic's lessons logged (§Improving).
 
@@ -72,7 +72,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 
 ## Variants
 
-- **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, and so on down to one. Take fewer rather than force any: two or three ideas truly apart are worth more than ten, and what differs only by degree is one variant carrying its open question.
+- **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, down to one. Take fewer rather than force any: what differs only by degree is one variant carrying its open question.
 - **Keep and Drop close a stage**, opening the report: build the next from what is kept, one variant kept alone answering the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
 - **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
 - **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
@@ -90,9 +90,9 @@ A Send, at any moment, means "update", and so does a change asked for in chat, w
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 
-1. Route each comment. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
+1. Route each comment, its `code:` text aside: nobody acts on it or copies it, `/shape` reviewing it after the round (§Wrap-up). Leave a comment with nothing else left to route as it stands. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
 2. Never have the pages being tried edited by another agent, bar the builder adding a next stage, whose files you then give the standing agent: an edit this settles on them, or a fault their check finds, goes to that agent, or, after the round's last Send, to the next prototype's builder.
-3. Answer each on its page by `protomatic answer`: `done`, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
+3. Answer each on its page by `protomatic answer`: `done`, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
 
 ## Building
 
