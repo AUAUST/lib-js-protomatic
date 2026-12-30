@@ -506,3 +506,8 @@ entries:
     tried: cp -R data into node_modules/@auaust/protomatic of a scratch copy
     stopped: the package links to itself, so a stray data/data landed in the checkout; deleted
     created: 2026-12-30T01:10:18Z
+  - id: FR-21f791
+    subject: privacy test past its 5 s limit in the built suite
+    tried: "the whole built suite outside the sandbox: 1 of 90 failed"
+    stopped: 3 s alone; its limit raised to 30 s as its siblings
+    created: 2026-12-30T01:24:41Z

@@ -147,6 +147,7 @@ test.each([
   ],
 ] as const)(
   "a comment on a signed-in page of another origin reaches the session without what is private, on a %s",
+  { timeout: 30_000 },
   async (name, size, target) => {
     const page = await browser.openPage();
 
