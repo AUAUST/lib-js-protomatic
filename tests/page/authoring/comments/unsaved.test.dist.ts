@@ -1,0 +1,147 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { expect, test } from "vitest";
+
+import { repeat } from "@auaust/toolkit/string";
+
+import { editor, outcome } from "#tests/constants.ts";
+import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { useShop } from "#tests/helpers/useShop.ts";
+
+const shop = useShop();
+
+const { openBar, comment, reload, open, readComments, answer } = shop;
+
+test("an unsent comment that cannot be read stays in the page, others being sent", async () => {
+  await open(shop.project.address);
+
+  const prefix = `protomatic:${new URL("@protomatic/", shop.project.address).href}:`;
+
+  const visit = { id: "visit", session: "session" };
+
+  const older = {
+    comment: {
+      id: "older",
+      visit: "visit",
+      confident: "Said long ago",
+    },
+    visit,
+    session: {
+      id: "session",
+    },
+  };
+
+  await shop.page.evaluate(
+    `localStorage.setItem(${JSON.stringify(`${prefix}broken`)}, "{ words"); localStorage.setItem(${JSON.stringify(`${prefix}older`)}, ${JSON.stringify(JSON.stringify(older))});`,
+  );
+
+  await reload();
+
+  await expect
+    .poll(() => {
+      return shop.page.evaluate("JSON.stringify(Object.entries(localStorage))");
+    })
+    .toBe(JSON.stringify([[`${prefix}broken`, "{ words"]]));
+
+  expect(await readComments()).toMatchObject([
+    {
+      id: "older",
+      confident: "Said long ago",
+      reactions: [],
+    },
+  ]);
+});
+
+test("a comment the server refuses holds back no other, however long", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`(() => {
+    const ask = window.fetch;
+    window.fetch = async (url, options) => {
+      const text = await new Response(options?.body).text();
+      return text.includes("Refused") ? new Response(null, { status: 400 }) : ask(url, options);
+    };
+  })()`);
+
+  await comment("document.querySelector('h1')", "Refused");
+
+  await shop.page.press("Escape");
+
+  await comment("document.querySelector('a')", "Taken");
+
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(
+        `${editor}.querySelector('footer').textContent`,
+      );
+    })
+    .toContain("Saved");
+
+  expect(await readComments()).toMatchObject([{ confident: "Taken" }]);
+
+  const [{ id }] = await readComments();
+
+  await answer([id], "taken", "On it");
+
+  await expect
+    .poll(() => shop.page.evaluate(`${editor}.textContent`))
+    .toContain("On it");
+
+  await shop.page.evaluate(`${fieldNamed("Unsure")}.focus()`);
+
+  await shop.page.call("Input.insertText", { text: repeat("long ", 14_000) });
+
+  await expect
+    .poll(async () => (await readComments())[0].unsure.length)
+    .toBe(70_000);
+});
+
+test("a comment is saved though the browser has no room to keep it", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`(() => {
+    for (let size = 2 ** 22, key = 0; size >= 1; key += 1) {
+      try {
+        localStorage.setItem("full" + key, "x".repeat(size));
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+  })()`);
+
+  await comment("document.querySelector('h1')", "Kept");
+
+  await expect.poll(readComments).toMatchObject([{ confident: "Kept" }]);
+});
+
+test("a Send right after a comment waits for what the project adds to it", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(
+    "window.protomatic = { comment: () => new Promise((done) => { window.tellFacts = () => done({ step: 1 }); }) }",
+  );
+
+  await comment("document.querySelector('h1')", "Quick");
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Send 1"));
+
+  await expect.poll(readComments).toMatchObject([{ draft: false }]);
+
+  await expect(
+    readFile(join(shop.project.folder, "sent.json")),
+  ).rejects.toThrow("ENOENT");
+
+  await shop.page.evaluate("window.tellFacts()");
+
+  await expect.poll(() => shop.page.evaluate(outcome)).toContain("Sent at");
+
+  expect(await readComments()).toMatchObject([
+    {
+      facts: { step: 1 },
+    },
+  ]);
+});

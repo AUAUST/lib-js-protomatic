@@ -100,3 +100,8 @@ entries:
     happened: gh run watch --compact does not exist here; the watch ended at once
     expected: read --help before a form the context does not give
     created: 2026-12-30T01:29:25Z
+  - id: IL-0382da
+    subject: cd outside a subshell
+    happened: cd into node_modules persisted, so four parallel reads failed on missing paths
+    expected: absolute paths, or cd only in a subshell
+    created: 2026-12-30T01:46:57Z

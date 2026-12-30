@@ -1,0 +1,298 @@
+import { expect, test } from "vitest";
+
+import { editor, layer, nested, status } from "#tests/constants.ts";
+import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { runIn } from "#tests/helpers/runIn.ts";
+import { useShop } from "#tests/helpers/useShop.ts";
+
+const shop = useShop();
+
+const {
+  openBar,
+  toggleList,
+  comment,
+  open,
+  send,
+  readComments,
+  answer,
+  waitForSend,
+} = shop;
+
+test("a comment shows on its variant alone, or in the container naming it, and is listed once that variant is gone", async () => {
+  await shop.restart({
+    page: `<!doctype html>
+<title>Cups</title>
+<h1>Cups</h1>
+<main></main>
+<section data-protomatic-variant="B"><b>Cup</b></section>
+<script type="module">
+  window.declare = (names) => {
+    window.protomatic = {
+      variants: names.map((name) => ({ name, principle: "Layout " + name })),
+      applyVariant: async ({ name }) => {
+        await new Promise((done) => setTimeout(done));
+        await window.late;
+        document.querySelector("main").innerHTML = "<b>Cup</b>";
+        document.querySelector("main").className = name;
+        window.drawn?.push(name);
+      },
+    };
+  };
+  declare(["B", "A"]);
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const marks = `${layer}.shadowRoot.querySelectorAll('.mark').length`;
+
+  const shown = "document.querySelector('main').className";
+
+  const list = `${layer}.shadowRoot.querySelector('.list').innerText`;
+
+  function entryUnder(title: string): string {
+    return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
+  }
+
+  await open(`${shop.project.address}?protomatic-variant=A`);
+
+  await comment("document.querySelector('main b')", "Of A");
+
+  await shop.page.press("Escape");
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Page"));
+
+  await shop.page.call("Input.insertText", { text: "All of A" });
+
+  await shop.page.press("Escape");
+
+  expect(await shop.page.evaluate(status)).toBe("2 comments");
+
+  await shop.page.press("Digit1", { alt: true });
+
+  await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
+
+  await expect.poll(() => shop.page.evaluate(status)).toBe("0 comments");
+
+  expect(await shop.page.evaluate(marks)).toBe(0);
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Page"));
+
+  expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe("");
+
+  await shop.page.press("Escape");
+
+  await shop.page.evaluate(
+    "window.drawn = []; window.late = new Promise((done) => { window.draw = done; }); 0",
+  );
+
+  await toggleList();
+
+  await shop.page.click(entryUnder("This page, variant A"));
+
+  await shop.page.press("Digit1", { alt: true });
+
+  await shop.page.evaluate("window.draw(); window.late = undefined; 0");
+
+  await expect
+    .poll(() => shop.page.evaluate("window.drawn"))
+    .toEqual(["A", "B"]);
+
+  expect(await shop.page.evaluate(editor)).toBeNull();
+
+  await toggleList();
+
+  await shop.page.click(entryUnder("This page, variant A"));
+
+  await expect
+    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+    .toBe("Of A");
+
+  expect(await shop.page.evaluate(shown)).toBe("A");
+
+  expect(await shop.page.evaluate("location.search")).toBe(
+    "?protomatic-variant=A",
+  );
+
+  expect(await shop.page.evaluate(marks)).toBe(1);
+
+  await shop.page.press("Escape");
+
+  await comment("document.querySelector('section b')", "Of B");
+
+  await shop.page.press("Escape");
+
+  expect(await shop.page.evaluate(marks)).toBe(2);
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain("on variant A");
+
+  expect(stdout).toContain("on variant B");
+
+  const saved = await readComments();
+
+  expect(saved).toMatchObject([
+    { confident: "Of A", variant: "A" },
+    { confident: "All of A", variant: "A" },
+    { confident: "Of B", variant: "B" },
+  ]);
+
+  await shop.page.evaluate("declare(['B', 'C'])");
+
+  await expect.poll(() => shop.page.evaluate(status)).toBe("1 comment");
+
+  expect(await shop.page.evaluate(marks)).toBe(1);
+
+  await answer([saved[0].id], "awaiting", "Which cup?");
+
+  await toggleList();
+
+  await expect.poll(() => shop.page.evaluate(list)).toContain("Which cup?");
+
+  expect(await shop.page.evaluate(list)).toContain(
+    "left on variant A, now gone",
+  );
+
+  await shop.page.click(entryUnder("This page, their variant gone"));
+
+  expect(await shop.page.evaluate(`${editor}.innerText`)).toContain(
+    "Which cup?",
+  );
+
+  expect(await shop.page.evaluate(shown)).toBe("B");
+
+  await shop.page.press("Escape");
+
+  await shop.page.evaluate("window.protomatic = {}");
+
+  await expect.poll(() => shop.page.evaluate(status)).toBe("3 comments");
+
+  await shop.page.evaluate("location.assign('/other')");
+
+  await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
+
+  await expect.poll(() => shop.page.evaluate(status)).toBe("3 comments");
+
+  await toggleList();
+
+  await shop.page.click(entryUnder("/"));
+
+  await expect
+    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+    .toBe("Of A");
+
+  expect(await shop.page.evaluate("location.pathname + location.search")).toBe(
+    "/?protomatic-variant=A",
+  );
+
+  expect(await shop.page.evaluate(shown)).toBe("A");
+});
+
+test("a variant is kept or dropped from its switcher, changed or taken back there, and a report opens on the verdicts", async () => {
+  await shop.restart({
+    page: `<!doctype html>
+<title>Cups</title>
+<main></main>
+<script type="module">
+  window.protomatic = {
+    variants: ["A", "B", "C"].map((name) => ({ name, principle: "Layout " + name })),
+    applyVariant: ({ name }) => { document.querySelector("main").textContent = name; },
+  };
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const menu = `${nested}.innerText`;
+
+  async function openVariants(name: string): Promise<void> {
+    await openBar();
+
+    await shop.page.point(buttonNamed(`Variant: ${name}`));
+  }
+
+  async function judge(choice: string, name: string): Promise<void> {
+    await openVariants(name);
+
+    await shop.page.click(buttonNamed(`${choice} ${name}`));
+  }
+
+  await open(shop.project.address);
+
+  await judge("Drop", "A");
+
+  await judge("Keep", "A");
+
+  await openVariants("A");
+
+  expect(await shop.page.evaluate(menu)).toContain("A: Layout A — Keep");
+
+  await shop.page.click(buttonNamed("Keep A, with a text"));
+
+  await shop.page.call("Input.insertText", { text: "Calm" });
+
+  await shop.page.press("Escape");
+
+  await shop.page.press("Digit2", { alt: true });
+
+  await judge("Drop", "B");
+
+  await shop.page.press("Digit3", { alt: true });
+
+  await judge("Keep", "C");
+
+  await judge("Keep", "C");
+
+  await openVariants("C");
+
+  expect(await shop.page.evaluate(menu)).toMatch(
+    /A: Layout A — Keep[^]*B: Layout B — Drop[^]*C: Layout C(?! —)/u,
+  );
+
+  await shop.page.press("Escape");
+
+  await shop.page.press("Escape");
+
+  await send();
+
+  const { stdout } = await waitForSend();
+
+  expect(stdout).toContain(
+    `Variants of /, by the verdicts of their author:
+- Kept: A; confident: Calm
+- Dropped: B
+- Without a verdict: C. Not dropped: ask their author.`,
+  );
+
+  expect(stdout.indexOf("Variants of /")).toBeLessThan(stdout.indexOf("## 1."));
+
+  const { stdout: passedOn } = await runIn(shop.project.folder)(
+    "wait",
+    shop.project.folder,
+    "--passed-on",
+  );
+
+  expect(passedOn).toContain("- Kept: A; confident: Calm");
+
+  expect(await readComments()).toMatchObject([
+    {
+      element: null,
+      variant: "A",
+      verdict: { choice: "keep", among: ["A", "B", "C"] },
+    },
+    {
+      variant: "B",
+      verdict: { choice: "drop" },
+    },
+  ]);
+});

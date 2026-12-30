@@ -516,3 +516,8 @@ entries:
     tried: "gh run watch and gh run view redirected to a file: host refused"
     stopped: gh alone in its call, its output not redirected
     created: 2026-12-30T01:29:26Z
+  - id: FR-30db38
+    subject: gh fails in the Bash sandbox
+    tried: gh run list sandboxed, then unsandboxed
+    stopped: TLS certificate check fails behind the sandbox proxy
+    created: 2026-12-30T01:47:04Z

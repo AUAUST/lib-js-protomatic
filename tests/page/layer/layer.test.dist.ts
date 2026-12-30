@@ -1,0 +1,295 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
+import { expect, test, vi } from "vitest";
+
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+import { max } from "@auaust/toolkit/math";
+
+import {
+  bar,
+  editor,
+  handle,
+  isPicking,
+  layer,
+  nested,
+  status,
+} from "#tests/constants.ts";
+import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { useShop } from "#tests/helpers/useShop.ts";
+
+const shop = useShop();
+
+const { openBar, choose, comment, reload, open, send } = shop;
+
+test("a page Vite serves holds the layer once and sends", async () => {
+  await open(shop.project.address);
+
+  expect(
+    await shop.page.evaluate(
+      "document.querySelectorAll('protomatic-layer').length",
+    ),
+  ).toBe(1);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  expect(await shop.page.evaluate(`${buttonNamed("Send")}.disabled`)).toBe(
+    true,
+  );
+});
+
+test("the layer tells the version and the commit it was built from", async () => {
+  await open(shop.project.address);
+
+  expect(
+    await shop.page.evaluate(`JSON.parse(${layer}.dataset.build)`),
+  ).toEqual({
+    version: expect.stringMatching(/^\d+\.\d+\.\d+/u),
+    code: {
+      commit: expect.stringMatching(/^[0-9a-f]{40}$/u),
+      changed: expect.any(Boolean),
+    },
+  });
+});
+
+test("the layer outlives a replaced body and works inside a modal dialog", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`(() => {
+    const body = document.createElement("body");
+    body.innerHTML = "<dialog style='transform: scale(.5)'>Open</dialog>";
+    document.body.replaceWith(body);
+    body.querySelector("dialog").showModal();
+  })()`);
+
+  await comment("document.querySelector('dialog')", "Close it");
+
+  await send();
+
+  expect(await shop.page.evaluate("window.reached")).toEqual([]);
+
+  await shop.page.evaluate(`document.querySelector("dialog").remove()`);
+
+  expect(await shop.page.evaluate(`${layer}.parentElement.localName`)).toBe(
+    "html",
+  );
+});
+
+test("a page from another origin loads the layer with Vite's client", async () => {
+  const pages = createServer((_, response) => {
+    response.setHeader("Content-Type", "text/html");
+
+    response.end(
+      `<!doctype html><style>:not(html) { display: none !important }</style><script type="module" src="${shop.project.address}@vite/client"></script>`,
+    );
+  });
+
+  await new Promise<void>((resolve) => {
+    pages.listen(0, resolve);
+  });
+
+  const { port } = pages.address() as AddressInfo;
+
+  await open(`http://localhost:${port}/`);
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Page"));
+
+  await shop.page.call("Input.insertText", { text: "Empty" });
+
+  await send();
+
+  pages.closeAllConnections();
+  pages.close();
+});
+
+test("nothing of the layer runs under the scrollbar of its page, nor a menu over the outcome of a Send", async () => {
+  function edgesOf(
+    expression: string,
+  ): Promise<{ top: number; right: number; bottom: number }> {
+    return shop.page.evaluate(`${expression}.getBoundingClientRect().toJSON()`);
+  }
+
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`document.head.insertAdjacentHTML(
+    "beforeend",
+    "<style>html::-webkit-scrollbar { width: 40px } body { height: 300vh }</style>",
+  )`);
+
+  const edge = await shop.page.evaluate<number>(
+    "document.documentElement.clientWidth",
+  );
+
+  expect(edge).toBe(await shop.page.evaluate("innerWidth - 40"));
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await shop.page.press("Escape");
+
+  await shop.page.drag(handle, { x: 500, y: 500 });
+
+  await send();
+
+  await shop.page.point(buttonNamed("More"));
+
+  await expect.poll(() => shop.page.evaluate(`Boolean(${nested})`)).toBe(true);
+
+  const told = `${layer}.shadowRoot.querySelector('.outcome')`;
+
+  const parts = await awaitAll(
+    map([handle, bar, nested, told], (part) => {
+      return edgesOf(part);
+    }),
+  );
+
+  expect(max(...map(parts, ({ right }) => right))).toBeLessThanOrEqual(
+    edge - 8,
+  );
+
+  const [menu, outcomeBox] = parts.slice(2);
+
+  expect(outcomeBox?.bottom).toBeLessThanOrEqual(menu?.top ?? 0);
+});
+
+test("the panels of the layer and those the page marks are moved, and kept in view", async () => {
+  const persona = "document.querySelector('aside')";
+
+  function placeOf(expression: string): Promise<{ x: number; y: number }> {
+    return shop.page.evaluate(
+      `(({ x, y }) => ({ x, y }))(${expression}.getBoundingClientRect())`,
+    );
+  }
+
+  await open(shop.project.address);
+
+  const drawPersona = `document.body.insertAdjacentHTML("beforeend", "<aside data-protomatic-movable='persona' style='position: fixed; top: 20px; right: 20px; width: 100px; height: 80px'>Vera</aside>")`;
+
+  await shop.page.evaluate(drawPersona);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(`${persona}.style.cursor`)).toBe("grab");
+  });
+
+  const before = await placeOf(persona);
+
+  await shop.page.drag(persona, { x: -120, y: 60 });
+
+  expect(await placeOf(persona)).toEqual({
+    x: before.x - 120,
+    y: before.y + 60,
+  });
+
+  await shop.page.drag(handle, { x: -5000, y: -5000 });
+
+  expect(await placeOf(handle)).toEqual({ x: 8, y: 8 });
+
+  expect(await shop.page.evaluate(bar)).toBeNull();
+
+  await comment("document.querySelector('h1')", "Moved");
+
+  const beside = await placeOf(editor);
+
+  await shop.page.drag(`${editor}.querySelector('h2')`, { x: 50, y: 10 });
+
+  expect(await placeOf(editor)).toEqual({
+    x: beside.x + 50,
+    y: beside.y + 10,
+  });
+
+  await shop.page.press("Escape");
+
+  await reload();
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(status)).toBe("1 comment");
+  });
+
+  await shop.page.evaluate(drawPersona);
+
+  await vi.waitFor(async () => {
+    expect(await placeOf(persona)).toEqual({
+      x: before.x - 120,
+      y: before.y + 60,
+    });
+  });
+
+  expect(await placeOf(handle)).toEqual({ x: 8, y: 8 });
+});
+
+test("a page's panel is dragged by the grip it holds now, after each redraw", async () => {
+  const persona = "document.querySelector('aside')";
+
+  const grip = `${persona}.querySelector('b')`;
+
+  await open(shop.project.address);
+
+  await shop.page.evaluate(
+    `document.body.insertAdjacentHTML("beforeend", "<aside data-protomatic-movable='persona' style='position: fixed; top: 20px; left: 300px'></aside>")`,
+  );
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(`${persona}.style.cursor`)).toBe("grab");
+  });
+
+  for (const [name, left] of [
+    ["Vera", 330],
+    ["Marc", 360],
+  ] as const) {
+    await shop.page.evaluate(
+      `${persona}.innerHTML = "<b data-protomatic-grip>${name}</b><p>Buys for a museum</p>"`,
+    );
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(`${grip}.style.cursor`)).toBe("grab");
+    });
+
+    await shop.page.drag(`${persona}.querySelector('p')`, { x: 0, y: 90 });
+
+    await shop.page.drag(grip, { x: 30, y: 0 });
+
+    expect(
+      await shop.page.evaluate(
+        `(({ x, y }) => ({ x, y }))(${persona}.getBoundingClientRect())`,
+      ),
+    ).toEqual({ x: left, y: 20 });
+  }
+
+  expect(await shop.page.evaluate(`${persona}.style.cursor`)).toBe("");
+});
+
+test("turning off hides the layer and gives the page its controls back, until Alt and Space", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(
+    "document.body.insertAdjacentHTML('beforeend', '<button data-protomatic-control>Restart</button>')",
+  );
+
+  const isOffered = "document.querySelector('[data-protomatic-control]').checkVisibility()";
+
+  await expect.poll(() => shop.page.evaluate(isOffered)).toBe(false);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await choose("Turn off");
+
+  await shop.page.press("KeyC", { alt: true });
+
+  expect(
+    await shop.page.evaluate(
+      `[${layer}.checkVisibility(), ${isPicking}, ${isOffered}]`,
+    ),
+  ).toEqual([false, false, true]);
+
+  await shop.page.press("Space", { key: " ", alt: true });
+
+  expect(
+    await shop.page.evaluate(
+      `[${layer}.checkVisibility(), ${bar} !== null, ${isOffered}]`,
+    ),
+  ).toEqual([true, true, false]);
+});

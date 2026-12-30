@@ -30,3 +30,78 @@ export const launchLimit = 5000;
  * For Chrome to open and be reached, tried twice.
  */
 export const openingLimit = 2 * (launchLimit + stepLimit) + 2000;
+
+/**
+ * The page most tests of the layer run on, with its styles.
+ */
+export const shopPage = `<!doctype html>
+<title>Shop</title>
+<link rel="stylesheet" href="/shop.css">
+<h1>Families</h1>
+<ul></ul>
+<p><a href="/away">Read more</a> <button disabled>Sold out</button></p>
+<price-tag></price-tag>
+<dialog><button>Close</button></dialog>
+<script>
+  window.reached = [];
+  function draw(names) {
+    document.querySelector("ul").innerHTML = names
+      .map((name) => "<li><span>" + name + "</span> <button>Buy</button></li>")
+      .join("");
+  }
+  draw(["Citadel", "Arzier", "Plasma"]);
+  customElements.define("price-tag", class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: "open" }).innerHTML = "<b>CHF 60</b>";
+    }
+  });
+  for (const type of ["click", "keydown", "keyup", "pointerdown"]) {
+    document.addEventListener(type, () => window.reached.push(type), type.startsWith("key"));
+  }
+</script>`;
+
+export const shopStyles = `* { box-sizing: border-box; }
+ul {
+  --gap: 12px;
+  padding: 0;
+
+  & > li {
+    padding: var(--gap);
+  }
+}
+@media (width > 1px) {
+  ul > li { color: teal; }
+}
+@media (width < 1px) {
+  ul > li { color: red; }
+}
+`;
+
+/**
+ * What the layer shows, as expressions run in its page.
+ */
+export const layer = "document.querySelector('protomatic-layer')";
+
+export const handle = `${layer}.shadowRoot.querySelector('.handle')`;
+
+export const status = `${layer}?.shadowRoot.querySelector('.handle')?.title.replace('Protomatic: ', '').replace(/, variant .*/u, '')`;
+
+export const isPicking = `${layer}.shadowRoot.querySelector('.handle').classList.contains('busy')`;
+
+export const bar = `${layer}.shadowRoot.querySelector('.menu.row')`;
+
+export const nested = `${layer}.shadowRoot.querySelector('.menu:not(.row)')`;
+
+export const outline = `[...${layer}.shadowRoot.querySelectorAll('.outline')].find((box) => !box.hidden)`;
+
+export const outlined = `${outline}?.textContent`;
+
+export const draft = `${layer}.shadowRoot.querySelector('.draft textarea')`;
+
+export const isDrafting = `${draft} !== null && ${layer}.shadowRoot.activeElement === ${draft}`;
+
+export const outcome = `${layer}.shadowRoot.querySelector('.outcome:not([hidden])')?.textContent`;
+
+export const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
+
+export const panel = `${editor}?.querySelector('h2').textContent`;
