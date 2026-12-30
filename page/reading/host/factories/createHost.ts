@@ -19,6 +19,14 @@ const style = `
 :host([data-off]) {
   display: none !important;
 }
+@media print {
+  :host {
+    display: none !important;
+  }
+}
+* {
+  app-region: no-drag;
+}
 `;
 
 const holders = "dialog:modal, [popover]:not([popover=manual]):popover-open";

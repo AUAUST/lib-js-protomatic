@@ -293,3 +293,31 @@ test("turning off hides the layer and gives the page its controls back, until Al
     ),
   ).toEqual([true, true, false]);
 });
+
+test("a printed page holds nothing of the layer", async () => {
+  await open(shop.project.address);
+
+  const display = `getComputedStyle(${layer}).display`;
+
+  expect(await shop.page.evaluate(display)).toBe("block");
+
+  await shop.page.call("Emulation.setEmulatedMedia", { media: "print" });
+
+  expect(await shop.page.evaluate(display)).toBe("none");
+
+  await shop.page.call("Emulation.setEmulatedMedia", { media: "" });
+});
+
+test("a window dragged by its page leaves the layer its presses", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(
+    `document.documentElement.style.setProperty("app-region", "drag")`,
+  );
+
+  expect(
+    await shop.page.evaluate(
+      `getComputedStyle(${handle}).getPropertyValue("app-region")`,
+    ),
+  ).toBe("no-drag");
+});

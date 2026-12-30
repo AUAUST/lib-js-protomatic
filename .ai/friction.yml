@@ -491,3 +491,8 @@ entries:
     tried: pnpm engrenage vitest, twice
     stopped: the check test exceeds 5 s in the sandbox; passes outside
     created: 2026-12-30T14:23:29Z
+  - id: FR-61326e
+    subject: Electron cannot start in the command sandbox
+    tried: hidden window trial, sandboxed
+    stopped: MachPortRendezvousServer check-in denied; ran outside the sandbox
+    created: 2026-12-30T14:50:42Z
