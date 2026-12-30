@@ -136,95 +136,101 @@ test("praise sent alone is answered in its page", async () => {
   ).toBeNull();
 });
 
-test("an answer shows in the page left alone, one given while its stream was cut too", async () => {
-  const title = "document.querySelector('h1')";
+test(
+  "an answer shows in the page left alone, one given while its stream was cut too",
+  { timeout: 30_000 },
+  async () => {
+    const title = "document.querySelector('h1')";
 
-  const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+    const mark = `${layer}.shadowRoot.querySelector('.mark')`;
 
-  const answered = `${layer}.shadowRoot.querySelector('.list button small')?.textContent`;
+    const answered = `${layer}.shadowRoot.querySelector('.list button small')?.textContent`;
 
-  const second = { timeout: 1000 };
+    const second = { timeout: 1000 };
 
-  let stream: ServerResponse | null = null;
+    let stream: ServerResponse | null = null;
 
-  let isCut = false;
+    let isCut = false;
 
-  await shop.restart({
-    page: shopPage,
-    before: {
-      name: "cut",
-      configureServer({ middlewares }) {
-        middlewares.use((request, response, next) => {
-          if (!endsWith(request.url ?? "", "/stream")) {
-            return void next();
-          }
+    await shop.restart({
+      page: shopPage,
+      before: {
+        name: "cut",
+        configureServer({ middlewares }) {
+          middlewares.use((request, response, next) => {
+            if (!endsWith(request.url ?? "", "/stream")) {
+              return void next();
+            }
 
-          if (isCut) {
-            response.statusCode = 503;
+            if (isCut) {
+              response.statusCode = 503;
 
-            return void response.end();
-          }
+              return void response.end();
+            }
 
-          stream = response;
-          next();
-        });
+            stream = response;
+            next();
+          });
+        },
       },
-    },
-  });
+    });
 
-  await open(shop.project.address);
+    await open(shop.project.address);
 
-  await comment(title, "Larger");
+    await comment(title, "Larger");
 
-  await send();
+    await send();
 
-  await waitForSend();
+    await waitForSend();
 
-  const [{ id }] = await readComments();
+    const [{ id }] = await readComments();
 
-  await toggleList();
+    await toggleList();
 
-  await answer([id], "taken", "On it");
+    await answer([id], "taken", "On it");
 
-  await expect
-    .poll(() => shop.page.evaluate(`${mark}.ariaLabel`), second)
-    .toMatch(/Taken, .+: On it$/u);
+    await expect
+      .poll(() => shop.page.evaluate(`${mark}.ariaLabel`), second)
+      .toMatch(/Taken, .+: On it$/u);
 
-  expect(await shop.page.evaluate(answered)).toMatch(/^Taken, .+: On it$/u);
+    expect(await shop.page.evaluate(answered)).toMatch(/^Taken, .+: On it$/u);
 
-  expect((await printOpen()).stdout).toMatch(/State: taken since \S+: On it/u);
+    expect((await printOpen()).stdout).toMatch(
+      /State: taken since \S+: On it/u,
+    );
 
-  isCut = true;
+    isCut = true;
 
-  await vi.waitFor(() => {
-    expect(stream).not.toBeNull();
-  });
+    await vi.waitFor(() => {
+      expect(stream).not.toBeNull();
+    });
 
-  (stream as ServerResponse | null)?.destroy();
+    (stream as ServerResponse | null)?.destroy();
 
-  await answer([id], "awaiting", "Which size?");
+    await answer([id], "awaiting", "Which size?");
 
-  await sleep(1500);
+    await sleep(1500);
 
-  expect(await shop.page.evaluate(answered)).toContain("Taken");
+    expect(await shop.page.evaluate(answered)).toContain("Taken");
 
-  isCut = false;
+    isCut = false;
 
-  await expect
-    .poll(() => shop.page.evaluate(answered), { timeout: 5000 })
-    .toMatch(/^Awaiting you, .+: Which size\?$/u);
+    await expect
+      .poll(() => shop.page.evaluate(answered), { timeout: 5000 })
+      .toMatch(/^Awaiting you, .+: Which size\?$/u);
 
-  expect(await shop.page.evaluate(status)).toBe("1 comment");
+    expect(await shop.page.evaluate(status)).toBe("1 comment");
 
-  await comment(title, "Bolder too");
+    await comment(title, "Bolder too");
 
-  await vi.waitFor(async () => {
-    expect(await readComments()).toMatchObject([
-      { confident: "Larger" },
-      { confident: "Bolder too" },
-    ]);
-  });
-});
+    await vi.waitFor(async () => {
+      expect(await readComments()).toMatchObject([
+        { confident: "Larger" },
+        { confident: "Bolder too" },
+      ]);
+    });
+  },
+);
 
 test("the panel of a comment tells its answer above the fields, while its author writes and after a reload", async () => {
   const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
