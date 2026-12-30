@@ -1,1 +1,3 @@
-{ "purpose": "Load the layer in the pages a development server takes part in." }
+{
+  "purpose": "Load the layer in the pages a development server takes part in, and serve the page of the bar they can share."
+}

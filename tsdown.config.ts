@@ -34,15 +34,17 @@ const inPage: UserConfig = {
   target: "baseline-widely-available",
 };
 
-const layer = "page/layer/scripts/overlay.ts";
+/**
+ * Those starting the layer or its bar, which hold what they were built from.
+ */
+const layers = ["page/layer/scripts/overlay.ts", "page/layer/scripts/bar.ts"];
 
-const overlay: UserConfig = {
+const layerScripts = defineScripts(layers, {
   ...inPage,
-  entry: [layer],
   format: "iife",
   minify: true,
   define: { protomaticBuild: JSON.stringify(build) },
-};
+});
 
 /**
  * Called from a session with arguments, so given as functions.
@@ -67,7 +69,7 @@ function defineScripts(
 function findScripts(pattern: string): readonly string[] {
   return globSync(pattern, {
     cwd: import.meta.dirname,
-    exclude: ["**/index.ts", layer, ...called],
+    exclude: ["**/index.ts", ...layers, ...called],
   });
 }
 
@@ -96,7 +98,7 @@ const sessionScripts = defineScripts(findScripts("src/**/sessions/*.ts"), {
 export default async (...parameters: Parameters<typeof definePackage>) => {
   return [
     await definePackage(...parameters),
-    overlay,
+    ...layerScripts,
     ...pageScripts,
     ...calledScripts,
     ...sessionScripts,

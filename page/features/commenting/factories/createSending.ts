@@ -15,13 +15,30 @@ export function createSending({
 }: SendingOptions): Sending {
   let state: ReturnType<Sending["state"]> = "idle";
 
+  async function save(): Promise<void> {
+    writer.close();
+
+    await opening.settle();
+
+    await keeper.settle();
+
+    await book.flush();
+  }
+
+  function tellFailure(error: unknown): BarOutcome {
+    console.error(error);
+
+    return {
+      isGood: false,
+      text: book.isBehind()
+        ? "Not saved, not sent: the server did not take them. Your comments are kept in this page."
+        : "Not sent: the server did not answer. Your comments are saved.",
+    };
+  }
+
   async function deliver(): Promise<BarOutcome> {
     try {
-      await opening.settle();
-
-      await keeper.settle();
-
-      await book.flush();
+      await save();
 
       const saved = countComments(places.listOpen());
 
@@ -39,21 +56,13 @@ export function createSending({
         text: `✓ Sent at ${at}, ${saved} saved`,
       };
     } catch (error) {
-      console.error(error);
-
-      return {
-        isGood: false,
-        text: book.isBehind()
-          ? "Not saved, not sent: the server did not take them. Your comments are kept in this page."
-          : "Not sent: the server did not answer. Your comments are saved.",
-      };
+      return tellFailure(error);
     }
   }
 
   async function send(): Promise<BarOutcome> {
     state = "busy";
     onChange();
-    writer.close();
 
     const outcome = await deliver();
 
@@ -63,8 +72,19 @@ export function createSending({
     return outcome;
   }
 
+  async function gather(): Promise<BarOutcome | null> {
+    try {
+      await save();
+
+      return null;
+    } catch (error) {
+      return tellFailure(error);
+    }
+  }
+
   return {
     state: () => state,
     send,
+    gather,
   };
 }

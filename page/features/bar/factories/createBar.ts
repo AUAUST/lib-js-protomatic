@@ -1,16 +1,18 @@
-import { filter, find, join, map, some } from "@auaust/toolkit/array";
+import { join } from "@auaust/toolkit/array";
 
 import { createActionMenu } from "#page/features/bar/factories/createActionMenu.ts";
 import { createHandle } from "#page/features/bar/factories/createHandle.ts";
 import { createModeMenu } from "#page/features/bar/factories/createModeMenu.ts";
 import { createOutcomePanel } from "#page/features/bar/factories/createOutcomePanel.ts";
 import { createSightReader } from "#page/features/bar/factories/createSightReader.ts";
+import { mergeStatuses } from "#page/features/bar/utils/mergeStatuses.ts";
+import { readMode } from "#page/features/bar/utils/readMode.ts";
 import { build } from "#page/interface/dom";
 import { followView, readView, type Point } from "#page/interface/placing";
 import { readAltKey, readShortcut, type LayerHost } from "#page/reading/host";
 import type { Bar } from "#page/features/bar/apis";
 import type { BarExtension } from "#page/features/bar/ports";
-import type { BarMode } from "#page/features/bar/types";
+import type { BarOptions } from "#page/features/bar/types";
 
 const style = `
 button {
@@ -45,19 +47,30 @@ function middleOf({ x, y, width, height }: DOMRect): Point {
   return { x: x + width / 2, y: y + height / 2 };
 }
 
-export function createBar(host: LayerHost): Bar {
+export function createBar(
+  host: LayerHost,
+  { isKeptOpen = false }: BarOptions = {},
+): Bar {
   const { root, onKey } = host;
 
   const extensions: BarExtension[] = [];
 
+  let isHidden = false;
+
   const readSight = createSightReader();
 
-  const handle = createHandle({ onPress: pressHandle, onDrag: follow });
+  const handle = createHandle({
+    isAtStart: isKeptOpen,
+    onPress: pressHandle,
+    onDrag: follow,
+  });
 
   const outcome = createOutcomePanel(() => menu.bounds());
 
   const menu = createActionMenu(host, {
     extensions,
+    isKeptOpen,
+    isHidden: () => isHidden,
     around: [handle.element, outcome.element],
     beside: bounds,
     onMove: outcome.place,
@@ -65,7 +78,9 @@ export function createBar(host: LayerHost): Bar {
   });
 
   const modeMenu = createModeMenu(host, {
-    read: readMode,
+    read: () => {
+      return isHidden || isKeptOpen ? null : readMode(extensions);
+    },
     beside: bounds,
     onTouch: refresh,
   });
@@ -74,14 +89,8 @@ export function createBar(host: LayerHost): Bar {
     return handle.element.getBoundingClientRect();
   }
 
-  function readMode(): BarMode | null {
-    return extensions.reduce<BarMode | null>((found, { mode }) => {
-      return found ?? mode?.() ?? null;
-    }, null);
-  }
-
   function pressHandle(isTouch: boolean): void {
-    const mode = readMode();
+    const mode = readMode(extensions);
 
     if (mode) {
       mode.leave();
@@ -91,27 +100,17 @@ export function createBar(host: LayerHost): Bar {
   }
 
   function showHandle(): void {
-    const mode = readMode();
+    const mode = readMode(extensions);
 
-    const statuses = filter(
-      map(extensions, ({ status }) => {
-        return status?.() ?? null;
-      }),
-      (status) => status !== null,
-    );
-
-    const told = join(
-      map(statuses, ({ text }) => text),
-      ", ",
-    );
+    const status = mergeStatuses(extensions);
 
     if (mode) {
       handle.show("busy", mode.title);
     } else {
       handle.show(
-        some(statuses, ({ isAlert }) => isAlert) ? "alert" : "resting",
-        told ? `Protomatic: ${told}` : "Protomatic",
-        find(statuses, ({ sign }) => sign !== undefined)?.sign,
+        status?.isAlert ? "alert" : "resting",
+        status ? `Protomatic: ${status.text}` : "Protomatic",
+        status?.sign,
       );
     }
   }
@@ -135,7 +134,7 @@ export function createBar(host: LayerHost): Bar {
 
   function takeKey(event: KeyboardEvent): boolean {
     if (readAltKey(event) === "Space") {
-      if (!event.repeat) {
+      if (!event.repeat && !isHidden) {
         menu.toggle({ under: readSight() ?? middleOf(readView()) }, true);
       }
 
@@ -151,6 +150,18 @@ export function createBar(host: LayerHost): Bar {
     return false;
   }
 
+  function hide(hidden: boolean): void {
+    isHidden = hidden;
+    handle.element.style.visibility = hidden ? "hidden" : "";
+
+    if (hidden) {
+      menu.close();
+      outcome.tell(null);
+    }
+
+    modeMenu.show();
+  }
+
   onKey(takeKey);
   followView(follow);
 
@@ -162,11 +173,16 @@ export function createBar(host: LayerHost): Bar {
     outcome.element,
   );
 
+  if (isKeptOpen) {
+    menu.toggle({ beside: bounds }, false);
+  }
+
   return {
     extend,
     refresh,
     close: menu.close,
     forgetOutcome: () => void outcome.tell(null),
     bounds,
+    hide,
   };
 }

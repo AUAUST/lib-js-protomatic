@@ -52,6 +52,10 @@ export function useShop() {
     },
     addresses: () => browser.addresses(),
     /**
+     * Opens another page beside that of the test, which the test closes.
+     */
+    openPage: () => browser.openPage(),
+    /**
      * Replaces the project of the test by one of its own.
      */
     async restart(options: Parameters<typeof startProject>[0]): Promise<void> {

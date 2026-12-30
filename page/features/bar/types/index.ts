@@ -3,7 +3,9 @@
 export type * from "#page/features/bar/types/ActionMenuOptions.ts";
 export type * from "#page/features/bar/types/BarAction.ts";
 export type * from "#page/features/bar/types/BarField.ts";
+export type * from "#page/features/bar/types/BarGathering.ts";
 export type * from "#page/features/bar/types/BarMode.ts";
+export type * from "#page/features/bar/types/BarOptions.ts";
 export type * from "#page/features/bar/types/BarOutcome.ts";
 export type * from "#page/features/bar/types/BarStatus.ts";
 export type * from "#page/features/bar/types/HandleOptions.ts";

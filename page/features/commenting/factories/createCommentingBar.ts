@@ -81,6 +81,7 @@ export function createCommentingBar({
         title: "Pick an element",
         shortcut: "C",
         isPrimary: true,
+        isForEach: true,
         run: picking.start,
       },
       {
@@ -96,6 +97,7 @@ export function createCommentingBar({
         isDisabled: state === "busy" || (state === "idle" && waiting === 0),
         isPrimary: true,
         run: sending.send,
+        gathering: { isDone: !book.isBehind(), run: sending.gather },
       },
       {
         id: "comments",

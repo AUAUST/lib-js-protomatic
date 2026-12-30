@@ -14,6 +14,16 @@ export const remarksAddress = "tool/";
 export const layerScript = "overlay.js";
 
 /**
+ * The page holding one bar for every page of the server, from `layerAddress`.
+ */
+export const barAddress = "bar";
+
+/**
+ * The script of that page, from `layerAddress`.
+ */
+export const barScript = "bar.js";
+
+/**
  * What a page and a command ask the server, from `layerAddress`; a named one
  * takes a name after its path.
  */

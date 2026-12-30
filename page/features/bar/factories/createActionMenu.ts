@@ -11,7 +11,15 @@ import type { LayerHost } from "#page/reading/host";
 
 export function createActionMenu(
   host: LayerHost,
-  { extensions, around, beside, onMove, onTell }: ActionMenuOptions,
+  {
+    extensions,
+    isKeptOpen,
+    isHidden,
+    around,
+    beside,
+    onMove,
+    onTell,
+  }: ActionMenuOptions,
 ): ActionMenu {
   let isRunning = false;
 
@@ -26,7 +34,13 @@ export function createActionMenu(
     around,
     isHeld: () => isRunning,
     onMove,
-    onClose: () => void onTell(null),
+    onClose() {
+      onTell(null);
+
+      if (isKeptOpen) {
+        menu.open(listEntries, { beside });
+      }
+    },
   });
 
   async function press({ run }: BarAction): Promise<void> {
@@ -43,6 +57,14 @@ export function createActionMenu(
 
     isRunning = false;
 
+    if (isHidden()) {
+      return;
+    }
+
+    if (told === null) {
+      return void menu.close();
+    }
+
     if (!menu.isOpen()) {
       menu.open(listEntries, { beside }, false);
     }
@@ -51,7 +73,7 @@ export function createActionMenu(
   }
 
   function toEntry(action: BarAction): MenuEntry {
-    const { actions, run, ...entry } = action;
+    const { actions, run, gathering: _, ...entry } = action;
 
     return {
       ...entry,

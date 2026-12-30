@@ -7,6 +7,14 @@ export interface ActionMenuOptions {
    */
   extensions: readonly BarExtension[];
   /**
+   * Whether it opens again as soon as it closes.
+   */
+  isKeptOpen: boolean;
+  /**
+   * Whether nothing of it shows for now, an outcome included.
+   */
+  isHidden(): boolean;
+  /**
    * What is pressed without closing it.
    */
   around: readonly Element[];

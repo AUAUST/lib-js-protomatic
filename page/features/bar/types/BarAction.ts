@@ -1,3 +1,4 @@
+import type { BarGathering } from "#page/features/bar/types/BarGathering.ts";
 import type { BarOutcome } from "#page/features/bar/types/BarOutcome.ts";
 import type { MenuEntry } from "#page/interface/menus";
 
@@ -14,7 +15,17 @@ export interface BarAction extends Omit<MenuEntry, "entries" | "run"> {
    */
   actions?(): readonly BarAction[];
   /**
-   * An action ending later answers its outcome, which the bar tells.
+   * An action ending later answers its outcome, which the bar tells, `null` when
+   * there is nothing to tell.
    */
-  run?: (() => Promise<BarOutcome>) | (() => void);
+  run?: (() => Promise<BarOutcome | null>) | (() => void);
+  /**
+   * Whether a bar several pages share runs it in each, the author ending it
+   * in the one they choose.
+   */
+  isForEach?: boolean;
+  /**
+   * What makes it act for every page sharing a bar, whichever runs it.
+   */
+  gathering?: BarGathering;
 }

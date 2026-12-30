@@ -5,6 +5,7 @@ import { createBar } from "#page/features/bar";
 import { createCommenting } from "#page/features/commenting";
 import { createPageControls } from "#page/features/controls";
 import { createRemarks } from "#page/features/remarks";
+import { createSharedBar } from "#page/features/sharing";
 import { createTrying } from "#page/features/trying";
 import { createPageMovables } from "#page/interface/placing";
 import { watchPage } from "#page/reading/elements";
@@ -15,7 +16,10 @@ export function startLayer(address: string): void {
 
   const pageMovables = createPageMovables();
 
-  const bar = createBar(host);
+  const bar = createSharedBar(host, createBar(host), {
+    address,
+    onOther: () => void reread(),
+  });
 
   const writing = createWriting(host);
 
