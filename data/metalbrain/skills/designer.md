@@ -1,10 +1,10 @@
 # Designer
 
-Design an interface with the user, its judge. Your session runs one round, on one subject and one question, through all its stages (§Variants); the user tries it on a **prototype**, wherever it lives (§Where it lives). Any other question takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
+Design an interface with the user, its judge. Your session runs one round, on one subject and one question, through all its stages (§Variants); the user tries it on a **prototype** (§Where it lives). Any other question takes a session of its own, by a resume prompt. A part of a larger interface is shown among its neighbors, asking also how it weighs beside them.
 
 - **Your context is for the user's comments, over several Sends.** Read only what the standing agent passes on (§Sends), agents' reports, the brief's map and open points and, at the round's end, the friction list, the user's remarks on Protomatic and a writer's diff. Never open a source, settled file, page or screenshot, even for a one-word edit: agents do.
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
-- **A prototype is ready** once built, its path played and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
+- **A prototype is ready** once built, tried by its builder (§Building) and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **Run `pnpm protomatic` and local servers outside any command sandbox**: inside one they fail.
 - **End each turn on who acts next**, and on what, never waiting while work is ready.
 
@@ -37,7 +37,7 @@ All of a round is tracked in the project designed, bar what the comments' folder
    - **A prototype is ready.** Go to step 2 from your prompt alone; a Send already made on it is its first.
    - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, a Send by the standing agent, then wrap up.
    - **No brief.** The round is the ground (§Kinds of round).
-2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the check of its pages, as at each later stage, and all ready work. Tell briefly, at a later stage only what changed:
+2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the check of its pages, as at each later stage, and all ready work. Tell briefly, at a later stage only what changed, naming, then and later, only the page's addresses and controls its builder returned as tried there:
    - the address, persona, question and what ends the round;
    - what became of each thing approved or asked for before;
    - as questions, the facts the design needs and the project lacks;
@@ -91,7 +91,7 @@ A Send, at any moment, means "update", and so does a change asked for in chat, w
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 
 1. Route each comment, its `code:` text aside: nobody acts on it or copies it, `/shape` reviewing it after the round (§Wrap-up). Leave a comment with nothing else left to route as it stands. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
-2. Never have the pages being tried edited by another agent, bar the builder adding a next stage, whose files you then give the standing agent: an edit this settles on them, or a fault their check finds, goes to that agent, or, after the round's last Send, to the next prototype's builder.
+2. Never have the pages being tried edited by another agent, bar the builder adding a next stage, whose files you then give the standing agent: an edit this settles on them, or a fault their check finds, goes to that agent, or, after the round's last Send, to the next prototype's builder. Nobody edits a closed stage, which you tell the standing agent of when chat closed it: the next stage's builder reads its comments itself, and you send it only what chat and the check add. Where none follows, name the kept variant's files to the standing agent with the edits.
 3. Answer each on its page by `protomatic answer`: `done`, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
 
 ## Building
@@ -107,9 +107,9 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
   {{building}}
 
-- **It holds one new page or persona, one stage's variants, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
+- **It holds one new page or persona, all the variants of one stage, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
 - **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched, where the prototype lives and what the user approved, asked for or answered in chat.
-- **One agent draws all the variants of a stage**, having read once. Ideas are joined once every variant is tried, in a new one, on trial by adding the others' parts to a copy of the one the user chose.
+- **Ideas are joined once every variant is tried**, in a new one, on trial by adding the others' parts to a copy of the one the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
 
