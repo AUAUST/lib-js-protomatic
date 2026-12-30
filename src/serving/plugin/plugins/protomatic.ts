@@ -4,7 +4,6 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { normalizePath, type Plugin } from "vite";
 
 import { filter, map } from "@auaust/toolkit/array";
-import { includes } from "@auaust/toolkit/string";
 
 import { layerAddress, layerScript, relayName } from "#exchange/constants";
 import { readCodeVersion } from "#foundation/code";
@@ -17,6 +16,8 @@ import { createTagStore } from "#records/tags";
 import { createEditWatch } from "#reporting/checks";
 import { remarksIn } from "#reporting/remarks";
 import { composePrivacy } from "#serving/plugin/utils/composePrivacy.ts";
+import { isOwn } from "#serving/plugin/utils/isOwn.ts";
+import { loadedFiles } from "#serving/plugin/utils/loadedFiles.ts";
 import { readPrivacy } from "#serving/plugin/utils/readPrivacy.ts";
 import {
   answerRequest,
@@ -26,10 +27,6 @@ import {
 import type { ProtomaticOptions } from "#serving/plugin/types";
 
 const relayId = `\0${relayName}`;
-
-function isOwn(path: string): boolean {
-  return !includes(path, "/node_modules/");
-}
 
 function refuseStates(
   request: IncomingMessage,
@@ -56,6 +53,8 @@ export function protomatic({
   const privacy = readPrivacy(declared);
 
   let base = "/";
+
+  const pages = new Map<string, string>();
 
   const answers = createOpenAnswers();
 
@@ -85,7 +84,6 @@ export function protomatic({
     configureServer(devServer) {
       const {
         config: { root, cacheDir, logger, server },
-        environments,
         middlewares,
       } = devServer;
 
@@ -103,20 +101,15 @@ export function protomatic({
 
       const states = createStateStore(statesIn);
 
-      function listLoaded(): readonly string[] {
-        return filter(
-          [...environments.client.moduleGraph.fileToModulesMap.keys()],
-          isOwn,
-        );
-      }
-
       function readServer(): string | null {
         const url = devServer.resolvedUrls?.local[0];
 
         return url === undefined ? null : new URL(layerAddress, url).href;
       }
 
-      const watch = createEditWatch(devServer, comments, listLoaded);
+      const watch = createEditWatch(devServer, comments, pages, () => {
+        return loadedFiles(devServer);
+      });
 
       middlewares.use(refuseStates);
 
@@ -154,7 +147,7 @@ export function protomatic({
                 root,
                 base,
                 folders: filter(server.fs.allow, isOwn),
-                loaded: listLoaded(),
+                loaded: loadedFiles(devServer),
                 states: statesIn,
                 scales: map(scales, listSteps),
                 privacy,
@@ -175,7 +168,9 @@ export function protomatic({
      * Lets what is being saved be, as the process may end next.
      */
     closeBundle: answers.settle,
-    transformIndexHtml() {
+    transformIndexHtml(_, { filename, path }) {
+      pages.set(path, filename);
+
       return [
         {
           tag: "script",

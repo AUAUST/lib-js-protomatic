@@ -4,23 +4,10 @@ import type { ViteDevServer } from "vite";
 
 import { map as toolkitMap } from "@auaust/toolkit/array";
 import { toNumber } from "@auaust/toolkit/number";
-import { startsWith } from "@auaust/toolkit/string";
 
+import { nameServed } from "#reporting/checks/utils/nameServed.ts";
 import type { PageError } from "#exchange";
 import type { EditError } from "#reporting/checks/types";
-
-/**
- * An address as the server names its modules: from its base, and decoded.
- */
-function nameServed(path: string, base: string): string {
-  const served = startsWith(path, base) ? path.slice(base.length - 1) : path;
-
-  try {
-    return decodeURI(served);
-  } catch {
-    return served;
-  }
-}
 
 /**
  * Finds the file and line a script of the page was written at.

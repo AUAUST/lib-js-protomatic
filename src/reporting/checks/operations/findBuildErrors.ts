@@ -6,6 +6,7 @@ import { filter, find, flat, flatMap, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { endsWith, includes } from "@auaust/toolkit/string";
 
+import { findLinks } from "#reporting/checks/operations/findLinks.ts";
 import { describeFailure } from "#reporting/checks/utils/describeFailure.ts";
 import { describePageFailure } from "#reporting/checks/utils/describePageFailure.ts";
 import type { EditedFile, EditError } from "#reporting/checks/types";
@@ -25,19 +26,20 @@ function isEmbeddedStyle(module: EnvironmentModuleNode): boolean {
  * Whether its file is gone and nothing imports it any more, once those importing
  * it are built again: its server keeps it all the same.
  */
-// @debt a script or style deleted while a page still names it is not told as an error
-function isDropped({ file, importers }: EnvironmentModuleNode): boolean {
+function isGone({ file, importers }: EnvironmentModuleNode): boolean {
   return file !== null && importers.size === 0 && !existsSync(file);
 }
 
 /**
  * Builds again each module an update left to build, as the page would, and tells
- * those failing. The styles a page holds are built with it, and its scripts after
- * it, as only building the page reads them.
+ * those failing, a deleted file where each of the `served` pages still names it.
+ * The styles a page holds are built with it, and its scripts after it, as only
+ * building the page reads them.
  */
 export async function findBuildErrors(
   server: ViteDevServer,
   edited: readonly EditedFile[],
+  served: ReadonlyMap<string, string>,
   readText: (file: string) => Promise<string>,
 ): Promise<readonly EditError[]> {
   const {
@@ -111,10 +113,29 @@ export async function findBuildErrors(
 
   const ofModules = await awaitAll(map(modules, build));
 
+  const gone = new Set(filter(modules, isGone));
+
+  const links = gone.size > 0 ? await findLinks(server, served, readText) : [];
+
   return [
     ...flat(ofPages),
     ...flatMap(modules, (module, index) => {
-      return isDropped(module) ? [] : (ofModules[index] ?? []);
+      const errors = ofModules[index] ?? [];
+
+      return gone.has(module)
+        ? flatMap(errors, ({ message }) => {
+            return map(
+              filter(links, (link) => link.module === module),
+              ({ file, line }) => {
+                return {
+                  message,
+                  file,
+                  lines: [line],
+                };
+              },
+            );
+          })
+        : errors;
     }),
   ];
 }

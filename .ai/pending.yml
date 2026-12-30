@@ -59,9 +59,3 @@ entries:
     why: Asked by the user, without rush, so that open points close first
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T22:16:32Z
-  - id: PD-5f5c58
-    subject: A deleted script a page still names is not told by check
-    what: "After the writer of PD-e9c345: one debugger, from the @debt marker in src/reporting/checks/operations/findBuildErrors.ts, a file deleted with its import staying untold; then rebuild"
-    why: Bug left by review run 4, whose reviewer cannot be resumed; before 0.1.0
-    owner: PD-a85a19
-    created: 2026-12-30T00:52:57Z

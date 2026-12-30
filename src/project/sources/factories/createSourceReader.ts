@@ -10,8 +10,8 @@ import { includes } from "@auaust/toolkit/string";
 import { createIgnoreReader } from "#project/sources/factories/createIgnoreReader.ts";
 import { createRuleReader } from "#project/sources/factories/createRuleReader.ts";
 import { listFiles } from "#project/sources/operations/listFiles.ts";
+import { linksIn } from "#project/sources/utils/linksIn.ts";
 import { resolveSource } from "#project/sources/utils/resolveSource.ts";
-import { scriptsIn } from "#project/sources/utils/scriptsIn.ts";
 import type { SourceReader } from "#project/sources/apis";
 import type { SourceScope, TextFile } from "#project/sources/types";
 
@@ -101,7 +101,15 @@ export function createSourceReader(scope: SourceScope): SourceReader {
   ): Promise<readonly TextFile[]> {
     const page = await fileOf(address, address);
 
-    const named = paths ?? scriptsIn((page && (await read(page))) ?? "");
+    const links = paths ? [] : linksIn((page && (await read(page))) ?? "");
+
+    const named = (
+      paths ??
+      map(
+        filter(links, ({ tag }) => tag === "script"),
+        ({ address }) => address,
+      )
+    );
 
     const files = await awaitAll(
       map(

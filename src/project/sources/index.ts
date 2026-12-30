@@ -1,5 +1,6 @@
 export { createSourceFinder } from "#project/sources/factories/createSourceFinder.ts";
 export { leaveOutMachine } from "#project/sources/operations/leaveOutMachine.ts";
+export { linksIn } from "#project/sources/utils/linksIn.ts";
 export { namesIn } from "#project/sources/utils/namesIn.ts";
 export { styleTextsIn } from "#project/sources/utils/styleTextsIn.ts";
 export type { SourceFinder } from "#project/sources/apis/SourceFinder.ts";

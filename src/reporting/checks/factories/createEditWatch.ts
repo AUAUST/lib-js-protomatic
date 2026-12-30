@@ -74,11 +74,13 @@ async function readTexts(
 
 /**
  * Listens to the server's errors and files, those of the folder `comments` aside,
- * `listLoaded` telling the files its pages have loaded.
+ * `served` holding the file of each page it answered, by its path from the base,
+ * and `listLoaded` telling the files these have loaded.
  */
 export function createEditWatch(
   server: ViteDevServer,
   comments: string,
+  served: ReadonlyMap<string, string>,
   listLoaded: () => readonly string[],
 ): EditWatch {
   const pages = createPageAsker(server);
@@ -137,7 +139,7 @@ export function createEditWatch(
   async function findErrors(
     edited: readonly EditedFile[],
   ): Promise<readonly EditError[]> {
-    const built = await findBuildErrors(server, edited, readText);
+    const built = await findBuildErrors(server, edited, served, readText);
 
     if (sent === null) {
       return built;
