@@ -501,3 +501,8 @@ entries:
     tried: "gate --worktree in the sandbox: tests/src/entry.test.ts, the case with server.watch, timed out at 5 s three times"
     stopped: passes outside the sandbox
     created: 2026-12-29T22:54:00Z
+  - id: FR-500cf4
+    subject: copying into a scratch node_modules follows a symlink back to the checkout
+    tried: cp -R data into node_modules/@auaust/protomatic of a scratch copy
+    stopped: the package links to itself, so a stray data/data landed in the checkout; deleted
+    created: 2026-12-30T01:10:18Z

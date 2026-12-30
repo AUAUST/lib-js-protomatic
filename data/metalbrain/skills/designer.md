@@ -37,7 +37,7 @@ All of a round is tracked in the project designed, bar what the comments' folder
    - **A prototype is ready.** Go to step 2 from your prompt alone; a Send already made on it is its first.
    - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, a Send by the standing agent, then wrap up.
    - **No brief.** The round is the ground (§Kinds of round).
-2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the check of its pages and all ready work. Do as much for each later stage, telling only what changed. Tell briefly:
+2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the check of its pages, as at each later stage, and all ready work. Tell briefly, at a later stage only what changed:
    - the address, persona, question and what ends the round;
    - what became of each thing approved or asked for before;
    - as questions, the facts the design needs and the project lacks;

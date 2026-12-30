@@ -90,3 +90,8 @@ entries:
     happened: cd run outside a subshell, twice, patch listings then came out empty
     expected: cd only in a subshell
     created: 2026-12-29T22:12:19Z
+  - id: IL-ce5ff7
+    subject: large command outputs printed whole
+    happened: five outputs past 10k characters in a scoped review
+    expected: only the needed lines printed
+    created: 2026-12-30T01:12:08Z

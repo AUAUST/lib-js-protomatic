@@ -17,3 +17,12 @@ entries:
     why: a table cell over the limit passed this gate and failed a project sync
     want: the contributed skill rendered and checked as a project does
     created: 2026-12-29T21:20:46Z
+  - id: BL-06ce11
+    title: Two agents can still edit a tried page at once, around the opening of a next stage
+    sites:
+      - data/metalbrain/skills/designer/building.md
+    why: a Send between the last edit of the builder and its return; an edit sent from chat, which its wait does not see
+    want: one writer at a time, without a lock a dead agent leaves behind
+    leads:
+      - "review of the skill on 2026-12-30: found by reading, not seen in a round"
+    created: 2026-12-30T01:12:30Z
