@@ -17,9 +17,3 @@ entries:
     why: a table cell over the limit passed this gate and failed a project sync
     want: the contributed skill rendered and checked as a project does
     created: 2026-12-29T21:20:46Z
-  - id: BL-d6eaae
-    title: Agents learn only by failing that the program cannot run in a command sandbox
-    why: check and answer fail on the local server, browser on its cache folder and port
-    leads:
-      - "round of 2026-12-29: all ran outside the sandbox; the answering and checking files do not say so"
-    created: 2026-12-29T23:43:24Z

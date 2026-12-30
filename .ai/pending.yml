@@ -1,8 +1,3 @@
-taps:
-  - {id: PD-514ce7, at: 2026-12-29T22:39:45Z, note: "#24: a comment can be written in the bar before its element is picked, which the designer skill never tells"}
-  - {id: PD-514ce7, at: 2026-12-29T22:54:01Z, note: "#25: an overview names each container by data-protomatic-variant; a variant name is never used again on a page, else it takes the old comments; a dropped variant leaves its open comments listed as gone, still to answer"}
-  - {id: PD-514ce7, at: 2026-12-29T23:02:17Z, note: "#26: variants are drawn in place through applyVariant, declared in the order the keys Alt+1 to Alt+9 follow, with no switcher or bar of the page itself"}
-  - {id: PD-514ce7, at: 2026-12-29T23:11:18Z, note: "#27: a report opens on the verdicts; the session needs a route for them, asks about a variant without one, and tells the user to choose by Keep and Drop. Details: .ai/reports/plan-1/worker-27.md"}
 entries:
   - id: PD-1b4202
     subject: Bar place after a scroll of the page itself
@@ -46,12 +41,6 @@ entries:
     why: Landed, built, built suite 78 of 78 at a9e4347; the plan is resumed by the user with /shape
     owner: AUAUST/lib-js-protomatic#1
     created: 2026-12-29T20:00:52Z
-  - id: PD-e9c345
-    subject: Designer instructions from the variant trial
-    what: "One writer, with PD-514ce7 and PD-d74c13: points 19 to 30 of .ai/reports/person-page/wrap-up.md, its sections 2 to 7; what the skill must learn at the end of worker-27.md, worker-round.md and reviewer-3.md, in .ai/reports/plan-1/, and of reviewer-4.md once written; BL-d6eaae"
-    why: Round closed on 2026-12-30; one file-changing agent at a time, the reviewer of PD-6cf31f running
-    owner: AUAUST/lib-js-protomatic#21
-    created: 2026-12-29T21:36:15Z
   - id: PD-09bb9b
     subject: "Variant trial evidence on #21 and #6"
     what: "Weigh sections 2 to 5 of .ai/reports/person-page/wrap-up.md: the winner was not the page and is redrawn by a later session; ideas were joined once the others were gone; no shared piece built"
@@ -70,18 +59,6 @@ entries:
     why: Asked by the user, without rush, so that open points close first
     owner: AUAUST/lib-js-protomatic#5
     created: 2026-12-29T22:16:32Z
-  - id: PD-514ce7
-    subject: Designer instructions once verdicts exist
-    what: "Bring to the writer of PD-e9c345: a stage is narrowed from the verdicts a report opens on, a variant without one being asked about, never inferred"
-    why: "The behavior exists only once #27 lands"
-    owner: AUAUST/lib-js-protomatic#27
-    created: 2026-12-29T22:17:42Z
-  - id: PD-d74c13
-    subject: "Designer round: what follows the close"
-    what: "For the writer of PD-e9c345: when ideas of several variants are joined, before the losers are deleted; whether checks run again on a shared piece built after them"
-    why: "Review of 602ff6d to fc443a5: needs a decision, #6 Decision 6 on trial"
-    owner: AUAUST/lib-js-protomatic#6
-    created: 2026-12-29T22:19:53Z
   - id: PD-5f5c58
     subject: A deleted script a page still names is not told by check
     what: "After the writer of PD-e9c345: one debugger, from the @debt marker in src/reporting/checks/operations/findBuildErrors.ts, a file deleted with its import staying untold; then rebuild"

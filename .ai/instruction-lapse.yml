@@ -7,6 +7,8 @@ taps:
   - {id: IL-b1332f, at: 2026-12-28T20:32:24Z, note: "designer writer, 2026-12-28: skill, README, help texts and lapse list printed whole, two outputs past 10k characters"}
   - {id: IL-adb1b1, at: 2026-12-29T13:39:51Z, note: Unbounded command output}
   - {id: IL-ae3ec0, at: 2026-12-29T22:39:33Z, note: reading whole files in batches before editing}
+  - {id: IL-fa8591, at: 2026-12-30T01:01:36Z, note: cd outside a subshell}
+  - {id: IL-b1332f, at: 2026-12-30T01:06:58Z, note: "designer writer, 2026-12-30: README, recipe, help texts and config rules printed whole, six outputs past 10k characters"}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked
