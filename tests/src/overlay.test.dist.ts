@@ -1747,8 +1747,10 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   expect(told).toMatch(/Written: \S+\/index\.html:18 \(text “Arzier”\)/u);
 
+  expect(told).toContain(`Id: ${id}\n`);
+
   expect(told).toContain(
-    `pnpm protomatic answer ${project.folder} ${id} --state done\n`,
+    `pnpm protomatic answer ${project.folder} <id>… --state done\n`,
   );
 
   expect(told).not.toContain("Larger");
@@ -2242,7 +2244,7 @@ test("a comment done frees its element, and comes back as new only once amended"
   expect(first.stdout).toContain(`Id: ${id}\n`);
 
   expect(first.stdout).toContain(
-    `pnpm protomatic answer ${project.folder} ${id} --state done\n`,
+    `pnpm protomatic answer ${project.folder} <id>… --state done\n`,
   );
 
   await expect(answer([id, "nowhere"])).rejects.toMatchObject({

@@ -22,6 +22,4 @@ entries:
     why: check and answer fail on the local server, browser on its cache folder and port
     leads:
       - "round of 2026-12-29: all ran outside the sandbox; the answering and checking files do not say so"
-    related:
-      - BL-c616cb
     created: 2026-12-29T23:43:24Z

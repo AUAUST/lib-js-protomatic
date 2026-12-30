@@ -112,7 +112,7 @@ Protomatic answers at the `Send`, in the page, what needs no agent to read it fi
 - **The verdicts on variants** come first: those kept, dropped and without any, each with its texts, those reported before included. One without a verdict is not dropped.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
-- **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several. Files the page did not load are named only when none it loaded matches, and said as such. A page written by another server than the project's Vite tells nothing of the files behind it, so nothing is said of their loading. A file git ignores is never named, as a build would write over it.
+- **`Written`** is where the text of the element is in the code, or else its id, data attribute, class or custom element, or else those of the nearest element around it. Several places are said to be several; past three, they are only counted, none being named. Files the page did not load are named only when none it loaded matches, and said as such. A page written by another server than the project's Vite tells nothing of the files behind it, so nothing is said of their loading. A file git ignores is never named, as a build would write over it.
 - **`Reach of its rules`** is how many elements of the page each rule of the element draws, those hidden included, and which files of the project use it, found by the names it selects by. Files that may use it too, composing such a name or writing it in part, are told apart, and a rule selecting by no name is said to have unknown uses.
 - **`Other … of the page`** are the elements shown with the same role, tag or first class whose size, spacing or color differs, each look with its values and those of the element. It recommends nothing: whether a shared look may change is for the project to say.
 - **`Scripts naming it`** are those of the page writing the element's names or those of what holds it, the likeliest to decide it first.
@@ -132,7 +132,7 @@ pnpm protomatic comments design/comments
 
 It prints at once, as often as it is run, every comment not done, or changed since it was, with its state and note, as `protomatic wait` prints them, their files read anew. A session takes up by it what another one was told.
 
-- **Those no `wait` printed as they stand** come last, apart: their author may still be writing them. They are left out of the command answering the others.
+- **Those no `wait` printed as they stand** come last, apart: their author may still be writing them.
 - **It changes nothing**: the next `protomatic wait` prints what it would have.
 - **It needs no development server.** Before the first `Send`, it cannot tell the places to edit.
 
@@ -168,7 +168,7 @@ It tells the author where comments stand, in the page they have open, within a s
 | `awaiting`  | Its author must answer the note, by writing in the comment | No                 | Yes                         |
 | `done`      | Nothing is left to do                                      | Yes                | Yes                         |
 
-`--note` adds a short text, and each answer replaces the one before. The report of `protomatic wait` ends with the command answering all of its comments as done. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
+`--note` adds a short text, and each answer replaces the one before. The report of `protomatic wait` ends with the command answering comments as done, for the agent to name those it acted on. It prints those answered. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
 
 - **Only done closes a comment**: it loses its mark, is listed apart, and leaves `protomatic comments`, `protomatic check` and every count. The others stay in them.
 - **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it. `protomatic wait --passed-on` reports one each time it is passed on.

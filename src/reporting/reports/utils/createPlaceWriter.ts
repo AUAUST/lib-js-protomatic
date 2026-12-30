@@ -6,8 +6,6 @@ import type { Detail } from "#reporting/reports/types";
 
 const listed = 3;
 
-const countedOnly = 10;
-
 interface PlaceWriter {
   writeMarkup(search: MarkupSearch): string;
   writeScripts(search: MarkupSearch): readonly string[];
@@ -33,14 +31,13 @@ export function createPlaceWriter(
       : shown;
   }
 
+  /**
+   * Names no file, which would read as where to edit.
+   */
   function writeCount({ trait, places }: FoundMarkup): string {
-    if (places.length === 0) {
-      return `${trait} not found`;
-    }
-
-    return places.length > countedOnly
-      ? `${trait} in ${places.length} places`
-      : `${trait} in ${places.length} places, ${writePlaces(places)}`;
+    return places.length === 0
+      ? `${trait} not found`
+      : `${trait} in ${places.length} places`;
   }
 
   function writeScripts({ scripts }: MarkupSearch): readonly string[] {

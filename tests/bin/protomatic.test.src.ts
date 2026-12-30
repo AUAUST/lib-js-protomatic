@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 
 import { captureProgram, checkProgram } from "@auaust/extendo/testing";
 import { isPlainObject, range, sleep } from "@auaust/toolkit";
@@ -210,6 +210,34 @@ test("a Send answers what needs no agent, and ends the wait only once one is nee
   expect(report).toContain("Id: worded");
   expect(report).toMatch(/Id: moved\nState: passed on since/u);
   expect(report).not.toMatch(/Id: (?:praised|later)/u);
+});
+
+test("a wait whose server is gone prints its report, then tells what alone was not done", async () => {
+  const { folder, send, wait } = await startCommented();
+
+  await send({
+    lost: { confident: "Lost here" },
+  });
+
+  const file = join(folder, "sources.json");
+
+  await writeFile(
+    file,
+    JSON.stringify({
+      ...JSON.parse(await readFile(file, "utf-8")),
+      server: "http://127.0.0.1:1",
+    }),
+  );
+
+  const told = vi.spyOn(console, "error").mockReturnValue();
+
+  onTestFinished(() => told.mockRestore());
+
+  expect(await wait()).toContain("Id: lost");
+
+  expect(told).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/^The report above is whole\. Only the page/u),
+  );
 });
 
 test("a wait for what is passed on tells each once, passed on before it or while it runs", async () => {

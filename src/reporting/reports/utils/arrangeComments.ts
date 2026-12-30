@@ -1,4 +1,4 @@
-import { flat, join, map } from "@auaust/toolkit/array";
+import { flat } from "@auaust/toolkit/array";
 
 import { quote } from "#foundation/printing";
 import type { LocatedComment } from "#reporting/reports/types";
@@ -15,7 +15,8 @@ interface Arrangement {
 }
 
 /**
- * The command to run once the edits are in.
+ * The command to run once the edits are in, naming no comment: only who reads
+ * them knows which are acted on, and which passed on.
  */
 function writeAnswering(
   savedIn: string,
@@ -25,12 +26,10 @@ function writeAnswering(
     return [];
   }
 
-  const words = map([savedIn, ...map(comments, ({ id }) => id)], quote);
-
   return [
     "",
-    "Once the edits are in, answer the comments acted on, `--note` telling more. Any other takes its own state: `taken`, `passed-on`, or `awaiting` with a question to its author as the note.",
-    `pnpm protomatic answer ${join(words, " ")} --state done`,
+    "Once the edits are in, answer the comments acted on, all their ids in one command, `--note` telling more. Any other takes its own state: `taken`, `passed-on`, or `awaiting` with a question to its author as the note.",
+    `pnpm protomatic answer ${quote(savedIn)} <id>… --state done`,
   ];
 }
 

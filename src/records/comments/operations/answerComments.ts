@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 
 import { join } from "@auaust/toolkit/array";
 
+import { print } from "#foundation/printing";
 import { createCommentStore } from "#records/comments/factories/createCommentStore.ts";
 import type { AnswerState } from "#exchange";
 
@@ -11,7 +12,7 @@ interface AnswerOptions {
 }
 
 /**
- * Tells the author where comments stand.
+ * Tells the author where comments stand, then prints which were answered.
  *
  * @throws {Error} When the folder does not hold one of them, none being answered.
  */
@@ -27,4 +28,6 @@ export async function answerComments(
       `${folder} holds no comment ${join(unknown, ", ")}: none was answered`,
     );
   }
+
+  await print(`Answered as ${given.state}: ${join(ids, ", ")}\n`);
 }
