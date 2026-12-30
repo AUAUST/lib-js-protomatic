@@ -219,7 +219,9 @@ test(
       .poll(() => shop.page.evaluate(answered), { timeout: 5000 })
       .toMatch(/^Awaiting you, .+: Which size\?$/u);
 
-    expect(await shop.page.evaluate(status)).toBe("1 comment");
+    expect(await shop.page.evaluate(status)).toBe(
+      "1 comment, 1 question for you",
+    );
 
     await comment(title, "Bolder too");
 

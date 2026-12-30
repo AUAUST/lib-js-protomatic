@@ -7,6 +7,12 @@ import type { Build } from "#notes";
 import type { LayerHost } from "#page/reading/host/apis";
 import type { KeyHandler } from "#page/reading/host/types";
 
+/**
+ * What undoes the zoom the page has where the layer stands, its places being
+ * measured once zoomed.
+ */
+const zoomName = "--protomatic-zoom";
+
 const style = `
 :host {
   all: initial !important;
@@ -15,6 +21,7 @@ const style = `
   inset: 0 !important;
   pointer-events: none !important;
   color-scheme: light dark !important;
+  zoom: var(${zoomName}) !important;
 }
 :host([data-off]) {
   display: none !important;
@@ -86,6 +93,14 @@ export function createHost(): LayerHost {
 
   let opened: readonly Element[] = [];
 
+  function undoZoom(): void {
+    const {
+      currentCSSZoom,
+    } = element.parentElement ?? document.documentElement;
+
+    element.style.setProperty(zoomName, String(1 / currentCSSZoom));
+  }
+
   function place(): void {
     const open = [...document.querySelectorAll(holders)];
 
@@ -103,6 +118,7 @@ export function createHost(): LayerHost {
     const focused = root.activeElement;
 
     parent.append(element);
+    undoZoom();
     element.showPopover();
 
     if (focused instanceof HTMLElement) {
@@ -172,6 +188,12 @@ export function createHost(): LayerHost {
     childList: true,
     subtree: true,
   });
+
+  window.addEventListener("resize", undoZoom);
+
+  new ResizeObserver(() => void requestAnimationFrame(undoZoom)).observe(
+    element,
+  );
 
   place();
 

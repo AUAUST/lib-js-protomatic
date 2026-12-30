@@ -33,3 +33,10 @@ entries:
     leads:
       - Remark my9jhqqs-gv30f7 on Protomatic, left in Interscript on 2026-12-30
     created: 2026-12-30T13:52:07Z
+  - id: BL-8d4e21
+    title: A question still awaiting its author at the round end goes with its prototype folder
+    sites:
+      - data/metalbrain/skills/designer.md
+    why: A prototype folder is deleted once judged, built and free of `code:` texts, its comments with it; the skill does not say what becomes of an unanswered question.
+    want: An unanswered question reaches its author, or the open points, before its comments are deleted.
+    created: 2026-12-30T23:04:08Z

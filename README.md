@@ -84,7 +84,7 @@ pnpm protomatic browser screenshot
 pnpm protomatic browser close
 ```
 
-Whatever follows `browser`, `--layer` aside, reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin, `protomatic browser --help` lists every command.
+Whatever follows `browser`, `--layer` aside, reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin and how to open a page on one of its variants, `protomatic browser --help` lists every command.
 
 - **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`. `open <url> --layer` lets it in for the whole session, to try the layer itself: what is commented there is saved in the folder the server of the page names, and the page answers `check` as its author's would, so do it only on a server with a folder of its own.
 - **Several agents at once** each pass a name of their own, `-s=<session>`, to every command.
@@ -291,6 +291,8 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 - **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
 - **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
+- **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by writing in the comment or it is closed.
+- **While you pinch the page**, the layer stands in the part of it you see.
 - **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
 
 ## Picking an element
@@ -313,7 +315,7 @@ With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a tr
 
 A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done, passed on or awaiting its author: picking then starts a new one. The mark of a comment opens the comment itself.
 
-An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it first. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it before the others of the page. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
 
 ## Writing before picking
 
@@ -415,7 +417,7 @@ Every key is optional, and what is not declared shows nowhere.
 - **A variant is kept or dropped as a whole** by **Keep** and **Drop**, last in the menu of the variants, for the one shown; the pencil adds texts to it. Pressed again, it is taken back, its texts then staying on the whole page. It is a comment as the rest, saved with its `verdict` and waiting for **Send**, and the menu tells it beside each variant. Several may be kept, and a part to keep is told by a comment on that part.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.
 - **A comment** saves the persona and the variant it was left on, which the reports tell.
-- **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.
+- **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown, [questions to you](#calling-the-bar) aside. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.
 - **Once its variant is no longer declared**, others being so, a comment stays in the list, which tells so and opens its answer. A page declaring no variant shows them all, as the last one left becomes the page.
 - **`applyVariant` may answer a promise**, resolved once the variant is drawn: a comment opened from the list then opens on it.
 - **Without the layer**, as in the browser of `protomatic step` and `protomatic check`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.

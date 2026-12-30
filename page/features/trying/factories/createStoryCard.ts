@@ -92,7 +92,12 @@ export function createStoryCard(
   function show(persona: Persona | null): void {
     if (persona && !movable) {
       root.append(build("style", { textContent: style }), card);
-      movable = createMovable(card, { grip: () => header, name: "story" });
+
+      movable = createMovable(card, {
+        grip: () => header,
+        name: "story",
+        isKeptInView: true,
+      });
     }
 
     shown = persona;

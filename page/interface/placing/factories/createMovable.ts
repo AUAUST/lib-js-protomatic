@@ -1,6 +1,7 @@
 import { includes } from "@auaust/toolkit/array";
 import { hypot } from "@auaust/toolkit/math";
 
+import { followView } from "#page/interface/placing/operations/followView.ts";
 import { keepInView } from "#page/interface/placing/utils/keepInView.ts";
 import { readPoint } from "#page/interface/placing/utils/readPoint.ts";
 import type { Movable } from "#page/interface/placing/apis";
@@ -21,7 +22,7 @@ function isField(target: EventTarget | undefined): boolean {
 
 export function createMovable(
   box: HTMLElement,
-  { grip, name, onDrag }: MovableOptions,
+  { grip, name, isKeptInView = false, onDrag }: MovableOptions,
 ): Movable {
   const key = name === null ? null : `protomatic:place:${name}`;
 
@@ -56,7 +57,7 @@ export function createMovable(
   function place(): void {
     readyGrip();
 
-    if (!moved || box.getClientRects().length === 0) {
+    if ((!moved && !isKeptInView) || box.getClientRects().length === 0) {
       return;
     }
 
@@ -64,8 +65,11 @@ export function createMovable(
 
     const applied = box.style.translate === "" ? { x: 0, y: 0 } : shift;
 
-    const { x, y } = keepInView(moved, { width, height });
+    const resting = { x: left - applied.x, y: top - applied.y };
 
+    const { x, y } = keepInView(moved ?? resting, { width, height });
+
+    // @debt a panel of the page is shifted too far under a zoom of its page, as the shift is zoomed again: divide it by the zoom of the box
     shift = { x: applied.x + x - left, y: applied.y + y - top };
     box.style.translate = `${shift.x}px ${shift.y}px`;
   }
@@ -119,13 +123,9 @@ export function createMovable(
 
       ending.abort();
 
-      if (!hasDragged || !key) {
-        return;
+      if (hasDragged && key) {
+        localStorage.setItem(key, JSON.stringify(moved));
       }
-
-      const { x, y } = box.getBoundingClientRect();
-
-      localStorage.setItem(key, JSON.stringify({ x, y }));
     }
 
     globalThis.addEventListener("pointermove", drag, options);
@@ -133,13 +133,13 @@ export function createMovable(
     globalThis.addEventListener("pointercancel", release, options);
   }
 
-  function onResize(): void {
+  const leave = followView(() => {
     if (box.isConnected) {
       place();
     } else {
-      window.removeEventListener("resize", onResize);
+      leave();
     }
-  }
+  });
 
   readyGrip();
   box.addEventListener("pointerdown", hold);
@@ -166,7 +166,6 @@ export function createMovable(
     { capture: true },
   );
 
-  window.addEventListener("resize", onResize);
   new ResizeObserver(place).observe(box);
 
   return {

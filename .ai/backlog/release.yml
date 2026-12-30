@@ -1,0 +1,7 @@
+purpose: The GitHub workflows checking, versioning and publishing the package.
+entries:
+  - id: BL-942e82
+    title: The CI workflow has never run its jobs on a pull request
+    why: its runs on the pull requests 28 and 30 ended with no job as each was merged; whether it works is unknown
+    done: one pull request passed its checks
+    created: 2026-12-30T15:14:33Z

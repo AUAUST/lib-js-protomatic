@@ -64,6 +64,7 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
   createMovable(element, {
     grip: () => element,
     name: "handle",
+    isKeptInView: true,
     onDrag,
   });
 

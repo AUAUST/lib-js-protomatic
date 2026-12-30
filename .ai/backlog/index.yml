@@ -23,6 +23,10 @@ comment-layer:
     - BL-eeeb30
     - BL-0dac17
     - BL-867830
+    - BL-7b3821
+    - BL-3d1f5a
+    - BL-061834
+    - BL-ec99b7
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
@@ -30,6 +34,11 @@ designer:
     - BL-11f950
     - BL-06ce11
     - BL-d529c4
+    - BL-8d4e21
+release:
+  purpose: The GitHub workflows checking, versioning and publishing the package.
+  entries:
+    - BL-942e82
 reports:
   purpose: What an agent is told of comments, remarks, edits and the places to edit
   entries:

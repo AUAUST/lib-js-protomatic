@@ -19,7 +19,7 @@ export function placeBeside(
 
   if (!element) {
     return keepInView(
-      { x: view.width, y: (view.height - height) / 2 },
+      { x: view.right, y: view.top + (view.height - height) / 2 },
       { width, height },
     );
   }
@@ -33,23 +33,23 @@ export function placeBeside(
       [
         {
           x,
-          y: max(bottom + gap, gap),
-          fits: bottom + gap + tall + gap <= view.height,
+          y: max(bottom, view.top) + gap,
+          fits: bottom + gap + tall + gap <= view.bottom,
         },
         {
           x,
-          y: min(top - gap, view.height - gap) - tall,
-          fits: top - gap - tall >= gap,
+          y: min(top, view.bottom) - gap - tall,
+          fits: top - gap - tall >= view.top + gap,
         },
         {
           x: right + gap,
           y,
-          fits: right + gap + width + gap <= view.width,
+          fits: right + gap + width + gap <= view.right,
         },
         {
           x: left - gap - width,
           y,
-          fits: left - gap - width >= gap,
+          fits: left - gap - width >= view.left + gap,
         },
       ],
       ({ fits }) => fits,

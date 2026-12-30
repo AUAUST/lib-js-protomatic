@@ -107,16 +107,19 @@ function placeOf(
   const view = readView();
 
   const isInView = (
-    right > 0 && left < view.width && bottom > 0 && top < view.height
+    right > view.left &&
+    left < view.right &&
+    bottom > view.top &&
+    top < view.bottom
   );
 
   if (!isInView || !isReachable(element, modal)) {
     return null;
   }
 
-  const y = max(top - size / 2, 2);
+  const y = max(top - size / 2, view.top + 2);
 
-  let x = min(right - size / 2, view.width - size - 2);
+  let x = min(right - size / 2, view.right - size - 2);
 
   while (
     some(taken, (point) => {
@@ -133,13 +136,19 @@ function placeOf(
  * Keeps in view what is told beside a mark, towards the middle.
  */
 function insetBeside({ x, y }: Point): string {
-  const { width, height } = readView();
+  const view = readView();
 
   const side = "calc(100% + 6px)";
 
-  const [top, bottom] = y < height / 2 ? [side, "auto"] : ["auto", side];
+  const [
+    top,
+    bottom,
+  ] = y < view.top + view.height / 2 ? [side, "auto"] : ["auto", side];
 
-  const [right, left] = x < width / 2 ? ["auto", "0"] : ["0", "auto"];
+  const [
+    right,
+    left,
+  ] = x < view.left + view.width / 2 ? ["auto", "0"] : ["0", "auto"];
 
   return `${top} ${right} ${bottom} ${left}`;
 }

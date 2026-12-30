@@ -8,7 +8,7 @@ import {
 import { helpNotes } from "@auaust/extendo/help";
 import { awaitAll } from "@auaust/toolkit/async";
 
-import { answerStates } from "#exchange/constants";
+import { answerStates, variantParameter } from "#exchange/constants";
 
 const folder = argument({
   name: "folder",
@@ -33,6 +33,8 @@ const browser = forwardingCommand({
 Agents at work at once each pass a name of their own, \`-s=<session>\`, to every command.
 Files go to \`.playwright-cli/\`, which git ignores.
 The comment layer stays out of each page opened; after \`attach\`, \`reload\` the page.
+
+Where the page declares variants, its address names the one it shows, with or without the layer: \`goto '<url>?${variantParameter}=<name>'\`.
 
 To try the layer itself, \`open <url> --layer\` keeps it for the whole session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
 

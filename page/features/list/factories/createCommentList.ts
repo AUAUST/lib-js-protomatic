@@ -1,7 +1,8 @@
-import { flatMap, map } from "@auaust/toolkit/array";
+import { filter, flatMap, map } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
-import { describeAnswer } from "#page/authoring/comments";
+import { describeAnswer, isAwaiting } from "#page/authoring/comments";
+import { describePlace } from "#page/features/list/utils/describePlace.ts";
 import { groupComments } from "#page/features/list/utils/groupComments.ts";
 import { build, buildButton } from "#page/interface/dom";
 import { createMovable, placeBeside } from "#page/interface/placing";
@@ -74,7 +75,7 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  { answerTo, summarize, anchor, onOpen, ...reading }: CommentListOptions,
+  { summarize, anchor, onOpen, ...reading }: CommentListOptions,
 ): CommentList {
   const box = build("section", {
     className: "list",
@@ -93,15 +94,25 @@ export function createCommentList(
   function buildEntry(comment: PageComment): HTMLElement {
     const entry = buildButton(nameOf(comment), () => void onOpen(comment.id));
 
-    const answer = describeAnswer(answerTo(comment));
+    const answer = reading.answerTo(comment);
+
+    const standing = reading.standingOf(comment);
+
+    const isApart = isAwaiting(answer);
+
+    const told = filter(
+      [
+        comment.draft ? "not finished" : "",
+        isApart || standing === "gone" ? describePlace(comment, standing) : "",
+        isApart && reading.isAway(comment) ? "its element not showing now" : "",
+        describeAnswer(answer),
+      ],
+      (text) => text !== "",
+    );
 
     entry.append(
       build("span", {}, summarize(comment)),
-      ...(comment.draft ? [build("small", {}, "not finished")] : []),
-      ...(reading.standingOf(comment) === "gone"
-        ? [build("small", {}, `left on variant ${comment.variant}, now gone`)]
-        : []),
-      ...(answer === "" ? [] : [build("small", {}, answer)]),
+      ...map(told, (text) => build("small", {}, text)),
     );
 
     return entry;

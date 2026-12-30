@@ -10,6 +10,7 @@ import { takeMenuKey } from "#page/interface/menus/operations/takeMenuKey.ts";
 import { enabledIn } from "#page/interface/menus/utils/enabledIn.ts";
 import { isOnlyOpening } from "#page/interface/menus/utils/isOnlyOpening.ts";
 import { readFocused } from "#page/interface/menus/utils/readFocused.ts";
+import { followView } from "#page/interface/placing";
 import type { Menu } from "#page/interface/menus/apis";
 import type {
   DrawnEntry,
@@ -161,7 +162,7 @@ export function createMenu(
   }
 
   root.append(build("style", { textContent: style }));
-  window.addEventListener("resize", levels.refresh);
+  followView(levels.refresh);
 
   return {
     isOpen: () => levels.list().length > 0,

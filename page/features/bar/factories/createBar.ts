@@ -6,7 +6,7 @@ import { createModeMenu } from "#page/features/bar/factories/createModeMenu.ts";
 import { createOutcomePanel } from "#page/features/bar/factories/createOutcomePanel.ts";
 import { createSightReader } from "#page/features/bar/factories/createSightReader.ts";
 import { build } from "#page/interface/dom";
-import { readView, type Point, type Size } from "#page/interface/placing";
+import { followView, readView, type Point } from "#page/interface/placing";
 import { readAltKey, readShortcut, type LayerHost } from "#page/reading/host";
 import type { Bar } from "#page/features/bar/apis";
 import type { BarExtension } from "#page/features/bar/ports";
@@ -41,8 +41,8 @@ kbd {
 }
 `;
 
-function middleOf({ width, height }: Size): Point {
-  return { x: width / 2, y: height / 2 };
+function middleOf({ x, y, width, height }: DOMRect): Point {
+  return { x: x + width / 2, y: y + height / 2 };
 }
 
 export function createBar(host: LayerHost): Bar {
@@ -152,7 +152,7 @@ export function createBar(host: LayerHost): Bar {
   }
 
   onKey(takeKey);
-  window.addEventListener("resize", follow);
+  followView(follow);
 
   root.append(
     build("style", {

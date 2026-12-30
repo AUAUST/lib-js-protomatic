@@ -1,6 +1,6 @@
 import { find } from "@auaust/toolkit/array";
 
-import { variantParameter } from "#page/authoring/visits/constants";
+import { variantParameter } from "#exchange/constants";
 import { listVariants } from "#page/authoring/visits/operations/listVariants.ts";
 import type { Variant } from "#exchange";
 

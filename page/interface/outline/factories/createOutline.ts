@@ -91,19 +91,19 @@ export function createOutline(root: ShadowRoot): Outline {
 
     const view = readView();
 
-    const labelLeft = min(left, view.width - label.offsetWidth);
+    const labelLeft = min(left, view.right - label.offsetWidth);
 
-    const above = top >= labelHeight;
+    const above = top - labelHeight >= view.top;
 
     const labelTop = above
       ? top - labelHeight
-      : min(bottom + 2, view.height - labelHeight);
+      : min(bottom + 2, view.bottom - labelHeight);
 
     box.style.translate = `${left}px ${top}px`;
     box.style.width = `${width}px`;
     box.style.height = `${height}px`;
 
-    label.style.left = `${max(labelLeft, 0) - left - 2}px`;
+    label.style.left = `${max(labelLeft, view.left) - left - 2}px`;
     label.style.top = `${labelTop - top - 2}px`;
 
     frame = requestAnimationFrame(follow);

@@ -30,6 +30,7 @@ taps:
   - {id: FR-0e834d, at: 2026-12-30T14:23:38Z, note: command sandbox blocks pnpm install}
   - {id: FR-aa15dc, at: 2026-12-30T14:25:41Z, note: answers timed out again in a full vitest:dist at load average 20 to 30; passes alone}
   - {id: FR-aa15dc, at: 2026-12-30T14:29:45Z, note: answers takes 4.3 s alone against a 5 s limit; its own limit raised to 30 s}
+  - {id: FR-57e8d5, at: 2026-12-30T22:03:28Z, note: metalbrain planning commands offline in the Claude Code sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -496,3 +497,33 @@ entries:
     tried: hidden window trial, sandboxed
     stopped: MachPortRendezvousServer check-in denied; ran outside the sandbox
     created: 2026-12-30T14:50:42Z
+  - id: FR-06e28c
+    subject: anonymous npm registry request on a private package
+    tried: polling registry.npmjs.org with curl for a release
+    stopped: the private package answers 404 without a login; pnpm view reads it
+    created: 2026-12-30T15:08:50Z
+  - id: FR-05ba2e
+    subject: Chrome does not start in the sandbox of Claude Code
+    tried: launched it headless through playwright-core from a script
+    stopped: "ran the script outside the sandbox: its process singleton and Mach port are refused inside"
+    created: 2026-12-30T22:07:12Z
+  - id: FR-ad5d7d
+    subject: Test of the session holding the layer times out in the full dist run
+    tried: Whole vitest:dist run, once
+    stopped: Hit its 30 s limit; passed when run alone
+    created: 2026-12-30T22:25:54Z
+  - id: FR-5e8da3
+    subject: protomatic browser --help prints none of the notes of its command
+    tried: adding a variant line to the help of browser as an issue asks
+    stopped: a test keeps --help as the forwarded tool prints it; the notes show under protomatic --help and help browser
+    created: 2026-12-30T23:04:09Z
+  - id: FR-36e769
+    subject: built tests running the CLI pass their 5 s limit on a busy machine
+    tried: the whole built suite with other sessions running, load average over 20
+    stopped: answers, edits and reports tests time out, a different one each run; they pass once run apart
+    created: 2026-12-30T23:04:10Z
+  - id: FR-bad65e
+    subject: pnpm install in a sandboxed worktree
+    tried: offline install inside the command sandbox
+    stopped: "pnpm store operation lock: Operation not permitted; worked outside the sandbox"
+    created: 2026-12-30T23:04:11Z

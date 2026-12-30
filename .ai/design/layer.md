@@ -24,6 +24,10 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: Interscript's bar had grown to seven items; picking, commenting on the page and sending are the three fast paths.
 - **What needs attention shows without opening**: an unreachable server or unsaved comments mark the handle.
   - Premise: these statuses stood in the bar, now closed at rest.
+- **A question an agent asks is counted under "⋯" wherever its comment stands**, on another variant, a deleted one or another page, until its author answers it or it is closed. The list holds these first, under a heading of their own, each telling its page, its variant and whether that one is gone. The other counts follow the variant shown.
+  - Premise: a question unseen is never answered, and a comment on a variant not shown has no mark to tell it.
+- **While the page is pinched, the layer stands in the part of it seen**, enlarged with the page, and goes back to its place once the pinch ends. A page zooming its root element leaves the layer at its usual size.
+  - Premise: scaled back, the layer would have other coordinates than the page it points at.
 - **Turning off hides everything, handle and marks included**, until `Alt+Space` or a reload of the page.
   - Premise: a reload is the way back without a keyboard. Provisional: the trial has `Alt+Space` alone.
 
@@ -90,7 +94,7 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: no part dropped out once each stage listed what it keeps.
 - **A switch keeps the scroll and what is being written**, a panel open staying so, across a reload too.
   - Premise: the same place is what is compared.
-- **A comment shows on the variant it was left on alone**, those on the whole page included. The marks, the count and Page follow the variant shown; opening a comment from the list shows its variant first.
+- **A comment shows on the variant it was left on alone**, those on the whole page included. The marks, the count and Page follow the variant shown, questions to the author aside; opening a comment from the list shows its variant first.
   - Premise: the author judged it as part of that variant.
 - **A container may name its variant**, over the one its page shows.
   - Premise: an overview draws several at once.

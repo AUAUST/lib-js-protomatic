@@ -10,7 +10,7 @@ export interface Movable {
   moved(): Point | null;
   /**
    * Makes the grip the box holds now ready, and puts the box back in view where
-   * the author moved it, if they did.
+   * the author moved it, if they did, or where its styles put it, if asked to.
    */
   place(): void;
   /**

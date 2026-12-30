@@ -104,6 +104,11 @@ export const checkEvents = {
 } as const;
 
 /**
+ * The parameter of an address of the page naming the variant shown.
+ */
+export const variantParameter = "protomatic-variant";
+
+/**
  * The global by which a page opened to be checked is measured.
  */
 export const measurerKey = "protomaticMeasurer";

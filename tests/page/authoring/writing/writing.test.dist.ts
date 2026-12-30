@@ -9,6 +9,7 @@ import {
   layer,
   outline,
   outlined,
+  status,
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
@@ -17,6 +18,20 @@ import { useShop } from "#tests/helpers/useShop.ts";
 const shop = useShop();
 
 const { pick, openBar, reload, open, readComments } = shop;
+
+const marks = `[...${layer}.shadowRoot.querySelectorAll('.mark')].filter((mark) => mark.checkVisibility()).length`;
+
+/**
+ * Notes each search of the document for an element or for shadow roots.
+ */
+const countSearches = `{
+  window.searches = [];
+  const search = Document.prototype.querySelectorAll;
+  Document.prototype.querySelectorAll = function (selector) {
+    if (selector === "*" || selector === "span") window.searches.push(selector);
+    return search.call(this, selector);
+  };
+}`;
 
 test("a text written first is kept until its element is picked, the page not told of the focus it lost", async () => {
   await open(shop.project.address);
@@ -487,18 +502,9 @@ test("a keystroke searches the page for no comment looked for already", async ()
 
   await shop.comment("document.querySelector('h1')", "Here");
 
-  const marks = `[...${layer}.shadowRoot.querySelectorAll('.mark')].filter((mark) => mark.checkVisibility()).length`;
-
   await expect.poll(() => shop.page.evaluate(marks)).toBe(1);
 
-  await shop.page.evaluate(`{
-    window.searches = [];
-    const search = Document.prototype.querySelectorAll;
-    Document.prototype.querySelectorAll = function (selector) {
-      if (selector === "*" || selector === "span") window.searches.push(selector);
-      return search.call(this, selector);
-    };
-  }`);
+  await shop.page.evaluate(countSearches);
 
   await shop.page.call("Input.insertText", { text: " and there" });
 
@@ -516,4 +522,47 @@ test("a keystroke searches the page for no comment looked for already", async ()
   await expect.poll(() => shop.page.evaluate(marks)).toBe(2);
 
   expect(await shop.page.evaluate("window.searches")).not.toEqual([]);
+});
+
+test("a comment whose variant is not drawn causes no search of the page", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`window.protomatic = {
+    variants: ["A", "B"].map((name) => ({ name, principle: name })),
+    applyVariant() {},
+  }`);
+
+  await shop.page.press("Digit2", { alt: true });
+
+  await shop.comment("document.querySelector('li span')", "Of B");
+
+  await shop.page.press("Escape");
+
+  await shop.page.press("Digit1", { alt: true });
+
+  await expect.poll(() => shop.page.evaluate(status)).toMatch(/^0 comments/u);
+
+  await shop.page.evaluate(countSearches);
+
+  await shop.redraw(["Plasma"]);
+
+  await shop.comment("document.querySelector('h1')", "Of A");
+
+  await expect.poll(() => shop.page.evaluate(marks)).toBe(1);
+
+  expect(await shop.page.evaluate("window.searches")).not.toContain("span");
+
+  await shop.page.press("Escape");
+
+  await shop.redraw(["Citadel", "Arzier", "Plasma"]);
+
+  await shop.page.evaluate("window.searches = []; 0");
+
+  await shop.page.press("Digit2", { alt: true });
+
+  await expect.poll(() => shop.page.evaluate(marks)).toBe(1);
+
+  expect(
+    await shop.page.evaluate("document.querySelector('li span').textContent"),
+  ).toBe("Citadel");
 });

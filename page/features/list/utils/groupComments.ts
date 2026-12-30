@@ -1,22 +1,32 @@
 import { filter, groupByToMap, map } from "@auaust/toolkit/array";
 
+import { isAwaiting } from "#page/authoring/comments";
 import type { PageComment } from "#page/authoring/client";
 import type {
   CommentGroup,
   CommentListOptions,
 } from "#page/features/list/types";
 
-type Reading = Pick<CommentListOptions, "isAway" | "isDone" | "standingOf">;
+type Reading = Pick<
+  CommentListOptions,
+  "answerTo" | "isAway" | "isDone" | "standingOf"
+>;
 
 /**
- * Groups the comments by where they are, those of the page shown first
- * and those done last.
+ * Groups the comments by where they are, those asking something of their author
+ * first, wherever they are, then those of the page shown, and those done last.
  */
 export function groupComments(
   comments: readonly PageComment[],
-  { isAway, isDone, standingOf }: Reading,
+  { answerTo, isAway, isDone, standingOf }: Reading,
 ): readonly CommentGroup[] {
-  const open = filter(comments, (comment) => !isDone(comment));
+  function isQuestion(comment: PageComment): boolean {
+    return isAwaiting(answerTo(comment));
+  }
+
+  const open = filter(comments, (comment) => {
+    return !isDone(comment) && !isQuestion(comment);
+  });
 
   const gone = filter(open, (comment) => standingOf(comment) === "gone");
 
@@ -32,6 +42,10 @@ export function groupComments(
 
   return filter(
     [
+      {
+        title: "Questions for you",
+        comments: filter(comments, isQuestion),
+      },
       {
         title: "Saved, their element not showing now",
         comments: filter(open, isAway),

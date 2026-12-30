@@ -20,12 +20,12 @@ export function placeNested(
   const place = isInRow
     ? {
         x: left - inset,
-        y: bottom + gap + height > view.height
+        y: bottom + gap + height > view.bottom
           ? top - height - gap
           : bottom + gap,
       }
     : {
-        x: right + inset + width > view.width
+        x: right + inset + width > view.right
           ? left - width - inset
           : right + inset,
         y: top - inset,

@@ -136,6 +136,8 @@ test("help leads to the browser", async () => {
   const { stdout } = await protomatic("--help");
 
   expect(stdout).toContain("protomatic browser open <url>");
+
+  expect(stdout).toContain("?protomatic-variant=<name>");
 });
 
 test.for([

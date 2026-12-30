@@ -7,8 +7,12 @@ import type { Point, Size } from "#page/interface/placing/types";
 export function keepInView({ x, y }: Point, { width, height }: Size): Point {
   const view = readView();
 
+  const left = view.left + gap;
+
+  const top = view.top + gap;
+
   return {
-    x: clamp(x, gap, max(gap, view.width - width - gap)),
-    y: clamp(y, gap, max(gap, view.height - height - gap)),
+    x: clamp(x, left, max(left, view.right - width - gap)),
+    y: clamp(y, top, max(top, view.bottom - height - gap)),
   };
 }

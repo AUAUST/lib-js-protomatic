@@ -1,5 +1,5 @@
 import { gap } from "#page/interface/menus/constants";
-import { keepInView, type Point } from "#page/interface/placing";
+import { keepInView, readView, type Point } from "#page/interface/placing";
 import type { MenuPlace } from "#page/interface/menus/types";
 
 export function placeRow(
@@ -14,8 +14,10 @@ export function placeRow(
 
     const above = top - bounds.height - gap;
 
+    const isCut = above < readView().top + gap;
+
     return keepInView(
-      { x: right - bounds.width, y: above < gap ? bottom + gap : above },
+      { x: right - bounds.width, y: isCut ? bottom + gap : above },
       bounds,
     );
   }

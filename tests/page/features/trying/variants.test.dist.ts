@@ -154,6 +154,10 @@ test("a comment shows on its variant alone, or in the container naming it, and i
 
   await answer([saved[0].id], "awaiting", "Which cup?");
 
+  await expect
+    .poll(() => shop.page.evaluate(status))
+    .toBe("1 comment, 1 question for you");
+
   await toggleList();
 
   await expect.poll(() => shop.page.evaluate(list)).toContain("Which cup?");
@@ -162,7 +166,7 @@ test("a comment shows on its variant alone, or in the container naming it, and i
     "left on variant A, now gone",
   );
 
-  await shop.page.click(entryUnder("This page, their variant gone"));
+  await shop.page.click(entryUnder("Questions for you"));
 
   expect(await shop.page.evaluate(`${editor}.innerText`)).toContain(
     "Which cup?",
@@ -174,17 +178,25 @@ test("a comment shows on its variant alone, or in the container naming it, and i
 
   await shop.page.evaluate("window.protomatic = {}");
 
-  await expect.poll(() => shop.page.evaluate(status)).toBe("3 comments");
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(status);
+    })
+    .toBe("3 comments, 1 question for you");
 
   await shop.page.evaluate("location.assign('/other')");
 
   await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
 
-  await expect.poll(() => shop.page.evaluate(status)).toBe("3 comments");
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(status);
+    })
+    .toBe("3 comments, 1 question for you");
 
   await toggleList();
 
-  await shop.page.click(entryUnder("/"));
+  await shop.page.click(entryUnder("Questions for you"));
 
   await expect
     .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
@@ -195,6 +207,101 @@ test("a comment shows on its variant alone, or in the container naming it, and i
   );
 
   expect(await shop.page.evaluate(shown)).toBe("A");
+});
+
+test("a question waits for its author in the bar and first in the list, whatever its variant or page, until answered or closed", async () => {
+  await shop.restart({
+    page: `<!doctype html>
+<title>Cups</title>
+<h1>Cups</h1>
+<script>
+  window.protomatic = {
+    variants: ["A", "B"].map((name) => ({ name, principle: "Layout " + name })),
+    applyVariant() {},
+  };
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const headings = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].map((each) => each.textContent)`;
+
+  const questions = `[...${layer}.shadowRoot.querySelectorAll('.list button')].slice(0, 3).map((each) => each.querySelector('small').textContent)`;
+
+  function told(count: string) {
+    return expect.poll(() => shop.page.evaluate(status)).toBe(count);
+  }
+
+  for (const [address, text] of [
+    ["other?protomatic-variant=A", "Elsewhere"],
+    ["?protomatic-variant=B", "On another"],
+    ["?protomatic-variant=A", "Shown"],
+  ] as const) {
+    await shop.page.call("Page.navigate", {
+      url: `${shop.project.address}${address}`,
+    });
+
+    await expect
+      .poll(() => {
+        return shop.page.evaluate(`${status} ?? null`);
+      })
+      .toBeTruthy();
+
+    await comment("document.querySelector('h1')", text);
+
+    await shop.page.press("Escape");
+
+    await expect
+      .poll(async () => {
+        return (await readComments()).at(-1)?.confident;
+      })
+      .toBe(text);
+  }
+
+  await told("2 comments");
+
+  const [elsewhere, another, here] = await readComments();
+
+  await answer([elsewhere.id, another.id, here.id], "awaiting", "Which?");
+
+  await told("2 comments, 3 questions for you");
+
+  await toggleList();
+
+  expect(await shop.page.evaluate(headings)).toEqual(["Questions for you"]);
+
+  expect(await shop.page.evaluate(questions)).toEqual([
+    "on /other, variant A",
+    "on variant B",
+    "on variant A",
+  ]);
+
+  await answer([elsewhere.id], "done");
+
+  await told("1 comment, 2 questions for you");
+
+  await shop.page.click(
+    `${layer}.shadowRoot.querySelector('.list h2').nextElementSibling`,
+  );
+
+  await expect
+    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+    .toBe("On another");
+
+  await shop.page.call("Input.insertText", { text: ", the blue" });
+
+  await told("1 comment, 1 question for you");
+
+  await shop.page.press("Escape");
+
+  await answer([here.id], "done");
+
+  await told("1 comment");
+
+  await toggleList();
+
+  expect(await shop.page.evaluate(headings)).not.toContain("Questions for you");
 });
 
 test("a variant is kept or dropped from its switcher, changed or taken back there, and a report opens on the verdicts", async () => {

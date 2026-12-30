@@ -2,7 +2,7 @@ import { map } from "@auaust/toolkit/array";
 import { max, min } from "@auaust/toolkit/math";
 
 import { build } from "#page/interface/dom";
-import { keepInView, placeBeside } from "#page/interface/placing";
+import { keepInView, placeBeside, readView } from "#page/interface/placing";
 import type { OutcomePanel } from "#page/features/bar/apis";
 
 const style = `
@@ -62,7 +62,7 @@ export function createOutcomePanel(
 
     const above = top - size.height - gap;
 
-    const { x, y } = above < gap
+    const { x, y } = above < readView().top + gap
       ? placeBeside(
           new DOMRect(row.left, top, right - row.left, bottom - top),
           size,

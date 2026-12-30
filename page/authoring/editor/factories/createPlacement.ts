@@ -31,9 +31,16 @@ export function createPlacement(
 
   let offset: Point | null = null;
 
+  /**
+   * Where the panel goes, before it is kept in view.
+   */
+  let chosen: Point = { x: 0, y: 0 };
+
   let frame = 0;
 
   function put(place: Point): void {
+    chosen = place;
+
     const { x, y } = keepInView(place, {
       width: box.offsetWidth,
       height: box.offsetHeight,
@@ -67,10 +74,14 @@ export function createPlacement(
 
     const element = elementOf(followed);
 
-    if (element && offset && !movable.moved()) {
+    if (element && offset) {
       const { left, top } = boundsOf(element);
 
-      put({ x: left + offset.x, y: top + offset.y });
+      chosen = { x: left + offset.x, y: top + offset.y };
+    }
+
+    if (!movable.moved()) {
+      put(chosen);
     }
 
     outline.show(element);

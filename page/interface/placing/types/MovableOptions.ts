@@ -9,6 +9,10 @@ export interface MovableOptions {
    */
   name: string | null;
   /**
+   * Whether the default place, given by its styles alone, is kept in view too.
+   */
+  isKeptInView?: boolean;
+  /**
    * The author is dragging the box.
    */
   onDrag?(): void;

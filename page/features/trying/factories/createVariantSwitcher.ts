@@ -1,12 +1,10 @@
 import { find, findIndex, first, map, some } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
+import { variantParameter } from "#exchange/constants";
 import { choiceNames } from "#notes/constants";
 import { listVariants, readVariant } from "#page/authoring/visits";
-import {
-  variantBeforeKey,
-  variantParameter,
-} from "#page/authoring/visits/constants";
+import { variantBeforeKey } from "#page/authoring/visits/constants";
 import { choiceTones } from "#page/features/trying/constants";
 import { createScrollKeeper } from "#page/features/trying/factories/createScrollKeeper.ts";
 import { listVerdicts } from "#page/features/trying/operations/listVerdicts.ts";

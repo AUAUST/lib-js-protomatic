@@ -1,5 +1,6 @@
 import { filter, includes, join, map } from "@auaust/toolkit/array";
 
+import { isAwaiting } from "#page/authoring/comments";
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import type {
   BarAction,
@@ -39,6 +40,10 @@ export function createCommentingBar({
 
     const away = filter(open, isAway).length;
 
+    const questions = filter(book.all(), (comment) => {
+      return isAwaiting(book.answerTo(comment));
+    }).length;
+
     const unsaved = book.unsaved().length;
 
     const isFailing = book.failure() !== null;
@@ -48,6 +53,8 @@ export function createCommentingBar({
         filter(
           [
             countComments(open),
+            questions === 1 && "1 question for you",
+            questions > 1 && `${questions} questions for you`,
             away > 0 && `${away} not showing`,
             isFailing && unsaved > 0 && `${unsaved} not saved`,
             isFailing && "server unreachable",

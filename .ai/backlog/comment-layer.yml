@@ -154,3 +154,30 @@ entries:
     leads:
       - Remark my9iz16v-jzk0ja on Protomatic, left in Interscript on 2026-12-30
     created: 2026-12-30T13:52:04Z
+  - id: BL-7b3821
+    title: The layer is drawn enlarged with the page while it is pinched
+    why: Scaling it back gives it other coordinates than the page, converting every place, drag and hover
+    want: Bar and panels at their usual size, if an author is ever bothered
+    created: 2026-12-30T22:10:18Z
+  - id: BL-3d1f5a
+    title: A comment edited in two windows keeps only the last save whole
+    why:
+      - Each window saves its full copy, and the server compares no date.
+      - A window can also save again an older copy of a comment another window has not saved yet, undoing newer text or a deletion.
+    want: What is written in one window is never lost to another.
+    leads:
+      - Whole-copy writes in createWriter.ts and createCommentStore.ts; unsaved comments shared by localStorage in createUnsaved.ts. Read at a88b60d, not reproduced.
+    created: 2026-12-30T22:44:20Z
+  - id: BL-061834
+    title: The bar shared by several windows has not been tried in a design round
+    why: Its address, /@protomatic/bar, is built undocumented and without a changeset, since the need is proved but the shape is not.
+    want: Kept, documented and released, or removed.
+    done: A round on two documents shows that Pick lands on the right page, the author always knows which page the bar acts on, and one Send carries both.
+    created: 2026-12-30T22:44:23Z
+  - id: BL-ec99b7
+    title: A panel marked movable by a page is misplaced under a zoom of its page
+    sites:
+      - page/interface/placing/factories/createMovable.ts
+    why: Its shift is measured zoomed, then zoomed again as it is applied; read in code, not run
+    done: Dragged under a zoom on html, it stays under the pointer
+    created: 2026-12-30T23:04:06Z
