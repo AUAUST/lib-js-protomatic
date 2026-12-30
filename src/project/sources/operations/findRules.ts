@@ -1,6 +1,6 @@
 import { filter, flatMap, map, toDeduplicated } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
-import { isError } from "@auaust/toolkit/error";
+import { toMessage } from "@auaust/toolkit/error";
 import { groupByToMap } from "@auaust/toolkit/iterable";
 
 import { chooseRules } from "#project/sources/utils/chooseRules.ts";
@@ -147,9 +147,10 @@ async function findInSheet(
       missing: miss(lost, "made or rewritten by a build, or changed since"),
     };
   } catch (error) {
-    const reason = isError(error) ? error.message : String(error);
-
-    return { found: [], missing: miss(matched, `not read as CSS: ${reason}`) };
+    return {
+      found: [],
+      missing: miss(matched, `not read as CSS: ${toMessage(error)}`),
+    };
   }
 }
 

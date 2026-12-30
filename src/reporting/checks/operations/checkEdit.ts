@@ -4,6 +4,7 @@ import { isArray, isPlainObject, isString } from "@auaust/toolkit";
 import { filter, flat, flatMap, join, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
+import { addIfAbsent } from "@auaust/toolkit/setlike";
 import { split } from "@auaust/toolkit/string";
 
 import { launchBrowser } from "#driving/driver";
@@ -83,13 +84,9 @@ async function locateErrors(
   const told = new Set(map(known, (error) => JSON.stringify(error)));
 
   return flatMap(isArray(located) ? located : [], (error, index) => {
-    const key = JSON.stringify(error);
-
-    if (error === null || told.has(key)) {
+    if (error === null || !addIfAbsent(told, JSON.stringify(error))) {
       return [];
     }
-
-    told.add(key);
 
     return { ...error, comment: errors[index]?.comment };
   });

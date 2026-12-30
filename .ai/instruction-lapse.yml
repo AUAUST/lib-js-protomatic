@@ -107,3 +107,8 @@ entries:
     happened: cd into node_modules persisted, so four parallel reads failed on missing paths
     expected: absolute paths, or cd only in a subshell
     created: 2026-12-30T01:46:57Z
+  - id: IL-daa981
+    subject: cd outside a subshell
+    happened: opened each command with cd to the project
+    expected: cd only within a subshell
+    created: 2026-12-30T14:23:30Z

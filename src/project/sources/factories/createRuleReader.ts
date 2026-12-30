@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { filter, flat, flatMap, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
+import { addIfAbsent } from "@auaust/toolkit/setlike";
 import { startsWith } from "@auaust/toolkit/string";
 
 import { embeddedStylesIn } from "#project/sources/utils/embeddedStylesIn.ts";
@@ -34,13 +35,7 @@ export function createRuleReader({
     file: string,
     seen: Set<string>,
   ): Promise<readonly AuthoredRule[]> {
-    if (seen.has(file)) {
-      return [];
-    }
-
-    seen.add(file);
-
-    if (await isIgnored(file)) {
+    if (!addIfAbsent(seen, file) || (await isIgnored(file))) {
       return [];
     }
 

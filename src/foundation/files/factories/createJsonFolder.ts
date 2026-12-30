@@ -1,13 +1,9 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { isError } from "@auaust/toolkit/error";
+import { hasErrorCode } from "@auaust/toolkit/error";
 
 import type { JsonFolder } from "#foundation/files/apis";
-
-function isMissing(error: unknown): boolean {
-  return isError(error) && "code" in error && error.code === "ENOENT";
-}
 
 export function createJsonFolder(folder: string): JsonFolder {
   async function write(name: string, value: unknown): Promise<void> {
@@ -30,7 +26,7 @@ export function createJsonFolder(folder: string): JsonFolder {
 
       return entry;
     } catch (error) {
-      if (isMissing(error)) {
+      if (hasErrorCode(error, "ENOENT")) {
         return null;
       }
 

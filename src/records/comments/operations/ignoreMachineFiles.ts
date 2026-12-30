@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { isError } from "@auaust/toolkit/error";
+import { hasErrorCode } from "@auaust/toolkit/error";
 
 const machineFiles = "sources.json\nsent.json\nreported.json\npassed-on.json\n";
 
@@ -15,7 +15,7 @@ export async function ignoreMachineFiles(folder: string): Promise<void> {
   try {
     await writeFile(join(folder, ".gitignore"), machineFiles, { flag: "wx" });
   } catch (error) {
-    if (!(isError(error) && "code" in error && error.code === "EEXIST")) {
+    if (!hasErrorCode(error, "EEXIST")) {
       throw error;
     }
   }

@@ -2,6 +2,7 @@ import { basename } from "node:path";
 
 import { filter, join, map } from "@auaust/toolkit/array";
 import { groupByToMap } from "@auaust/toolkit/iterable";
+import { addIfAbsent } from "@auaust/toolkit/setlike";
 
 import { quote, shortenPath } from "#foundation/printing";
 import { nameOf, type Reaction, type StyledElement } from "#notes";
@@ -170,9 +171,7 @@ function writeAt(
 
         const block = `{ ${writeDeclarations(declarations)} }`;
 
-        const body = told.has(place + block) ? "(above)" : block;
-
-        told.add(place + block);
+        const body = addIfAbsent(told, place + block) ? block : "(above)";
 
         return `  ${join([isSameFile ? `:${line}` : place, ...conditions, selector, body], " ")}${rule.isCertain ? "" : " (or another written alike)"}`;
       }),

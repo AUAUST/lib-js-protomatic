@@ -1,9 +1,9 @@
 import { availableParallelism } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
 
-import { isError } from "@auaust/toolkit";
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
+import { toMessage } from "@auaust/toolkit/error";
 import { ceil, min } from "@auaust/toolkit/math";
 import { keys } from "@auaust/toolkit/object";
 import { split } from "@auaust/toolkit/string";
@@ -90,7 +90,7 @@ export async function measureSteps(
         measureStep(browser, script, next),
         late(),
       ]).catch((error: unknown) => {
-        return split(isError(error) ? error.message : String(error), "\n")[0];
+        return split(toMessage(error), "\n")[0];
       });
 
       measured.set(next, measure ?? "its page did not open");
