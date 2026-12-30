@@ -49,7 +49,8 @@ export interface Writer<Kept extends Note> {
    */
   openLater(id: string): void;
   /**
-   * The one to open again in this page, `null` when none is or one is open.
+   * Holds again what a reload left open in this page, to be opened as it was,
+   * and tells its id, `null` when nothing is or one is open.
    */
-  toReopen(): string | null;
+  restore(): string | null;
 }

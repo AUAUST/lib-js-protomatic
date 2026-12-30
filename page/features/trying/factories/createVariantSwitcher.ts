@@ -1,6 +1,5 @@
-import { at, find, findIndex, first, map, some } from "@auaust/toolkit/array";
+import { find, findIndex, first, map, some } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
-import { toNumber } from "@auaust/toolkit/number";
 
 import { choiceNames } from "#notes/constants";
 import { listVariants, readVariant } from "#page/authoring/visits";
@@ -11,6 +10,7 @@ import {
 import { choiceTones } from "#page/features/trying/constants";
 import { createScrollKeeper } from "#page/features/trying/factories/createScrollKeeper.ts";
 import { listVerdicts } from "#page/features/trying/operations/listVerdicts.ts";
+import { variantFor } from "#page/features/trying/operations/variantFor.ts";
 import { readShortcut } from "#page/reading/host";
 import type { Variant } from "#exchange";
 import type { BarAction, BarStatus } from "#page/features/bar";
@@ -51,6 +51,12 @@ export function createVariantSwitcher(
       first(variants) ??
       null
     );
+  }
+
+  function placeShown(): number {
+    const shown = readShown();
+
+    return findIndex(listVariants(), ({ name }) => name === shown?.name);
   }
 
   function refresh(): void {
@@ -106,15 +112,7 @@ export function createVariantSwitcher(
   }
 
   function takeKey(event: KeyboardEvent): boolean {
-    const [, digit] = /^Digit(\d)$/u.exec(readShortcut(event) ?? "") ?? [];
-
-    if (digit === undefined) {
-      return false;
-    }
-
-    const name = digit === "0"
-      ? sessionStorage.getItem(variantBeforeKey)
-      : at(listVariants(), toNumber(digit) - 1)?.name;
+    const name = variantFor(readShortcut(event) ?? "", placeShown());
 
     const isDeclared = some(listVariants(), (variant) => variant.name === name);
 
@@ -128,13 +126,11 @@ export function createVariantSwitcher(
   function status(): BarStatus | null {
     const shown = readShown();
 
-    const place = findIndex(listVariants(), ({ name }) => name === shown?.name);
-
     return shown
       ? {
           text: `variant ${shown.name}`,
           isAlert: false,
-          sign: String(place + 1),
+          sign: String(placeShown() + 1),
         }
       : null;
   }
@@ -170,6 +166,7 @@ export function createVariantSwitcher(
               text: `Variant: ${shown.name}`,
               title: shown.principle,
               isPrimary: true,
+              ...(listVariants().length > 1 && { shortcut: "← →" }),
               actions: () => {
                 return [...listLinks(), ...listVerdicts(verdicts, shown.name)];
               },

@@ -350,7 +350,7 @@ A comment holds up to four texts. Three go by how sure its author is, praise inc
 The panel saves as it is filled in; `Escape` or Done closes it, and closing it empty removes it.
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
-- **An open panel** opens again after a reload.
+- **An open panel** opens again after a reload, at the same place, its author in the same field and at the same caret, even with nothing written yet.
 - **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until a press outside. It counts the comments written or changed since the last Send, and is disabled when none is. A server silent for 10 seconds counts as failing.
 
 ## Declaring personas, variants and actions
@@ -410,7 +410,7 @@ if (import.meta.env.DEV) {
 Every key is optional, and what is not declared shows nowhere.
 
 - **Personas** are switched under "⋯", and a card, which its author can move, close and show again, tells the story of the one played, with **Restart**. `applyPersona` is told the persona and the cause: `load`, once the page has declared them, `choice` when its author chose another, `restart` when they start over. The first one is played until another is chosen; a reload keeps the choice, each tab its own.
-- **Variants** are switched from the bar, which names the one shown, its menu telling the principle of each; the handle tells its place. `Alt+1` to `Alt+9` show one by its place, `Alt+0` the one shown before, with the bar closed too, but not while picking nor in a text field, where they type. Each is a link, opened in a new tab as any.
+- **Variants** are switched from the bar, which names the one shown, its menu telling the principle of each; the handle tells its place. `Alt+1` to `Alt+9` show one by its place, `Alt+0` the one shown before, and `Alt` with the right or left arrow the next or previous one, going round, with the bar closed too, but not while picking nor in a text field, where they type or move the caret; an empty one leaves the arrows. Each is a link, opened in a new tab as any.
 - **Draw a variant without loading the page.** Its scroll, and what is being written, then hold from one to the other, which is what makes two comparable. `applyVariant` is told the one shown as the page loads and at each change. The address names it as `protomatic-variant=B`, so that each opens, reloads and is shared alone.
 - **A variant is kept or dropped as a whole** by **Keep** and **Drop**, last in the menu of the variants, for the one shown; the pencil adds texts to it. Pressed again, it is taken back, its texts then staying on the whole page. It is a comment as the rest, saved with its `verdict` and waiting for **Send**, and the menu tells it beside each variant. Several may be kept, and a part to keep is told by a comment on that part.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.

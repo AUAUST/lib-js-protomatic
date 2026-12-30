@@ -138,12 +138,19 @@ export function createCommentOpening({
   }
 
   function reopen(): void {
-    const id = writer.toReopen();
+    const id = writer.restore();
 
     if (id === null) {
       return;
     }
 
+    const restored = writer.started()?.comment ?? null;
+
+    if (restored?.written === restored?.changed) {
+      keeper.read(id);
+    }
+
+    places.refresh(restored);
     onOpen();
     openHere(id);
   }

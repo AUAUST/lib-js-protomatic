@@ -23,7 +23,8 @@ export interface Tracker {
    */
   place(id: string, element: Element): void;
   /**
-   * Looks again for the elements of these comments.
+   * Takes these comments, looking for the elements of those not looked for since
+   * the variant shown changed, or of all once the page did.
    */
-  refresh(comments: readonly PageComment[]): void;
+  refresh(comments: readonly PageComment[], isPageChanged: boolean): void;
 }

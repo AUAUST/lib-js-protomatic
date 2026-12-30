@@ -119,7 +119,7 @@ export function createCommentList(
       return;
     }
 
-    if (!movable.isMoved()) {
+    if (!movable.moved()) {
       const { x, y } = placeBeside(anchor(), {
         width: box.offsetWidth,
         height: box.offsetHeight,

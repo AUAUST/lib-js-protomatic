@@ -296,3 +296,82 @@ test("a variant is kept or dropped from its switcher, changed or taken back ther
     },
   ]);
 });
+
+test("Alt and the arrows step through the variants, going round, unless fewer than two are declared", async () => {
+  await shop.restart({
+    page: `<!doctype html>
+<title>Cups</title>
+<main></main>
+<input value="Cup">
+<script type="module">
+  window.declare = (names) => {
+    window.protomatic = {
+      variants: names.map((name) => ({ name, principle: "Layout " + name })),
+      applyVariant: ({ name }) => { document.querySelector("main").textContent = name; },
+    };
+  };
+  declare(["A", "B", "C"]);
+  window.kept = [];
+  addEventListener("keydown", (event) => window.kept.push(event.defaultPrevented));
+</script>`,
+    server: {
+      cors: {},
+    },
+  });
+
+  const shown = "document.querySelector('main').textContent";
+
+  function step(code: string): Promise<void> {
+    return shop.page.press(code, { alt: true });
+  }
+
+  await open(shop.project.address);
+
+  await step("ArrowLeft");
+
+  await expect.poll(() => shop.page.evaluate(shown)).toBe("C");
+
+  await step("ArrowRight");
+
+  await expect.poll(() => shop.page.evaluate(shown)).toBe("A");
+
+  await openBar();
+
+  await step("ArrowRight");
+
+  await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
+
+  expect(
+    await shop.page.evaluate(`${buttonNamed("Variant: B")}.innerText`),
+  ).toMatch(/← →$/u);
+
+  await shop.page.call("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    code: "ArrowRight",
+    key: "ArrowRight",
+    modifiers: 1,
+    autoRepeat: true,
+  });
+
+  expect(await shop.page.evaluate("location.search")).toBe(
+    "?protomatic-variant=B",
+  );
+
+  await shop.page.press("Escape");
+
+  await shop.page.evaluate("document.querySelector('input').focus()");
+
+  await step("ArrowRight");
+
+  expect(await shop.page.evaluate("location.search")).toBe(
+    "?protomatic-variant=B",
+  );
+
+  await shop.page.evaluate(
+    "document.activeElement.blur(); declare(['B']); window.kept = []",
+  );
+
+  await step("ArrowRight");
+
+  expect(await shop.page.evaluate("window.kept")).toEqual([false]);
+});

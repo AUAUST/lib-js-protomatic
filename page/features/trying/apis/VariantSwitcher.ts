@@ -14,8 +14,8 @@ export interface VariantSwitcher extends Switcher {
    */
   status(): BarStatus | null;
   /**
-   * Shows a variant by its place, or the one shown before, and tells whether
-   * the key was for it.
+   * Shows a variant by its place, the one shown before, or the next or previous
+   * one, and tells whether the key was for it.
    */
   takeKey(event: KeyboardEvent): boolean;
 }

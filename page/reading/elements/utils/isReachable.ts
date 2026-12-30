@@ -1,16 +1,15 @@
-import { includes, last } from "@auaust/toolkit/array";
+import { includes } from "@auaust/toolkit/array";
 
 import { ancestorsOf } from "#page/reading/elements/utils/ancestorsOf.ts";
 import { isShown } from "#page/reading/elements/utils/isShown.ts";
 
 /**
- * Whether an element shows, and no modal dialog stands before it.
+ * Whether an element shows, and `modal`, the dialog open if any, does not
+ * stand before it.
  */
-export function isReachable(element: Element): boolean {
-  const modal = last([...document.querySelectorAll("dialog:modal")]);
-
+export function isReachable(element: Element, modal: Element | null): boolean {
   return (
     isShown(element) &&
-    (modal === undefined || includes([element, ...ancestorsOf(element)], modal))
+    (modal === null || includes([element, ...ancestorsOf(element)], modal))
   );
 }

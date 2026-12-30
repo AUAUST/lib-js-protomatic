@@ -57,7 +57,11 @@ export function createReactions(): Attachment {
   function draw(reaction: Reaction): Written {
     const name = writeReactionName(reaction);
 
-    const area = build("textarea", { rows: 1, value: reaction.text });
+    const area = build("textarea", {
+      name,
+      rows: 1,
+      value: reaction.text,
+    });
 
     const box = build(
       "div",

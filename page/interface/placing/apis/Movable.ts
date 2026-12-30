@@ -1,18 +1,21 @@
+import type { Point } from "#page/interface/placing/types";
+
 /**
  * A panel its author can drag away, where it then stays.
  */
 export interface Movable {
   /**
-   * Whether its author moved it, rather than its default place holding.
+   * Where its author moved it, `null` while its default place holds.
    */
-  isMoved(): boolean;
+  moved(): Point | null;
   /**
    * Makes the grip the box holds now ready, and puts the box back in view where
    * the author moved it, if they did.
    */
   place(): void;
   /**
-   * Returns the box to the place it has when not moved.
+   * Puts the box where its author had moved it, `null` for the place it
+   * has when not moved.
    */
-  reset(): void;
+  move(to: Point | null): void;
 }

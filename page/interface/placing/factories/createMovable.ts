@@ -70,9 +70,10 @@ export function createMovable(
     box.style.translate = `${shift.x}px ${shift.y}px`;
   }
 
-  function reset(): void {
-    moved = null;
+  function move(to: Point | null): void {
+    moved = to;
     box.style.translate = "";
+    place();
   }
 
   function hold(press: PointerEvent): void {
@@ -169,8 +170,8 @@ export function createMovable(
   new ResizeObserver(place).observe(box);
 
   return {
-    isMoved: () => moved !== null,
+    moved: () => moved,
     place,
-    reset,
+    move,
   };
 }

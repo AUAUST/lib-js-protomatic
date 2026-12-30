@@ -1,6 +1,6 @@
 import { addIfAbsent } from "@auaust/toolkit/setlike";
 
-import { shadowRootsIn } from "#page/reading/elements/utils/shadowRootsIn.ts";
+import { listRoots } from "#page/reading/elements/utils/listRoots.ts";
 
 const pause = 150;
 
@@ -22,7 +22,7 @@ export function watchPage(onChange: () => void): void {
   });
 
   function watch(): void {
-    for (const root of [document, ...shadowRootsIn(document)]) {
+    for (const root of listRoots()) {
       if (!addIfAbsent(watched, root)) {
         continue;
       }

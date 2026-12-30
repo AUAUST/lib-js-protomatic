@@ -5,7 +5,12 @@ import { nameOf } from "#page/authoring/client";
 import { describeAnswer } from "#page/authoring/comments";
 import { build, buildButton } from "#page/interface/dom";
 import { readView } from "#page/interface/placing";
-import { boundsOf, isReachable, isShown } from "#page/reading/elements";
+import {
+  boundsOf,
+  isReachable,
+  isShown,
+  readModal,
+} from "#page/reading/elements";
 import type { Marks } from "#page/features/marks/apis";
 import type { Mark, MarksEvents } from "#page/features/marks/types";
 
@@ -92,7 +97,11 @@ interface Point {
   y: number;
 }
 
-function placeOf(element: Element, taken: readonly Point[]): Point | null {
+function placeOf(
+  element: Element,
+  modal: Element | null,
+  taken: readonly Point[],
+): Point | null {
   const { left, right, top, bottom } = boundsOf(element);
 
   const view = readView();
@@ -101,7 +110,7 @@ function placeOf(element: Element, taken: readonly Point[]): Point | null {
     right > 0 && left < view.width && bottom > 0 && top < view.height
   );
 
-  if (!isInView || !isReachable(element)) {
+  if (!isInView || !isReachable(element, modal)) {
     return null;
   }
 
@@ -175,8 +184,10 @@ export function createMarks(
   function follow(): void {
     const taken: Point[] = [];
 
+    const modal = readModal();
+
     for (const { element, button, told } of shown) {
-      const place = placeOf(element, taken);
+      const place = placeOf(element, modal, taken);
 
       button.hidden = place === null;
 

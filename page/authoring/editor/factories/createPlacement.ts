@@ -17,11 +17,15 @@ const reserve = 160;
 export function createPlacement(
   root: ShadowRoot,
   box: HTMLElement,
-  { grip, elementOf }: PlacementOptions,
+  { grip, elementOf, onDrag }: PlacementOptions,
 ): Placement {
   const outline = createOutline(root);
 
-  const movable = createMovable(box, { grip: () => grip, name: null });
+  const movable = createMovable(box, {
+    grip: () => grip,
+    name: null,
+    onDrag,
+  });
 
   let followed: string | null = null;
 
@@ -63,7 +67,7 @@ export function createPlacement(
 
     const element = elementOf(followed);
 
-    if (element && offset && !movable.isMoved()) {
+    if (element && offset && !movable.moved()) {
       const { left, top } = boundsOf(element);
 
       put({ x: left + offset.x, y: top + offset.y });
@@ -74,11 +78,16 @@ export function createPlacement(
   }
 
   return {
-    follow(id) {
+    follow(id, stood) {
       followed = id;
-      movable.reset();
+      movable.move(null);
       settle(elementOf(id));
+      offset = stood?.offset ?? offset;
       keepBeside();
+      movable.move(stood?.moved ?? null);
+    },
+    read: () => {
+      return { moved: movable.moved(), offset };
     },
     leave() {
       followed = null;

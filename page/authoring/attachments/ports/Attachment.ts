@@ -15,9 +15,10 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   style: string;
   /**
-   * Shows the field of this name alone, every one of its fields when `null`.
+   * Shows the field of this name alone, every one of its fields when `null`, the
+   * one `focused` names being drawn even when the note holds nothing for it.
    */
-  fill(comment: Kept, field: string | null): void;
+  fill(comment: Kept, field: string | null, focused?: string | null): void;
   /**
    * What its fields hold now, under the keys it owns in a note.
    */

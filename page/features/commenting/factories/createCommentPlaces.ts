@@ -38,13 +38,14 @@ export function createCommentPlaces(
     return filter(book.all(), (comment) => !book.isDone(comment));
   }
 
-  function refresh(started: PageComment | null): void {
+  function refresh(started: PageComment | null, isPageChanged = false): void {
     const comments = book.all();
 
     tracker.refresh(
       started && !some(comments, ({ id }) => id === started.id)
         ? [...comments, started]
         : comments,
+      isPageChanged,
     );
 
     marks.show(

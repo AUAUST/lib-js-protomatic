@@ -1,11 +1,12 @@
-import { filter, map, some } from "@auaust/toolkit/array";
+import { filter, flatMap, map, some } from "@auaust/toolkit/array";
 
 import {
   listVariants,
   readNamedVariant,
   readVariant,
 } from "#page/authoring/visits";
-import { findElement } from "#page/reading/elements";
+import { variantAttribute } from "#page/authoring/visits/constants";
+import { findElement, listRoots } from "#page/reading/elements";
 import type { PageComment } from "#page/authoring/client";
 import type { Tracker } from "#page/authoring/tracking/apis";
 import type { Standing } from "#page/authoring/tracking/types";
@@ -29,8 +30,70 @@ function isIn(element: Element, variant: string | null): boolean {
     : variant === null || variant === named;
 }
 
+/**
+ * What tells which variants the page shows, the containers naming one aside.
+ */
+function describeShown(): string {
+  return JSON.stringify([
+    readVariant()?.name,
+    map(listVariants(), ({ name }) => {
+      return name;
+    }),
+  ]);
+}
+
+/**
+ * Reads the page at most once, whichever comments are looked for in it.
+ */
+function createSearch() {
+  let roots: ReturnType<typeof listRoots> | null = null;
+
+  let named: ReadonlySet<string | null> | null = null;
+
+  function readRoots(): ReturnType<typeof listRoots> {
+    roots ??= listRoots();
+
+    return roots;
+  }
+
+  function isDrawn(variant: string | null): boolean {
+    if (isShowing(variant)) {
+      return true;
+    }
+
+    named ??= new Set(
+      flatMap(readRoots(), (root) => {
+        return map(
+          [...root.querySelectorAll(`[${CSS.escape(variantAttribute)}]`)],
+          (each) => {
+            return each.getAttribute(variantAttribute);
+          },
+        );
+      }),
+    );
+
+    return named.has(variant);
+  }
+
+  return {
+    find(
+      { element, variant }: PageComment,
+      known: Element | null,
+    ): Element | null {
+      return element && isDrawn(variant)
+        ? findElement(element, known, (each) => isIn(each, variant), readRoots)
+        : null;
+    },
+  };
+}
+
 export function createTracker(): Tracker {
-  const elements = new Map<string, Element>();
+  /**
+   * By the id of each comment looked for, `null` when it was not found.
+   */
+  const elements = new Map<string, Element | null>();
+
+  let shown = "";
 
   let here: readonly PageComment[] = [];
 
@@ -43,7 +106,7 @@ export function createTracker(): Tracker {
       return "page";
     }
 
-    if (elements.has(id) || isShowing(variant)) {
+    if (elementOf(id) || isShowing(variant)) {
       return "here";
     }
 
@@ -58,26 +121,34 @@ export function createTracker(): Tracker {
     return filter(here, ({ id }) => elements.get(id) === element);
   }
 
-  function refresh(comments: readonly PageComment[]): void {
+  function refresh(
+    comments: readonly PageComment[],
+    isPageChanged: boolean,
+  ): void {
     here = filter(comments, ({ page }) => page === location.pathname);
 
-    const found = map(here, ({ id, element, variant }) => {
-      const found = (
-        element &&
-        findElement(element, elements.get(id), (each) => {
-          return isIn(each, variant);
-        })
-      );
+    const showing = describeShown();
 
-      return [id, found] as const;
+    const isRenewed = isPageChanged || showing !== shown;
+
+    const search = createSearch();
+
+    const found = map(here, (comment) => {
+      const known = elements.get(comment.id);
+
+      const isKnown = known === null || known?.isConnected;
+
+      return [
+        comment.id,
+        isKnown && !isRenewed ? known : search.find(comment, known ?? null),
+      ] as const;
     });
 
+    shown = showing;
     elements.clear();
 
     for (const [id, element] of found) {
-      if (element) {
-        elements.set(id, element);
-      }
+      elements.set(id, element);
     }
   }
 

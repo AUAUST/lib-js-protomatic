@@ -23,7 +23,7 @@ const style = `
 `;
 
 export function createRemarkText(onOpen: (id: string) => void): RemarkText {
-  const area = build("textarea", { rows: 4 });
+  const area = build("textarea", { name: "text", rows: 4 });
 
   const earlier = build("nav", {
     ariaLabel: "Earlier remarks",

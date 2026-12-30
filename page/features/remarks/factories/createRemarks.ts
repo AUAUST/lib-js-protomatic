@@ -141,10 +141,8 @@ export function createRemarks(
     }
   }
 
-  async function begin(): Promise<void> {
-    await reread();
-
-    const id = writer.toReopen();
+  function begin(): void {
+    const id = writer.restore();
 
     if (id !== null) {
       open(id);
@@ -153,7 +151,8 @@ export function createRemarks(
 
   bar.extend({ status: readStatus, actions: listActions });
 
-  void begin();
+  begin();
+  void reread();
 
   return { refresh, reread: () => void reread() };
 }

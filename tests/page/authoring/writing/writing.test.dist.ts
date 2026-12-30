@@ -383,3 +383,137 @@ test("a text for the code is chosen by keys, and written in the menu of an eleme
     ]);
   });
 });
+
+test("a reload keeps the author in the field, at the caret and at the place they were writing at", async () => {
+  await open(shop.project.address);
+
+  const focused = `${layer}.shadowRoot.activeElement?.closest("label")?.firstChild.data`;
+
+  const fields = `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].filter((label) => label.checkVisibility()).map((label) => label.firstChild.data)`;
+
+  const place = `(({ x, y }) => ({ x, y }))(${editor}.getBoundingClientRect())`;
+
+  const unsure = fieldNamed("Unsure");
+
+  await pick();
+
+  await shop.page.click("document.querySelector('li button')");
+
+  await shop.page.point(buttonNamed("Comment"));
+
+  await shop.page.click(buttonNamed("Unsure"));
+
+  await reload();
+
+  await expect.poll(() => shop.page.evaluate(focused)).toBe("Unsure");
+
+  expect(await shop.page.evaluate(fields)).toEqual(["Unsure"]);
+
+  await shop.page.press("Escape");
+
+  await shop.comment("document.querySelector('h1')", "Sure");
+
+  await shop.page.click(unsure);
+
+  await shop.page.call("Input.insertText", { text: "half a wo here" });
+
+  await shop.page.evaluate(`${unsure}.setSelectionRange(9, 9)`);
+
+  await shop.page.drag(`${editor}.querySelector("h2")`, { x: 40, y: 30 });
+
+  const placed = await shop.page.evaluate(place);
+
+  await shop.page.evaluate(`${unsure}.focus()`);
+
+  await reload();
+
+  await expect.poll(() => shop.page.evaluate(focused)).toBe("Unsure");
+
+  expect(await shop.page.evaluate(place)).toEqual(placed);
+
+  await shop.page.call("Input.insertText", { text: "rd" });
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Sure", unsure: "half a word here" },
+    ]);
+  });
+});
+
+test("a panel opens again before the server answers, then shows what was written since elsewhere", async () => {
+  await open(shop.project.address);
+
+  await shop.comment("document.querySelector('h1')", "Older");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toHaveLength(1);
+  });
+
+  const confident = `${fieldNamed("Confident")}?.value`;
+
+  await shop.page.call("Page.enable");
+
+  await shop.page.call("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{
+      const ask = window.fetch;
+      const late = new Promise((done) => { window.answer = done; });
+      window.fetch = async (...asked) => {
+        const answer = await ask(...asked);
+        await late;
+        if (window.isOlder || (asked[1]?.method ?? "GET") !== "GET") return answer;
+        const text = await answer.text();
+        return new Response(text.replaceAll("Older", "Newer").replaceAll(/"changed":\\s*"[^"]+"/gu, '"changed":"2999-01-01T00:00:00.000Z"'), answer);
+      };
+    }`,
+  });
+
+  await reload();
+
+  await expect.poll(() => shop.page.evaluate(confident)).toBe("Older");
+
+  await shop.page.evaluate("window.answer()");
+
+  await expect.poll(() => shop.page.evaluate(confident)).toBe("Newer");
+});
+
+test("a keystroke searches the page for no comment looked for already", async () => {
+  await open(shop.project.address);
+
+  await shop.comment("document.querySelector('li span')", "Lost");
+
+  await shop.page.press("Escape");
+
+  await shop.redraw([]);
+
+  await shop.comment("document.querySelector('h1')", "Here");
+
+  const marks = `[...${layer}.shadowRoot.querySelectorAll('.mark')].filter((mark) => mark.checkVisibility()).length`;
+
+  await expect.poll(() => shop.page.evaluate(marks)).toBe(1);
+
+  await shop.page.evaluate(`{
+    window.searches = [];
+    const search = Document.prototype.querySelectorAll;
+    Document.prototype.querySelectorAll = function (selector) {
+      if (selector === "*" || selector === "span") window.searches.push(selector);
+      return search.call(this, selector);
+    };
+  }`);
+
+  await shop.page.call("Input.insertText", { text: " and there" });
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { confident: "Lost" },
+      { confident: "Here and there" },
+    ]);
+  });
+
+  expect(await shop.page.evaluate("window.searches")).toEqual([]);
+
+  await shop.redraw(["Citadel", "Arzier", "Plasma"]);
+
+  await expect.poll(() => shop.page.evaluate(marks)).toBe(2);
+
+  expect(await shop.page.evaluate("window.searches")).not.toEqual([]);
+});

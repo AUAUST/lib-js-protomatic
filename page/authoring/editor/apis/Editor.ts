@@ -1,4 +1,5 @@
 import type { Note } from "#page/authoring/client";
+import type { PanelState } from "#page/authoring/editor/types";
 
 /**
  * The panel one note at a time is filled in.
@@ -9,9 +10,18 @@ export interface Editor<Kept extends Note> {
    */
   opened(): string | null;
   /**
-   * Opens a comment, on one of its fields alone when it is named.
+   * Opens a comment, on one of its fields alone when it is named, or as its
+   * author had left it.
    */
-  open(comment: Kept, field?: string | null): void;
+  open(comment: Kept, left?: string | PanelState | null): void;
+  /**
+   * How its author left it so far.
+   */
+  read(): PanelState;
+  /**
+   * Shows what the open comment holds now, its author staying where they were.
+   */
+  amend(comment: Kept): void;
   /**
    * Keeps what was written.
    */

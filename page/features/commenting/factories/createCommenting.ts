@@ -128,8 +128,8 @@ export function createCommenting(
     onChange: bar.refresh,
   });
 
-  function refresh(): void {
-    places.refresh(writer.started()?.comment ?? null);
+  function refresh(isPageChanged = false): void {
+    places.refresh(writer.started()?.comment ?? null, isPageChanged);
     list.show(book.all());
     picking.refresh();
     writer.refresh();
@@ -163,7 +163,8 @@ export function createCommenting(
     answer: client.answer,
   });
 
-  void reread().then(opening.reopen);
+  opening.reopen();
+  void reread();
 
   return {
     verdicts: createVerdicts({
@@ -172,7 +173,7 @@ export function createCommenting(
       opening,
       attachments,
     }),
-    refresh,
+    refresh: () => void refresh(true),
     reread: () => void reread(),
     readLayer: () => readLayer(picking, writer, list, book),
     makeRoom() {

@@ -38,7 +38,11 @@ function writtenIn({
 }
 
 function draw({ name, text }: CommentKind): Written {
-  const area = build("textarea", { rows: 1, value: text });
+  const area = build("textarea", {
+    name: nameField(name),
+    rows: 1,
+    value: text,
+  });
 
   return {
     name,
@@ -65,14 +69,14 @@ export function createTexts(): Attachment {
   return {
     element,
     style: "",
-    fill(comment, field) {
+    fill(comment, field, focused = field) {
       confident.area.value = comment.confident;
       unsure.area.value = comment.unsure;
       remember.area.value = comment.remember;
       code.area.value = comment.code;
       named = map(comment.kinds, draw);
 
-      const started = field === null ? null : readField(field);
+      const started = readField(focused ?? field ?? "");
 
       const isHeld = some([...own, ...named], ({ name }) => name === started);
 

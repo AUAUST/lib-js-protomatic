@@ -54,6 +54,13 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: a reaction alone often leaves nothing to act on.
 - **The rows of reactions above the fields, and their digit shortcuts, go.**
 
+## Across a reload
+
+- **The panel open stays as its author left it**: the same comment, even with nothing written yet, the same fields and place, the focus in the same field, at the same caret or selection. It opens without waiting for the server, whose answer replaces only an older text.
+  - Premise: agents reload the page while its author writes, and a word must stay under the heading it was meant for.
+- **The bar, its menus, the list and picking close.**
+  - Premise: none of them puts a word under a wrong heading.
+
 ## Tags of one's own
 
 - **Every nested menu of Comment, Good and Bad ends in "Other…"**, where a name typed adds a subject, a point, or a kind of comment beside Confident, Unsure, Later and Code. It is offered again in that project from then on.
@@ -73,8 +80,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 
 - **Personas are switched under "⋯"**, the entry naming the one played; an action goes there too, unless marked primary.
   - Premise: the bar holds only what is wanted at hand.
-- **Variants are switched from the bar, or by `Alt+1` to `Alt+9` with the bar closed too**, `Alt+0` showing the one before; in a text field they type. The bar names the one shown, its menu tells the principle of each, each a true link.
-  - Premise: comparing two takes one gesture.
+- **Variants are switched from the bar, or by `Alt+1` to `Alt+9` with the bar closed too**, `Alt+0` showing the one before, `Alt` and the right or left arrow the next or previous one, going round; in a text field they type or move the caret, an empty one, as that of the bar, leaving the arrows. The bar names the one shown, its menu tells the principle of each, each a true link.
+  - Premise: comparing two takes one gesture, and going through them in turn needs no place to remember. With fewer than two variants, the browser keeps the arrows.
 - **The handle tells the place of the variant shown, at its usual size**, and nothing else of it is drawn over the page, a switch by key included.
   - Premise: a bar drawn by a project covered the page being judged. The keys and the place alone are provisional until a round compares variants by them: overturned if the author loses track of which is shown.
 - **Keep and Drop, last in the menu of the variants, give the one shown its verdict**, each variant told with its own; the pencil opens its texts, none required. Pressed again, it is taken back. It is a comment, waiting for Send, which reaches the session.

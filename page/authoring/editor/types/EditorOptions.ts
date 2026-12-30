@@ -16,6 +16,10 @@ export interface EditorOptions<Kept extends Note> {
    */
   labelOf(comment: Kept): string;
   onWrite(id: string, attached: Partial<Kept>): void;
+  /**
+   * Its author moved the focus, the caret or the panel.
+   */
+  onStir(): void;
   onClose(id: string): void;
   onRemove(id: string): void;
 }

@@ -22,7 +22,8 @@ export interface CommentPlaces extends Pick<Tracker, "standingOf"> {
    */
   listOpen(): readonly PageComment[];
   /**
-   * Marks the comments as they are now, the one just started being tracked too.
+   * Marks the comments as they are now, the one just started being tracked too,
+   * each looked for again where the page changed.
    */
-  refresh(started: PageComment | null): void;
+  refresh(started: PageComment | null, isPageChanged?: boolean): void;
 }
