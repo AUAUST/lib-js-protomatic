@@ -5,7 +5,7 @@ import { createBar } from "#page/features/bar";
 import { createCommenting } from "#page/features/commenting";
 import { createPageControls } from "#page/features/controls";
 import { createRemarks } from "#page/features/remarks";
-import { createSharedBar } from "#page/features/sharing";
+import { createOpenPages } from "#page/features/sharing";
 import { createTrying } from "#page/features/trying";
 import { createPageMovables } from "#page/interface/placing";
 import { watchPage } from "#page/reading/elements";
@@ -16,9 +16,10 @@ export function startLayer(address: string): void {
 
   const pageMovables = createPageMovables();
 
-  const bar = createSharedBar(host, createBar(host), {
-    address,
-    onOther: () => void reread(),
+  const pages = createOpenPages(address);
+
+  const bar = createBar(host, {
+    onOpen: () => void pages.tell({ type: "call" }),
   });
 
   const writing = createWriting(host);
@@ -26,6 +27,7 @@ export function startLayer(address: string): void {
   const commenting = createCommenting(host, {
     bar,
     writing,
+    pages,
     address,
     showVariant: (name) => trying.showVariant(name),
   });

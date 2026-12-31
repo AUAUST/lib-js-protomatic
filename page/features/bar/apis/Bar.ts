@@ -24,9 +24,4 @@ export interface Bar {
    * Where the handle is, whether the bar is open or not.
    */
   bounds(): DOMRect;
-  /**
-   * Hides the handle and all it opens while another bar stands for this one,
-   * `bounds` staying the same.
-   */
-  hide(isHidden: boolean): void;
 }

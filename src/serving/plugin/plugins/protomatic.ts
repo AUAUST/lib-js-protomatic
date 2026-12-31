@@ -5,13 +5,7 @@ import { normalizePath, type Plugin } from "vite";
 
 import { filter, map } from "@auaust/toolkit/array";
 
-import {
-  barAddress,
-  barScript,
-  layerAddress,
-  layerScript,
-  relayName,
-} from "#exchange/constants";
+import { layerAddress, layerScript, relayName } from "#exchange/constants";
 import { readCodeVersion } from "#foundation/code";
 import { composeScope, readInjected } from "#foundation/injections";
 import { listSteps } from "#project/scales";
@@ -21,8 +15,6 @@ import { statesFolder } from "#records/states/constants";
 import { createTagStore } from "#records/tags";
 import { createEditWatch } from "#reporting/checks";
 import { remarksIn } from "#reporting/remarks";
-import { serveText } from "#serving/plugin/operations/serveText.ts";
-import { composeBarPage } from "#serving/plugin/utils/composeBarPage.ts";
 import { composePrivacy } from "#serving/plugin/utils/composePrivacy.ts";
 import { isOwn } from "#serving/plugin/utils/isOwn.ts";
 import { loadedFiles } from "#serving/plugin/utils/loadedFiles.ts";
@@ -121,24 +113,21 @@ export function protomatic({
 
       middlewares.use(refuseStates);
 
-      const served = `${base}${layerAddress}`;
+      middlewares.use(
+        `${base}${layerAddress}${layerScript}`,
+        (_, response, next) => {
+          readInjected("overlay").then((script) => {
+            response.setHeader("Cache-Control", "no-store");
 
-      serveText(
-        middlewares,
-        `${served}${layerScript}`,
-        "javascript",
-        async () => {
-          return `${composePrivacy(privacy)}${await readInjected("overlay")}`;
+            response.setHeader(
+              "Content-Type",
+              "text/javascript; charset=utf-8",
+            );
+
+            response.end(`${composePrivacy(privacy)}${script}`);
+          }, next);
         },
       );
-
-      serveText(middlewares, `${served}${barScript}`, "javascript", () => {
-        return readInjected("bar");
-      });
-
-      serveText(middlewares, `${served}${barAddress}`, "html", () => {
-        return composeBarPage(`${served}${barScript}`);
-      });
 
       middlewares.use(
         `${base}${layerAddress.slice(0, -1)}`,

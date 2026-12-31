@@ -31,6 +31,7 @@ export function createCommentingBar({
   list,
   sending,
   draft,
+  pages,
   onPage,
 }: CommentingBarOptions): BarExtension {
   function status(): BarStatus {
@@ -68,7 +69,10 @@ export function createCommentingBar({
   }
 
   function actions(): readonly BarAction[] {
-    const waiting = filter(book.all(), book.isWaiting).length;
+    const waiting = new Set([
+      ...map(filter(book.all(), book.isWaiting), ({ id }) => id),
+      ...pages.held(),
+    ]).size;
 
     const state = sending.state();
 
@@ -81,7 +85,6 @@ export function createCommentingBar({
         title: "Pick an element",
         shortcut: "C",
         isPrimary: true,
-        isForEach: true,
         run: picking.start,
       },
       {
@@ -97,7 +100,6 @@ export function createCommentingBar({
         isDisabled: state === "busy" || (state === "idle" && waiting === 0),
         isPrimary: true,
         run: sending.send,
-        gathering: { isDone: !book.isBehind(), run: sending.gather },
       },
       {
         id: "comments",

@@ -23,9 +23,6 @@ const style = `
   opacity: .55;
   pointer-events: auto;
 }
-.handle.start {
-  inset: 12px auto auto 12px;
-}
 .handle.signed,
 .handle:hover,
 .handle:focus-visible,
@@ -54,11 +51,7 @@ const signs = {
   busy: "×",
 } as const;
 
-export function createHandle({
-  isAtStart,
-  onPress,
-  onDrag,
-}: HandleOptions): Handle {
+export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
   const element = buildButton(signs.resting, () => {}, {
     className: "handle",
     ariaLabel: "Protomatic",
@@ -70,7 +63,7 @@ export function createHandle({
 
   createMovable(element, {
     grip: () => element,
-    name: isAtStart ? null : "handle",
+    name: "handle",
     isKeptInView: true,
     onDrag,
   });
@@ -85,7 +78,6 @@ export function createHandle({
 
       element.className = `handle ${state}`;
       element.classList.toggle("signed", shown === sign);
-      element.classList.toggle("start", isAtStart);
       element.title = title;
 
       if (element.textContent !== shown) {

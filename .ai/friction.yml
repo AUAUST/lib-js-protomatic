@@ -31,6 +31,7 @@ taps:
   - {id: FR-aa15dc, at: 2026-12-30T14:25:41Z, note: answers timed out again in a full vitest:dist at load average 20 to 30; passes alone}
   - {id: FR-aa15dc, at: 2026-12-30T14:29:45Z, note: answers takes 4.3 s alone against a 5 s limit; its own limit raised to 30 s}
   - {id: FR-57e8d5, at: 2026-12-30T22:03:28Z, note: metalbrain planning commands offline in the Claude Code sandbox}
+  - {id: FR-05ba2e, at: 2026-12-31T01:49:57Z, note: Chrome refuses to start inside the Claude Code sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -527,3 +528,8 @@ entries:
     tried: offline install inside the command sandbox
     stopped: "pnpm store operation lock: Operation not permitted; worked outside the sandbox"
     created: 2026-12-30T23:04:11Z
+  - id: FR-e821ff
+    subject: Page.setWebLifecycleState does not stop a page from answering messages
+    tried: freezing a page in a real-browser test
+    stopped: BroadcastChannel still answered; Debugger.pause stops it
+    created: 2026-12-31T01:48:35Z

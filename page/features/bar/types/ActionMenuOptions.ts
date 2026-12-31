@@ -7,14 +7,6 @@ export interface ActionMenuOptions {
    */
   extensions: readonly BarExtension[];
   /**
-   * Whether it opens again as soon as it closes.
-   */
-  isKeptOpen: boolean;
-  /**
-   * Whether nothing of it shows for now, an outcome included.
-   */
-  isHidden(): boolean;
-  /**
    * What is pressed without closing it.
    */
   around: readonly Element[];
@@ -22,6 +14,10 @@ export interface ActionMenuOptions {
    * Where the handle is, beside which it opens again to tell an outcome.
    */
   beside(): DOMRect;
+  /**
+   * Told as its author opens it, not as it opens again to tell an outcome.
+   */
+  onOpen(): void;
   /**
    * What it covers changed.
    */

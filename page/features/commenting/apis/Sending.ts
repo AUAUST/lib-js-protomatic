@@ -1,7 +1,8 @@
 import type { BarOutcome } from "#page/features/bar";
 
 /**
- * Telling the agent the author is done, once all they wrote is saved.
+ * Telling the agent the author is done, once all they wrote is saved, in
+ * every open page.
  */
 export interface Sending {
   /**
@@ -13,8 +14,8 @@ export interface Sending {
    */
   send(): Promise<BarOutcome>;
   /**
-   * Saves what this page holds, for another one to send, and resolves to what
-   * the author is told when it cannot.
+   * Saves what this page holds, for another one to send, and resolves to
+   * whether it could.
    */
-  gather(): Promise<BarOutcome | null>;
+  save(): Promise<boolean>;
 }

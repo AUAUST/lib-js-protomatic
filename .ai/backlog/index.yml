@@ -25,7 +25,6 @@ comment-layer:
     - BL-867830
     - BL-7b3821
     - BL-3d1f5a
-    - BL-061834
     - BL-ec99b7
 designer:
   purpose: What the designer skill makes its session do, and its log.

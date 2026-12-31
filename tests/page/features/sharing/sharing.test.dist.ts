@@ -4,17 +4,16 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { map } from "@auaust/toolkit/array";
-import { awaitAll } from "@auaust/toolkit/async";
+import { abs } from "@auaust/toolkit/math";
 import { keys } from "@auaust/toolkit/object";
 
 import {
   bar,
-  handle,
+  draft,
+  editor,
   isPicking,
-  layer,
   longLimit,
   outcome,
-  panel,
   shopPage,
   shopStyles,
 } from "#tests/constants.ts";
@@ -26,19 +25,35 @@ type Page = Awaited<ReturnType<typeof shop.openPage>>;
 
 const shop = useShop();
 
-const isHandleShown = `${handle} !== null && getComputedStyle(${handle}).visibility === "visible"`;
-
-const acted = `${bar}?.querySelector("button")?.firstChild.data`;
-
 const heading = "document.querySelector('h1')";
+
+const item = "document.querySelector('li')";
+
+const word = "document.querySelector('li span')";
+
+const isBarOpen = `${bar} !== null`;
+
+const sendText = `[...${bar}?.querySelectorAll("button") ?? []].find((button) => button.textContent.startsWith("Send"))`;
+
+/**
+ * Has each save of a page wait until `window.answer` is called with whether
+ * the server takes it.
+ */
+const holdSaves = `(() => {
+  const ask = window.fetch;
+  const answered = new Promise((resolve) => { window.answer = resolve; });
+  window.fetch = async (...asked) => {
+    if (asked[1]?.method === "POST") {
+      window.isSaving = true;
+      if (!await answered) throw new TypeError("refused");
+    }
+    return ask(...asked);
+  };
+})()`;
 
 let first: Page;
 
 let second: Page;
-
-let shared: Page;
-
-let extra: Page[] = [];
 
 function gesturesOn(page: Page) {
   return createGestures(
@@ -47,57 +62,18 @@ function gesturesOn(page: Page) {
   );
 }
 
-async function openShared(): Promise<Page> {
-  const page = await shop.openPage();
-
-  extra.push(page);
-
-  await page.call("Page.navigate", {
-    url: `${shop.project.address}@protomatic/bar`,
-  });
-
-  await expect.poll(() => page.evaluate(`${bar} !== null`)).toBe(true);
-
-  return page;
+function expectOn(page: Page, expression: string) {
+  return expect.poll(() => page.evaluate(expression));
 }
 
-function expectOwnBars(areShown: boolean): Promise<void> {
-  return expect
-    .poll(() => {
-      return awaitAll(
-        map([first, second], (page) => page.evaluate(isHandleShown)),
-      );
-    })
-    .toEqual([areShown, areShown]);
-}
+async function call(page: Page): Promise<void> {
+  await page.press("Space", { alt: true });
 
-function expectActed(name: string): Promise<void> {
-  return expect.poll(() => shared.evaluate(acted)).toBe(name);
-}
-
-async function press(name: string): Promise<void> {
-  await expect
-    .poll(() => shared.evaluate(`${buttonNamed(name)}?.disabled`))
-    .toBe(false);
-
-  await shared.click(buttonNamed(name));
-}
-
-/**
- * Presses what an entry of the row holds.
- */
-async function choose(under: string, name: string): Promise<void> {
-  await shared.point(buttonNamed(under));
-
-  await expect
-    .poll(() => shared.evaluate(`${buttonNamed(name)} !== undefined`))
-    .toBe(true);
-
-  await shared.click(buttonNamed(name));
+  await expectOn(page, isBarOpen).toBe(true);
 }
 
 async function write(page: Page, element: string, text: string): Promise<void> {
-  await expect.poll(() => page.evaluate(isPicking)).toBe(true);
+  await expectOn(page, isPicking).toBe(true);
 
   await page.click(element);
 
@@ -106,15 +82,38 @@ async function write(page: Page, element: string, text: string): Promise<void> {
   await page.call("Input.insertText", { text });
 }
 
+async function pressSend(page: Page): Promise<void> {
+  await expectOn(page, `${sendText}?.disabled`).toBe(false);
+
+  await page.click(sendText);
+}
+
+/**
+ * Has a page stop at the next script it would run, answering nothing.
+ */
+async function stop(page: Page): Promise<void> {
+  await page.call("Debugger.enable");
+
+  await page.call("Debugger.pause");
+}
+
+async function goOn(page: Page): Promise<void> {
+  await page.call("Debugger.disable");
+}
+
+async function readSent(): Promise<number> {
+  const sent: { comments: object } = JSON.parse(
+    await readFile(join(shop.project.folder, "sent.json"), "utf-8"),
+  );
+
+  return keys(sent.comments).length;
+}
+
 beforeEach(async () => {
   await shop.restart({
     page: shopPage.replace(
       "window.reached = [];",
       `document.title += location.search.at(1) ?? "";
-      window.protomatic = {
-        variants: [{ name: "A", principle: "One" }, { name: "B", principle: "Two" }],
-        applyVariant: ({ name }) => { document.body.dataset.shown = name; },
-      };
       window.reached = [];`,
     ),
     files: { "shop.css": shopStyles },
@@ -124,166 +123,230 @@ beforeEach(async () => {
 
   second = await shop.openPage();
 
-  extra = [second];
-
   await gesturesOn(first).open(`${shop.project.address}?1`);
 
   await gesturesOn(second).open(`${shop.project.address}?2`);
 }, longLimit);
 
-afterEach(async () => {
-  for (const page of extra) {
-    await page.close();
-  }
+afterEach(() => second.close());
+
+test("Alt+Space opens the bar of its page at the pointer, closing the one left open", async () => {
+  await call(first);
+
+  await second.point(heading);
+
+  await second.point(word);
+
+  await call(second);
+
+  await expectOn(first, isBarOpen).toBe(false);
+
+  const pick = await second.centerOf(buttonNamed("Pick"));
+
+  const pointed = await second.centerOf(word);
+
+  expect(abs(pick.x - pointed.x)).toBeLessThan(40);
+
+  expect(abs(pick.y - pointed.y)).toBeLessThan(40);
+
+  await second.click(buttonNamed("Page"));
+
+  await expectOn(second, `${editor} !== null`).toBe(true);
+
+  expect(await first.evaluate(`${editor} !== null`)).toBe(false);
+});
+
+test("picking begins, ends and places its text in every page at once", async () => {
+  await first.press("KeyC", { alt: true });
+
+  await expectOn(second, isPicking).toBe(true);
+
+  await second.press("Escape");
+
+  await expectOn(first, isPicking).toBe(false);
+
+  await call(first);
+
+  await first.call("Input.insertText", { text: "Larger" });
+
+  await first.click(buttonNamed("Pick"));
+
+  await expectOn(second, isPicking).toBe(true);
+
+  await second.click(heading);
+
+  await expectOn(first, isPicking).toBe(false);
+
+  await second.click(buttonNamed("Confident"));
+
+  await expect
+    .poll(async () => {
+      return map(await shop.readComments(), ({ confident, element }) => {
+        return [confident, element?.tag];
+      });
+    })
+    .toEqual([["Larger", "h1"]]);
+
+  await call(first);
+
+  await expectOn(first, `${draft}.value`).toBe("");
 });
 
 test(
-  "one Send of the shared bar carries what is picked and written in each page",
+  "Send first saves what another page holds, an open comment and a slow save included",
   async () => {
-    await expectOwnBars(true);
+    await second.evaluate(holdSaves);
 
-    shared = await openShared();
+    await gesturesOn(first).comment(heading, "Larger");
 
-    await expectOwnBars(false);
+    await gesturesOn(second).comment(item, "Smaller");
 
-    await expectActed("Shop2, A");
+    await call(first);
 
-    await press("Pick");
+    await pressSend(first);
 
-    await write(first, heading, "Larger");
+    await expectOn(second, "window.isSaving").toBe(true);
 
-    await expect.poll(() => second.evaluate(isPicking)).toBe(false);
+    await expectOn(second, `${editor} === null`).toBe(true);
 
-    await expectActed("Shop1, A");
+    await expectOn(first, `${sendText}.textContent`).toMatch(/^Sending/u);
 
-    await second.evaluate(`(() => {
-      const ask = window.fetch;
-      const answered = new Promise((resolve) => { window.answer = resolve; });
-      window.fetch = async (...asked) => {
-        if (asked[1]?.method === "POST") await answered;
-        return ask(...asked);
-      };
-    })()`);
+    await second.evaluate("window.answer(true)");
 
-    await press("Pick");
+    await expectOn(first, outcome).toMatch(/^✓ Sent at .+, 2 comments saved$/u);
 
-    await write(second, "document.querySelector('li')", "Smaller");
+    expect(await readSent()).toBe(2);
 
-    await choose("Shop2, A", "Shop1, A");
+    await expectOn(first, `${sendText}.disabled`).toBe(true);
 
-    await press("Send 1");
+    await call(second);
 
-    await second.evaluate("window.answer()");
-
-    await expect.poll(() => shared.evaluate(outcome)).toMatch(/^✓ Sent/u);
-
-    const comments = await shop.readComments();
-
-    expect(
-      map(comments, ({ confident, element }) => {
-        return [confident, element?.tag];
-      }),
-    ).toEqual([
-      ["Larger", "h1"],
-      ["Smaller", "li"],
-    ]);
-
-    const sent: { comments: object } = JSON.parse(
-      await readFile(join(shop.project.folder, "sent.json"), "utf-8"),
-    );
-
-    expect(keys(sent.comments)).toHaveLength(2);
-
-    await expect
-      .poll(() => shared.evaluate(`${buttonNamed("Send")}?.disabled`))
-      .toBe(true);
+    await expectOn(second, `${sendText}.disabled`).toBe(true);
   },
   longLimit,
 );
 
+test("a page that cannot save keeps Send from sending, its author told which", async () => {
+  await second.evaluate(holdSaves);
+
+  await second.evaluate("window.answer(false)");
+
+  await gesturesOn(second).comment(item, "Smaller");
+
+  await call(first);
+
+  await pressSend(first);
+
+  await expectOn(first, outcome).toBe(
+    "Not sent. “Shop2” could not save what it holds, kept in that page.",
+  );
+
+  await expect(readSent()).rejects.toThrow("ENOENT");
+});
+
+test("a comment saved shows in the other page, leaving the one written there as it is", async () => {
+  await gesturesOn(first).comment(heading, "Larger");
+
+  await call(second);
+
+  await second.click(buttonNamed("Page"));
+
+  await second.call("Input.insertText", { text: "Smaller" });
+
+  await expectOn(first, `${editor}?.querySelector("textarea").value`).toBe(
+    "Larger",
+  );
+
+  await expect.poll(async () => (await shop.readComments()).length).toBe(2);
+
+  await first.call("Input.insertText", { text: " still" });
+
+  expect(
+    await first.evaluate(`${editor}.querySelector("textarea").value`),
+  ).toBe("Larger still");
+
+  await first.press("Escape");
+
+  await expectOn(
+    first,
+    `document.querySelector("protomatic-layer").shadowRoot.querySelector(".handle").title`,
+  ).toBe("Protomatic: 2 comments");
+});
+
 test(
-  "the shared bar acts on the page it names, the last used or the one chosen",
+  "a stopped page is told, left out of the next Send, and asked again once heard",
   async () => {
-    shared = await openShared();
+    await gesturesOn(first).comment(heading, "Larger");
 
-    await expectActed("Shop2, A");
+    await stop(second);
 
-    await choose("Shop2, A", "Shop1, A");
+    await call(first);
 
-    await expectActed("Shop1, A");
-
-    await choose("Variant: A", "B: Two");
-
-    await expectActed("Shop1, B");
-
-    await choose("Variant: B", "Keep B");
-
-    await press("Page");
-
-    await expect.poll(() => first.evaluate(panel)).toMatch(/page/iu);
-
-    expect(
-      await second.evaluate(`[document.body.dataset.shown, ${panel} ?? null]`),
-    ).toEqual(["A", null]);
-
-    await second.click(heading);
-
-    await expectActed("Shop2, A");
-
-    await choose("Variant: A", "Drop A");
+    await pressSend(first);
 
     await expect
-      .poll(async () => {
-        return map(await shop.readComments(), ({ verdict, variant }) => {
-          return [verdict?.choice ?? null, variant];
-        });
-      })
-      .toEqual(
-        expect.arrayContaining([
-          ["keep", "B"],
-          ["drop", "A"],
-        ]),
+      .poll(() => first.evaluate(outcome), { timeout: 6000 })
+      .toBe(
+        "Not sent. “Shop2” did not answer: press Send again to send without it.",
       );
+
+    await expect(readSent()).rejects.toThrow("ENOENT");
+
+    await first.click(sendText);
+
+    await expectOn(first, outcome).toMatch(/^✓ Sent/u);
+
+    await goOn(second);
+
+    await second.evaluate(holdSaves);
+
+    await gesturesOn(second).comment(item, "Smaller");
+
+    await call(first);
+
+    await pressSend(first);
+
+    await expectOn(second, "window.isSaving").toBe(true);
+
+    await stop(second);
+
+    await expect
+      .poll(() => first.evaluate(outcome), { timeout: 6000 })
+      .toMatch(/did not answer/u);
+
+    await goOn(second);
   },
-  longLimit,
+  2 * longLimit,
 );
 
 test(
-  "reloading or closing a page or the shared bar leaves one working bar",
+  "reloading or closing a page leaves the bar of the other working",
   async () => {
-    shared = await openShared();
-
-    await expectOwnBars(false);
-
     await gesturesOn(second).reload();
 
-    await expectOwnBars(false);
-
-    await expectActed("Shop2, A");
-
-    await gesturesOn(shared).reload();
-
-    await expectOwnBars(false);
-
-    await expectActed("Shop2, A");
-
-    await second.call("Page.close");
-
-    await expectActed("Shop1, A");
-
-    await press("Pick");
-
-    await write(first, heading, "Larger");
-
-    await shared.call("Page.close");
-
-    await expect.poll(() => first.evaluate(isHandleShown)).toBe(true);
-
-    await first.press("Escape");
+    await gesturesOn(first).comment(heading, "Larger");
 
     await gesturesOn(first).send();
 
-    expect(await first.evaluate(`${layer}.isConnected`)).toBe(true);
+    await gesturesOn(first).reload();
+
+    await gesturesOn(first).pick();
+
+    await expectOn(second, isPicking).toBe(true);
+
+    await write(second, item, "Smaller");
+
+    await second.press("Escape");
+
+    await expect.poll(async () => (await shop.readComments()).length).toBe(2);
+
+    await second.call("Page.close");
+
+    await expectOn(first, isPicking).toBe(false);
+
+    await gesturesOn(first).send();
+
+    expect(await readSent()).toBe(2);
   },
   longLimit,
 );

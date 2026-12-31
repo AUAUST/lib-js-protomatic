@@ -1,15 +1,16 @@
-import type { BarOutcome } from "#page/features/bar";
-import type { Asked } from "#page/features/sharing/types/Asked.ts";
-import type { PageOffer } from "#page/features/sharing/types/PageOffer.ts";
+import type { PageNews } from "#page/features/sharing/types/PageNews.ts";
+import type { PageState } from "#page/features/sharing/types/PageState.ts";
 
 /**
- * What all hear: a page says it is `present`, a bar answers that it is `open`,
- * and each page answers its `offer`.
+ * What all other pages hear. One that arrives tells which page its tab showed
+ * before, and each tells it its state.
  */
 export type SharingMessage =
-  | { type: "answer"; ask: string; outcome: BarOutcome | null }
-  | { type: "ask"; ask: string; page: string; asked: Asked }
-  | { type: "forget"; page: string }
-  | { type: "leave"; page: string }
-  | { type: "offer"; page: string; offer: PageOffer }
-  | { type: "close" | "open" | "present" };
+  | PageNews
+  | { type: "arrive"; was: string | null }
+  | { type: "state"; state: PageState }
+  | { type: "leave" }
+  | { type: "silent"; page: string }
+  | { type: "ask"; page: string; ask: string }
+  | { type: "ping"; page: string }
+  | { type: "done"; ask: string; isSaved: boolean };

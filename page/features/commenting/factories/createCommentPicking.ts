@@ -1,12 +1,12 @@
 import { isString } from "@auaust/toolkit";
-import { find, flatMap } from "@auaust/toolkit/array";
+import { find } from "@auaust/toolkit/array";
 
-import { listDefaultTags, tagsOf, type Tag } from "#notes";
 import { readVariantOn } from "#page/authoring/visits";
 import { createElementMenu } from "#page/features/commenting/factories/createElementMenu.ts";
 import { createTextMenu } from "#page/features/commenting/factories/createTextMenu.ts";
 import { addReaction } from "#page/features/commenting/utils/addReaction.ts";
 import { addText } from "#page/features/commenting/utils/addText.ts";
+import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags.ts";
 import { createPicker } from "#page/interface/picker";
 import type { Reaction } from "#page/authoring/client";
 import type { CommentPicking } from "#page/features/commenting/apis";
@@ -21,6 +21,7 @@ export function createCommentPicking(
     tracker,
     opening,
     draft,
+    pages,
     elementOf,
     onStart,
     onChange,
@@ -28,15 +29,17 @@ export function createCommentPicking(
 ): CommentPicking {
   let isPicking = false;
 
-  let isTextHeld = false;
+  /**
+   * What is placed on the element picked, empty when what to say of it
+   * is chosen after.
+   */
+  let text = "";
 
-  function listTags(): readonly Tag[] {
-    return [
-      ...listDefaultTags(),
-      ...book.tags(),
-      ...flatMap(book.all(), tagsOf),
-    ];
-  }
+  let nextText = "";
+
+  let isFollowing = false;
+
+  const listTags = () => listOfferedTags(book);
 
   function reactionsOf(id: string): readonly Reaction[] {
     return writer.submission(id)?.comment.reactions ?? [];
@@ -47,13 +50,18 @@ export function createCommentPicking(
       isPicking = picking;
 
       if (picking) {
-        isTextHeld = false;
+        text = nextText;
+        nextText = "";
         onStart();
         menu.close();
         textMenu.close();
       }
 
       onChange();
+
+      if (!isFollowing) {
+        pages.tell(picking ? { type: "pick", text } : { type: "stop" });
+      }
     },
     onPick(element, at) {
       const variant = readVariantOn(element);
@@ -68,7 +76,7 @@ export function createCommentPicking(
 
       const id = existing?.id ?? opening.start(element);
 
-      (isTextHeld ? textMenu : menu).open(id, element, at);
+      (text === "" ? menu : textMenu).open(id, element, at);
     },
   });
 
@@ -85,11 +93,9 @@ export function createCommentPicking(
     elementOf,
     reactionsOf,
     listTags,
-    text: draft.text,
+    text: () => text,
     onChoose(id, place) {
       const comment = writer.submission(id)?.comment;
-
-      const text = draft.text();
 
       if (comment) {
         writer.write(
@@ -99,7 +105,8 @@ export function createCommentPicking(
             : addReaction(comment, place, text),
         );
 
-        draft.clear();
+        forgetText(text);
+        pages.tell({ type: "place", text });
       }
 
       writer.drop();
@@ -108,11 +115,24 @@ export function createCommentPicking(
     },
   });
 
-  function start(): void {
-    const text = draft.text();
+  function forgetText(placed: string): void {
+    if (draft.text() === placed) {
+      draft.clear();
+    }
+  }
 
-    picker.start(text);
-    isTextHeld = text !== "";
+  function startWith(given: string): void {
+    nextText = given;
+    picker.start(given);
+  }
+
+  /**
+   * Does what the author began or left in another page, not told back.
+   */
+  function follow(run: () => void): void {
+    isFollowing = true;
+    run();
+    isFollowing = false;
   }
 
   function leave(): void {
@@ -126,8 +146,22 @@ export function createCommentPicking(
 
   return {
     ...picker,
-    start,
+    start: () => void startWith(draft.text()),
     isPicking: () => isPicking,
+    picked: () => {
+      return isPicking ? text : null;
+    },
+    followStart(given) {
+      if (!isPicking) {
+        follow(() => void startWith(given));
+      }
+    },
+    followStop() {
+      if (isPicking) {
+        follow(picker.stop);
+      }
+    },
+    forgetText,
     refresh() {
       menu.refresh();
       textMenu.refresh();

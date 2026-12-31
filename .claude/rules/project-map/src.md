@@ -32,7 +32,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
 │  │  ├─ remarks  Keep what the author says of Protomatic itself apart from the comments on the design, and tell it to whoever maintains it.
 │  │  └─ reports  Tell an agent what a Send asks, each comment with the places to edit.
 │  └─ serving/  #serving/…  Run in a project's development server.
-│     ├─ plugin  Load the layer in the pages a development server takes part in, and serve the page of the bar they can share.
+│     ├─ plugin  Load the layer in the pages a development server takes part in.
 │     └─ requests  Answer the requests of the layer, for the origins the development server allows.
 ├─ contract/  (global roles: constants.ts *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json)
 │  ├─ exchange  State what the page, its development server and the browser an agent drives ask and tell each other: routes, addresses, events, globals, their types, and how a selector is written.
@@ -58,7 +58,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    │  ├─ list  List every comment of the project, those whose element is gone included.
    │  ├─ marks  Mark the commented elements of the page, and open their comments.
    │  ├─ remarks  Let the author say what they think of Protomatic itself from the bar, apart from the comments on the design.
-   │  ├─ sharing  Let one bar, alone in a page of its own, act for every open page of a server.
+   │  ├─ sharing  Let the open pages of a server act as the one page of their author, each telling the others what it does and holds.
    │  └─ trying  Let the author try the page as the personas, in the variants and by the actions its project declares.
    ├─ interface/  #page/interface/…  Draw parts that know no comment.
    │  ├─ dom  Build the elements the layer is drawn with.

@@ -10,6 +10,7 @@ export function createSending({
   opening,
   keeper,
   places,
+  pages,
   reread,
   onChange,
 }: SendingOptions): Sending {
@@ -36,13 +37,38 @@ export function createSending({
     };
   }
 
+  /**
+   * Resolves to what the author is told when another page did not save.
+   */
+  async function saveOthers(): Promise<string | null> {
+    if (pages.isAlone()) {
+      return null;
+    }
+
+    const refusal = await pages.save();
+
+    if (refusal === null) {
+      await reread();
+    }
+
+    return refusal;
+  }
+
   async function deliver(): Promise<BarOutcome> {
     try {
       await save();
 
+      const refusal = await saveOthers();
+
+      if (refusal !== null) {
+        return { isGood: false, text: refusal };
+      }
+
       const saved = countComments(places.listOpen());
 
       await client.send();
+
+      pages.tellChange();
 
       await reread();
 
@@ -72,19 +98,21 @@ export function createSending({
     return outcome;
   }
 
-  async function gather(): Promise<BarOutcome | null> {
+  async function saveForOther(): Promise<boolean> {
     try {
       await save();
 
-      return null;
+      return true;
     } catch (error) {
-      return tellFailure(error);
+      console.error(error);
+
+      return false;
     }
   }
 
   return {
     state: () => state,
     send,
-    gather,
+    save: saveForOther,
   };
 }

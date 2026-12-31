@@ -112,3 +112,8 @@ entries:
     happened: opened each command with cd to the project
     expected: cd only within a subshell
     created: 2026-12-30T14:23:30Z
+  - id: IL-e99082
+    subject: cd outside a subshell
+    happened: A chained cd moved the shell, so three parallel reads failed
+    expected: Paths from the project root, or cd in a subshell
+    created: 2026-12-31T01:32:45Z

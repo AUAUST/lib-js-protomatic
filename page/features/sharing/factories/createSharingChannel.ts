@@ -3,10 +3,12 @@ import type { SharingMessage } from "#page/features/sharing/types";
 
 /**
  * Kept closed while the page is, so that a browser may still keep the page to
- * come back to. `onOpen` is told each time it opens, `onLeave` before it closes.
+ * come back to. `page` is the id the others know this page by. `onOpen` is told
+ * each time it opens, `onLeave` before it closes.
  */
 export function createSharingChannel(
   address: string,
+  page: string,
   {
     onOpen,
     onLeave,
@@ -14,21 +16,25 @@ export function createSharingChannel(
   }: {
     onOpen(): void;
     onLeave(): void;
-    onMessage(message: SharingMessage): void;
+    onMessage(from: string, message: SharingMessage): void;
   },
 ): SharingChannel {
   let channel: BroadcastChannel | null = null;
 
   function post(message: SharingMessage): void {
-    channel?.postMessage(message);
+    channel?.postMessage({ from: page, message });
   }
 
   function open(): void {
-    channel = new BroadcastChannel(`protomatic:bar:${address}`);
+    channel = new BroadcastChannel(`protomatic:pages:${address}`);
 
     channel.addEventListener(
       "message",
-      ({ data }: MessageEvent<SharingMessage>) => void onMessage(data),
+      ({
+        data: { from, message },
+      }: MessageEvent<{ from: string; message: SharingMessage }>) => {
+        onMessage(from, message);
+      },
     );
 
     onOpen();

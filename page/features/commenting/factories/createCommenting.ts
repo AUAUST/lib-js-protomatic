@@ -1,34 +1,35 @@
 import { readComment } from "#notes";
-import {
-  createCommentClient,
-  nameOf,
-  type PageComment,
-} from "#page/authoring/client";
+import { createCommentClient } from "#page/authoring/client";
 import { createCommentBook } from "#page/authoring/comments";
 import { createReactions } from "#page/authoring/reactions";
 import { createTexts } from "#page/authoring/texts";
 import { createTracker } from "#page/authoring/tracking";
 import { createVerdict } from "#page/authoring/verdicts";
+import { createPageMember } from "#page/features/commenting/adapters/createPageMember.ts";
 import { createCommentingBar } from "#page/features/commenting/factories/createCommentingBar.ts";
 import { createCommentOpening } from "#page/features/commenting/factories/createCommentOpening.ts";
 import { createCommentPicking } from "#page/features/commenting/factories/createCommentPicking.ts";
 import { createCommentPlaces } from "#page/features/commenting/factories/createCommentPlaces.ts";
+import { createCommentWriter } from "#page/features/commenting/factories/createCommentWriter.ts";
 import { createDraft } from "#page/features/commenting/factories/createDraft.ts";
 import { createPageKeeper } from "#page/features/commenting/factories/createPageKeeper.ts";
 import { createSending } from "#page/features/commenting/factories/createSending.ts";
 import { createVerdicts } from "#page/features/commenting/factories/createVerdicts.ts";
+import { answerMeasures } from "#page/features/commenting/operations/answerMeasures.ts";
+import { commentPage } from "#page/features/commenting/operations/commentPage.ts";
 import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
-import { answerChecks } from "#page/reading/measures";
 import type { Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 import type { Commenting } from "#page/features/commenting/apis";
+import type { OpenPages } from "#page/features/sharing";
 import type { LayerHost } from "#page/reading/host";
 
 interface CommentingOptions {
   bar: Bar;
   writing: Writing;
+  pages: OpenPages;
   /**
    * Where the server answers.
    */
@@ -41,7 +42,7 @@ interface CommentingOptions {
 
 export function createCommenting(
   host: LayerHost,
-  { bar, writing, address, showVariant }: CommentingOptions,
+  { bar, writing, pages, address, showVariant }: CommentingOptions,
 ): Commenting {
   const draft = createDraft(host, () => void picking.start());
 
@@ -49,9 +50,12 @@ export function createCommenting(
 
   const client = createCommentClient(address);
 
-  const book = createCommentBook(client, readComment, address, refresh);
-
   const keeper = createPageKeeper(client);
+
+  const book = createCommentBook(client, readComment, address, {
+    onChange: refresh,
+    onSave: pages.tellChange,
+  });
 
   const attachments = [createVerdict(), createTexts(), createReactions()];
 
@@ -62,21 +66,12 @@ export function createCommenting(
     onChange: refresh,
   });
 
-  const { elementOf } = places;
-
-  const writer = writing.createWriter<PageComment>({
+  const writer = createCommentWriter(writing, {
     book,
-    key: "protomatic:open",
     attachments,
-    titleOf: nameOf,
-    labelOf: (comment) => `Comment on ${nameOf(comment)}`,
-    refusal: "Not saved, kept in this page: the server did not take it.",
-    isHere: ({ page }) => page === location.pathname,
-    elementOf,
-    onWrite(id) {
-      bar.forgetOutcome();
-      keeper.keep(id);
-    },
+    elementOf: places.elementOf,
+    bar,
+    keeper,
   });
 
   const opening = createCommentOpening({
@@ -96,7 +91,8 @@ export function createCommenting(
     tracker,
     opening,
     draft,
-    elementOf,
+    pages,
+    elementOf: places.elementOf,
     onStart() {
       bar.close();
       writing.close();
@@ -124,6 +120,7 @@ export function createCommenting(
     opening,
     keeper,
     places,
+    pages,
     reread,
     onChange: bar.refresh,
   });
@@ -134,6 +131,7 @@ export function createCommenting(
     picking.refresh();
     writer.refresh();
     bar.refresh();
+    pages.refresh();
   }
 
   function reread(): Promise<void> {
@@ -148,20 +146,22 @@ export function createCommenting(
       list,
       sending,
       draft,
-      onPage() {
-        writer.close();
-        bar.forgetOutcome();
-        opening.openPage(draft.text());
-        draft.clear();
-      },
+      pages,
+      onPage: () => void commentPage(bar, writer, opening, draft),
     }),
   );
 
-  answerChecks({
-    elementOf: tracker.elementOf,
-    recordOf: places.recordOf,
-    answer: client.answer,
-  });
+  answerMeasures(tracker, places, client);
+
+  pages.join(
+    createPageMember(host, {
+      bar,
+      book,
+      picking,
+      sending,
+      reread,
+    }),
+  );
 
   opening.reopen();
   void reread();

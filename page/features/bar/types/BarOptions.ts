@@ -1,6 +1,6 @@
 export interface BarOptions {
   /**
-   * Whether its row always shows, as where the bar stands alone in its page.
+   * Told as its author opens it.
    */
-  isKeptOpen?: boolean;
+  onOpen(): void;
 }

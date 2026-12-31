@@ -6,6 +6,7 @@ import type {
   CommentPlaces,
   PageKeeper,
 } from "#page/features/commenting/apis";
+import type { OpenPages } from "#page/features/sharing";
 
 export interface SendingOptions {
   book: CommentBook<PageComment>;
@@ -14,6 +15,7 @@ export interface SendingOptions {
   opening: CommentOpening;
   keeper: PageKeeper;
   places: CommentPlaces;
+  pages: OpenPages;
   /**
    * Reads the server's comments again, failing on nothing.
    */

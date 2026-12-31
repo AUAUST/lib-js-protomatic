@@ -355,6 +355,17 @@ The panel saves as it is filled in; `Escape` or Done closes it, and closing it e
 - **An open panel** opens again after a reload, at the same place, its author in the same field and at the same caret, even with nothing written yet.
 - **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until a press outside. It counts the comments written or changed since the last Send, and is disabled when none is. A server silent for 10 seconds counts as failing.
 
+## Working in several windows
+
+The open pages of one development server act as one, each with its own bar, whichever has the focus: put a document or a variant in each window, and call the bar where you look. They must share an address, up to its port, and a browser profile.
+
+- **Opening the bar** in one page closes the one left open in another. **Page**, the variants and "⋯" act on the page they are pressed in.
+- **Picking** starts in every page, with the text written before it, and ends in every page once you pick or leave in one. It closes the panel open in each, as on one page.
+- **`Send`**, pressed in any page, first saves what every other one holds, an open comment included, which closes. When one cannot save, nothing is sent and the bar names it.
+- **A page that stopped answering** is named too, after about 3 seconds, and nothing is sent. Pressing `Send` again sends without it, until it answers again. One only slow to save is waited for.
+- **A comment saved** in one page shows in the others at once.
+- **One comment written in two windows** keeps only the last save.
+
 ## Declaring personas, variants and actions
 
 Set `window.protomatic` in the pages, in development only: a build drops the branch. Protomatic draws what it declares, and the page only applies what its author chose.

@@ -1,4 +1,6 @@
 purpose: The layer a person comments with, laid over the pages.
+taps:
+  - {id: BL-3d1f5a, at: 2026-12-31T01:50:39Z, note: Likelier now that a saved comment shows in every window at once; PageState.held already tells which comments another window has unsaved.}
 entries:
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
@@ -168,12 +170,6 @@ entries:
     leads:
       - Whole-copy writes in createWriter.ts and createCommentStore.ts; unsaved comments shared by localStorage in createUnsaved.ts. Read at a88b60d, not reproduced.
     created: 2026-12-30T22:44:20Z
-  - id: BL-061834
-    title: The bar shared by several windows has not been tried in a design round
-    why: Its address, /@protomatic/bar, is built undocumented and without a changeset, since the need is proved but the shape is not.
-    want: Kept, documented and released, or removed.
-    done: A round on two documents shows that Pick lands on the right page, the author always knows which page the bar acts on, and one Send carries both.
-    created: 2026-12-30T22:44:23Z
   - id: BL-ec99b7
     title: A panel marked movable by a page is misplaced under a zoom of its page
     sites:

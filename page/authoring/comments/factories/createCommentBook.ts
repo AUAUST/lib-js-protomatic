@@ -17,11 +17,14 @@ import type { CommentBook } from "#page/authoring/comments/apis";
 
 const pause = 500;
 
+/**
+ * `onSave` is told each time the server took a comment, or its removal.
+ */
 export function createCommentBook<Kept extends Note>(
   client: NoteClient<Kept>,
   readNote: (saved: SavedNote) => Kept,
   address: string,
-  onChange: () => void,
+  { onChange, onSave }: { onChange(): void; onSave?(): void },
 ): CommentBook<Kept> {
   const unsaved = createUnsaved(address, readNote);
 
@@ -89,6 +92,7 @@ export function createCommentBook<Kept extends Note>(
     ];
 
     unsaved.settle(id, entry);
+    onSave?.();
   }
 
   function saveAll(): Promise<void> {

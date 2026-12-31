@@ -1,2 +1,3 @@
-export { createPagesBar } from "#page/features/sharing/factories/createPagesBar.ts";
-export { createSharedBar } from "#page/features/sharing/factories/createSharedBar.ts";
+export { createOpenPages } from "#page/features/sharing/factories/createOpenPages.ts";
+export type { OpenPages } from "#page/features/sharing/apis/OpenPages.ts";
+export type { PageMember } from "#page/features/sharing/ports/PageMember.ts";

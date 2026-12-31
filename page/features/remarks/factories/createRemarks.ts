@@ -24,7 +24,7 @@ export function createRemarks(
     createNoteClient(address, readRemark),
     readRemark,
     address,
-    refresh,
+    { onChange: refresh },
   );
 
   const text = createRemarkText(open);

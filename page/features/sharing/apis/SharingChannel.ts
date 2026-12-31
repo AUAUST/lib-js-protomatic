@@ -1,7 +1,7 @@
 import type { SharingMessage } from "#page/features/sharing/types";
 
 /**
- * What the pages of a server and the bar they share reach each other by.
+ * What the pages of a server reach each other by.
  */
 export interface SharingChannel {
   /**
