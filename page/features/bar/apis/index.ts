@@ -5,3 +5,4 @@ export type * from "#page/features/bar/apis/Bar.ts";
 export type * from "#page/features/bar/apis/Handle.ts";
 export type * from "#page/features/bar/apis/ModeMenu.ts";
 export type * from "#page/features/bar/apis/OutcomePanel.ts";
+export type * from "#page/features/bar/apis/RestChoice.ts";

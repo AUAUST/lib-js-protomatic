@@ -533,3 +533,13 @@ entries:
     tried: freezing a page in a real-browser test
     stopped: BroadcastChannel still answered; Debugger.pause stops it
     created: 2026-12-31T01:48:35Z
+  - id: FR-510d34
+    subject: commit gate runs Chrome inside the sandbox
+    tried: git commit in the sandbox
+    stopped: entry.test.ts timed out, Chrome unable to start; passed outside the sandbox
+    created: 2026-12-31T01:52:10Z
+  - id: FR-cd6752
+    subject: answers.test.dist.ts test near its 5 s limit times out in a full page run
+    tried: pnpm engrenage vitest:dist tests/page
+    stopped: a comment done frees its element timed out at 5000 ms; rerun alone
+    created: 2026-12-31T01:55:18Z

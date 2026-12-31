@@ -8,6 +8,7 @@ import {
   isDrafting,
   isPicking,
   layer,
+  longLimit,
   nested,
   outcome,
   status,
@@ -229,7 +230,7 @@ test("a page's marked buttons are offered in the bar as the page has them, and n
 
   await shop.page.point(buttonNamed("More"));
 
-  const offered = `[...${nested}.querySelectorAll('button')].slice(1, -2).map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
+  const offered = `[...${nested}.querySelectorAll('button')].slice(1, -3).map((button) => button.textContent + (button.disabled ? ' (disabled)' : ''))`;
 
   await expect.poll(() => shop.page.evaluate(offered)).toEqual(["Restart"]);
 
@@ -311,4 +312,133 @@ test("typing with Alt held in a text field presses no shortcut", async () => {
       },
     ]);
   });
+});
+
+const hideHandle = "Hide the handle, Alt+Space opens the bar";
+
+const isHandleShown = `getComputedStyle(${handle}).visibility === "visible"`;
+
+test(
+  "a handle hidden at rest hides in every window, until it has something to tell or is shown again",
+  async () => {
+    const other = await shop.openPage();
+
+    function expectShown(isShown: boolean) {
+      return expect
+        .poll(async () => {
+          return [
+            await shop.page.evaluate(isHandleShown),
+            await other.evaluate(isHandleShown),
+          ];
+        })
+        .toEqual([isShown, isShown]);
+    }
+
+    async function call(): Promise<void> {
+      await shop.page.press("Space", { key: " ", alt: true });
+
+      await expect.poll(() => shop.page.evaluate(`${bar} !== null`)).toBe(true);
+    }
+
+    try {
+      await open(shop.project.address);
+
+      await other.call("Page.navigate", { url: shop.project.address });
+
+      await expect.poll(() => other.evaluate(`${handle} !== null`)).toBe(true);
+
+      await expectShown(true);
+
+      await choose(hideHandle);
+
+      await expectShown(false);
+
+      await shop.reload();
+
+      await expectShown(false);
+
+      await shop.page.press("KeyC", { alt: true });
+
+      await expectShown(true);
+
+      await shop.page.press("Escape");
+
+      await expectShown(false);
+
+      await shop.page.evaluate(
+        "window.ask = window.fetch, window.fetch = async () => { throw new TypeError('refused'); }",
+      );
+
+      await call();
+
+      await shop.page.click(buttonNamed("Page"));
+
+      await shop.page.call("Input.insertText", { text: "Too dense" });
+
+      await expect.poll(() => shop.page.evaluate(isHandleShown)).toBe(true);
+
+      await shop.page.evaluate("window.fetch = window.ask");
+
+      await shop.page.press("Escape");
+
+      await expectShown(false);
+
+      await call();
+
+      await send();
+
+      await expectShown(false);
+
+      await shop.page.press("Escape");
+
+      await shop.page.call("Input.dispatchMouseEvent", {
+        type: "mouseMoved",
+        x: 200,
+        y: 150,
+      });
+
+      await shop.page.call("Input.dispatchMouseEvent", {
+        type: "mouseMoved",
+        x: 210,
+        y: 160,
+      });
+
+      await call();
+
+      const pick = await shop.page.centerOf(buttonNamed("Pick"));
+
+      expect(hypot(pick.x - 210, pick.y - 160)).toBeLessThan(2);
+
+      await choose("Show the handle");
+
+      await expectShown(true);
+    } finally {
+      await other.close();
+    }
+  },
+  longLimit,
+);
+
+test("where touch is the only pointer, the handle always shows", async () => {
+  await open(shop.project.address);
+
+  await choose(hideHandle);
+
+  await expect.poll(() => shop.page.evaluate(isHandleShown)).toBe(false);
+
+  await shop.page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+
+  await expect.poll(() => shop.page.evaluate(isHandleShown)).toBe(true);
+
+  await openBar();
+
+  await shop.page.tap(buttonNamed("More"));
+
+  await expect
+    .poll(() => shop.page.evaluate(`${buttonNamed("Turn off")} !== undefined`))
+    .toBe(true);
+
+  expect(
+    await shop.page.evaluate(`${buttonNamed("Show the handle")} === undefined`),
+  ).toBe(true);
 });

@@ -1,7 +1,8 @@
 import type { BarExtension } from "#page/features/bar/ports";
+import type { BarAction } from "#page/features/bar/types";
 
 /**
- * The bar, whose handle stays in view once it closes.
+ * The bar, whose handle stays in view once it closes, unless its author hides it.
  */
 export interface Bar {
   /**
@@ -24,4 +25,8 @@ export interface Bar {
    * Where the handle is, whether the bar is open or not.
    */
   bounds(): DOMRect;
+  /**
+   * What hides the handle at rest or shows it again, for an extension to place.
+   */
+  restActions(): readonly BarAction[];
 }

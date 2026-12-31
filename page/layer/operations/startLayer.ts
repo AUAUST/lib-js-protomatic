@@ -52,6 +52,7 @@ export function startLayer(address: string): void {
   bar.extend({
     actions: () => {
       return [
+        ...bar.restActions(),
         {
           id: "off",
           text: "Turn off",

@@ -293,6 +293,7 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
 - **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by writing in the comment or it is closed.
 - **While you pinch the page**, the layer stands in the part of it you see.
+- **Hide the handle**, under "⋯", leaves nothing of it in view at rest, a variant's place and questions waiting included: `Alt+Space` opens the bar. It still shows while you pick, and when comments are not saved. The choice holds for every page and window of the site in this browser, until **Show the handle**, in the same menu. It is not offered where touch is the only pointer.
 - **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
 
 ## Picking an element

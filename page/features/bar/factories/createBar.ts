@@ -4,7 +4,9 @@ import { createActionMenu } from "#page/features/bar/factories/createActionMenu.
 import { createHandle } from "#page/features/bar/factories/createHandle.ts";
 import { createModeMenu } from "#page/features/bar/factories/createModeMenu.ts";
 import { createOutcomePanel } from "#page/features/bar/factories/createOutcomePanel.ts";
+import { createRestChoice } from "#page/features/bar/factories/createRestChoice.ts";
 import { createSightReader } from "#page/features/bar/factories/createSightReader.ts";
+import { describeRest } from "#page/features/bar/utils/describeRest.ts";
 import { build } from "#page/interface/dom";
 import { followView, readView, type Point } from "#page/interface/placing";
 import { readAltKey, readShortcut, type LayerHost } from "#page/reading/host";
@@ -53,6 +55,8 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
   const readSight = createSightReader();
 
   const handle = createHandle({ onPress: pressHandle, onDrag: follow });
+
+  const rest = createRestChoice(showHandle);
 
   const outcome = createOutcomePanel(() => menu.bounds());
 
@@ -112,7 +116,10 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
       handle.show(
         some(statuses, ({ isAlert }) => isAlert) ? "alert" : "resting",
         told ? `Protomatic: ${told}` : "Protomatic",
-        find(statuses, ({ sign }) => sign !== undefined)?.sign,
+        {
+          sign: find(statuses, ({ sign }) => sign !== undefined)?.sign,
+          isHidden: rest.isHidden(),
+        },
       );
     }
   }
@@ -169,5 +176,6 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
     close: menu.close,
     forgetOutcome: () => void outcome.tell(null),
     bounds,
+    restActions: () => describeRest(rest),
   };
 }
