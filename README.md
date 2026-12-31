@@ -226,7 +226,7 @@ protomatic({
 
 ## Tracking the comments
 
-Git may track the folder. The server writes a `.gitignore` there leaving out `sources.json`, `sent.json`, `reported.json` and `passed-on.json`, the state of one machine, unless one exists. A saved comment tells files from Vite's root, or from the home folder as `~`, never by their path on the machine.
+Git may track the folder. The server writes a `.gitignore` there leaving out `sources.json`, `sent.json`, `reported.json`, `passed-on.json` and `removed.json`, the state of one machine, unless one exists. A saved comment tells files from Vite's root, or from the home folder as `~`, never by their path on the machine.
 
 ## Declaring the scales
 
@@ -365,7 +365,8 @@ The open pages of one development server act as one, each with its own bar, whic
 - **`Send`**, pressed in any page, first saves what every other one holds, an open comment included, which closes. When one cannot save, nothing is sent and the bar names it.
 - **A page that stopped answering** is named too, after about 3 seconds, and nothing is sent. Pressing `Send` again sends without it, until it answers again. One only slow to save is waited for.
 - **A comment saved** in one page shows in the others at once.
-- **One comment written in two windows** keeps only the last save.
+- **Opening a comment** in one page closes it where another has it open, and goes on with its last words, saved or not. A different comment open there stays as it is.
+- **An older copy** of a comment, left in a page or in the browser, never replaces a newer one, nor brings back a deleted comment. Two versions are never merged: the newest is kept whole.
 
 ## Declaring personas, variants and actions
 
@@ -481,6 +482,7 @@ An agent reads the folder without this package.
 | `sources.json`   | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                       |
 | `reported.json`  | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                                                                                                                         |
 | `passed-on.json` | What `protomatic wait --passed-on` printed: when each comment was passed on, `at`, and had last `changed`, by its id                                                                                                                                            |
+| `removed.json`   | When each comment deleted was, by its id, so that an older copy left in a browser never brings it back                                                                                                                                                          |
 | `answers.json`   | `comments`: the last answer to each comment, by its id: its `state`, its `note`, when it was given, `at`, and when the comment had last `changed`. One whose `changed` differs is open again. Comments an earlier version marked in `handled.json` read as done |
 
 `tool/` holds the remarks on Protomatic, in files of the same form. A remark is a comment with one `text`, and `layer`, what the layer was built from and showed just before, in place of what concerns an element.

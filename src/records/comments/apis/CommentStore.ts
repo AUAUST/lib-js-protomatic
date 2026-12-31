@@ -1,5 +1,5 @@
 import type { Answer, Answers } from "#exchange";
-import type { NoteFile, SavedSubmission } from "#notes";
+import type { NoteFile, Removal, SavedSubmission } from "#notes";
 import type { SourceScope } from "#project/sources";
 import type { Reported, Sent } from "#records/comments/types";
 
@@ -12,13 +12,15 @@ export interface CommentStore {
    */
   read(): Promise<NoteFile>;
   /**
-   * Replaces the entries of the same ids.
+   * Replaces the entries of the same ids, unless a newer version of the comment
+   * is there or was removed.
    */
   save(submission: SavedSubmission): Promise<void>;
   /**
-   * Takes away the visits and sessions no comment needs any more too.
+   * Takes away the visits and sessions no comment needs any more too. Leaves a
+   * comment changed since `changed`, and tells whether none is there any more.
    */
-  remove(id: string): Promise<void>;
+  remove(id: string, { changed }: Removal): Promise<boolean>;
   /**
    * Answers the comments needing no agent to read them first, unless a report
    * told them, then tells the agent the author is done, where they were, and

@@ -216,7 +216,7 @@ test.each([
     }
 
     expect(await readFile(join(project.folder, ".gitignore"), "utf-8")).toBe(
-      "sources.json\nsent.json\nreported.json\npassed-on.json\n",
+      "sources.json\nsent.json\nreported.json\npassed-on.json\nremoved.json\n",
     );
 
     await rm(join(project.folder, "sent.json"));

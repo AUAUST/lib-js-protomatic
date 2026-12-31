@@ -33,7 +33,8 @@ export interface CommentBook<Kept extends Note> {
    */
   isWaiting(comment: Kept): boolean;
   /**
-   * What is written under `id` with its context, `null` when nothing is.
+   * What is written under `id` with its context, `null` when nothing is: the
+   * newest version, another window holding it unsaved included.
    */
   submission(id: string): Submission<Kept> | null;
   /**
@@ -56,6 +57,11 @@ export interface CommentBook<Kept extends Note> {
    * Reads the server's comments again, those not saved yet winning over them.
    */
   refresh(): Promise<void>;
+  /**
+   * Has this window save the newest version of a comment, where only
+   * another one holds it.
+   */
+  takeOver(id: string): void;
   /**
    * Keeps a comment at once, and saves it soon after.
    */

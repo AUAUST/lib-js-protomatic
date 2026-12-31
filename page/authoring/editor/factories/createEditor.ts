@@ -158,6 +158,7 @@ export function createEditor<Kept extends Note>(
     },
     amend,
     close,
+    leave: () => void hide(),
     showAnswer,
     showStatus(text) {
       status.textContent = text;

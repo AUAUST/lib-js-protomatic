@@ -2,3 +2,4 @@
 
 export type * from "#records/comments/apis/CommentStore.ts";
 export type * from "#records/comments/apis/PassedOnLog.ts";
+export type * from "#records/comments/apis/RemovedLog.ts";

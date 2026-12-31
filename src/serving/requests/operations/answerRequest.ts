@@ -12,7 +12,7 @@ import {
   type FoundRoute,
 } from "#exchange";
 import { remarksAddress } from "#exchange/constants";
-import { isSubmission, type CodeVersion } from "#notes";
+import { isRemoval, isSubmission, type CodeVersion } from "#notes";
 import { leaveOutMachine, type SourceScope } from "#project/sources";
 import { isReportedSend, type EditWatch } from "#reporting/checks";
 import { readAddress } from "#serving/requests/operations/readAddress.ts";
@@ -134,11 +134,11 @@ async function answerComments(
   } else if (route === "saveComment") {
     await save(request, response, store, root);
   } else if (route === "removeComment") {
-    await store.remove(name);
-
-    await onRemove?.(name);
-
-    reply(response, 204);
+    await answerBody(request, response, isRemoval, async (removal) => {
+      if (await store.remove(name, removal)) {
+        await onRemove?.(name);
+      }
+    });
   } else {
     return false;
   }

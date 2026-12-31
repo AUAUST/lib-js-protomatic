@@ -6,6 +6,7 @@ import {
   joinNote,
   type Note,
   type NoteFile,
+  type Removal,
   type SavedNote,
   type Submission,
 } from "#notes";
@@ -58,8 +59,11 @@ export function createNoteClient<Kept extends Note>(
     await askServer(address, routes.saveComment, { body: submission });
   }
 
-  async function remove(id: string): Promise<void> {
-    await askServer(address, routes.removeComment, { name: id });
+  async function remove(id: string, removal: Removal): Promise<void> {
+    await askServer(address, routes.removeComment, {
+      name: id,
+      body: removal,
+    });
   }
 
   return {

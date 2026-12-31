@@ -71,6 +71,7 @@
     "#page/authoring/client/types": "./page/authoring/client/types/index.ts",
     "#page/authoring/comments": "./page/authoring/comments/index.ts",
     "#page/authoring/comments/apis": "./page/authoring/comments/apis/index.ts",
+    "#page/authoring/comments/types": "./page/authoring/comments/types/index.ts",
     "#page/authoring/editor": "./page/authoring/editor/index.ts",
     "#page/authoring/editor/apis": "./page/authoring/editor/apis/index.ts",
     "#page/authoring/editor/types": "./page/authoring/editor/types/index.ts",

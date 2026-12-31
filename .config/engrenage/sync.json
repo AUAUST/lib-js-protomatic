@@ -38,6 +38,7 @@
     "#page/authoring/client/types",
     "#page/authoring/comments",
     "#page/authoring/comments/apis",
+    "#page/authoring/comments/types",
     "#page/authoring/editor",
     "#page/authoring/editor/apis",
     "#page/authoring/editor/types",

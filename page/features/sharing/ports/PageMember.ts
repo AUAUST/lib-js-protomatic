@@ -27,6 +27,10 @@ export interface PageMember {
    */
   closeBar(): void;
   /**
+   * Leaves a comment, open now in another page.
+   */
+  release(id: string): void;
+  /**
    * Resolves to whether the server has all this page held.
    */
   save(): Promise<boolean>;

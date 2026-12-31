@@ -27,6 +27,10 @@ export interface Editor<Kept extends Note> {
    */
   close(): void;
   /**
+   * Closes the panel as another window opens its comment, finishing nothing.
+   */
+  leave(): void;
+  /**
    * Tells what was answered above the fields, in the words given, nothing
    * when they are empty.
    */

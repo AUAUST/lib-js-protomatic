@@ -37,6 +37,10 @@ export interface Writer<Kept extends Note> {
    */
   close(): void;
   /**
+   * Closes one as another window opens it, which goes on with its words.
+   */
+  release(id: string): void;
+  /**
    * Replaces what is known of one, started or kept.
    */
   complete(submission: Submission<Kept>): void;

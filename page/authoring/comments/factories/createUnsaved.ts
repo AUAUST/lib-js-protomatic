@@ -1,9 +1,17 @@
 import { keys } from "@auaust/toolkit/object";
 import { startsWith } from "@auaust/toolkit/string";
 
-import { isSubmission, readSubmission, type SavedNote } from "#notes";
-import type { Note, Submission } from "#page/authoring/client";
+import {
+  isOlder,
+  isRemoval,
+  isSubmission,
+  readSubmission,
+  type SavedNote,
+} from "#notes";
+import { versionOf } from "#page/authoring/comments/utils/versionOf.ts";
+import type { Note } from "#page/authoring/client";
 import type { Unsaved } from "#page/authoring/comments/apis";
+import type { UnsavedEntry } from "#page/authoring/comments/types";
 
 function parse(text: string | null): unknown {
   try {
@@ -22,28 +30,59 @@ export function createUnsaved<Kept extends Note>(
 ): Unsaved<Kept> {
   const prefix = `protomatic:${address}:`;
 
-  const entries = new Map<string, Submission<Kept> | null>();
+  const entries = new Map<string, UnsavedEntry<Kept>>();
+
+  /**
+   * What any window kept last, `null` when nothing readable is there.
+   */
+  function readStored(id: string): UnsavedEntry<Kept> | null {
+    const stored = parse(localStorage.getItem(`${prefix}${id}`));
+
+    if (isSubmission(stored)) {
+      return readSubmission(stored, readNote);
+    }
+
+    return isRemoval(stored) ? stored : null;
+  }
+
+  function isOutdated(id: string, entry: UnsavedEntry<Kept>): boolean {
+    const stored = readStored(id);
+
+    return stored !== null && isOlder(versionOf(entry), versionOf(stored));
+  }
 
   for (const key of keys(localStorage)) {
     if (!startsWith(key, prefix)) {
       continue;
     }
 
-    const saved = parse(localStorage.getItem(key));
-
     const id = key.slice(prefix.length);
 
-    if (saved === null) {
-      entries.set(id, null);
-    } else if (isSubmission(saved)) {
-      entries.set(id, readSubmission(saved, readNote));
+    const stored = readStored(id);
+
+    if (stored) {
+      entries.set(id, stored);
     } else {
       console.error("An unsaved comment cannot be read, and is kept", key);
     }
   }
 
-  function keep(id: string, entry: Submission<Kept> | null): void {
+  function newest(id: string): UnsavedEntry<Kept> | null {
+    const own = entries.get(id) ?? null;
+
+    const stored = readStored(id);
+
+    return own && (!stored || isOlder(versionOf(stored), versionOf(own)))
+      ? own
+      : stored;
+  }
+
+  function keep(id: string, entry: UnsavedEntry<Kept>): void {
     entries.set(id, entry);
+
+    if (isOutdated(id, entry)) {
+      return;
+    }
 
     try {
       localStorage.setItem(`${prefix}${id}`, JSON.stringify(entry));
@@ -52,19 +91,23 @@ export function createUnsaved<Kept extends Note>(
     }
   }
 
-  function settle(id: string, entry: Submission<Kept> | null): void {
+  function settle(id: string, entry: UnsavedEntry<Kept>): void {
     if (entries.get(id) !== entry) {
       return;
     }
 
     entries.delete(id);
-    localStorage.removeItem(`${prefix}${id}`);
+
+    if (!isOutdated(id, entry)) {
+      localStorage.removeItem(`${prefix}${id}`);
+    }
   }
 
   return {
     all: () => {
       return new Map(entries);
     },
+    newest,
     keep,
     settle,
   };

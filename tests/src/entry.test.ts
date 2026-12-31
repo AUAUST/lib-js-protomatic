@@ -116,7 +116,24 @@ test("comments are saved once each, with the visits and session they need", asyn
     ]),
   );
 
-  await send("comments/a", "DELETE");
+  const { comment, ...context } = submission("a", "Best");
+
+  const newer = {
+    ...context,
+    comment: { ...comment, changed: "2026-02" },
+  };
+
+  await send("comments", "POST", newer);
+
+  await send("comments", "POST", submission("a", "Older"));
+
+  await send("comments/a", "DELETE", { changed: "2026-01" });
+
+  expect((await readComments()).comments).toContainEqual(newer.comment);
+
+  await send("comments/a", "DELETE", { changed: "2026-03" });
+
+  await send("comments", "POST", newer);
 
   expect(await readComments()).toMatchObject({
     visits: [{ id: "visit-b" }],

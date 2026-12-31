@@ -159,6 +159,7 @@ export function createCommenting(
       book,
       picking,
       sending,
+      writing,
       reread,
     }),
   );

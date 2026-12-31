@@ -4,24 +4,41 @@ import type { Writer, Writing } from "#page/authoring/writing/apis";
 import type { WriterOptions } from "#page/authoring/writing/types";
 import type { LayerHost } from "#page/reading/host";
 
-export function createWriting(host: LayerHost): Writing {
-  const closers: (() => void)[] = [];
+/**
+ * `onTake` is told each note opened or changed here, for any other window having
+ * it open to release it.
+ */
+export function createWriting(
+  host: LayerHost,
+  onTake: (id: string) => void,
+): Writing {
+  const writers: Pick<Writer<Note>, "close" | "release">[] = [];
 
   function close(): void {
-    for (const closeOne of closers) {
-      closeOne();
+    for (const writer of writers) {
+      writer.close();
+    }
+  }
+
+  function release(id: string): void {
+    for (const writer of writers) {
+      writer.release(id);
     }
   }
 
   function createWriter<Kept extends Note>(
     options: WriterOptions<Kept>,
   ): Writer<Kept> {
-    const writer = createOne(host, options, close);
+    const writer = createOne(host, options, { makeRoom: close, onTake });
 
-    closers.push(writer.close);
+    writers.push(writer);
 
     return writer;
   }
 
-  return { createWriter, close };
+  return {
+    createWriter,
+    close,
+    release,
+  };
 }

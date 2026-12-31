@@ -2,3 +2,4 @@
 
 export type * from "#page/authoring/comments/apis/CommentBook.ts";
 export type * from "#page/authoring/comments/apis/Unsaved.ts";
+export type * from "#page/authoring/comments/apis/Versions.ts";

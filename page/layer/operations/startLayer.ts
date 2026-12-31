@@ -22,7 +22,9 @@ export function startLayer(address: string): void {
     onOpen: () => void pages.tell({ type: "call" }),
   });
 
-  const writing = createWriting(host);
+  const writing = createWriting(host, (id) => {
+    pages.tell({ type: "open", id });
+  });
 
   const commenting = createCommenting(host, {
     bar,

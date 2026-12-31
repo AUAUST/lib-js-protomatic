@@ -31,7 +31,9 @@ export function createVerdicts({
     );
   }
 
-  function takeBack(comment: PageComment): void {
+  function takeBack(given: PageComment): void {
+    const comment = writer.submission(given.id)?.comment ?? given;
+
     const left = { ...comment, verdict: null };
 
     if (every(attachments, ({ isBlank }) => isBlank(left))) {

@@ -1,4 +1,4 @@
-import { filter, find, map, toSorted } from "@auaust/toolkit/array";
+import { filter, map } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
 import { answerTo, type Answer } from "#exchange";
@@ -7,13 +7,15 @@ import {
   type Note,
   type NoteClient,
   type Saved,
-  type Submission,
 } from "#page/authoring/client";
 import { createUnsaved } from "#page/authoring/comments/factories/createUnsaved.ts";
+import { createVersions } from "#page/authoring/comments/factories/createVersions.ts";
+import { readNextChange } from "#page/authoring/comments/operations/readNextChange.ts";
 import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
 import { answerToldIn } from "#page/authoring/comments/utils/answerToldIn.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
+import type { UnsavedEntry } from "#page/authoring/comments/types";
 
 const pause = 500;
 
@@ -28,7 +30,9 @@ export function createCommentBook<Kept extends Note>(
 ): CommentBook<Kept> {
   const unsaved = createUnsaved(address, readNote);
 
-  let saved: readonly Submission<Kept>[] = [];
+  const versions = createVersions(unsaved);
+
+  const { submission, submissions } = versions;
 
   let answers: Saved<Kept>["answers"] = {};
 
@@ -41,18 +45,6 @@ export function createCommentBook<Kept extends Note>(
   let timer = 0;
 
   let failure: ReturnType<CommentBook<Kept>["failure"]> = null;
-
-  function submissions(): readonly Submission<Kept>[] {
-    const pending = unsaved.all();
-
-    return toSorted(
-      [
-        ...filter(saved, ({ comment }) => !pending.has(comment.id)),
-        ...filter([...pending.values()], (entry) => entry !== null),
-      ],
-      (a, b) => a.comment.written.localeCompare(b.comment.written),
-    );
-  }
 
   function all(): readonly Kept[] {
     return map(submissions(), ({ comment }) => comment);
@@ -76,21 +68,10 @@ export function createCommentBook<Kept extends Note>(
     return !isDone(comment) && sent[comment.id] !== comment.changed;
   }
 
-  function submission(id: string): Submission<Kept> | null {
-    return find(submissions(), ({ comment }) => comment.id === id) ?? null;
-  }
+  async function saveOne(id: string, entry: UnsavedEntry<Kept>): Promise<void> {
+    await ("comment" in entry ? client.save(entry) : client.remove(id, entry));
 
-  async function saveOne(
-    id: string,
-    entry: Submission<Kept> | null,
-  ): Promise<void> {
-    await (entry ? client.save(entry) : client.remove(id));
-
-    saved = [
-      ...filter(saved, ({ comment }) => comment.id !== id),
-      ...(entry ? [entry] : []),
-    ];
-
+    versions.confirm(id, entry);
     unsaved.settle(id, entry);
     onSave?.();
   }
@@ -131,11 +112,25 @@ export function createCommentBook<Kept extends Note>(
     });
   }
 
-  function keep(id: string, entry: Submission<Kept> | null): void {
+  function keep(id: string, entry: UnsavedEntry<Kept>): void {
     unsaved.keep(id, entry);
     clearTimeout(timer);
     timer = globalThis.setTimeout(flushQuietly, pause);
     onChange();
+  }
+
+  function takeOver(id: string): void {
+    const newer = versions.newerElsewhere(id);
+
+    if (newer) {
+      keep(id, newer);
+    }
+  }
+
+  function remove(id: string): void {
+    keep(id, {
+      changed: readNextChange(submission(id)?.comment.changed ?? ""),
+    });
   }
 
   function refresh(): Promise<void> {
@@ -143,7 +138,11 @@ export function createCommentBook<Kept extends Note>(
       try {
         await saveAll();
       } finally {
-        ({ submissions: saved, answers, sent, tags } = await client.read());
+        const read = await client.read();
+
+        versions.replace(read.submissions);
+
+        ({ answers, sent, tags } = read);
       }
     });
   }
@@ -169,8 +168,9 @@ export function createCommentBook<Kept extends Note>(
     },
     failure: () => failure,
     refresh,
+    takeOver,
     write: (entry) => void keep(entry.comment.id, entry),
-    remove: (id) => void keep(id, null),
+    remove,
     flush,
   };
 }

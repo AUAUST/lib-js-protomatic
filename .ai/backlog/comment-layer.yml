@@ -1,6 +1,4 @@
 purpose: The layer a person comments with, laid over the pages.
-taps:
-  - {id: BL-3d1f5a, at: 2026-12-31T01:50:39Z, note: Likelier now that a saved comment shows in every window at once; PageState.held already tells which comments another window has unsaved.}
 entries:
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
@@ -161,15 +159,6 @@ entries:
     why: Scaling it back gives it other coordinates than the page, converting every place, drag and hover
     want: Bar and panels at their usual size, if an author is ever bothered
     created: 2026-12-30T22:10:18Z
-  - id: BL-3d1f5a
-    title: A comment edited in two windows keeps only the last save whole
-    why:
-      - Each window saves its full copy, and the server compares no date.
-      - A window can also save again an older copy of a comment another window has not saved yet, undoing newer text or a deletion.
-    want: What is written in one window is never lost to another.
-    leads:
-      - Whole-copy writes in createWriter.ts and createCommentStore.ts; unsaved comments shared by localStorage in createUnsaved.ts. Read at a88b60d, not reproduced.
-    created: 2026-12-30T22:44:20Z
   - id: BL-ec99b7
     title: A panel marked movable by a page is misplaced under a zoom of its page
     sites:

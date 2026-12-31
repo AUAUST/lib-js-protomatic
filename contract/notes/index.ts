@@ -1,5 +1,7 @@
 export { isElementSource } from "#notes/utils/isElementSource.ts";
 export { isNoteFile } from "#notes/utils/isNoteFile.ts";
+export { isOlder } from "#notes/utils/isOlder.ts";
+export { isRemoval } from "#notes/utils/isRemoval.ts";
 export { isSubmission } from "#notes/utils/isSubmission.ts";
 export { isTagUnder } from "#notes/utils/isTagUnder.ts";
 export { joinNote } from "#notes/utils/joinNote.ts";
@@ -29,6 +31,7 @@ export type { NoteFile } from "#notes/types/NoteFile.ts";
 export type { PageComment } from "#notes/types/PageComment.ts";
 export type { Reaction } from "#notes/types/Reaction.ts";
 export type { Remark } from "#notes/types/Remark.ts";
+export type { Removal } from "#notes/types/Removal.ts";
 export type { SavedEntry } from "#notes/types/SavedEntry.ts";
 export type { SavedNote } from "#notes/types/SavedNote.ts";
 export type { SavedSubmission } from "#notes/types/SavedSubmission.ts";

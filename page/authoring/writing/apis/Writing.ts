@@ -14,4 +14,8 @@ export interface Writing {
    * Closes the panel open, whichever writer it is of.
    */
   close(): void;
+  /**
+   * Closes the panel of this note, if open, as another window opens it.
+   */
+  release(id: string): void;
 }

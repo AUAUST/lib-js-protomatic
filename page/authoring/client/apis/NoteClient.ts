@@ -1,4 +1,4 @@
-import type { Note, Submission } from "#notes";
+import type { Note, Removal, Submission } from "#notes";
 import type { Saved } from "#page/authoring/client/types";
 
 /**
@@ -10,11 +10,11 @@ export interface NoteClient<Kept extends Note> {
    */
   read(): Promise<Saved<Kept>>;
   /**
-   * Resolves once the server confirmed it, rejects otherwise.
+   * Resolves once the server has it or a newer version, rejects otherwise.
    */
   save(submission: Submission<Kept>): Promise<void>;
   /**
-   * Resolves once the server confirmed it, rejects otherwise.
+   * Resolves once the server has it removed or a newer version, rejects otherwise.
    */
-  remove(id: string): Promise<void>;
+  remove(id: string, removal: Removal): Promise<void>;
 }

@@ -1,4 +1,3 @@
-import { unwatchFile, watchFile } from "node:fs";
 import { join } from "node:path";
 
 import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
@@ -7,24 +6,20 @@ import { fromEntries } from "@auaust/toolkit/object";
 
 import { createJsonFolder } from "#foundation/files";
 import { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
+import { createRemovedLog } from "#records/comments/factories/createRemovedLog.ts";
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
+import { watchChanges } from "#records/comments/operations/watchChanges.ts";
 import { lastTold } from "#records/comments/utils/lastTold.ts";
 import { marksOf } from "#records/comments/utils/marksOf.ts";
 import { readFormerAnswers } from "#records/comments/utils/readFormerAnswers.ts";
 import { settleSent } from "#records/comments/utils/settleSent.ts";
 import type { Answer, Answers } from "#exchange";
-import type { NoteFile, SavedEntry, SavedSubmission } from "#notes";
+import type { NoteFile, Removal, SavedEntry, SavedSubmission } from "#notes";
 import type { SourceScope } from "#project/sources";
 import type { CommentStore } from "#records/comments/apis";
 import type { FormerAnswers, Reported, Sent } from "#records/comments/types";
 
 const answersFile = "answers.json";
-
-/**
- * How often, in milliseconds, a file is looked at for an answer, which a page
- * shows within a second.
- */
-const interval = 200;
 
 function replace<Entry extends SavedEntry>(
   entries: readonly Entry[],
@@ -51,12 +46,32 @@ function prune({ sessions, visits, comments }: NoteFile): NoteFile {
   };
 }
 
+function put(
+  { sessions, visits, comments }: NoteFile,
+  { comment, visit, session }: SavedSubmission,
+): NoteFile {
+  return prune({
+    sessions: replace(sessions, session),
+    visits: replace(visits, visit),
+    comments: replace(comments, comment),
+  });
+}
+
+function leaveOut(file: NoteFile, id: string): NoteFile {
+  return prune({
+    ...file,
+    comments: filter(file.comments, (comment) => comment.id !== id),
+  });
+}
+
 export function createCommentStore(folder: string): CommentStore {
   let queue: Promise<unknown> = toPromise(undefined);
 
   const { read: readEntry, write: writeEntry } = createJsonFolder(folder);
 
   const passedOnLog = createPassedOnLog(folder);
+
+  const removedLog = createRemovedLog(folder);
 
   async function write(name: string, value: unknown): Promise<void> {
     await ignoreMachineFiles(folder);
@@ -85,14 +100,6 @@ export function createCommentStore(folder: string): CommentStore {
     ]);
 
     return { ...readFormerAnswers(former), ...kept?.comments };
-  }
-
-  function watchAnswers(onAnswer: () => void): () => void {
-    const path = join(folder, answersFile);
-
-    watchFile(path, { interval, persistent: false }, onAnswer);
-
-    return () => void unwatchFile(path, onAnswer);
   }
 
   function enqueue<Result>(run: () => Promise<Result>): Promise<Result> {
@@ -145,28 +152,33 @@ export function createCommentStore(folder: string): CommentStore {
     });
   }
 
-  function save({ comment, visit, session }: SavedSubmission): Promise<void> {
+  function save(submission: SavedSubmission): Promise<void> {
     return enqueue(async () => {
       const file = await read();
 
-      await write(
-        "comments.json",
-        prune({
-          sessions: replace(file.sessions, session),
-          visits: replace(file.visits, visit),
-          comments: replace(file.comments, comment),
-        }),
-      );
+      const { comment } = submission;
+
+      if (await removedLog.isOutdated(comment.id, comment, file.comments)) {
+        return;
+      }
+
+      await write("comments.json", put(file, submission));
     });
   }
 
-  function remove(id: string): Promise<void> {
+  function remove(id: string, removal: Removal): Promise<boolean> {
     return enqueue(async () => {
       const file = await read();
 
-      const comments = filter(file.comments, (comment) => comment.id !== id);
+      if (await removedLog.isOutdated(id, removal, file.comments)) {
+        return !some(file.comments, (comment) => comment.id === id);
+      }
 
-      await write("comments.json", prune({ ...file, comments }));
+      await removedLog.add(id, removal);
+
+      await write("comments.json", leaveOut(file, id));
+
+      return true;
     });
   }
 
@@ -187,13 +199,11 @@ export function createCommentStore(folder: string): CommentStore {
         comments: settleSent(comments, answers, reported, at),
       });
 
-      const sent: Sent = {
+      await write("sent.json", {
         at,
         address,
         comments: marksOf(comments),
-      };
-
-      await write("sent.json", sent);
+      } satisfies Sent);
     });
   }
 
@@ -207,7 +217,9 @@ export function createCommentStore(folder: string): CommentStore {
     readReported,
     readAnswers,
     answer,
-    watchAnswers,
+    watchAnswers: (onAnswer) => {
+      return watchChanges(join(folder, answersFile), onAnswer);
+    },
     saveReported: (reported) => write("reported.json", reported),
   };
 }

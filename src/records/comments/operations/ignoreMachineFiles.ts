@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { hasErrorCode } from "@auaust/toolkit/error";
 
-const machineFiles = "sources.json\nsent.json\nreported.json\npassed-on.json\n";
+const machineFiles = "sources.json\nsent.json\nreported.json\npassed-on.json\nremoved.json\n";
 
 /**
  * Has git ignore the files telling the state of one machine, unless the folder

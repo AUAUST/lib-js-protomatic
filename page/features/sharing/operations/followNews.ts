@@ -11,6 +11,8 @@ export function followNews(member: PageMember | null, news: PageNews): void {
     member?.stopPicking();
   } else if (news.type === "pick") {
     member?.pick(news.text);
+  } else if (news.type === "open") {
+    member?.release(news.id);
   } else {
     member?.forgetText(news.text);
   }

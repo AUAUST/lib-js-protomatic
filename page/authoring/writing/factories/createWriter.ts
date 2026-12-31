@@ -1,5 +1,7 @@
 import { createEditor } from "#page/authoring/editor";
 import { createHolding } from "#page/authoring/writing/factories/createHolding.ts";
+import { createShownVersion } from "#page/authoring/writing/factories/createShownVersion.ts";
+import { changeSubmission } from "#page/authoring/writing/operations/changeSubmission.ts";
 import { settleClosed } from "#page/authoring/writing/operations/settleClosed.ts";
 import { describeAnswerIn } from "#page/authoring/writing/utils/describeAnswerIn.ts";
 import { describeSaving } from "#page/authoring/writing/utils/describeSaving.ts";
@@ -21,7 +23,7 @@ export function createWriter<Kept extends Note>(
     isHere,
     onWrite,
   }: WriterOptions<Kept>,
-  makeRoom: () => void,
+  { makeRoom, onTake }: { makeRoom(): void; onTake(id: string): void },
 ): Writer<Kept> {
   const holding = createHolding(book, key, isHere);
 
@@ -54,6 +56,8 @@ export function createWriter<Kept extends Note>(
     },
   });
 
+  const version = createShownVersion(book, holding, editor, remember);
+
   function remember(): void {
     const id = editor.opened();
 
@@ -71,23 +75,21 @@ export function createWriter<Kept extends Note>(
       return;
     }
 
+    const changed = changeSubmission(written, { ...change, draft });
+
+    if (draft) {
+      version.show(changed.comment.changed);
+    }
+
     holding.drop(id);
-
-    book.write({
-      ...written,
-      comment: {
-        ...written.comment,
-        ...change,
-        draft,
-        changed: new Date().toISOString(),
-      },
-    });
-
+    book.write(changed);
     remember();
   }
 
   function open(id: string, field?: string): void {
     makeRoom();
+    onTake(id);
+    book.takeOver(id);
 
     const opening = submission(id);
 
@@ -95,6 +97,7 @@ export function createWriter<Kept extends Note>(
       return;
     }
 
+    version.show(opening.comment.changed);
     editor.open(opening.comment, field ?? holding.panelOf(id));
     editor.showAnswer(describeAnswerIn(book, id));
     remember();
@@ -105,26 +108,13 @@ export function createWriter<Kept extends Note>(
     holding.start(starting);
   }
 
-  /**
-   * Shows what the book learnt since the reload, unless what was left is newer.
-   */
-  function catchUp(): void {
-    const id = editor.opened();
-
-    const known = id === null ? null : book.submission(id);
-
-    const started = holding.started();
-
-    if (!started || !known || submission(known.comment.id) !== known) {
+  function release(id: string): void {
+    if (editor.opened() !== id) {
       return;
     }
 
-    if (known.comment.changed !== started.comment.changed) {
-      editor.amend(known.comment);
-    }
-
-    holding.drop(known.comment.id);
-    remember();
+    editor.leave();
+    forget();
   }
 
   function complete(completed: Submission<Kept>): void {
@@ -138,7 +128,7 @@ export function createWriter<Kept extends Note>(
   }
 
   function refresh(): void {
-    catchUp();
+    version.catchUp();
     editor.showAnswer(describeAnswerIn(book, editor.opened()));
 
     const saving = describeSaving(book, editor.opened(), refusal);
@@ -155,8 +145,12 @@ export function createWriter<Kept extends Note>(
     start,
     drop: () => void holding.leave(editor.opened()),
     open,
-    write: (id, change) => void write(id, change),
+    write(id, change) {
+      onTake(id);
+      write(id, change);
+    },
     close: editor.close,
+    release,
     complete,
     refresh,
     openLater: (id) => void holding.keep(id, null),

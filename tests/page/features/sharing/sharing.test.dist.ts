@@ -12,6 +12,7 @@ import {
   draft,
   editor,
   isPicking,
+  layer,
   longLimit,
   outcome,
   shopPage,
@@ -50,6 +51,30 @@ const holdSaves = `(() => {
     return ask(...asked);
   };
 })()`;
+
+/**
+ * Has the server fail each save and removal of a page while `window.isFailing`.
+ */
+const failSaves = `(() => {
+  const ask = window.fetch;
+  window.isFailing = true;
+  window.fetch = (...asked) => {
+    return window.isFailing && (asked[1]?.method ?? "GET") !== "GET"
+      ? Promise.reject(new TypeError("refused"))
+      : ask(...asked);
+  };
+})()`;
+
+/**
+ * Has a page find its server again, as its author comes back to it.
+ */
+const recover = 'window.isFailing = false; window.dispatchEvent(new Event("focus"))';
+
+const mark = `${layer}.shadowRoot.querySelector(".mark")`;
+
+const written = `${editor}?.querySelector("textarea").value`;
+
+const stored = 'Object.keys(localStorage).filter((key) => key.startsWith("protomatic:http")).map((key) => localStorage.getItem(key)).join()';
 
 let first: Page;
 
@@ -107,6 +132,23 @@ async function readSent(): Promise<number> {
   );
 
   return keys(sent.comments).length;
+}
+
+function expectSaved() {
+  return expect.poll(async () => {
+    return map(await shop.readComments(), ({ confident }) => confident);
+  });
+}
+
+/**
+ * Leaves a comment open in the first page, saved and showing in the second.
+ */
+async function share(text: string): Promise<void> {
+  await gesturesOn(first).comment(heading, text);
+
+  await expectOn(second, `${mark} !== null`).toBe(true);
+
+  await expectOn(first, stored).toBe("");
 }
 
 beforeEach(async () => {
@@ -350,3 +392,160 @@ test(
   },
   longLimit,
 );
+
+test("a comment opened in another page closes in the first, its last words going on there", async () => {
+  await share("Larger");
+
+  await first.call("Input.insertText", { text: " still" });
+
+  await second.click(mark);
+
+  await expectOn(first, `${editor} === null`).toBe(true);
+
+  expect(await second.evaluate(written)).toBe("Larger still");
+
+  await second.call("Input.insertText", { text: " and bold" });
+
+  await expectSaved().toEqual(["Larger still and bold"]);
+});
+
+test("words of both pages are saved once the server answers again, the older ones sent last", async () => {
+  await share("Larger");
+
+  await first.evaluate(failSaves);
+
+  await second.evaluate(failSaves);
+
+  await first.call("Input.insertText", { text: " still" });
+
+  await second.click(mark);
+
+  await expectOn(first, `${editor} === null`).toBe(true);
+
+  await second.call("Input.insertText", { text: " and bold" });
+
+  await second.evaluate(recover);
+
+  await expectSaved().toEqual(["Larger still and bold"]);
+
+  await first.evaluate(recover);
+
+  await call(first);
+
+  await expectOn(first, `${bar}.textContent`).not.toContain("not saved");
+
+  await first.press("Escape");
+
+  await expectSaved().toEqual(["Larger still and bold"]);
+
+  await first.click(mark);
+
+  await expectOn(first, written).toBe("Larger still and bold");
+});
+
+test(
+  "an older copy left in the browser neither replaces newer words nor brings back a deleted comment",
+  async () => {
+    await share("Larger");
+
+    const [{ id, visit, ...comment }] = await shop.readComments();
+
+    const key = `protomatic:${new URL("@protomatic/", shop.project.address).href}:${id}`;
+
+    const older = {
+      comment: {
+        ...comment,
+        id,
+        visit,
+        confident: "Older",
+        changed: comment.written,
+      },
+      visit: {
+        id: visit,
+        session: "session",
+      },
+      session: {
+        id: "session",
+      },
+    };
+
+    async function loadOlder(): Promise<void> {
+      await second.evaluate(
+        `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(JSON.stringify(older))})`,
+      );
+
+      await gesturesOn(second).reload();
+
+      await expectOn(second, stored).toBe("");
+    }
+
+    await loadOlder();
+
+    await expectSaved().toEqual(["Larger"]);
+
+    await first.click(buttonNamed("Delete"));
+
+    await expectSaved().toEqual([]);
+
+    await expectOn(first, stored).toBe("");
+
+    await loadOlder();
+
+    await expectSaved().toEqual([]);
+  },
+  longLimit,
+);
+
+test("a save ending late leaves the newer words another page could not save", async () => {
+  await share("Larger");
+
+  await first.evaluate(holdSaves);
+
+  await second.evaluate(failSaves);
+
+  await first.call("Input.insertText", { text: " still" });
+
+  await expectOn(first, "window.isSaving").toBe(true);
+
+  await second.click(mark);
+
+  await second.call("Input.insertText", { text: " and bold" });
+
+  await first.evaluate("window.answer(true)");
+
+  await expectSaved().toEqual(["Larger still"]);
+
+  await call(first);
+
+  await expectOn(first, `${bar}.textContent`).not.toContain("not saved");
+
+  expect(await first.evaluate(stored)).toContain("Larger still and bold");
+
+  await gesturesOn(first).reload();
+
+  await expectSaved().toEqual(["Larger still and bold"]);
+});
+
+test("a comment open in a page that stopped opens in another at once, with its unsaved words, and catches up there", async () => {
+  await share("Larger");
+
+  await first.evaluate(failSaves);
+
+  await first.call("Input.insertText", { text: " still" });
+
+  await stop(first);
+
+  await second.click(mark);
+
+  expect(await second.evaluate(written)).toBe("Larger still");
+
+  await goOn(first);
+
+  await second.call("Input.insertText", { text: " and bold" });
+
+  await expectOn(first, `${written} ?? "closed"`).toMatch(/closed|and bold$/u);
+
+  await first.evaluate(recover);
+
+  await expectSaved().toEqual(["Larger still and bold"]);
+});

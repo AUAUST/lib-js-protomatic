@@ -2,6 +2,7 @@ import { filter, map } from "@auaust/toolkit/array";
 
 import type { PageComment } from "#page/authoring/client";
 import type { CommentBook } from "#page/authoring/comments";
+import type { Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 import type { CommentPicking, Sending } from "#page/features/commenting/apis";
 import type { PageMember } from "#page/features/sharing";
@@ -12,6 +13,7 @@ interface PageMemberOptions {
   book: CommentBook<PageComment>;
   picking: CommentPicking;
   sending: Sending;
+  writing: Writing;
   reread(): Promise<void>;
 }
 
@@ -20,7 +22,7 @@ interface PageMemberOptions {
  */
 export function createPageMember(
   host: LayerHost,
-  { bar, book, picking, sending, reread }: PageMemberOptions,
+  { bar, book, picking, sending, writing, reread }: PageMemberOptions,
 ): PageMember {
   let isOn = true;
 
@@ -39,6 +41,7 @@ export function createPageMember(
     stopPicking: picking.followStop,
     forgetText: picking.forgetText,
     closeBar: bar.close,
+    release: writing.release,
     save: sending.save,
     reread,
     onHeld: bar.refresh,
