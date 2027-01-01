@@ -55,6 +55,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
 ## Element menu
 
 - **Picking an element opens Comment, Good and Bad, Comment under the pointer.** Choosing depth while picking stays as it is: arrows, or Alt and the wheel.
+- **On a phone, picking opens the panel at once, in place of the menu**, its meanings unfolded and a new text ready, the one written in the bar already in it as Confident. The keyboard opens only where nothing is said yet.
+  - Premise: every meaning is then chosen in one place, where nested menus cover one another and placing a text in them takes double taps. A reaction without words costs a tap more. With the text written, only a meaning or Save remains, which a keyboard would crowd.
 - **An element already commented on opens the same menu**, acting on its comment; its mark opens the comment itself.
   - Premise: one gesture gives one result, and adding a reaction to it stays as quick.
 - **Comment** opens the panel, and has no children.

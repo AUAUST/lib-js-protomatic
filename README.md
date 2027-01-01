@@ -342,12 +342,15 @@ With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a tr
 
 A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done or passed on: picking then starts a new one. One awaiting its author opens instead, to reply, a text written first being the reply. The mark of a comment opens the comment itself.
 
+On a phone, picking opens the panel of the comment at once, in place of the menu, on a new text with every meaning under it, as [Writing a comment](#writing-a-comment) tells.
+
 An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and its entry in the list tells so. The marks and the counts concern the comments not done; the list holds the done ones last, under `Settled`, each reopened by writing in it.
 
 ## Writing before picking
 
 The bar holds a text field, focused as it opens, unless by touch. Type what you think, then press `Cmd+Enter`, `Ctrl+Enter` or **Pick**, and pick the element: **Confident**, **Unsure**, **Later**, **Code**, the kinds of text of your own, **Good** and **Bad** show there, and `Enter` leaves it as Confident. Good and Bad open their subjects and points as on any element, and the one chosen holds the text; by touch, a first tap opens them and a second one chooses. Its first words show beside the name of the element while you pick, and a ✓ before them once it is placed. **Page** puts the text on the whole page instead, as Confident. With nothing typed, `Enter` and the arrows act on the bar.
 
+- **On a phone**, the panel opens in place of that choice, the text in its field as Confident until another meaning is chosen, and the keyboard closed.
 - **Leaving the choice** keeps the text as Confident. Leaving before it, or closing the bar, keeps it in the field, across a reload too.
 - **`Alt+C`** picks without the text, which stays in the field.
 - **A menu of the page** closing by script when it loses the focus stays open meanwhile; one shown by CSS alone, as by `:focus-within`, closes.

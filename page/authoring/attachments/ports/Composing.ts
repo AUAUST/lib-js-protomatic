@@ -18,4 +18,9 @@ export interface Composing {
    * was answered, told by its date when missing.
    */
   isOwn?: boolean;
+  /**
+   * Whether its words were written before it was opened, a phone then leaving
+   * its keyboard closed.
+   */
+  isWritten?: boolean;
 }

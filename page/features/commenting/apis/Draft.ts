@@ -16,4 +16,8 @@ export interface Draft {
    * Forgets it, once a comment holds it.
    */
   clear(): void;
+  /**
+   * Forgets it if it is `placed`, which a comment holds now.
+   */
+  forget(placed: string): void;
 }

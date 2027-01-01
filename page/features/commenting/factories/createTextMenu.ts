@@ -75,6 +75,11 @@ export function createTextMenu(
       opened = id;
       outline.show(element, text());
     },
+    confirm(element) {
+      if (text() !== "") {
+        outline.confirm(element, text());
+      }
+    },
     close: menu.close,
     refresh() {
       if (opened === null) {

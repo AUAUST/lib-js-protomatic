@@ -163,7 +163,7 @@ test("a text written first is kept until its element is picked, the page not tol
 
   await shop.page.click(buttonNamed("Page"));
 
-  expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
+  expect(await shop.page.evaluate(`${fieldNamed("Comment")}.value`)).toBe(
     "Whole",
   );
 

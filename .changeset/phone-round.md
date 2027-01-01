@@ -23,3 +23,4 @@
 - Change reports to print `later:` in place of `remember:`, and what a reply means before its words
 - Change the designer skill to settle, before editing for comments an agent left unanswered, which edits that agent already wrote, and to read comments as they are now saved
 - Fix the words of an answered reply being lost when a page not told of the answer yet changes it
+- Change picking an element on a phone to open the panel of its comment at once, in place of the menus, with the text written in the bar in its field

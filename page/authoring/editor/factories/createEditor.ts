@@ -104,7 +104,9 @@ export function createEditor<Kept extends Note>(
     fill(comment, composing);
     placement.follow(comment.id, state?.place ?? null);
 
-    if (composing?.at || state?.focus || !isToRead(comment, attachments)) {
+    const isWriting = composing?.at && !composing.isWritten;
+
+    if (isWriting || state?.focus || !isToRead(comment, attachments)) {
       focus.take();
     }
   }

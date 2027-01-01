@@ -86,5 +86,10 @@ export function createDraft(
     },
     text,
     clear,
+    forget(placed) {
+      if (text() === placed) {
+        clear();
+      }
+    },
   };
 }

@@ -3,8 +3,8 @@ import { toPromise } from "@auaust/toolkit/async";
 
 import { confidentTag } from "#notes/constants";
 import { isAwaiting } from "#page/authoring/comments";
-import { addEntry } from "#page/authoring/entries";
 import { completeSubmission, readVariantOn } from "#page/authoring/visits";
+import { addText } from "#page/features/commenting/operations/addText.ts";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
 import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import type { Composing, EntryPlace } from "#page/authoring/attachments";
@@ -119,20 +119,30 @@ export function createCommentOpening({
     }
   }
 
-  /**
-   * Opens one on a text just added to it, its meaning still to choose.
-   */
   function openOn(id: string, text: string, list: EntryPlace["list"]): void {
-    const comment = writer.submission(id)?.comment;
+    const at = addText(writer, id, text, list);
 
-    if (!comment || text === "") {
-      return void open(id);
-    }
+    open(
+      id,
+      at
+        ? {
+            tag: confidentTag,
+            at,
+            isOwn: false,
+          }
+        : undefined,
+    );
+  }
 
-    const { change, at } = addEntry(comment, confidentTag, text, list);
+  function openNew(id: string, text: string): void {
+    const at = addText(writer, id, text, "entries");
 
-    writer.write(id, change);
-    open(id, { tag: confidentTag, at });
+    open(id, {
+      tag: confidentTag,
+      at,
+      isOwn: false,
+      isWritten: at !== null,
+    });
   }
 
   function reply(id: string, text: string): void {
@@ -174,6 +184,7 @@ export function createCommentOpening({
   return {
     start,
     open: (id) => void open(id),
+    openNew,
     reply,
     openPage,
     reopen,

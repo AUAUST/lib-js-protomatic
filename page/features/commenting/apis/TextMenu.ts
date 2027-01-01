@@ -10,6 +10,10 @@ export interface TextMenu {
    */
   open(id: string, element: Element, at: Point | null): void;
   /**
+   * Tells for a moment that the text, unless empty, was placed on `element`.
+   */
+  confirm(element: Element): void;
+  /**
    * Leaves the text as the first of its choices, when it is open.
    */
   close(): void;

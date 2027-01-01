@@ -12,6 +12,11 @@ export interface CommentOpening {
    */
   open(id: string): void;
   /**
+   * Opens a comment on a new text, its meanings offered, `text` being that
+   * one unless empty.
+   */
+  openNew(id: string, text: string): void;
+  /**
    * Opens a comment awaiting its author, `text` being their reply unless empty.
    */
   reply(id: string, text: string): void;

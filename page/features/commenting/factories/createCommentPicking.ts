@@ -8,6 +8,7 @@ import { createTextMenu } from "#page/features/commenting/factories/createTextMe
 import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags.ts";
 import { createPicker } from "#page/interface/picker";
+import { isHandheld } from "#page/interface/placing";
 import type { PageComment } from "#page/authoring/client";
 import type { CommentPicking } from "#page/features/commenting/apis";
 import type { CommentPickingOptions } from "#page/features/commenting/types";
@@ -94,7 +95,13 @@ export function createCommentPicking(
 
       const id = existing?.id ?? opening.start(element);
 
-      (text === "" ? menu : textMenu).open(id, element, at);
+      if (isHandheld()) {
+        opening.openNew(id, text);
+        textMenu.confirm(element);
+        tellPlaced();
+      } else {
+        (text === "" ? menu : textMenu).open(id, element, at);
+      }
     },
   });
 
@@ -127,18 +134,12 @@ export function createCommentPicking(
     },
   });
 
-  function forgetText(placed: string): void {
-    if (draft.text() === placed) {
-      draft.clear();
-    }
-  }
-
   function tellPlaced(): void {
     if (text === "") {
       return;
     }
 
-    forgetText(text);
+    draft.forget(text);
     pages.tell({ type: "place", text });
   }
 
@@ -182,7 +183,7 @@ export function createCommentPicking(
         follow(picker.stop);
       }
     },
-    forgetText,
+    forgetText: draft.forget,
     refresh() {
       menu.refresh();
       textMenu.refresh();

@@ -1,9 +1,9 @@
 import type { Picker } from "#page/interface/picker";
 
 /**
- * Picking an element, then choosing in its menu what to say of it, or what the
- * text its author wrote before is, unless picking began by the keys of the
- * picker. It begins and ends in all open pages at once.
+ * Picking an element, then choosing in its menu, or in the panel on a phone,
+ * what to say of it, or what the text its author wrote before is, unless picking
+ * began by the keys of the picker. It begins and ends in all open pages at once.
  */
 export interface CommentPicking extends Picker {
   /**

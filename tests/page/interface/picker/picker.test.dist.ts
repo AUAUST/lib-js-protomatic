@@ -262,8 +262,6 @@ test("a first tap selects and a second one picks, the row of a touch screen choo
 
   await shop.page.tap("document.querySelector('a')");
 
-  await shop.page.tap(buttonNamed("Comment"));
-
   expect(await shop.page.evaluate(`${editor}.ariaLabel`)).toContain(
     "Read more",
   );
