@@ -59,9 +59,3 @@ entries:
     why: "not published on 2026-12-30: engrenage is at 0.39.0, metalbrain at 0.6.6"
     owner: toolkit 0.12.0 upgrade
     created: 2026-12-30T14:23:42Z
-  - id: PD-7eec69
-    subject: "Designer skill: edit cut short before its answer"
-    what: Records alone tell a successor whether the edit a reply asks is unbegun, half written or written; weigh command against skill step, then one writer
-    why: A usage limit stopped the standing agent mid-work on 2027-01-01; only its transcript told
-    owner: "shape session: phone round"
-    created: 2027-01-01T19:22:26Z

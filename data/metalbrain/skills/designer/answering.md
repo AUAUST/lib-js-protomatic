@@ -10,7 +10,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 
 ## Waiting
 
-1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state.
+1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you may have begun their edits. With any, before editing, run `check`, then read the code each edit would touch. The code alone tells whether an edit is written, half written or not begun: a change told may come from another edit, and `nothing changed` leaves out edits made before the server last started. Make only what is missing, then answer.
 2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
@@ -22,9 +22,9 @@ Make the edits the session sends you at once, or with the next Send where it say
 
 A comment asks what its `Asked now` lines say, where it has any. Its exchange tells what is done already: build on it, never redo it. Carry out a Keep or Drop whatever it changes, passing it on only where its stage is closed.
 
-For anything else, what the edit reaches decides, never the kind of the comment. State the change as one sentence with one result, taking an unsure comment by its plain reading and a reaction without text as confident. A comment asking no change now is `done`, its text for later left to the round's findings.
+For anything else, what the edit reaches decides, never the kind of the comment. State the change as one sentence with one result, taking an unsure text by its plain reading and a reaction without words as confident. A comment asking no change now is `done`, its texts for later left to the round's findings.
 
-The `code:` text of a comment is no point of it, but for the product's code, after the round: do nothing for it, and answer `passed-on` where you would answer `done`.
+A `code:` text is no point of its comment, but for the product's code, after the round: do nothing for it, and answer `passed-on` where you would answer `done`.
 
 Take each point of a comment by itself. Its one state is `passed-on` when any point is, otherwise `awaiting` when any asks, its note telling what is done, a proof included, and what is left.
 
@@ -65,4 +65,4 @@ pnpm protomatic answer <folder> <id>… --state <done|passed-on|awaiting> --note
 - One command answers all the comments sharing a state and a note.
 - `--proof` with each `done` leaving a proof of the comment in the code: `proofs` forgets it otherwise.
 - `awaiting` only where one answer from the person decides the edit: the note asks it.
-- The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows and what it takes away besides what was asked, the reading taken of an unsure comment, or why it is passed on.
+- The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows and what it takes away besides what was asked, the reading taken of an unsure text, or why it is passed on.

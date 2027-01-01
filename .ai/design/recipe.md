@@ -443,6 +443,7 @@ Decided on 33 past Sends timed and twenty trial runs, ten past comments on each 
   - 12 commands were refused, mostly several reads chained in one.
 - **Set in place**: one agent for the whole round, on Sonnet, waiting by itself, editing and answering comment by comment; what the edit reaches decides whether it edits; a shared rule is changed everywhere it applies, never overridden for one element. What it passes on reaches the session by a wait of its own.
 - **What it probes**: whether it edits what it should and passes on the rest, how long a comment waits, and whether the end of `protomatic wait` wakes it, seen only with a harmless command. Overturned when it edits what it should pass on; the session then holds the wait where only the waking fails.
+- **A usage limit stopped it once** between its edits and its answers, a comment replied to looking the same whether its new edit was written or not. The next agent settles that from `check` and the code before editing, no command or state recording it: `check` tells what changed since the comment was last reported, and the code the rest.
 - **Praise and what is kept for later** end no wait: the findings' writer reads them in the comments' folder at the round's end.
 
 ### A round inside its project

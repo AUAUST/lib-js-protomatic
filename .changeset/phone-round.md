@@ -21,4 +21,5 @@
 - Change Comment in the menu of an element to open the panel at once, its kinds of text being chosen there
 - Add names more precise than a point, to any depth, in the menus and the panel, with Top, Right, Bottom and Left under Too close and Too far
 - Change reports to print `later:` in place of `remember:`, and what a reply means before its words
+- Change the designer skill to settle, before editing for comments an agent left unanswered, which edits that agent already wrote, and to read comments as they are now saved
 - Fix the words of an answered reply being lost when a page not told of the answer yet changes it
