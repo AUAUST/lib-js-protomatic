@@ -279,7 +279,7 @@ Two kinds of page are measured:
 | Each step left               | The comments left on it                      | What an open page showed then at the same address and width, otherwise what the comment saved                                      |
 
 - Every open page answers in its author's session, one behind a password included. Nothing that signs them in leaves their browser.
-- A page the edit left stale is reloaded first, and measured once back: one whose reload the server announced but holds back over 2.5 s, or one open since an edit Vite does not follow, such as a server's template. An edit in a folder starting with a dot counts for none. What is being written in the layer is kept. A page not back within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
+- A page the edit left stale is reloaded first, and measured once back: one whose reload the server announced but holds back over 2.5 s, or one open since an edit Vite does not follow, such as a server's template. Any other file saved in the project counts, a note included, but one in a folder starting with a dot. What is being written in the layer is kept, not what the page itself forgets on a reload. A page not back within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
 - `pnpm protomatic reload design/comments` reloads every open page alone, and fails when one is not back in time.
 - A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.
 - A comment saves only the text and box of its element: against it, styles are told as they `now` are, those of the edited lines first.

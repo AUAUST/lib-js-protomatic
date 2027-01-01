@@ -59,3 +59,15 @@ entries:
     why: "not published on 2026-12-30: engrenage is at 0.39.0, metalbrain at 0.6.6"
     owner: toolkit 0.12.0 upgrade
     created: 2026-12-30T14:23:42Z
+  - id: PD-7c9710
+    subject: Phone design for issue 46
+    what: "Record in 46, after the author tries the proof in scratchpad scratch-pSEHqT: press type read from pointerdown, view cut by keyboard, bar and arrows docked as a sheet"
+    why: Safari click hid touch, so one tap picked; readView ignores the keyboard at scale 1
+    owner: main session
+    created: 2027-01-01T13:44:57Z
+  - id: PD-d681e1
+    subject: Picking by depth and reach for issue 46
+    what: "Record in 46: minus and plus step in and out, arrows go between siblings, each disabled when it leads nowhere; a dim frame holds the siblings the arrows reach. Proof in scratchpad scratch-pSEHqT"
+    why: Four arrows mixed two dimensions, and only trying told what was reachable
+    owner: main session
+    created: 2027-01-01T13:53:22Z

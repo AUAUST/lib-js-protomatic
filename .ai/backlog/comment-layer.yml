@@ -1,7 +1,4 @@
 purpose: The layer a person comments with, laid over the pages.
-taps:
-  - {id: BL-16451a, at: 2027-01-01T12:27:44Z, note: "A second round met it: every edit checked on saved copies, none measured on the page"}
-  - {id: BL-16451a, at: 2027-01-01T12:31:26Z, note: "A password asked at the address of the step itself goes untold: comparePage compares addresses alone, so its comments read as not showing"}
 entries:
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
@@ -67,15 +64,6 @@ entries:
     why: An overview draws one variant for several subjects at one address. Seen once, in the trial of 2026-12-29.
     want: A container can name the page it draws, beside its variant.
     created: 2026-12-29T21:36:12Z
-  - id: BL-16451a
-    title: A check cannot measure a page behind a password
-    why: Cookies are never kept, so each step reopened lands on the password page
-    want: A check reaches the page its author has open, without keeping what signs them in
-    leads:
-      - "round of 2026-12-29: pages were saved with curl, served and rendered by hand"
-    related:
-      - BL-a14e53
-    created: 2026-12-29T23:43:16Z
   - id: BL-fc5faa
     title: No command renders a saved copy of a page
     why: Where one visit of a browser makes the development server lose its session, each agent builds its own copy
@@ -83,12 +71,6 @@ entries:
     leads:
       - "round of 2026-12-29: interception lost the styles, a plain server the fonts"
     created: 2026-12-29T23:43:17Z
-  - id: BL-82923f
-    title: An agent cannot reload the page its author has open
-    why: Where the server does not reload it, the author judges old content after an edit
-    leads:
-      - "round of 2026-12-29: notes asked the author to reload; check did tell the page was old"
-    created: 2026-12-29T23:43:18Z
   - id: BL-3c820a
     title: Checkers script their own measures of overlaps, cut text and misaligned marks
     why: Two checkers and a builder each wrote one, over widths, schemes, subjects and enlarged text
@@ -169,15 +151,6 @@ entries:
     why: Its shift is measured zoomed, then zoomed again as it is applied; read in code, not run
     done: Dragged under a zoom on html, it stays under the pointer
     created: 2026-12-30T23:04:06Z
-  - id: BL-262745
-    title: "`check` tells what one open page shows, though several are open and answer"
-    sites:
-      - src/reporting/checks/factories/createPageAsker.ts
-    why: The page showing the most comments wins; those another shows are opened again as steps, which a password stops
-    want: Each comment measured on whichever open page shows it
-    related:
-      - BL-16451a
-    created: 2027-01-01T12:31:23Z
   - id: BL-1fea58
     title: An answered reply still changed in a page not yet told the answer loses the words answered
     sites:
