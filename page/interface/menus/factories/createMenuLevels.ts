@@ -1,8 +1,8 @@
 import { findIndex, indexOf } from "@auaust/toolkit/array";
 
-import { build } from "#page/interface/dom";
+import { buildLevel } from "#page/interface/menus/operations/buildLevel.ts";
 import { focusElement } from "#page/interface/menus/operations/focusElement.ts";
-import { putLevel } from "#page/interface/menus/operations/putLevel.ts";
+import { putLevels } from "#page/interface/menus/operations/putLevels.ts";
 import { showLevel } from "#page/interface/menus/operations/showLevel.ts";
 import { enabledIn } from "#page/interface/menus/utils/enabledIn.ts";
 import type { MenuLevels } from "#page/interface/menus/apis";
@@ -21,7 +21,7 @@ function mark(level: MenuLevel, opened: DrawnEntry | null): void {
 
 export function createMenuLevels(
   root: ShadowRoot,
-  { foot, onAdd, onRemove, onMove, ...events }: MenuLevelsOptions,
+  { foot, dock, onAdd, onRemove, onMove, ...events }: MenuLevelsOptions,
 ): MenuLevels {
   let levels: readonly MenuLevel[] = [];
 
@@ -37,6 +37,10 @@ export function createMenuLevels(
 
   function keep(): void {
     clearTimeout(opening);
+  }
+
+  function place(): void {
+    putLevels(levels, placed, dock);
   }
 
   function closeFrom(depth: number): void {
@@ -64,6 +68,8 @@ export function createMenuLevels(
       box.remove();
     }
 
+    dock.put(levels[0] ?? null);
+
     if (last) {
       mark(last, null);
     }
@@ -72,28 +78,15 @@ export function createMenuLevels(
   }
 
   function add(read: MenuLevel["read"], isPinned: boolean): MenuLevel {
-    const depth = levels.length;
+    const row = levels.length === 0 ? { place: placed, foot: foot() } : null;
 
-    const box = build("div", {
-      className: depth === 0 ? "menu row" : "menu",
-      role: depth === 0 ? "menubar" : "menu",
-      tabIndex: -1,
-    });
-
-    const level: MenuLevel = {
-      box,
-      read,
-      drawn: new Map(),
-      foot: depth === 0 ? foot() : null,
-      opened: null,
-      isPinned,
-    };
+    const level = buildLevel(row, read, isPinned);
 
     onAdd(level);
-    root.append(box);
+    root.append(level.box);
     levels = [...levels, level];
     showLevel(level, root, events);
-    putLevel(levels, depth, placed);
+    place();
     onMove();
 
     return level;
@@ -165,8 +158,9 @@ export function createMenuLevels(
       }
 
       showLevel(level, root, events);
-      putLevel(levels, depth, placed);
     }
+
+    place();
   }
 
   return {
@@ -179,5 +173,6 @@ export function createMenuLevels(
     keep,
     closeFrom,
     refresh,
+    place,
   };
 }

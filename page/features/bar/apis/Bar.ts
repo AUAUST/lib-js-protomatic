@@ -14,6 +14,10 @@ export interface Bar {
    */
   refresh(): void;
   /**
+   * Shows what stands in for the keys and the mouse as it is now, and only that.
+   */
+  refreshMode(): void;
+  /**
    * Does nothing when only its handle shows.
    */
   close(): void;

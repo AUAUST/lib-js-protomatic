@@ -123,6 +123,7 @@ export function createCommenting(
       bar.forgetOutcome();
       void reread();
     },
+    onSelect: bar.refreshMode,
     onChange: bar.refresh,
   });
 

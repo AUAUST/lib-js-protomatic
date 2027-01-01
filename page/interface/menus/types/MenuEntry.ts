@@ -8,6 +8,15 @@ export interface MenuEntry {
   id: string;
   text: string;
   /**
+   * Whether its text is a sign, drawn larger than words.
+   */
+  isSign?: boolean;
+  /**
+   * What tells those standing together from those beside them, none
+   * forming one group.
+   */
+  group?: string;
+  /**
    * What names it where its text does not.
    */
   label?: string;
@@ -22,9 +31,9 @@ export interface MenuEntry {
    */
   address?: string;
   /**
-   * What colors it, plain without one.
+   * What colors it, plain without one, `main` being what the menu is there for.
    */
-  tone?: "good" | "bad";
+  tone?: "good" | "bad" | "main";
   /**
    * Whether what it stands for holds now, missing when it stands for nothing.
    */

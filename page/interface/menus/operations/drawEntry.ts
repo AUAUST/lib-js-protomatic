@@ -1,19 +1,11 @@
 import { build, buildButton, buildShortcut } from "#page/interface/dom";
+import { createPressReader } from "#page/interface/placing";
 import type { EntryEvents } from "#page/interface/menus/apis";
 import type {
   DrawnEntry,
   MenuEntry,
   MenuLevel,
-  PressSource,
 } from "#page/interface/menus/types";
-
-function sourceOf({ detail, pointerType }: PointerEvent): PressSource {
-  if (detail === 0) {
-    return "key";
-  }
-
-  return pointerType === "touch" ? "touch" : "mouse";
-}
 
 /**
  * Draws what an entry never changes, `amendEntry` giving it the rest.
@@ -37,6 +29,8 @@ export function drawEntry(
     button,
     words,
   };
+
+  const sourceOf = createPressReader(item);
 
   if (button instanceof HTMLButtonElement) {
     button.type = "button";

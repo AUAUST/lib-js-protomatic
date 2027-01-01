@@ -33,10 +33,26 @@ export function showLevel(
     }),
   );
 
+  const drawn = [...level.drawn.values()];
+
   const items = [
-    ...map([...level.drawn.values()], ({ item }) => item),
+    ...map(drawn, ({ item }) => item),
     ...(level.foot ? [level.foot] : []),
   ];
+
+  for (const [index, { entry, item }] of drawn.entries()) {
+    const { group } = entry;
+
+    item.classList.toggle(
+      "first",
+      index === 0 || drawn[index - 1]?.entry.group !== group,
+    );
+
+    item.classList.toggle(
+      "last",
+      index === drawn.length - 1 || drawn[index + 1]?.entry.group !== group,
+    );
+  }
 
   for (const child of toArray(box.children)) {
     if (!some(items, (item) => item === child)) {

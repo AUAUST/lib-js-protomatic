@@ -3,6 +3,7 @@ import {
   createMovable,
   keepInView,
   placeBeside,
+  readView,
   type Point,
 } from "#page/interface/placing";
 import { boundsOf } from "#page/reading/elements";
@@ -13,6 +14,11 @@ import type { PlacementOptions } from "#page/authoring/editor/types";
  * The height the fields may take as they are written in.
  */
 const reserve = 160;
+
+/**
+ * What stays clear above and below the panel, together.
+ */
+const margins = 16;
 
 export function createPlacement(
   root: ShadowRoot,
@@ -37,6 +43,26 @@ export function createPlacement(
   let chosen: Point = { x: 0, y: 0 };
 
   let frame = 0;
+
+  /**
+   * Keeps the panel within what the keyboard leaves of the view, what is written
+   * in it still showing.
+   */
+  function fit(): void {
+    const height = `${readView().height - margins}px`;
+
+    if (height === box.style.maxHeight) {
+      return;
+    }
+
+    box.style.maxHeight = height;
+
+    const focused = root.activeElement;
+
+    if (focused && box.contains(focused)) {
+      focused.scrollIntoView({ block: "nearest" });
+    }
+  }
 
   function put(place: Point): void {
     chosen = place;
@@ -72,6 +98,8 @@ export function createPlacement(
       return;
     }
 
+    fit();
+
     const element = elementOf(followed);
 
     if (element && offset) {
@@ -92,6 +120,7 @@ export function createPlacement(
     follow(id, stood) {
       followed = id;
       movable.move(null);
+      fit();
       settle(elementOf(id));
       offset = stood?.offset ?? offset;
       keepBeside();

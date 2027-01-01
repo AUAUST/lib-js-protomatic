@@ -6,7 +6,7 @@ export interface ModeMenuOptions {
    */
   read(): BarMode | null;
   /**
-   * Where the handle is.
+   * Where the handle is, which a phone has the menu in place of.
    */
   beside(): DOMRect;
   /**

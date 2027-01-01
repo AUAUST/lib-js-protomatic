@@ -1,5 +1,7 @@
+import { gap } from "#page/interface/menus/constants";
 import { placeNested } from "#page/interface/menus/utils/placeNested.ts";
 import { placeRow } from "#page/interface/menus/utils/placeRow.ts";
+import { readView } from "#page/interface/placing";
 import type { MenuLevel, MenuPlace } from "#page/interface/menus/types";
 
 /**
@@ -16,6 +18,8 @@ export function putLevel(
   if (!box) {
     return;
   }
+
+  box.style.maxHeight = `${readView().height - 2 * gap}px`;
 
   const opener = levels[depth - 1]?.opened;
 

@@ -94,7 +94,7 @@ export function createActionMenu(
         return void menu.close();
       }
 
-      menu.open(listEntries, place);
+      menu.open(listEntries, place, isWriting);
       onOpen();
 
       if (isWriting) {

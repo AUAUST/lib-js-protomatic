@@ -22,6 +22,10 @@ export interface Picker {
    */
   move(direction: Direction): void;
   /**
+   * Whether an element stands there, never while none is selected.
+   */
+  canMove(direction: Direction): boolean;
+  /**
    * Picks the element selected, if any.
    */
   pick(): void;

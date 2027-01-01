@@ -64,9 +64,9 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    ├─ interface/  #page/interface/…  Draw parts that know no comment.
    │  ├─ dom  Build the elements the layer is drawn with.
    │  ├─ menus  Offer entries in a row whose nested menus open at once, by mouse, touch or keys.
-   │  ├─ outline  Outline an element of the page and follow it as it moves.
+   │  ├─ outline  Outline elements of the page and follow them as they move.
    │  ├─ picker  Let the author choose an element of the page by pointer, keys or touch, without the page reacting.
-   │  └─ placing  Place a panel in view: beside what it concerns, or where the author moved it out of the way.
+   │  └─ placing  Place a panel in view: beside what it concerns, or where the author moved it out of the way; tell how the screen is held and pressed.
    ├─ layer  Compose the layer: what the author does on it, and what each part then shows.
    └─ reading/  #page/reading/…  Read the page, drawing nothing on it.
       ├─ elements  Describe an element of the page so that it is found again after a redraw, a reload or a reordering.

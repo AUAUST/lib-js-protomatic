@@ -11,11 +11,36 @@ import type {
 import type { CommentingBarOptions } from "#page/features/commenting/types";
 import type { Direction } from "#page/reading/elements";
 
-const arrows: readonly (readonly [string, string, Direction])[] = [
-  ["↑", "The element around", "out"],
-  ["↓", "The element inside", "in"],
-  ["←", "The element before", "previous"],
-  ["→", "The element after", "next"],
+const steps: readonly Readonly<{
+  text: string;
+  label: string;
+  direction: Direction;
+  group: string;
+}>[] = [
+  {
+    text: "+",
+    label: "The element inside",
+    direction: "in",
+    group: "depth",
+  },
+  {
+    text: "−",
+    label: "The element around",
+    direction: "out",
+    group: "depth",
+  },
+  {
+    text: "←",
+    label: "The element before",
+    direction: "previous",
+    group: "neighbours",
+  },
+  {
+    text: "→",
+    label: "The element after",
+    direction: "next",
+    group: "neighbours",
+  },
 ];
 
 const sendingTexts = {
@@ -117,22 +142,23 @@ export function createCommentingBar({
     return picking.isPicking()
       ? {
           title: "Picking an element, click to cancel",
-          actions: [
-            ...map(arrows, ([text, label, direction]) => {
-              return {
-                id: direction,
-                text,
-                label,
-                run: () => void picking.move(direction),
-              };
-            }),
-            {
-              id: "picked",
-              text: "Pick",
-              label: "Pick this element",
-              run: picking.pick,
-            },
-          ],
+          ending: {
+            id: "picked",
+            text: "Pick",
+            label: "Pick this element",
+            tone: "main",
+            isDisabled: picking.selected() === null,
+            run: picking.pick,
+          },
+          actions: map(steps, ({ direction, ...step }) => {
+            return {
+              ...step,
+              id: direction,
+              isSign: true,
+              isDisabled: !picking.canMove(direction),
+              run: () => void picking.move(direction),
+            };
+          }),
           leave: picking.stop,
         }
       : null;

@@ -1,5 +1,10 @@
 import { buildButton } from "#page/interface/dom";
-import { createMovable } from "#page/interface/placing";
+import {
+  createMovable,
+  createPressReader,
+  followView,
+  isKeyboardOpen,
+} from "#page/interface/placing";
 import type { Handle } from "#page/features/bar/apis";
 import type { HandleOptions } from "#page/features/bar/types";
 
@@ -23,7 +28,8 @@ const style = `
   opacity: .55;
   pointer-events: auto;
 }
-.handle.hidden {
+.handle.hidden,
+.handle[data-covered] {
   visibility: hidden;
 }
 .handle.signed,
@@ -60,8 +66,17 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
     ariaLabel: "Protomatic",
   });
 
+  const sourceOf = createPressReader(element);
+
   element.addEventListener("click", (event) => {
-    onPress(event instanceof PointerEvent && event.pointerType === "touch");
+    onPress(sourceOf(event) === "touch");
+  });
+
+  /**
+   * Above a keyboard, it would cover what is written in.
+   */
+  followView(() => {
+    element.toggleAttribute("data-covered", isKeyboardOpen());
   });
 
   createMovable(element, {
@@ -81,7 +96,7 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
 
       element.className = `handle ${state}`;
       element.classList.toggle("signed", shown === sign);
-      element.classList.toggle("hidden", state === "resting" && isHidden);
+      element.classList.toggle("hidden", state !== "alert" && isHidden);
       element.title = title;
 
       if (element.textContent !== shown) {

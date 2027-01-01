@@ -14,6 +14,7 @@ export { elementBeside } from "#page/reading/elements/utils/elementBeside.ts";
 export { isReachable } from "#page/reading/elements/utils/isReachable.ts";
 export { isShown } from "#page/reading/elements/utils/isShown.ts";
 export { listRoots } from "#page/reading/elements/utils/listRoots.ts";
+export { neighboursOf } from "#page/reading/elements/utils/neighboursOf.ts";
 export { parentOf } from "#page/reading/elements/utils/parentOf.ts";
 export { queryPath } from "#page/reading/elements/utils/queryPath.ts";
 export { readModal } from "#page/reading/elements/utils/readModal.ts";

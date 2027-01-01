@@ -48,4 +48,9 @@ export interface MenuLevels {
    * Shows the entries as they are now, each level back in its place.
    */
   refresh(): void;
+  /**
+   * Puts each level in its place again, the view or what it stands by
+   * having moved.
+   */
+  place(): void;
 }

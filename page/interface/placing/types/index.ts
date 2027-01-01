@@ -2,4 +2,5 @@
 
 export type * from "#page/interface/placing/types/MovableOptions.ts";
 export type * from "#page/interface/placing/types/Point.ts";
+export type * from "#page/interface/placing/types/PressSource.ts";
 export type * from "#page/interface/placing/types/Size.ts";

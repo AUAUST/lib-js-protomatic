@@ -2,22 +2,27 @@ import { includes, map, some } from "@auaust/toolkit/array";
 
 import { build } from "#page/interface/dom";
 import { style } from "#page/interface/menus/constants";
+import { createDock } from "#page/interface/menus/factories/createDock.ts";
 import { createEntryTyping } from "#page/interface/menus/factories/createEntryTyping.ts";
 import { createMenuHover } from "#page/interface/menus/factories/createMenuHover.ts";
 import { createMenuLevels } from "#page/interface/menus/factories/createMenuLevels.ts";
 import { focusElement } from "#page/interface/menus/operations/focusElement.ts";
+import { listenOutside } from "#page/interface/menus/operations/listenOutside.ts";
 import { takeMenuKey } from "#page/interface/menus/operations/takeMenuKey.ts";
 import { enabledIn } from "#page/interface/menus/utils/enabledIn.ts";
 import { isOnlyOpening } from "#page/interface/menus/utils/isOnlyOpening.ts";
 import { readFocused } from "#page/interface/menus/utils/readFocused.ts";
-import { followView } from "#page/interface/placing";
+import {
+  createStillness,
+  followView,
+  type PressSource,
+} from "#page/interface/placing";
 import type { Menu } from "#page/interface/menus/apis";
 import type {
   DrawnEntry,
   MenuLevel,
   MenuOptions,
   MenuPlace,
-  PressSource,
 } from "#page/interface/menus/types";
 import type { LayerHost } from "#page/reading/host";
 
@@ -32,8 +37,11 @@ export function createMenu(
     onClose,
   }: MenuOptions = {},
 ): Menu {
+  const dock = createDock(root);
+
   const levels = createMenuLevels(root, {
     foot,
+    dock,
     onAdd: listen,
     onRemove: (closing) => {
       typing.leave(closing);
@@ -45,6 +53,11 @@ export function createMenu(
     onAim: (level, drawn, to) => {
       hover.aim(level, drawn, to);
     },
+  });
+
+  const settle = createStillness(() => {
+    levels.place();
+    onMove?.();
   });
 
   const typing = createEntryTyping(root, levels);
@@ -106,7 +119,7 @@ export function createMenu(
    */
   function isOwn(path: readonly EventTarget[]): boolean {
     return some(
-      [...around, ...map(levels.list(), ({ box }) => box)],
+      [...around, dock.dim, ...map(levels.list(), ({ box }) => box)],
       (element) => {
         return some(path, (target) => {
           return target instanceof Node && element.contains(target);
@@ -130,6 +143,9 @@ export function createMenu(
       }
     });
 
+    box.addEventListener("focusin", settle);
+    box.addEventListener("focusout", settle);
+
     box.addEventListener("focusout", ({ relatedTarget }) => {
       const isInLayer = (
         relatedTarget instanceof Element && relatedTarget.getRootNode() === root
@@ -144,25 +160,11 @@ export function createMenu(
   if (!isLasting) {
     onKey((event) => takeMenuKey(event, root, levels, typing, close));
 
-    globalThis.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (!isOwn(event.composedPath())) {
-          leaveOutside();
-        }
-      },
-      { capture: true },
-    );
-
-    window.addEventListener("blur", () => {
-      if (document.activeElement instanceof HTMLIFrameElement) {
-        leaveOutside();
-      }
-    });
+    listenOutside(isOwn, leaveOutside);
   }
 
   root.append(build("style", { textContent: style }));
-  followView(levels.refresh);
+  followView(settle);
 
   return {
     isOpen: () => levels.list().length > 0,

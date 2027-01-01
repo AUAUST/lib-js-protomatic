@@ -28,6 +28,19 @@ export default defineConfig({
 
 The layer saves beside the script's own address, unless `data-address` gives another.
 
+### Judging from a phone
+
+A phone on the same network opens the pages by the computer's address, and its comments are saved with the others. Vite listens to the network once told to:
+
+```ts
+server: { host: true },
+```
+
+- **Pages Vite serves** need nothing else: open the `Network` address Vite prints.
+- **Pages another server renders** need three more settings, `192.168.1.20` standing for the computer's address: that server listens to the network too, its pages load `/@vite/client` from `http://192.168.1.20:5173` rather than from `localhost`, which on the phone is the phone itself, and `server.cors` allows the origin the phone opens them at, as `cors: { origin: "http://192.168.1.20:8000" }`. A page with no build takes the same address in its `<script>`.
+
+**Anyone on the network then reaches the server**: the sources it serves, the comments and their saving. Do it on a network you trust, and take `host` out once done.
+
 ## Adding the designer skill
 
 List the package in `extensions`: in `.config/engrenage.ts` where the project uses engrenage, otherwise in `.config/metalbrain.ts`.
@@ -301,24 +314,27 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
 - **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by replying in the comment or it is closed.
 - **While you pinch the page**, the layer stands in the part of it you see.
+- **On a phone**, the handle opens the bar without the keyboard. Its field, once tapped, turns it into a sheet right above the keyboard, the page dimmed; closing the keyboard or tapping the page gives the bar back, its text kept. The panel of a comment stays above the keyboard too, scrolling when taller.
 - **Hide the handle**, under "⋯", leaves nothing of it in view at rest, a variant's place and questions waiting included: `Alt+Space` opens the bar. It still shows while you pick, and when comments are not saved. The choice holds for every page and window of the site in this browser, until **Show the handle**, in the same menu. It is not offered where touch is the only pointer.
 - **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
 
 ## Picking an element
 
-| Input                           | Does                                                                                         |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Alt+Space`                     | Opens the bar, Pick under the pointer, or closes it                                          |
-| `Cmd+Enter` or `Ctrl+Enter`     | From the field of the bar, starts picking what its text is on                                |
-| `Alt+C`, or **Pick** in the bar | Starts picking; `Alt+C` again, or a click on the handle, leaves it                           |
-| Pointer                         | Selects the element under it, disabled buttons and shadow roots included                     |
-| `↑` `↓`                         | Selects the element around it, or goes back in                                               |
-| `←` `→`                         | Selects its neighbour                                                                        |
-| Wheel                           | Scrolls what is under the pointer, as without the layer                                      |
-| `Alt` and the wheel             | Rolled up, selects the element around; down, goes back in                                    |
-| Click, or `Enter`               | Picks the selected element; the page does not react                                          |
-| Touch                           | A tap selects, a second one picks; a row beside the handle holds the arrows, Pick and Cancel |
-| `Escape`                        | Leaves                                                                                       |
+| Input                           | Does                                                                                                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alt+Space`                     | Opens the bar, Pick under the pointer, or closes it                                                                                                                                                                       |
+| `Cmd+Enter` or `Ctrl+Enter`     | From the field of the bar, starts picking what its text is on                                                                                                                                                             |
+| `Alt+C`, or **Pick** in the bar | Starts picking; `Alt+C` again, or a click on the handle, leaves it                                                                                                                                                        |
+| Pointer                         | Selects the element under it, disabled buttons and shadow roots included                                                                                                                                                  |
+| `↑` `↓`                         | Selects the element around it, or goes back in                                                                                                                                                                            |
+| `←` `→`                         | Selects its neighbour                                                                                                                                                                                                     |
+| Wheel                           | Scrolls what is under the pointer, as without the layer                                                                                                                                                                   |
+| `Alt` and the wheel             | Rolled up, selects the element around; down, goes back in                                                                                                                                                                 |
+| Click, or `Enter`               | Picks the selected element; the page does not react                                                                                                                                                                       |
+| Touch                           | A tap selects; a second one on that element, or **Pick**, picks it. Beside the handle, or in its place on a phone, **+** selects the element inside, **−** the one around, `←` and `→` a neighbour, and **Cancel** leaves |
+| `Escape`                        | Leaves                                                                                                                                                                                                                    |
+
+A dashed frame surrounds the neighbours `←` and `→` reach, each outlined faintly: on a phone for each element selected, with a mouse once an arrow moved the selection, until the pointer selects again. A button of touch leading nowhere is disabled.
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 

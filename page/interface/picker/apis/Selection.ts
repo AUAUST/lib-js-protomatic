@@ -26,6 +26,11 @@ export interface Selection {
    */
   point(at: MouseEvent): void;
   /**
+   * Selects what a finger tapped, and tells whether it already was: the element
+   * selected itself, or the one it was widened from.
+   */
+  tap(at: MouseEvent): boolean;
+  /**
    * Holds what the keys selected before the pointer first told where it rests.
    */
   rest(at: MouseEvent): void;
@@ -42,7 +47,12 @@ export interface Selection {
    */
   step(direction: Direction): void;
   /**
-   * Steps, then brings the element in view.
+   * Whether a step leads somewhere, never while nothing is selected.
+   */
+  canMove(direction: Direction): boolean;
+  /**
+   * Steps by an arrow, framing what the next ones reach, then brings the
+   * element in view.
    */
   move(direction: Direction): void;
   /**

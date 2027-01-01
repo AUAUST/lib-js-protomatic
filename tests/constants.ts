@@ -35,7 +35,7 @@ export const openingLimit = 2 * (launchLimit + stepLimit) + 2000;
  * The page most tests of the layer run on, with its styles.
  */
 export const shopPage = `<!doctype html>
-<title>Shop</title>
+<meta name="viewport" content="width=device-width"><title>Shop</title>
 <link rel="stylesheet" href="/shop.css">
 <h1>Families</h1>
 <ul></ul>
@@ -105,3 +105,8 @@ export const outcome = `${layer}.shadowRoot.querySelector('.outcome:not([hidden]
 export const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])')`;
 
 export const panel = `${editor}?.querySelector('h2').textContent`;
+
+/**
+ * How many elements the frame tells the arrows reach, the one selected included.
+ */
+export const reached = `${layer}.shadowRoot.querySelectorAll('.reach:not([hidden]) > :not(.frame)').length`;

@@ -1,9 +1,5 @@
-import type {
-  DrawnEntry,
-  MenuLevel,
-  PressSource,
-} from "#page/interface/menus/types";
-import type { Point } from "#page/interface/placing";
+import type { DrawnEntry, MenuLevel } from "#page/interface/menus/types";
+import type { Point, PressSource } from "#page/interface/placing";
 
 /**
  * Told what the author does on the entries of a menu.

@@ -1,6 +1,7 @@
 import { build } from "#page/interface/dom";
 import { createSelection } from "#page/interface/picker/factories/createSelection.ts";
 import { createWheel } from "#page/interface/picker/factories/createWheel.ts";
+import { createPressReader } from "#page/interface/placing";
 import { readShortcut, type LayerHost } from "#page/reading/host";
 import type { Picker } from "#page/interface/picker/apis";
 import type { PickerEvents } from "#page/interface/picker/types";
@@ -30,13 +31,15 @@ const buttonKeys = new Set(["Enter", "Space", "Tab"]);
 
 export function createPicker(
   layer: LayerHost,
-  { onToggle, onPick }: PickerEvents,
+  { onToggle, onSelect, onPick }: PickerEvents,
 ): Picker {
   const { root, onKey } = layer;
 
   const shield = build("div", { className: "shield", hidden: true });
 
-  const selection = createSelection(layer);
+  const selection = createSelection(layer, onSelect);
+
+  const sourceOf = createPressReader(shield);
 
   function start(words = ""): void {
     if (root.activeElement instanceof HTMLElement) {
@@ -125,21 +128,17 @@ export function createPicker(
   shield.addEventListener("mousedown", (event) => void event.preventDefault());
 
   shield.addEventListener("click", (event) => {
-    const before = selection.selected();
+    if (sourceOf(event) === "touch") {
+      if (selection.tap(event)) {
+        pick(event);
+      }
 
-    const isTouch = (
-      event instanceof PointerEvent && event.pointerType === "touch"
-    );
-
-    if (!isTouch) {
-      selection.rest(event);
+      return;
     }
 
+    selection.rest(event);
     selection.point(event);
-
-    if (!isTouch || before === selection.selected()) {
-      pick(event);
-    }
+    pick(event);
   });
 
   onKey(takeKey);
@@ -150,6 +149,7 @@ export function createPicker(
     start,
     stop,
     move: selection.move,
+    canMove: selection.canMove,
     pick: () => void pick(),
   };
 }

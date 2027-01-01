@@ -6,6 +6,10 @@ export interface PickerEvents {
    */
   onToggle(picking: boolean): void;
   /**
+   * Another element is selected, or none.
+   */
+  onSelect(): void;
+  /**
    * An element was picked, `at` being where the pointer is, `null` when unknown.
    */
   onPick(element: Element, at: Point | null): void;

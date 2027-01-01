@@ -6,10 +6,13 @@ import {
   editor,
   handle,
   isDrafting,
+  isPicking,
   outline,
   outlined,
+  reached,
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -296,4 +299,77 @@ test("a picked element is found again after a redraw, and never mistaken for its
   await vi.waitFor(async () => {
     expect(await shop.page.evaluate(outlined)).toBeUndefined();
   });
+});
+
+test("a tap its click does not tell from a mouse selects, showing what the arrows reach", async () => {
+  await holdPhone(shop.page);
+
+  await open(shop.project.address);
+
+  await shop.page.evaluate(
+    "window.addEventListener('click', (event) => void Object.defineProperty(event, 'pointerType', { value: '' }), { capture: true })",
+  );
+
+  await shop.page.tap(handle);
+
+  expect(await shop.page.evaluate(isDrafting)).toBe(false);
+
+  await shop.page.tap(buttonNamed("Pick"));
+
+  const disabled = `[...${bar}.querySelectorAll("button:disabled")].map(({ ariaLabel }) => ariaLabel)`;
+
+  expect(await shop.page.evaluate(disabled)).toEqual([
+    "Pick this element",
+    "The element inside",
+    "The element around",
+    "The element before",
+    "The element after",
+  ]);
+
+  const first = "document.querySelector('ul').firstElementChild";
+
+  await shop.page.evaluate(
+    "document.body.insertAdjacentHTML('afterbegin', '<ul><li>One</li><li>Two</li><li>Three</li></ul>')",
+  );
+
+  await shop.page.tap(first);
+
+  expect(await shop.page.evaluate(isPicking)).toBe(true);
+
+  expect(await shop.page.evaluate(outlined)).toBe("li “One”");
+
+  expect(await shop.page.evaluate(disabled)).toEqual([
+    "The element inside",
+    "The element before",
+  ]);
+
+  expect(await shop.page.evaluate(reached)).toBe(3);
+
+  await shop.page.tap(buttonNamed("The element after"));
+
+  await shop.page.tap(first);
+
+  expect(await shop.page.evaluate(isPicking)).toBe(true);
+
+  await shop.page.tap(first);
+
+  expect(await shop.page.evaluate(isPicking)).toBe(false);
+});
+
+test("with a mouse, an arrow frames what the next ones reach, until the pointer selects", async () => {
+  await open(shop.project.address);
+
+  await pick();
+
+  await shop.page.point("document.querySelector('a')");
+
+  expect(await shop.page.evaluate(reached)).toBe(0);
+
+  await shop.page.press("ArrowUp");
+
+  expect(await shop.page.evaluate(reached)).toBeGreaterThan(1);
+
+  await shop.page.point("document.querySelector('p button')");
+
+  expect(await shop.page.evaluate(reached)).toBe(0);
 });

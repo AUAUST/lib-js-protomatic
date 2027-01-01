@@ -1,4 +1,4 @@
-import type { EntryEvents } from "#page/interface/menus/apis";
+import type { Dock, EntryEvents } from "#page/interface/menus/apis";
 import type { MenuLevel } from "#page/interface/menus/types";
 
 export interface MenuLevelsOptions extends EntryEvents {
@@ -6,6 +6,7 @@ export interface MenuLevelsOptions extends EntryEvents {
    * What stands under the entries of the row, `null` when nothing.
    */
   foot(): HTMLElement | null;
+  dock: Dock;
   /**
    * Told each level before it shows, for its box to be listened to.
    */

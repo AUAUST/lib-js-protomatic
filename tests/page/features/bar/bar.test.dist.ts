@@ -4,6 +4,8 @@ import { hypot } from "@auaust/toolkit/math";
 
 import {
   bar,
+  draft,
+  editor,
   handle,
   isDrafting,
   isPicking,
@@ -15,6 +17,7 @@ import {
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -441,4 +444,73 @@ test("where touch is the only pointer, the handle always shows", async () => {
   expect(
     await shop.page.evaluate(`${buttonNamed("Show the handle")} === undefined`),
   ).toBe(true);
+});
+
+test("on a phone, what is typed stays above the keyboard, in the bar and in a comment", async () => {
+  const setKeyboard = await holdPhone(shop.page);
+
+  await shop.open(shop.project.address);
+
+  const bottom = `Math.round(${bar}.getBoundingClientRect().bottom)`;
+
+  const width = `${bar}.offsetWidth`;
+
+  await shop.page.tap(handle);
+
+  await shop.page.tap(draft);
+
+  await setKeyboard(330);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(bottom)).toBe(430);
+  });
+
+  expect(await shop.page.evaluate(width)).toBe(390);
+
+  await shop.page.call("Input.insertText", { text: "Softer" });
+
+  await shop.page.evaluate("window.reached = []");
+
+  await shop.page.tap("document.querySelector('a')");
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(width)).toBeLessThan(390);
+  });
+
+  expect(await shop.page.evaluate("window.reached")).toEqual([]);
+
+  expect(await shop.page.evaluate(`${draft}.value`)).toBe("Softer");
+
+  await setKeyboard(0);
+
+  await shop.page.tap(draft);
+
+  await setKeyboard(330);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(width)).toBe(390);
+  });
+
+  await setKeyboard(0);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isDrafting)).toBe(false);
+
+    expect(await shop.page.evaluate(width)).toBeLessThan(390);
+  });
+
+  await shop.page.tap(buttonNamed("Page"));
+
+  await setKeyboard(500);
+
+  await vi.waitFor(async () => {
+    const { top, height } = await shop.page.evaluate<{
+      top: number;
+      height: number;
+    }>(`${editor}.getBoundingClientRect().toJSON()`);
+
+    expect(top).toBeGreaterThanOrEqual(0);
+
+    expect(top + height).toBeLessThanOrEqual(260);
+  });
 });

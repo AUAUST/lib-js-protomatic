@@ -556,3 +556,8 @@ entries:
     tried: Running test files of the page side by side
     stopped: Two variants tests take 3.8 s and 4.7 s alone; given longLimit
     created: 2027-01-01T13:05:40Z
+  - id: FR-f7a888
+    subject: shopPage line numbers pinned by the report tests
+    tried: adding a line to the shared test page
+    stopped: two report tests failed; the tag went on an existing line
+    created: 2027-01-01T14:31:16Z

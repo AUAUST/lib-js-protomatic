@@ -1,8 +1,5 @@
-import type {
-  DrawnEntry,
-  MenuLevel,
-  PressSource,
-} from "#page/interface/menus/types";
+import type { DrawnEntry, MenuLevel } from "#page/interface/menus/types";
+import type { PressSource } from "#page/interface/placing";
 
 /**
  * Whether a press on an entry opens its menu without acting yet.

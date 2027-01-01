@@ -1,3 +1,5 @@
+import { handheldQuery } from "#page/interface/placing/constants";
+
 /**
  * How the menus look.
  */
@@ -9,7 +11,6 @@ export const style = `
   display: flex;
   flex-direction: column;
   max-width: calc(100% - 16px);
-  max-height: calc(100% - 16px);
   overflow: auto;
   padding: 4px;
   border: 1px solid light-dark(#0003, #fff4);
@@ -125,6 +126,97 @@ export const style = `
   .menu input {
     min-height: 44px;
     font-size: 16px;
+  }
+}
+.menu .main button:enabled {
+  background: #b83505;
+  color: #fff;
+}
+.menu .sign {
+  font-size: 20px;
+  line-height: 1;
+}
+.dim {
+  position: fixed;
+  z-index: 3;
+  inset: -100vh 0;
+  background: #0006;
+  pointer-events: auto;
+  touch-action: none;
+}
+.dim[hidden] {
+  display: none;
+}
+.menu.sheet {
+  max-width: none;
+  padding: 8px 8px 12px;
+  border-width: 1px 0 0;
+  border-radius: 14px 14px 0 0;
+}
+.menu.sheet > .item {
+  flex: 1;
+}
+.menu.sheet > :not(.item) {
+  order: -1;
+}
+.menu.apart {
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow: visible;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.menu.apart > .item {
+  padding: 3px 0;
+  background: light-dark(#fff, #1c1c1c);
+  box-shadow: 0 4px 16px #0003;
+  clip-path: inset(-24px 0);
+  pointer-events: auto;
+}
+.menu.apart button {
+  min-width: min(52px, 12.5vw);
+  justify-content: center;
+  border-radius: 999px;
+}
+.menu.apart > .first {
+  padding-inline-start: 3px;
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+  clip-path: inset(-24px 0 -24px -24px);
+}
+.menu.apart > .first:not(:first-child) {
+  margin-inline-start: min(10px, 2vw);
+}
+.menu.apart > .item:not(.first) {
+  border-inline-start: 1px solid light-dark(#0002, #fff3);
+}
+.menu.apart > .last {
+  padding-inline-end: 3px;
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+  clip-path: inset(-24px -24px -24px 0);
+}
+@media ${handheldQuery} {
+  .menu.row {
+    row-gap: 10px;
+  }
+  .menu.row:not(.sheet, .apart) {
+    padding: 5px;
+  }
+  .menu.row kbd {
+    display: none;
+  }
+  .menu.row button {
+    position: relative;
+    min-height: 34px;
+  }
+  .menu.row button::after {
+    position: absolute;
+    inset: -5px 0;
+    content: "";
   }
 }
 `;

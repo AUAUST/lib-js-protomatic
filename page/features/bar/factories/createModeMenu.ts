@@ -1,9 +1,15 @@
 import { map } from "@auaust/toolkit/array";
 
 import { createMenu, type MenuEntry } from "#page/interface/menus";
+import { isHandheld } from "#page/interface/placing";
+import { handheldQuery } from "#page/interface/placing/constants";
 import type { ModeMenu } from "#page/features/bar/apis";
-import type { ModeMenuOptions } from "#page/features/bar/types";
+import type { BarAction, ModeMenuOptions } from "#page/features/bar/types";
 import type { LayerHost } from "#page/reading/host";
+
+function toEntry({ actions, run, ...entry }: BarAction): MenuEntry {
+  return { ...entry, run: () => void run?.() };
+}
 
 export function createModeMenu(
   host: LayerHost,
@@ -18,19 +24,13 @@ export function createModeMenu(
 
     return mode
       ? [
-          ...map(mode.actions, ({ run, id, text, label }) => {
-            return {
-              id,
-              text,
-              ...(label !== undefined && { label }),
-              run: () => void run?.(),
-            };
-          }),
+          toEntry(mode.ending),
           {
             id: "leave",
             text: "Cancel",
             run: mode.leave,
           },
+          ...map(mode.actions, toEntry),
         ]
       : [];
   }
@@ -39,11 +39,16 @@ export function createModeMenu(
     if (!read() || !touch.matches) {
       menu.close();
     } else if (!menu.isOpen()) {
-      menu.open(listEntries, { beside });
+      menu.open(listEntries, isHandheld() ? { isAtBottom: true } : { beside });
     }
   }
 
-  touch.addEventListener("change", onTouch);
+  for (const query of [touch, matchMedia(handheldQuery)]) {
+    query.addEventListener("change", () => {
+      menu.close();
+      onTouch();
+    });
+  }
 
   return { show, refresh: menu.refresh };
 }

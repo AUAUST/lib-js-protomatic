@@ -1,11 +1,13 @@
+import { isKeyboardOpen } from "#page/interface/placing/utils/isKeyboardOpen.ts";
+
 /**
- * What of the window shows the page, its scrollbars left out: the part a pinch
- * enlarged while there is one. Its place is the one elements are measured from.
+ * What of the window shows the page, without its scrollbars, what a pinch left
+ * out and the keyboard, placed as elements are measured.
  */
 export function readView(): DOMRect {
   const { visualViewport: seen } = globalThis;
 
-  if (seen && seen.scale !== 1) {
+  if (seen && (seen.scale !== 1 || isKeyboardOpen())) {
     return new DOMRect(
       seen.offsetLeft,
       seen.offsetTop,

@@ -6,4 +6,3 @@ export type * from "#page/interface/menus/types/MenuLevel.ts";
 export type * from "#page/interface/menus/types/MenuLevelsOptions.ts";
 export type * from "#page/interface/menus/types/MenuOptions.ts";
 export type * from "#page/interface/menus/types/MenuPlace.ts";
-export type * from "#page/interface/menus/types/PressSource.ts";

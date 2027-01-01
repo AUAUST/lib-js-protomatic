@@ -1,15 +1,23 @@
-import { last } from "@auaust/toolkit/array";
+import { includes, last } from "@auaust/toolkit/array";
 
-import { createOutline } from "#page/interface/outline";
+import { createOutline, createReach } from "#page/interface/outline";
+import { isHandheld } from "#page/interface/placing";
 import {
+  ancestorsOf,
   elementAt,
   elementBeside,
+  neighboursOf,
   type Direction,
 } from "#page/reading/elements";
 import type { Selection } from "#page/interface/picker/apis";
 import type { LayerHost } from "#page/reading/host";
 
-export function createSelection({ element: host, root }: LayerHost): Selection {
+export function createSelection(
+  { element: host, root }: LayerHost,
+  onSelect: () => void,
+): Selection {
+  const reach = createReach(root);
+
   const outline = createOutline(root);
 
   let selected: Element | null = null;
@@ -31,9 +39,27 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
    */
   let isBrought = false;
 
-  function select(element: Element | null): void {
+  /**
+   * The mouse, which comes across many, has no frame flicker around each.
+   */
+  function select(element: Element | null, isByArrow = false): void {
     selected = element;
     outline.show(element, held);
+
+    reach.show(
+      element && (isByArrow || isHandheld()) ? neighboursOf(element, host) : [],
+    );
+
+    onSelect();
+  }
+
+  /**
+   * Where a step leads, inward to the element just left first.
+   */
+  function beside(from: Element, direction: Direction): Element | null {
+    const inner = direction === "in" ? last(left) : undefined;
+
+    return inner?.isConnected ? inner : elementBeside(from, direction, host);
   }
 
   function point({ clientX, clientY }: MouseEvent): void {
@@ -48,26 +74,22 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
     select(element);
   }
 
-  function step(direction: Direction): void {
+  function step(direction: Direction, isByArrow = false): void {
     const from = selected ?? document.body;
 
-    const inner = last(left);
-
-    if (direction === "in" && inner?.isConnected) {
-      left = left.slice(0, -1);
-      select(inner);
-
-      return;
-    }
-
-    const element = elementBeside(from, direction, host);
+    const element = beside(from, direction);
 
     if (!element) {
       return;
     }
 
-    left = direction === "out" ? [...left, from] : [];
-    select(element);
+    if (direction === "out") {
+      left = [...left, from];
+    } else {
+      left = element === last(left) ? left.slice(0, -1) : [];
+    }
+
+    select(element, isByArrow);
   }
 
   return {
@@ -95,9 +117,31 @@ export function createSelection({ element: host, root }: LayerHost): Selection {
         point(pointer);
       }
     },
-    step,
+    tap({ clientX, clientY }) {
+      const element = elementAt(clientX, clientY, host);
+
+      const isSame = (
+        element !== null &&
+        selected !== null &&
+        (element === selected ||
+          (element === pointed && includes(ancestorsOf(element), selected)))
+      );
+
+      pointed = element;
+
+      if (!isSame) {
+        left = [];
+        select(element);
+      }
+
+      return isSame;
+    },
+    step: (direction) => void step(direction),
+    canMove: (direction) => {
+      return selected !== null && beside(selected, direction) !== null;
+    },
     move(direction) {
-      step(direction);
+      step(direction, true);
       isBrought = true;
       selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
     },

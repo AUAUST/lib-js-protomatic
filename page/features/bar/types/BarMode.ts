@@ -9,7 +9,11 @@ export interface BarMode {
    */
   title: string;
   /**
-   * What stands in for the keys and the mouse, where a screen can be touched.
+   * What brings it to its end, before leaving it where a screen can be touched.
+   */
+  ending: BarAction;
+  /**
+   * What stands in for the other keys and the mouse there.
    */
   actions: readonly BarAction[];
   leave(): void;

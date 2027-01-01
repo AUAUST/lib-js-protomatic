@@ -44,6 +44,7 @@ export function createCommentPicking(
     pages,
     elementOf,
     onStart,
+    onSelect,
     onChange,
   }: CommentPickingOptions,
 ): CommentPicking {
@@ -63,6 +64,7 @@ export function createCommentPicking(
   const reactionsOf = (id: string) => readReactions(writer, id);
 
   const picker = createPicker(host, {
+    onSelect,
     onToggle(picking) {
       isPicking = picking;
 

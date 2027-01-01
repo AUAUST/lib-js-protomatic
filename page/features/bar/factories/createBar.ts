@@ -8,7 +8,7 @@ import { createRestChoice } from "#page/features/bar/factories/createRestChoice.
 import { createSightReader } from "#page/features/bar/factories/createSightReader.ts";
 import { describeRest } from "#page/features/bar/utils/describeRest.ts";
 import { build } from "#page/interface/dom";
-import { followView, readView, type Point } from "#page/interface/placing";
+import { isHandheld, readView, type Point } from "#page/interface/placing";
 import { readAltKey, readShortcut, type LayerHost } from "#page/reading/host";
 import type { Bar } from "#page/features/bar/apis";
 import type { BarExtension } from "#page/features/bar/ports";
@@ -111,7 +111,7 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
     );
 
     if (mode) {
-      handle.show("busy", mode.title);
+      handle.show("busy", mode.title, { isHidden: isHandheld() });
     } else {
       handle.show(
         some(statuses, ({ isAlert }) => isAlert) ? "alert" : "resting",
@@ -160,7 +160,6 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
   }
 
   onKey(takeKey);
-  followView(follow);
 
   root.append(
     build("style", {
@@ -173,6 +172,7 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
   return {
     extend,
     refresh,
+    refreshMode: modeMenu.refresh,
     close: menu.close,
     forgetOutcome: () => void outcome.tell(null),
     bounds,

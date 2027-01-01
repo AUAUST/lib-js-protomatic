@@ -9,6 +9,15 @@ export function placeRow(
 ): Point {
   const bounds = box.getBoundingClientRect();
 
+  if ("isAtBottom" in place) {
+    const { left, bottom, width } = readView();
+
+    return keepInView(
+      { x: left + (width - bounds.width) / 2, y: bottom },
+      bounds,
+    );
+  }
+
   if ("beside" in place) {
     const { top, right, bottom } = place.beside();
 

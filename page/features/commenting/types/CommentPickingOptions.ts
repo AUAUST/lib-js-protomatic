@@ -21,6 +21,10 @@ export interface CommentPickingOptions {
    */
   onStart(): void;
   /**
+   * Told as another element is selected while picking, or none.
+   */
+  onSelect(): void;
+  /**
    * Told once picking began or ended.
    */
   onChange(): void;
