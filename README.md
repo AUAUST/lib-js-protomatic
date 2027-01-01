@@ -172,7 +172,7 @@ It tells the author where comments stand, in the page they have open, within a s
 | `open`      | Nobody has it, as before any answer                         | No                 | No                          |
 | `taken`     | Someone is acting on it                                     | No                 | No                          |
 | `passed-on` | Someone else will act on it                                 | No                 | Yes                         |
-| `awaiting`  | Its author must answer the note, by replying in the comment | No                 | Yes                         |
+| `awaiting`  | Its author must answer the note, by replying in the comment | No                 | No                          |
 | `done`      | Nothing is left to do                                       | Yes                | Yes                         |
 
 `--note` adds a short text, and each answer replaces the one before, which stays told with the comment where it held a note. The report of `protomatic wait` ends with the command answering comments as done, for the agent to name those it acted on. It prints those answered, and those staying open as their author wrote since. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
