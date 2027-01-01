@@ -3,7 +3,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { ViteDevServer, WebSocketClient } from "vite";
 
 import { isPlainObject, isString } from "@auaust/toolkit";
-import { filter, flatMap, map, some } from "@auaust/toolkit/array";
+import { filter, findIndex, flatMap, map, some } from "@auaust/toolkit/array";
 import { min } from "@auaust/toolkit/math";
 
 import { isReloaded } from "#exchange";
@@ -52,9 +52,13 @@ export function createOpenPages({
   let left = -absence;
 
   /**
-   * When each page reloading left, until it is back.
+   * When each page reloading left, until one is back in time.
    */
   const leaving: number[] = [];
+
+  function isAwaited(since: number): boolean {
+    return performance.now() - since < absence;
+  }
 
   function forget(_: unknown, client: WebSocketClient): void {
     const open = present.get(client);
@@ -76,7 +80,11 @@ export function createOpenPages({
       return;
     }
 
-    leaving.shift();
+    const back = findIndex(leaving, isAwaited);
+
+    if (back !== -1) {
+      leaving.splice(back, 1);
+    }
 
     present.set(client, {
       page: isPlainObject(data) && isString(data.page) ? data.page : "",
@@ -141,7 +149,7 @@ export function createOpenPages({
     return (
       some([...present.values()], ({ outdated }) => {
         return outdated !== null && performance.now() - outdated < delay;
-      }) || some(leaving, (since) => performance.now() - since < absence)
+      }) || some(leaving, isAwaited)
     );
   }
 
