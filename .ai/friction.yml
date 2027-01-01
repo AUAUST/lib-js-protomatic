@@ -34,6 +34,7 @@ taps:
   - {id: FR-05ba2e, at: 2026-12-31T01:49:57Z, note: Chrome refuses to start inside the Claude Code sandbox}
   - {id: FR-580a34, at: 2026-12-31T02:18:51Z, note: Chrome refused by the command sandbox}
   - {id: FR-57e8d5, at: 2027-01-01T12:32:20Z, note: planning issue commands cannot reach GitHub in the command sandbox}
+  - {id: FR-c243cb, at: 2027-01-01T13:53:34Z, note: late second page reload after an edit}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

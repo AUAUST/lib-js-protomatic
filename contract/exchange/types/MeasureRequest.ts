@@ -1,5 +1,5 @@
 /**
- * What a server asks its pages, again until one answers.
+ * What a server asks its pages, again until each answers.
  */
 export interface MeasureRequest {
   id: string;

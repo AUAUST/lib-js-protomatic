@@ -11,7 +11,7 @@ export interface EditStart {
   sent: string;
   comments: readonly string[];
   /**
-   * What the page showed then, `null` when none was open.
+   * What each page open showed then.
    */
-  before: PageMeasure | null;
+  before: readonly PageMeasure[];
 }

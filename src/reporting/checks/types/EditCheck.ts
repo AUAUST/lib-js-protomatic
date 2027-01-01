@@ -13,7 +13,7 @@ export interface EditCheck {
    */
   failures: readonly EditError[];
   /**
-   * The new errors of the page its author has open.
+   * The new errors of the pages its author has open.
    */
   thrown: readonly EditError[];
   /**
@@ -21,8 +21,12 @@ export interface EditCheck {
    */
   edited: readonly EditedFile[];
   /**
-   * Whether a page its author has open had not reloaded in time, and was left out.
+   * Whether a page its author has open had not reloaded in time, asked to as
+   * well, and was left out.
    */
   isBehind: boolean;
-  after: PageMeasure | null;
+  /**
+   * What each of the others shows.
+   */
+  pages: readonly PageMeasure[];
 }

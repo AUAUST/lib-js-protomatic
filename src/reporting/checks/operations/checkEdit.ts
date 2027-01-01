@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 
-import { isArray, isPlainObject, isString } from "@auaust/toolkit";
-import { filter, flat, flatMap, join, map } from "@auaust/toolkit/array";
+import { isArray, isPlainObject, isString, toBoolean } from "@auaust/toolkit";
+import { filter, flat, flatMap, join, map, some } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { fromEntries } from "@auaust/toolkit/object";
 import { addIfAbsent } from "@auaust/toolkit/setlike";
@@ -19,6 +19,7 @@ import { measureSteps } from "#reporting/checks/operations/measureSteps.ts";
 import { readText } from "#reporting/checks/operations/readText.ts";
 import { groupSteps } from "#reporting/checks/utils/groupSteps.ts";
 import { propertiesIn } from "#reporting/checks/utils/propertiesIn.ts";
+import { reachedScope } from "#reporting/checks/utils/reachedScope.ts";
 import { readCommented } from "#reporting/checks/utils/readCommented.ts";
 import { writeCheck } from "#reporting/checks/utils/writeCheck.ts";
 import type {
@@ -29,14 +30,18 @@ import type {
   StepError,
 } from "#reporting/checks/types";
 
-const patience = 15_000;
+/**
+ * Over what pages held back, asked to reload, then slow to answer may take.
+ */
+const patience = 25_000;
 
 function isEditCheck(value: unknown): value is EditCheck {
   return (
     isPlainObject(value) &&
     isArray(value.failures) &&
     isArray(value.thrown) &&
-    isArray(value.edited)
+    isArray(value.edited) &&
+    isArray(value.pages)
   );
 }
 
@@ -102,16 +107,14 @@ async function locateErrors(
 export async function checkEdit(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const [file, scope, answers, reported] = await awaitAll([
+  const [file, told, answers, reported] = await awaitAll([
     store.read(),
     store.readScope(),
     store.readAnswers(),
     store.readReported(),
   ]);
 
-  if (!scope?.server) {
-    throw new Error(`${folder} names no server: press Send in a page first`);
-  }
+  const scope = reachedScope(folder, told);
 
   const { server } = scope;
 
@@ -128,7 +131,7 @@ export async function checkEdit(folder: string): Promise<void> {
     throw new Error(`${server} answered no check`);
   }
 
-  const { failures, thrown, after, edited } = check;
+  const { failures, thrown, pages, edited } = check;
 
   const states = scope.states === undefined
     ? null
@@ -136,7 +139,9 @@ export async function checkEdit(folder: string): Promise<void> {
 
   const left = failures.length > 0
     ? []
-    : filter(comments, ({ id }) => !after?.elements[id]);
+    : filter(comments, ({ id }) => {
+        return !some(pages, ({ elements }) => toBoolean(elements[id]));
+      });
 
   const placed = await awaitAll(
     map(left, async (comment) => {
@@ -173,7 +178,7 @@ export async function checkEdit(folder: string): Promise<void> {
         {
           comments: fromEntries(
             map(comments, (comment) => {
-              return [comment.id, readCommented(comment)] as const;
+              return [comment.id, readCommented(comment, file)] as const;
             }),
           ),
           edited: await readEditedProperties(edited),

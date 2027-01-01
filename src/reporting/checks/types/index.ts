@@ -7,6 +7,7 @@ export type * from "#reporting/checks/types/EditError.ts";
 export type * from "#reporting/checks/types/EditStart.ts";
 export type * from "#reporting/checks/types/MeasuredStep.ts";
 export type * from "#reporting/checks/types/OpenedStep.ts";
+export type * from "#reporting/checks/types/Reloading.ts";
 export type * from "#reporting/checks/types/Report.ts";
 export type * from "#reporting/checks/types/ReportedSend.ts";
 export type * from "#reporting/checks/types/StepError.ts";

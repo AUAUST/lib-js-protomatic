@@ -42,6 +42,13 @@ import.meta.hot?.on(checkEvents.measure, (request: unknown) => {
   tell(checkEvents.measure, request);
 });
 
+/**
+ * What the author is writing is kept as they write, and opens again.
+ */
+import.meta.hot?.on(checkEvents.reload, () => {
+  location.reload();
+});
+
 import.meta.hot?.on("vite:beforeUpdate", () => {
   tell(checkEvents.update);
 });

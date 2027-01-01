@@ -1,23 +1,23 @@
 import type { MeasureRequest, PageMeasure } from "#exchange";
 
+interface AskOptions {
+  /**
+   * Whether a page left stale is asked to reload, rather than left as it is.
+   */
+  isRenewing: boolean;
+}
+
 /**
  * Asks the pages a server has open to measure themselves.
  */
 export interface PageAsker {
   /**
-   * Notes that the pages open now are to reload, those `path` does not concern
-   * aside: none is asked before it has, however late it is told to.
+   * What each page answers. One still to reload is waited for, then left out.
    */
-  expectReload(path: string | undefined): void;
-  /**
-   * Whether a page open now still has to reload.
-   */
-  isBehind(): boolean;
-  /**
-   * The answer showing the most comments, `null` when no page gives one. A page
-   * still to reload is waited for, then left out.
-   */
-  ask(request: Omit<MeasureRequest, "id">): Promise<PageMeasure | null>;
+  ask(
+    request: Omit<MeasureRequest, "id">,
+    options: AskOptions,
+  ): Promise<readonly PageMeasure[]>;
   /**
    * Takes what a page measured for the request of this id, any other left out.
    */

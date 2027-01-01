@@ -117,7 +117,7 @@ export async function reportNextSend(folder: string): Promise<void> {
   if (scope?.server) {
     await askServer(scope.server, routes.startReport, {
       body: { at, comments: marksOf(open) },
-      patience: 6000,
+      patience: 12_000,
     }).catch((error: unknown) => {
       console.error(
         `The report above is whole. Only the page was not told that its comments are taken up: ${String(error)}`,

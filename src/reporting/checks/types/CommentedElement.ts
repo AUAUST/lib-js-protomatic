@@ -8,6 +8,10 @@ export interface CommentedElement {
    */
   isWholePage: boolean;
   /**
+   * The title of its page, empty when the comment does not tell.
+   */
+  title: string;
+  /**
    * `null` when the comment holds none.
    */
   text: string | null;

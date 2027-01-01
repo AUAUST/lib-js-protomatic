@@ -2,32 +2,31 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import type { ViteDevServer } from "vite";
 
-import { isPlainObject, isString } from "@auaust/toolkit";
 import {
   filter,
-  find,
+  flatMap,
   includes,
   map,
-  some,
   toDeduplicated,
 } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { entries, keys } from "@auaust/toolkit/object";
-import { startsWith } from "@auaust/toolkit/string";
+import { endsWith, startsWith } from "@auaust/toolkit/string";
 
+import { createOpenPages } from "#reporting/checks/factories/createOpenPages.ts";
 import { createPageAsker } from "#reporting/checks/factories/createPageAsker.ts";
 import { createReportLog } from "#reporting/checks/factories/createReportLog.ts";
-import { findBuildErrors } from "#reporting/checks/operations/findBuildErrors.ts";
 import { findEditedFiles } from "#reporting/checks/operations/findEditedFiles.ts";
+import { findErrors } from "#reporting/checks/operations/findErrors.ts";
 import { hearServer } from "#reporting/checks/operations/hearServer.ts";
+import { isFollowed } from "#reporting/checks/operations/isFollowed.ts";
 import { locatePageError } from "#reporting/checks/operations/locatePageError.ts";
 import { readText } from "#reporting/checks/operations/readText.ts";
-import { describeFailure } from "#reporting/checks/utils/describeFailure.ts";
+import { distinctErrors } from "#reporting/checks/utils/distinctErrors.ts";
 import type { PageError, PageMeasure } from "#exchange";
 import type { EditWatch, ReportLog } from "#reporting/checks/apis";
 import type {
   EditCheck,
-  EditedFile,
   EditError,
   EditStart,
   ReportedSend,
@@ -40,12 +39,13 @@ const notice = 250;
 
 const quiet = 150;
 
-function shownIn(measure: PageMeasure | null): readonly string[] {
-  return map(
-    filter(entries(measure?.elements ?? {}), ([, element]) => {
-      return element !== null;
+function shownIn(measures: readonly PageMeasure[]): readonly string[] {
+  return toDeduplicated(
+    flatMap(measures, ({ elements }) => {
+      return flatMap(entries(elements), ([id, element]) => {
+        return element === null ? [] : id;
+      });
     }),
-    ([id]) => id,
   );
 }
 
@@ -83,7 +83,9 @@ export function createEditWatch(
   served: ReadonlyMap<string, string>,
   listLoaded: () => readonly string[],
 ): EditWatch {
-  const pages = createPageAsker(server);
+  const pages = createOpenPages(server);
+
+  const asker = createPageAsker(pages);
 
   const touched = new Set<string>();
 
@@ -98,12 +100,16 @@ export function createEditWatch(
 
   let sent: unknown = null;
 
-  server.watcher.on("all", (_, file) => {
+  server.watcher.on("all", (event, file) => {
     if (startsWith(file, comments)) {
       return;
     }
 
     touched.add(file);
+
+    if (!endsWith(event, "Dir") && !isFollowed(server, file)) {
+      pages.suspect();
+    }
 
     reports.touch(file);
     last = performance.now();
@@ -128,43 +134,24 @@ export function createEditWatch(
     sound = texts;
 
     const before = comments.length === 0
-      ? toPromise(null)
-      : pages.ask({ comments, expected: [] });
+      ? toPromise([])
+      : asker.ask({ comments, expected: [] }, { isRenewing: false });
 
     reports.add(send, texts, before);
 
     await before;
   }
 
-  async function findErrors(
-    edited: readonly EditedFile[],
-  ): Promise<readonly EditError[]> {
-    const built = await findBuildErrors(server, edited, served, readText);
-
-    if (sent === null) {
-      return built;
-    }
-
-    const file = isPlainObject(sent) && isString(sent.id) ? sent.id : null;
-
-    const told = describeFailure(
-      sent,
-      file,
-      find(edited, (edit) => edit.file === file),
-      file === null ? "" : await readText(file),
-    );
-
-    return some(built, ({ message }) => message === told.message)
-      ? built
-      : [...built, told];
-  }
-
   async function locate(
     errors: readonly PageError[],
   ): Promise<readonly (EditError | null)[]> {
-    const shown = await reports.oldest()?.before;
+    const shown = (await reports.oldest()?.before) ?? [];
 
-    const known = new Set(map(shown?.errors ?? [], ({ message }) => message));
+    const known = new Set(
+      flatMap(shown, ({ errors: met }) => {
+        return map(met, ({ message }) => message);
+      }),
+    );
 
     return awaitAll(
       map(errors, (error) => {
@@ -191,7 +178,12 @@ export function createEditWatch(
       oldest?.touched ?? touched,
     );
 
-    const failures = await findErrors(await findEditedFiles(sound, touched));
+    const failures = await findErrors(
+      server,
+      await findEditedFiles(sound, touched),
+      served,
+      sent,
+    );
 
     const answer = {
       starts: await awaitAll(map(starts, describeStart)),
@@ -204,36 +196,42 @@ export function createEditWatch(
         ...answer,
         thrown: [],
         isBehind: false,
-        after: null,
+        pages: [],
       };
     }
 
     sound = await readTexts(toDeduplicated([...sound.keys(), ...touched]));
 
-    const shown = (await reports.latest()?.before) ?? null;
+    const shown = (await reports.latest()?.before) ?? [];
 
-    const after = comments.length === 0
-      ? null
-      : await pages.ask({
-          comments,
-          expected: filter(shownIn(shown), (id) => includes(comments, id)),
-        });
+    const measures = comments.length === 0
+      ? []
+      : await asker.ask(
+          {
+            comments,
+            expected: filter(shownIn(shown), (id) => includes(comments, id)),
+          },
+          {
+            isRenewing: true,
+          },
+        );
 
-    const thrown = await locate(after?.errors ?? []);
+    const thrown = await locate(flatMap(measures, ({ errors }) => errors));
 
     return {
       ...answer,
-      thrown: filter(thrown, (error) => error !== null),
+      thrown: distinctErrors(thrown),
       isBehind: comments.length > 0 && pages.isBehind(),
-      after,
+      pages: measures,
     };
   }
 
   return {
     listen,
     start,
-    answer: pages.answer,
+    answer: asker.answer,
     check,
+    reload: pages.reload,
     locate,
   };
 }

@@ -17,7 +17,7 @@ export interface Report {
    */
   texts: ReadonlyMap<string, string>;
   /**
-   * What the page showed, `null` when none was open.
+   * What each page open showed.
    */
-  before: Promise<PageMeasure | null>;
+  before: Promise<readonly PageMeasure[]>;
 }

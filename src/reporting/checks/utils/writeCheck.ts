@@ -1,4 +1,4 @@
-import { isNotString, isString, toBoolean } from "@auaust/toolkit";
+import { isString } from "@auaust/toolkit";
 import {
   filter,
   find,
@@ -6,16 +6,23 @@ import {
   includes,
   join,
   map,
+  some,
 } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
-import { comparePage } from "#driving/steps";
+import { writePage } from "#driving/steps";
 import { compareBoxes } from "#reporting/checks/utils/compareBoxes.ts";
-import { compareElements } from "#reporting/checks/utils/compareElements.ts";
-import { describeSaved } from "#reporting/checks/utils/describeSaved.ts";
+import { isRecognised } from "#reporting/checks/utils/isRecognised.ts";
+import { otherPageOf } from "#reporting/checks/utils/otherPageOf.ts";
+import { pickEarlier } from "#reporting/checks/utils/pickEarlier.ts";
+import { pickShowing } from "#reporting/checks/utils/pickShowing.ts";
+import { placeComments } from "#reporting/checks/utils/placeComments.ts";
+import { shorten } from "#reporting/checks/utils/shorten.ts";
 import { writeEdited } from "#reporting/checks/utils/writeEdited.ts";
-import { writeList } from "#reporting/checks/utils/writeList.ts";
+import { writeElement } from "#reporting/checks/utils/writeElement.ts";
+import { writeErrors } from "#reporting/checks/utils/writeErrors.ts";
 import { writePlace } from "#reporting/checks/utils/writePlace.ts";
+import { writeUnmeasured } from "#reporting/checks/utils/writeUnmeasured.ts";
 import type { PageMeasure } from "#exchange";
 import type {
   CommentedElement,
@@ -48,19 +55,13 @@ interface CheckOptions {
 
 const most = {
   shifts: 5,
-  errors: 3,
   message: 1000,
-  name: 80,
 };
 
 /**
  * How many changes of one element are told, fewer until all fits.
  */
 const details = [12, 6, 3, 1];
-
-function shorten(text: string, length: number): string {
-  return text.length > length ? `${text.slice(0, length)}…` : text;
-}
 
 /**
  * What changed around the elements since an earlier measure, when both
@@ -90,99 +91,25 @@ function writeAround(
   ];
 }
 
-/**
- * The page a step reopens on, `null` when it is its own.
- */
-function otherPageOf({ step, measure }: MeasuredStep): PageMeasure | null {
-  return isNotString(measure) && comparePage(step.address, measure) === "other"
-    ? measure
-    : null;
-}
-
-function writeMetOn(comment: string, steps: readonly MeasuredStep[]): string {
-  const opened = find(steps, ({ comments }) => includes(comments, comment));
-
-  const other = opened && otherPageOf(opened);
-
-  return other
-    ? `at ${other.address}, where the step of ${comment} reopens`
-    : `on the step of ${comment}`;
-}
-
 function writeAt(
-  { starts, isBehind, errors, edited, after, steps }: WrittenCheck,
-  { comments, edited: properties, pathOf }: CheckOptions,
+  { starts, isBehind, errors, edited, pages, steps }: WrittenCheck,
+  options: CheckOptions,
   listed: number,
 ): readonly string[] {
+  const { comments, edited: properties, pathOf } = options;
+
   const [oldest] = starts;
 
   function startOf(id: string): EditStart | undefined {
     return find(starts, ({ comments: ids }) => includes(ids, id));
   }
 
-  /**
-   * What the page showed when a comment was first reported as it stands.
-   */
-  function beforeOf(id: string): PageMeasure | null {
-    return startOf(id)?.before ?? null;
-  }
-
-  function writeError({ message, file, lines, comment }: StepError): string {
-    const place = file === null ? "no file told" : pathOf(file);
-
-    const at = lines.length === 1 ? `:${lines[0]}` : "";
-
-    const among = lines.length > 1 ? ` (edited lines ${writeList(lines)})` : "";
-
-    const met = comment === undefined
-      ? ""
-      : `, met ${writeMetOn(comment, steps)}`;
-
-    return `Error in ${place}${at}${among}${met}: ${shorten(message, most.message)}`;
-  }
-
-  function writeElement(
-    id: string,
-    measure: PageMeasure,
-    earlier: PageMeasure | null,
-  ): string {
-    const saved = comments[id];
-
-    const is = measure.elements[id];
-
-    const was = earlier?.elements[id];
-
-    const doubt = is?.isByPlace ? " (told by its place alone)" : "";
-
-    const from = startOf(id);
-
-    const since = from && from !== oldest ? `, since ${from.sent}` : "";
-
-    const start = `- ${id} ${shorten(saved?.name ?? "", most.name)}${doubt}${since}:`;
-
-    if (saved?.isWholePage) {
-      return `${start} opened, with no element of its own to measure`;
-    }
-
-    if (!is || !saved) {
-      return `${start} does not show there now`;
-    }
-
-    return was
-      ? `${start} ${compareElements(was, is, listed)}`
-      : `${start} ${describeSaved(saved, { element: is, width: measure.window.width }, properties, listed)}`;
-  }
-
-  /**
-   * Only an element known for certain is told of on another page.
-   */
-  function writeElsewhere(id: string, measure: PageMeasure): string {
-    const is = measure.elements[id];
-
-    return is && !is.isByPlace
-      ? writeElement(id, measure, null)
-      : `- ${id} ${shorten(comments[id]?.name ?? "", most.name)}: not measured, its own page did not open`;
-  }
+  const told = {
+    starts,
+    comments,
+    edited: properties,
+    listed,
+  };
 
   function writeOpened(opened: MeasuredStep): readonly string[] {
     const { comments: ids, step, measure } = opened;
@@ -195,65 +122,91 @@ function writeAt(
       ];
     }
 
-    if (otherPageOf(opened)) {
-      return [`${place}:`, ...map(ids, (id) => writeElsewhere(id, measure))];
-    }
-
     const { width } = measure.window;
 
+    const isOther = otherPageOf(opened) !== null;
+
+    if (isOther || !isRecognised(opened, comments)) {
+      const doubt = ". It may not be the step's page, nothing commented being recognised there for certain: a password or a sign-in may be asked at its address, cookies never being kept, and the page its author has open can answer for it";
+
+      const reason = isOther
+        ? "its own page did not open"
+        : "nothing there telling whether it is its page";
+
+      return [
+        `${place}${isOther ? "" : doubt}:`,
+        ...map(ids, (id) => {
+          const element = measure.elements[id];
+
+          return element && !(isOther && element.isByPlace)
+            ? writeElement(id, measure, null, told)
+            : writeUnmeasured(id, comments, reason);
+        }),
+      ];
+    }
+
     function earlierOf(id: string): PageMeasure | null {
-      const before = beforeOf(id);
+      const alike = filter(startOf(id)?.before ?? [], (before) => {
+        return before.address === step.address && before.window.width === width;
+      });
 
-      const isSame = (
-        before?.address === step.address && before.window.width === width
-      );
-
-      return isSame ? before : null;
+      return pickShowing(alike, id, []);
     }
 
     return [
       `${place}:`,
-      ...map(ids, (id) => writeElement(id, measure, earlierOf(id))),
+      ...map(ids, (id) => writeElement(id, measure, earlierOf(id), told)),
     ];
   }
 
-  function writeOpen(page: PageMeasure): readonly string[] {
-    const shown = filter(keys(comments), (id) => toBoolean(page.elements[id]));
+  const shownOn = placeComments(pages, starts, keys(comments));
 
-    const before = oldest?.before ?? null;
+  function writeOpen(page: PageMeasure, index: number): readonly string[] {
+    const shown = filter(keys(comments), (id) => shownOn.get(id) === page);
 
-    const around = before ? writeAround(before, page) : [];
+    const isTold = some(pages.slice(0, index), ({ address }) => {
+      return address === page.address;
+    });
+
+    const before = pickEarlier(page, oldest?.before ?? []);
+
+    const around = before && (shown.length > 0 || !isTold)
+      ? writeAround(before, page)
+      : [];
 
     return shown.length === 0 && around.length === 0
       ? []
       : [
-          "In the page its author has open:",
+          pages.length > 1
+            ? `In a page its author has open, at ${writePage(page)}:`
+            : "In the page its author has open:",
           ...(before && before.window.width !== page.window.width
             ? [
                 `The window went from ${before.window.width} to ${page.window.width} wide, which may explain changes`,
               ]
             : []),
-          ...map(shown, (id) => writeElement(id, page, beforeOf(id))),
+          ...map(shown, (id) => {
+            const before = pickShowing(startOf(id)?.before ?? [], id, [page]);
+
+            return writeElement(id, page, before, told);
+          }),
           ...around,
         ];
   }
 
-  const told = new Set([
-    ...filter(keys(comments), (id) => toBoolean(after?.elements[id])),
+  const placed = new Set([
+    ...shownOn.keys(),
     ...flatMap(steps, ({ comments: ids }) => ids),
   ]);
 
-  const missing = filter(keys(comments), (id) => !told.has(id));
+  const missing = filter(keys(comments), (id) => !placed.has(id));
 
-  const isBroken = errors.length > 0 && !after && steps.length === 0;
+  const isBroken = (
+    errors.length > 0 && pages.length === 0 && steps.length === 0
+  );
 
   return [
-    ...map(errors.slice(0, most.errors), writeError),
-    ...(errors.length > most.errors
-      ? [
-          `${errors.length - most.errors} more errors, which may follow from these`,
-        ]
-      : []),
+    ...writeErrors(errors, steps, options),
     ...writeEdited(starts, edited, pathOf),
     ...(keys(comments).length === 0
       ? ["Every comment reported is done, so none was measured"]
@@ -262,10 +215,10 @@ function writeAt(
         : [
             ...(isBehind
               ? [
-                  "Left out: a page its author has open, not reloaded in time after the edit",
+                  "Left out: a page its author has open, not reloaded in time after the edit, though asked to",
                 ]
               : []),
-            ...(after ? writeOpen(after) : []),
+            ...flatMap(pages, writeOpen),
             ...flatMap(steps, writeOpened),
             ...(missing.length > 0
               ? [

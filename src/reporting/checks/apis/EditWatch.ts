@@ -2,6 +2,7 @@ import type { PageError } from "#exchange";
 import type {
   EditCheck,
   EditError,
+  Reloading,
   ReportedSend,
 } from "#reporting/checks/types";
 
@@ -25,10 +26,14 @@ export interface EditWatch {
    */
   answer(id: string, measure: unknown): void;
   /**
-   * Answers once the last edit has reached the page, asked for the elements
-   * of `comments`.
+   * Answers once the last edit has reached the page, asked for the elements of
+   * `comments`, those left stale reloaded first.
    */
   check(comments: readonly string[]): Promise<EditCheck>;
+  /**
+   * Has the pages open now reload.
+   */
+  reload(): Promise<Reloading>;
   /**
    * Finds where each error of a page was written, those already there at the
    * report left out as `null`.

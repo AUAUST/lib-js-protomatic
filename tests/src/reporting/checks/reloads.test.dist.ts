@@ -117,7 +117,7 @@ test(
 );
 
 test.for(["before", "after"] as const)(
-  "a check waits for a reload a plugin set up %s holds back, or says it never came",
+  "a check waits for a reload a plugin set up %s holds back, or asks for it when it never comes",
   { timeout: 60_000 },
   async (place) => {
     let isPassing = true;
@@ -188,10 +188,10 @@ test.for(["before", "after"] as const)(
 
     const { stdout } = await checkEdit();
 
-    expect(stdout).toContain("Left out: a page its author has open");
+    expect(stdout).toMatch(
+      /In the page its author has open:\n.+“Arzier Buy”: nothing changed/u,
+    );
 
-    expect(stdout).not.toContain("In the page its author has open");
-
-    expect(stdout).toContain("On a step opened again");
+    expect(stdout).not.toContain("Left out");
   },
 );

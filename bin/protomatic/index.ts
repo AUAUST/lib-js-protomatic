@@ -189,7 +189,7 @@ const check = command({
     helpNotes({
       consider: "After each edit.",
       after: `An error left fails the command. The changes told are those of the elements of each comment printed and not done yet, since the first Send that printed it as it is now written; a later Send changes nothing to it.
-The page the author has open answers for those it shows; each other step is opened out of sight, as \`step\` restores it.
+Each page the author has open answers for those it shows, signed in as they are; one the edit left stale reloads first, what they are writing in the layer kept. Each other step is opened out of sight, as \`step\` restores it, without cookies: where a password or a sign-in may stand in its place, the check says so.
 "since the comment" compares with the text and box the comment saved; what follows "now" is only how the element stands.`,
     }),
   ],
@@ -198,6 +198,23 @@ The page the author has open answers for those it shows; each other step is open
     const { checkEdit } = await import("#reporting/checks");
 
     return checkEdit;
+  },
+});
+
+const reload = command({
+  name: "reload",
+  description: "Reload every page open on the server the comments came from, then end.",
+  annotations: [
+    helpNotes({
+      consider: "When the author must judge an edit their page does not show. `check` reloads a stale page itself.",
+      after: `What they are writing in the layer is kept, and its panel opens again. The command fails when a page is not back in time, one asking to confirm before it is left for instance.`,
+    }),
+  ],
+  arguments: [folder],
+  async action() {
+    const { reloadPages } = await import("#reporting/checks");
+
+    return reloadPages;
   },
 });
 
@@ -284,6 +301,7 @@ export const protomatic = program({
       styles,
       step,
       check,
+      reload,
       proofs,
       answer,
     ],

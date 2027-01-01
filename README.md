@@ -269,19 +269,22 @@ Run after an edit, it tells within seconds, whether a page is open or not, and w
 
 - **Errors** the edits left, from the build or thrown in a page, with file and line. Any makes the command fail; one met on several steps is told once.
 - **Each element of a comment reported and not done yet**, on the step it was left on: how its text, box and computed styles changed since, or `nothing changed`. Styles that came or went with focus or hover are named apart, not counted as changes; an edit to a rule for such a state is told under its selector, whether the state holds or not. The size and place of what it holds are told when its own size and styles did not change; of its parts, the first 40 are compared, the result saying how many were not.
-- **What else** moved, began to overflow, came or went, in the page the author has open.
+- **What else** moved, began to overflow, came or went, in the pages the author has open.
 
 Two kinds of page are measured:
 
-| Page                        | Answers for             | Compared with                                                                                                          |
-| --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| The one the author has open | The elements it shows   | What it showed when `protomatic wait` first printed the comment as it is now written, otherwise what the comment saved |
-| Each step left              | The comments left on it | What the author's page showed then at the same address and width, otherwise what the comment saved                     |
+| Page                         | Answers for                                  | Compared with                                                                                                                      |
+| ---------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Each one the author has open | The elements it shows, each told on one page | What the open pages showed when `protomatic wait` first printed the comment as it is now written, otherwise what the comment saved |
+| Each step left               | The comments left on it                      | What an open page showed then at the same address and width, otherwise what the comment saved                                      |
 
-- After an edit reloading the page its author has open, that page is measured once it has, even where the server holds reloads back. One not reloaded within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
+- Every open page answers in its author's session, one behind a password included. Nothing that signs them in leaves their browser.
+- A page the edit left stale is reloaded first, and measured once back: one whose reload the server announced but holds back over 2.5 s, or one open since an edit Vite does not follow, such as a server's template. An edit in a folder starting with a dot counts for none. What is being written in the layer is kept. A page not back within 5 s is left out, the result saying so, and its comments are measured on their steps opened again.
+- `pnpm protomatic reload design/comments` reloads every open page alone, and fails when one is not back in time.
 - A step left is opened out of sight, in a browser ended with the command, as `protomatic step` restores it. It saves no comment and marks none.
 - A comment saves only the text and box of its element: against it, styles are told as they `now` are, those of the edited lines first.
 - A step reopening on another page is told so, with that page's address and title. Of its elements, only those found there for certain are measured.
+- A step opened at its own address where no commented element is recognised for certain is told as maybe not its page, a password being perhaps asked there: no element is told as missing from it. For a comment on the whole page, the title it had is looked for instead.
 - A comment whose state was not kept is measured at its address alone, and the result says so. An element that shows only after some answers is then told as not showing.
 
 A server restarted since the Send still measures, without the edits made before it started.

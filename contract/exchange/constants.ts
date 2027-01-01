@@ -58,6 +58,11 @@ export const routes = {
     path: "errors",
     isNamed: false,
   },
+  reloadPages: {
+    method: "POST",
+    path: "reload",
+    isNamed: false,
+  },
   startReport: {
     method: "POST",
     path: "reported",
@@ -101,6 +106,7 @@ export const checkEvents = {
   leave: "protomatic:leave",
   present: "protomatic:present",
   absent: "protomatic:absent",
+  reload: "protomatic:reload",
 } as const;
 
 /**

@@ -211,6 +211,8 @@ export async function answerRequest(
     await answerBody(request, response, areTexts, watch.check);
   } else if (route === "locateErrors") {
     await answerBody(request, response, arePageErrors, watch.locate);
+  } else if (route === "reloadPages") {
+    reply(response, 200, await watch.reload());
   } else if (route === "startReport") {
     await answerBody(request, response, isReportedSend, watch.start);
   } else if (route === "answerMeasure") {
