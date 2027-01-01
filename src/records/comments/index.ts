@@ -1,6 +1,7 @@
 export { createCommentStore } from "#records/comments/factories/createCommentStore.ts";
 export { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
 export { answerComments } from "#records/comments/operations/answerComments.ts";
+export { choicesOf } from "#records/comments/utils/choicesOf.ts";
 export { isKept } from "#records/comments/utils/isKept.ts";
 export { isReported } from "#records/comments/utils/isReported.ts";
 export { listOpen } from "#records/comments/utils/listOpen.ts";

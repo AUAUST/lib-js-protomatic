@@ -62,10 +62,11 @@ async function read(
   store: CommentStore,
   listTags: CommentRoutes["listTags"],
 ): Promise<void> {
-  const [file, answers, sent, tags] = await awaitAll([
+  const [file, answers, sent, reported, tags] = await awaitAll([
     store.read(),
     store.readAnswers(),
     store.readSent(),
+    store.readReported(),
     listTags?.() ?? [],
   ]);
 
@@ -73,6 +74,7 @@ async function read(
     ...file,
     answers,
     sent: sent?.comments ?? {},
+    told: reported?.choices ?? {},
     tags: map(tags, ({ tag }) => tag),
   });
 }

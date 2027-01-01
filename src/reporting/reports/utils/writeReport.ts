@@ -6,6 +6,7 @@ import { addIfAbsent } from "@auaust/toolkit/setlike";
 
 import { quote, shortenPath } from "#foundation/printing";
 import { nameOf, type Reaction, type StyledElement } from "#notes";
+import { choiceNames } from "#notes/constants";
 import { describeNeighbours, type ScaleSteps } from "#project/scales";
 import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reporting/reports/utils/createPlaceWriter.ts";
@@ -18,6 +19,7 @@ import { writeExchange } from "#reporting/reports/utils/writeExchange.ts";
 import { writeGaps } from "#reporting/reports/utils/writeGaps.ts";
 import { writeKept } from "#reporting/reports/utils/writeKept.ts";
 import { writeProperties } from "#reporting/reports/utils/writeProperties.ts";
+import { writeTakenBack } from "#reporting/reports/utils/writeTakenBack.ts";
 import { writeTexts } from "#reporting/reports/utils/writeTexts.ts";
 import { writeWhere } from "#reporting/reports/utils/writeWhere.ts";
 import type { FoundRules, MissingRules } from "#project/sources";
@@ -74,12 +76,12 @@ function writeHeading(
   index: number,
   detail: Detail,
 ): readonly string[] {
-  const { id, element, draft, exchange, judged, verdict } = comment;
+  const { id, element, draft, exchange, judged, takenBack, verdict } = comment;
 
   const customElement = element?.customElement;
 
   return [
-    `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${judged ? `: ${choices[judged]} by its author` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
+    `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${judged ? `: ${choices[judged]} by its author` : ""}${takenBack ? `: ${choiceNames[takenBack]} taken back by its author` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
     ...writeExchange(exchange, detail),
   ];
@@ -258,6 +260,7 @@ function writeAt(
       ...writeHeading(comment, index, detail),
       ...map(comment.reactions, writeReaction),
       ...(comment.verdict ? [] : writeTexts(comment)),
+      ...writeTakenBack(comment),
       ...writeAsked(comment.exchange, comment.draft),
       writeWhere(comment, previous),
       ...writeKept(comment),

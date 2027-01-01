@@ -14,6 +14,14 @@ export interface CommentEntry extends PageComment {
    */
   judged: "keep" | "drop" | null;
   /**
+   * The choice told before and taken back since, `null` when none is.
+   */
+  takenBack: "keep" | "drop" | null;
+  /**
+   * Whether it stands as done, needing no answer.
+   */
+  isDone: boolean;
+  /**
    * The page and what it showed, in one line each.
    */
   address: string;

@@ -92,8 +92,9 @@ export const answerStates = [
 ] as const;
 
 /**
- * The event of the stream telling a page that an answer was given, holding none:
- * the page reads them again, as it does each time the stream opens.
+ * The event of the stream telling a page that an answer was given or a report
+ * printed, holding neither: the page reads them again, as it does each time
+ * the stream opens.
  */
 export const answeredEvent = "answered";
 

@@ -1,5 +1,3 @@
-import { join } from "node:path";
-
 import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { fromEntries, omit } from "@auaust/toolkit/object";
@@ -33,6 +31,10 @@ import type {
 } from "#records/comments/types";
 
 const answersFile = "answers.json";
+
+const reportedFile = "reported.json";
+
+const progressFiles = [answersFile, reportedFile];
 
 function replace<Entry extends SavedEntry>(
   entries: readonly Entry[],
@@ -120,7 +122,7 @@ export function createCommentStore(folder: string): CommentStore {
   }
 
   function readReported(): Promise<Reported | null> {
-    return readEntry("reported.json");
+    return readEntry(reportedFile);
   }
 
   async function readAnswers(): Promise<Answers> {
@@ -248,9 +250,9 @@ export function createCommentStore(folder: string): CommentStore {
     readReported,
     readAnswers,
     answer,
-    watchAnswers: (onAnswer) => {
-      return watchChanges(join(folder, answersFile), onAnswer);
+    watchProgress: (onProgress) => {
+      return watchChanges(folder, progressFiles, onProgress);
     },
-    saveReported: (reported) => write("reported.json", reported),
+    saveReported: (reported) => write(reportedFile, reported),
   };
 }

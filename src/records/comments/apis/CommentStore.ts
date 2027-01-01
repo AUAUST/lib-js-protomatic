@@ -53,9 +53,10 @@ export interface CommentStore {
     given: Pick<Answer, "state" | "note" | "edit">,
   ): Promise<Answered>;
   /**
-   * Tells each answer given, by any process, until what it returns is called.
+   * Tells each answer given and each report, by any process, until what it
+   * returns is called.
    */
-  watchAnswers(onAnswer: () => void): () => void;
+  watchProgress(onProgress: () => void): () => void;
   /**
    * Replaces what `readReported` answers.
    */

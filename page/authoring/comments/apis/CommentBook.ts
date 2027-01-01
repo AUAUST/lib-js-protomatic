@@ -46,7 +46,8 @@ export interface CommentBook<Kept extends Note> {
    */
   isGrowing(comment: Kept): boolean;
   /**
-   * Whether the last Send lacks a comment as it stands now.
+   * Whether the next Send has something to tell of a comment, a choice told
+   * and taken back included.
    */
   isWaiting(comment: Kept): boolean;
   /**

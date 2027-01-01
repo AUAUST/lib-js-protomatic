@@ -4,7 +4,7 @@ import type { ServerResponse } from "node:http";
 
 import { expect, test, vi } from "vitest";
 
-import { sleep } from "@auaust/toolkit";
+import { sleep, toBoolean } from "@auaust/toolkit";
 import { endsWith, raw } from "@auaust/toolkit/string";
 
 import {
@@ -22,6 +22,7 @@ import { useShop } from "#tests/helpers/useShop.ts";
 const shop = useShop();
 
 const {
+  openBar,
   pick,
   toggleList,
   comment,
@@ -640,5 +641,77 @@ test(
     );
 
     expect(await shop.page.evaluate(`${judging}.hidden`)).toBe(true);
+  },
+);
+
+test(
+  "a Keep taken back once a report told it is sent alone, then is to keep or drop again",
+  { timeout: longLimit },
+  async () => {
+    const sending = buttonNamed("Send 1");
+
+    async function isSendOffered(): Promise<boolean> {
+      return toBoolean(await shop.page.evaluate(`${sending} !== undefined`));
+    }
+
+    await open(shop.project.address);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await send();
+
+    await waitForSend();
+
+    const [{ id }] = await readComments();
+
+    await answer([id], "done", "Set to 40px", "--proof");
+
+    const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(`${mark}?.dataset.state`)).toBe("done");
+    });
+
+    await shop.page.click(mark);
+
+    await shop.page.click(buttonNamed("Keep"));
+
+    await send();
+
+    expect((await waitForSend()).stdout).toContain(": kept by its author");
+
+    await toggleList();
+
+    await shop.page.click(
+      `${layer}.shadowRoot.querySelector('.list h2 + button')`,
+    );
+
+    await shop.page.click(buttonNamed("Keep"));
+
+    await openBar();
+
+    await vi.waitFor(async () => {
+      expect(await isSendOffered()).toBe(true);
+    });
+
+    await send();
+
+    const { stdout } = await waitForSend();
+
+    expect(stdout).toContain("Keep or Drop taken back: 1.");
+
+    expect(stdout).toContain(": Keep taken back by its author");
+
+    expect(stdout).toContain("give it no answer");
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(status)).toBe(
+        "0 comments, 1 to keep or drop",
+      );
+    });
+
+    expect(await isSendOffered()).toBe(false);
+
+    expect((await printOpen()).stdout).toContain("No comment is open");
   },
 );

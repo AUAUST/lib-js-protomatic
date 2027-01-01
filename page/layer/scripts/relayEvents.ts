@@ -46,6 +46,7 @@ import.meta.hot?.on(checkEvents.measure, (request: unknown) => {
  * What the author is writing is kept as they write, and opens again.
  */
 import.meta.hot?.on(checkEvents.reload, () => {
+  import.meta.hot?.send(checkEvents.leave);
   location.reload();
 });
 
@@ -54,7 +55,10 @@ import.meta.hot?.on("vite:beforeUpdate", () => {
 });
 
 import.meta.hot?.on("vite:beforeFullReload", ({ path }) => {
-  if (isReloaded(decodeURI(location.pathname), path, base)) {
-    tell(checkEvents.leave);
+  if (!isReloaded(decodeURI(location.pathname), path, base)) {
+    return;
   }
+
+  import.meta.hot?.send(checkEvents.leave);
+  tell(checkEvents.leave);
 });

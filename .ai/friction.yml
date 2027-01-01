@@ -566,3 +566,8 @@ entries:
     tried: grep -oE with long bounded repeats on metalbrain dist
     stopped: regex complexity abort; read the constants file instead
     created: 2027-01-01T14:37:11Z
+  - id: FR-f61f16
+    subject: browser tests time out when the computer is loaded
+    tried: pnpm build at a load average near 30
+    stopped: a 5 s test limit and the 15 s step limit failed, different tests each run, all passing alone
+    created: 2027-01-01T15:04:20Z

@@ -4,11 +4,12 @@ import { setTimeout as wait } from "node:timers/promises";
 import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
-import { readJudgement, type Answers } from "#exchange";
+import { readJudgement, readTakenBack, type Answers } from "#exchange";
 import { routes } from "#exchange/constants";
 import { askServer } from "#foundation/calls";
 import { room } from "#foundation/printing/constants";
 import {
+  choicesOf,
   createCommentStore,
   isKept,
   isReported,
@@ -53,7 +54,7 @@ async function nextSend(
         answers,
       ] = await awaitAll([store.read(), store.readAnswers()]);
 
-      const open = listOpen(file, answers);
+      const open = listOpen(file, answers, reported);
 
       const fresh = filter(open, (comment) => {
         return !isReported(comment, reported) && !isKept(comment, answers);
@@ -83,13 +84,11 @@ async function nextSend(
 export async function reportNextSend(folder: string): Promise<void> {
   const store = createCommentStore(resolve(folder));
 
-  const {
-    sent,
-    file,
-    answers,
-    open,
-    fresh,
-  } = await nextSend(store, await store.readReported());
+  const reported = await store.readReported();
+
+  const told = reported?.choices ?? {};
+
+  const { sent, file, answers, open, fresh } = await nextSend(store, reported);
 
   const scope = await store.readScope();
 
@@ -97,6 +96,7 @@ export async function reportNextSend(folder: string): Promise<void> {
     savedIn: folder,
     file,
     answers,
+    told,
     scope,
     opening: writeSent(
       sent,
@@ -105,6 +105,9 @@ export async function reportNextSend(folder: string): Promise<void> {
       filter(fresh, (comment) => {
         return readJudgement(comment, answers) !== null;
       }).length,
+      filter(fresh, (comment) => {
+        return readTakenBack(comment, answers, told) !== null;
+      }).length,
     ),
     comments: fresh,
     room,
@@ -112,7 +115,11 @@ export async function reportNextSend(folder: string): Promise<void> {
 
   const { at } = sent;
 
-  await store.saveReported({ at, comments: marksOf(file.comments) });
+  await store.saveReported({
+    at,
+    comments: marksOf(file.comments),
+    choices: choicesOf(file.comments, answers),
+  });
 
   if (scope?.server) {
     await askServer(scope.server, routes.startReport, {

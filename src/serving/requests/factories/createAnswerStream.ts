@@ -38,7 +38,7 @@ export function createAnswerStream(
 
   function open(response: ServerResponse): void {
     if (pages.size === 0) {
-      stops = map(stores, ({ watchAnswers }) => watchAnswers(tell));
+      stops = map(stores, ({ watchProgress }) => watchProgress(tell));
     }
 
     pages.add(response);

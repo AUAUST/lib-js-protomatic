@@ -1,6 +1,13 @@
 import { filter, map } from "@auaust/toolkit/array";
 
-import { readExchange, readJudgement, type Answers } from "#exchange";
+import {
+  answerTo,
+  readExchange,
+  readJudgement,
+  readTakenBack,
+  type Answers,
+  type Choices,
+} from "#exchange";
 import { writeMoment } from "#foundation/printing";
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
 import type { CommentEntry } from "#reporting/reports/types";
@@ -12,12 +19,15 @@ export function readCommentEntry(
   saved: SavedNote,
   file: NoteFile,
   answers: Answers,
+  told: Choices = {},
 ): CommentEntry {
   const { comment, visit, session } = joinNote(saved, file, readComment);
 
   return {
     ...comment,
     judged: readJudgement(comment, answers),
+    takenBack: readTakenBack(comment, answers, told),
+    isDone: answerTo(comment, answers)?.state === "done",
     exchange: readExchange(comment, answers),
     address: visit.address,
     moment: writeMoment(comment),

@@ -1,4 +1,7 @@
 import { unwatchFile, watchFile } from "node:fs";
+import { join } from "node:path";
+
+import { map } from "@auaust/toolkit/array";
 
 /**
  * How often, in milliseconds, a file is looked at for an answer, which a page
@@ -7,10 +10,23 @@ import { unwatchFile, watchFile } from "node:fs";
 const interval = 200;
 
 /**
- * Tells each change of a file, by any process, until what it returns is called.
+ * Tells each change of files of a folder, by any process, until what it
+ * returns is called.
  */
-export function watchChanges(path: string, onChange: () => void): () => void {
-  watchFile(path, { interval, persistent: false }, onChange);
+export function watchChanges(
+  folder: string,
+  names: readonly string[],
+  onChange: () => void,
+): () => void {
+  const paths = map(names, (name) => join(folder, name));
 
-  return () => void unwatchFile(path, onChange);
+  for (const path of paths) {
+    watchFile(path, { interval, persistent: false }, onChange);
+  }
+
+  return () => {
+    for (const path of paths) {
+      unwatchFile(path, onChange);
+    }
+  };
 }

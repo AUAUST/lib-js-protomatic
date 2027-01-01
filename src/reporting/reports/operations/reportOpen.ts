@@ -28,7 +28,7 @@ export async function reportOpen(folder: string): Promise<void> {
     store.readReported(),
   ]);
 
-  const open = listOpen(file, answers);
+  const open = listOpen(file, answers, reported);
 
   if (open.length === 0) {
     const saved = file.comments.length;
@@ -54,6 +54,7 @@ export async function reportOpen(folder: string): Promise<void> {
     savedIn: folder,
     file,
     answers,
+    told: reported?.choices ?? {},
     scope,
     opening: `Not done: ${comments.length} already reported by \`wait\` or kept for later or for the code, ${pending.length} not reported yet. Each is open unless its state says otherwise.`,
     comments,

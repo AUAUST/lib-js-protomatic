@@ -3,8 +3,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { ViteDevServer, WebSocketClient } from "vite";
 
 import { isPlainObject, isString } from "@auaust/toolkit";
-import { filter, findIndex, flatMap, map, some } from "@auaust/toolkit/array";
-import { min } from "@auaust/toolkit/math";
+import { filter, flatMap, map, some, sort } from "@auaust/toolkit/array";
+import { max, min } from "@auaust/toolkit/math";
 
 import { isReloaded } from "#exchange";
 import { checkEvents } from "#exchange/constants";
@@ -12,9 +12,15 @@ import type { OpenPages } from "#reporting/checks/apis";
 import type { Reloading } from "#reporting/checks/types";
 
 /**
- * How long a page may take to come back from a reload.
+ * How long a page that left may take to come back when it told no reload.
  */
 const absence = 1500;
+
+/**
+ * How long after it was to reload a page that left for it may take to come back,
+ * on a phone or from a slow server.
+ */
+const returning = 10_000;
 
 /**
  * How long after an edit a page may take to reload.
@@ -41,6 +47,10 @@ interface OpenPage {
    * Whether it was asked itself for the reload it is to do.
    */
   isAsked: boolean;
+  /**
+   * Whether it told that it leaves to reload, rather than closed.
+   */
+  isLeaving: boolean;
 }
 
 export function createOpenPages({
@@ -52,12 +62,12 @@ export function createOpenPages({
   let left = -absence;
 
   /**
-   * When each page reloading left, until one is back in time.
+   * Until when each page that left with a reload to do is waited for.
    */
-  const leaving: number[] = [];
+  const awaited: number[] = [];
 
-  function isAwaited(since: number): boolean {
-    return performance.now() - since < absence;
+  function isAwaited(until: number): boolean {
+    return performance.now() < until;
   }
 
   function forget(_: unknown, client: WebSocketClient): void {
@@ -70,27 +80,37 @@ export function createOpenPages({
     present.delete(client);
     left = performance.now();
 
-    if (open.outdated !== null) {
-      leaving.push(left);
+    if (open.outdated === null) {
+      return;
     }
+
+    awaited.push(
+      max(left + absence, open.isLeaving ? open.outdated + returning : 0),
+    );
   }
+
+  ws.on(checkEvents.leave, (_: unknown, client) => {
+    const open = present.get(client);
+
+    if (open) {
+      open.isLeaving = true;
+    }
+  });
 
   ws.on(checkEvents.present, (data: unknown, client) => {
     if (present.has(client)) {
       return;
     }
 
-    const back = findIndex(leaving, isAwaited);
-
-    if (back !== -1) {
-      leaving.splice(back, 1);
-    }
+    sort(awaited, (one, other) => one - other);
+    awaited.pop();
 
     present.set(client, {
       page: isPlainObject(data) && isString(data.page) ? data.page : "",
       outdated: null,
       isSuspected: false,
       isAsked: false,
+      isLeaving: false,
     });
   });
 
@@ -149,7 +169,7 @@ export function createOpenPages({
     return (
       some([...present.values()], ({ outdated }) => {
         return outdated !== null && performance.now() - outdated < delay;
-      }) || some(leaving, isAwaited)
+      }) || some(awaited, isAwaited)
     );
   }
 

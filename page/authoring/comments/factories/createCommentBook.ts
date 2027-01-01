@@ -15,6 +15,7 @@ import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
 import { answeredUpTo } from "#page/authoring/comments/utils/answeredUpTo.ts";
 import { describeExchange } from "#page/authoring/comments/utils/describeExchange.ts";
 import { describeLastSaid } from "#page/authoring/comments/utils/describeLastSaid.ts";
+import { isWaiting } from "#page/authoring/comments/utils/isWaiting.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
 import type { UnsavedEntry } from "#page/authoring/comments/types";
@@ -36,11 +37,12 @@ export function createCommentBook<Kept extends Note>(
 
   const { submission, submissions } = versions;
 
-  let answers: Saved<Kept>["answers"] = {};
-
-  let sent: Saved<Kept>["sent"] = {};
-
-  let tags: Saved<Kept>["tags"] = [];
+  let progress: Omit<Saved<Kept>, "submissions"> = {
+    answers: {},
+    sent: {},
+    told: {},
+    tags: [],
+  };
 
   let queue: Promise<void> = toPromise(undefined);
 
@@ -53,7 +55,7 @@ export function createCommentBook<Kept extends Note>(
   }
 
   function readAnswer(comment: Kept): Answer | null {
-    return answerTo(comment, answers);
+    return answerTo(comment, progress.answers);
   }
 
   function isDone(comment: Kept): boolean {
@@ -64,10 +66,6 @@ export function createCommentBook<Kept extends Note>(
     const { state } = readAnswer(comment) ?? { state: "open" };
 
     return state === "open" || state === "taken";
-  }
-
-  function isWaiting(comment: Kept): boolean {
-    return !isDone(comment) && sent[comment.id] !== comment.changed;
   }
 
   async function saveOne(id: string, entry: UnsavedEntry<Kept>): Promise<void> {
@@ -140,11 +138,11 @@ export function createCommentBook<Kept extends Note>(
       try {
         await saveAll();
       } finally {
-        const read = await client.read();
+        const { submissions: saved, ...read } = await client.read();
 
-        versions.replace(read.submissions);
+        versions.replace(saved);
 
-        ({ answers, sent, tags } = read);
+        progress = read;
       }
     });
   }
@@ -158,16 +156,16 @@ export function createCommentBook<Kept extends Note>(
   return {
     all,
     answerTo: readAnswer,
-    answeredUpTo: (comment) => answeredUpTo(comment, answers),
-    describeExchange: (comment) => describeExchange(comment, answers),
-    describeLastSaid: (comment) => describeLastSaid(comment, answers),
+    answeredUpTo: (comment) => answeredUpTo(comment, progress.answers),
+    describeExchange: (comment) => describeExchange(comment, progress.answers),
+    describeLastSaid: (comment) => describeLastSaid(comment, progress.answers),
     isDone,
-    judgement: (comment) => readJudgement(comment, answers),
-    judging: (comment) => readJudging(comment, answers),
+    judgement: (comment) => readJudgement(comment, progress.answers),
+    judging: (comment) => readJudging(comment, progress.answers),
     isGrowing,
-    isWaiting,
+    isWaiting: (comment) => isWaiting(comment, progress),
     submission,
-    tags: () => tags,
+    tags: () => progress.tags,
     isBehind: () => unsaved.all().size > 0,
     unsaved: () => {
       return filter(all(), ({ id }) => unsaved.all().has(id));

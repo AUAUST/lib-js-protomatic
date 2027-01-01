@@ -14,19 +14,21 @@ import { askServer } from "#page/authoring/client/operations/askServer.ts";
 import type { NoteClient } from "#page/authoring/client/apis";
 import type { Saved } from "#page/authoring/client/types";
 
-type Progress = Pick<Saved<Note>, "answers" | "sent" | "tags">;
+type Progress = Pick<Saved<Note>, "answers" | "sent" | "told" | "tags">;
 
 /**
- * What was sent, answered and named, missing where the server knows of none.
+ * What was sent, answered, told and named, missing where the server knows of none.
  */
 function readProgress({
   answers = {},
   sent = {},
+  told = {},
   tags = [],
 }: NoteFile & Partial<Progress>): Progress {
   return {
     answers,
     sent,
+    told,
     tags,
   };
 }

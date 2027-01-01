@@ -118,7 +118,7 @@ export async function checkEdit(folder: string): Promise<void> {
 
   const { server } = scope;
 
-  const comments = filter(listOpen(file, answers), ({ id }) => {
+  const comments = filter(listOpen(file, answers, reported), ({ id }) => {
     return reported?.comments[id] !== undefined;
   });
 
