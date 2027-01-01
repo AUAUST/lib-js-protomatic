@@ -165,3 +165,26 @@ test.for([
 
   expect(through).toEqual(alone);
 });
+
+test("a server bound to a host Vite does not tell as local is reached", async () => {
+  const bound = await startProject({
+    page,
+    server: { host: "127.1" },
+  });
+
+  onTestFinished(() => bound.stop());
+
+  const { origin } = new URL(bound.address);
+
+  const { status } = await fetch(new URL("/@protomatic/send", origin), {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ address: bound.address }),
+  });
+
+  expect(status).toBe(204);
+
+  const { stdout } = await protomatic("reload", bound.folder);
+
+  expect(stdout).toContain("No page to reload");
+});

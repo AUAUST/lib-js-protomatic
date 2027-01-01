@@ -21,8 +21,8 @@ function isLeft(comment: SavedNote, { state, note }: Answer): boolean {
 }
 
 /**
- * The comments passed on for someone to act on, those told since they
- * were left out.
+ * The comments passed on for someone to act on, those told as their author last
+ * wrote them left out: whoever was told may pass one on in turn.
  */
 export function listPassedOn(
   { comments }: NoteFile,
@@ -34,7 +34,7 @@ export function listPassedOn(
 
     return (
       answer?.state === "passed-on" &&
-      answer.at !== told?.comments[comment.id]?.at &&
+      told?.comments[comment.id]?.changed !== (comment.changed ?? "") &&
       !isLeft(comment, answer)
     );
   });

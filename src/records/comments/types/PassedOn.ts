@@ -3,15 +3,7 @@
  */
 export interface PassedOn {
   /**
-   * When each was passed on, and had last changed, by its id.
+   * When each had last changed, by its id.
    */
-  comments: Readonly<
-    Record<
-      string,
-      {
-        at: string | null;
-        changed: string;
-      }
-    >
-  >;
+  comments: Readonly<Record<string, { changed: string }>>;
 }

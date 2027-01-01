@@ -6,8 +6,8 @@ import type { PageState } from "#exchange/types/PageState.ts";
  */
 export interface KeptPage extends PageState {
   /**
-   * The paths of its own files it had loaded, in order, missing where an
-   * earlier version saved it.
+   * The paths of its own files it had loaded, in order, missing where its browser
+   * may have dropped some or an earlier version saved it.
    */
   loaded?: readonly string[];
   /**

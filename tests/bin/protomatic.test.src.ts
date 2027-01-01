@@ -501,3 +501,49 @@ test("a report of twenty comments tells the reach of each and is read at once", 
 
   expect(report.length).toBeLessThan(room * 1.2);
 });
+
+test("a wait for what is passed on ignores the answer of whoever it told, until the author writes again", async () => {
+  const { folder, send, wait } = await startCommented();
+
+  async function passOn(id: string, note: string): Promise<void> {
+    await captureProgram(protomatic, [
+      "answer",
+      folder,
+      id,
+      "--state",
+      "passed-on",
+      "--note",
+      note,
+    ]);
+  }
+
+  await send({
+    told: { confident: "Larger" },
+    other: { confident: "Bluer" },
+  });
+
+  await wait();
+
+  await passOn("told", "Shared by every page");
+
+  expect(await wait("--passed-on")).toContain("Id: told");
+
+  await passOn("told", "Kept for the code");
+
+  await passOn("other", "For the theme");
+
+  const second = await wait("--passed-on");
+
+  expect(second).toContain("Id: other");
+  expect(second).not.toContain("Id: told");
+
+  await send({
+    told: { confident: "Much larger" },
+  });
+
+  await wait();
+
+  await passOn("told", "Shared by every page");
+
+  expect(await wait("--passed-on")).toContain("Id: told");
+});

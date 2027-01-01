@@ -21,7 +21,7 @@ export interface SourceScope {
    */
   states?: string;
   /**
-   * The files its pages have loaded.
+   * The files run to draw its pages, in a browser or on the server.
    */
   loaded: readonly string[];
   /**

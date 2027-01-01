@@ -1,4 +1,4 @@
-import { filter, flatMap, map } from "@auaust/toolkit/array";
+import { filter, flatMap, includes, map } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
 import { isAwaiting } from "#page/authoring/comments";
@@ -6,6 +6,7 @@ import { describeJudgement } from "#page/features/list/utils/describeJudgement.t
 import { describePlace } from "#page/features/list/utils/describePlace.ts";
 import { groupComments } from "#page/features/list/utils/groupComments.ts";
 import { build, buildButton } from "#page/interface/dom";
+import { listenOutside } from "#page/interface/menus";
 import { createMovable, placeBeside } from "#page/interface/placing";
 import type { CommentList } from "#page/features/list/apis";
 import type {
@@ -177,6 +178,11 @@ export function createCommentList(
 
   box.append(header, entries);
   root.append(build("style", { textContent: style }), box);
+
+  listenOutside(
+    (path) => includes(path, root),
+    () => void toggle(false),
+  );
 
   return {
     isOpen: () => !box.hidden,

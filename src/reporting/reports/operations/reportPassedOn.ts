@@ -42,7 +42,7 @@ export async function reportPassedOn(folder: string): Promise<void> {
         room,
       });
 
-      await log.add(comments, answers);
+      await log.add(comments);
 
       return;
     }

@@ -134,6 +134,10 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     );
   }
 
+  function readDrawing(): Promise<readonly TextFile[]> {
+    return readMarkup(scope.loaded);
+  }
+
   async function readFolders(): Promise<readonly TextFile[]> {
     const listed = await awaitAll(map(scope.folders, listFiles));
 
@@ -151,6 +155,7 @@ export function createSourceReader(scope: SourceScope): SourceReader {
     isIgnored,
     isServed,
     readLoaded,
+    readDrawing,
     readEvery,
     ...createRuleReader({
       read,

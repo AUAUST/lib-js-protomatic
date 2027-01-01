@@ -2,8 +2,10 @@ import { filter, first, map, some, toSorted } from "@auaust/toolkit/array";
 import { abs } from "@auaust/toolkit/math";
 
 import { createMarkPatterns } from "#project/sources/utils/createMarkPatterns.ts";
+import { isTold } from "#project/sources/utils/isTold.ts";
 import { rankScripts } from "#project/sources/utils/rankScripts.ts";
 import { searchFiles } from "#project/sources/utils/searchFiles.ts";
+import { searchLong } from "#project/sources/utils/searchLong.ts";
 import { searchPart } from "#project/sources/utils/searchPart.ts";
 import { searchWhole } from "#project/sources/utils/searchWhole.ts";
 import type { ElementNames } from "#notes";
@@ -125,8 +127,9 @@ function findIn(
 }
 
 /**
- * Finds where an element is written, in files its page did not load only when no
- * file it loaded tells it, and the scripts of the page naming it.
+ * Finds where an element is written, and the scripts of the page naming it: in
+ * the files its page loaded, or else in those its server ran to draw any page,
+ * or else in any file, by its text alone where the server tells what it ran.
  */
 export async function findMarkup(
   element: ElementTraits,
@@ -135,27 +138,60 @@ export async function findMarkup(
 ): Promise<MarkupSearch> {
   const loaded = await reader.readLoaded(address, element.loaded);
 
-  const scripts = rankScripts(loaded, [element, ...element.around]);
-
   const search = findIn(loaded, element);
 
-  const isServed = await reader.isServed(address);
+  const named = [element, ...element.around];
 
-  if (
-    search.found ||
-    some(search.others, isWritten) ||
-    (isServed && scripts.length > 0)
-  ) {
+  const ranked = rankScripts(loaded, named);
+
+  if (isTold(search)) {
     return {
       ...search,
       isLoaded: true,
+      scripts: ranked,
+    };
+  }
+
+  const isServed = await reader.isServed(address);
+
+  const isLoaded = isServed ? false : null;
+
+  const drawing = await reader.readDrawing();
+
+  const scripts = ranked.length > 0 ? ranked : rankScripts(drawing, named);
+
+  const drawn = findIn(drawing, element);
+
+  if (isTold(drawn)) {
+    return {
+      ...drawn,
+      isLoaded,
       scripts,
     };
   }
 
-  return {
-    ...findIn(await reader.readEvery(), element),
-    isLoaded: isServed ? false : null,
-    scripts,
-  };
+  if (!isServed) {
+    return {
+      ...findIn(await reader.readEvery(), element),
+      isLoaded,
+      scripts,
+    };
+  }
+
+  const text = ranked.length > 0
+    ? null
+    : searchLong(await reader.readEvery(), element.texts);
+
+  return text && isTelling(text)
+    ? {
+        found: text,
+        others: [],
+        isLoaded,
+        scripts,
+      }
+    : {
+        ...search,
+        isLoaded: true,
+        scripts,
+      };
 }

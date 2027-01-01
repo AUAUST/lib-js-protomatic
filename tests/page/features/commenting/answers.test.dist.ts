@@ -9,6 +9,7 @@ import { endsWith, raw } from "@auaust/toolkit/string";
 
 import {
   editor,
+  handle,
   layer,
   longLimit,
   shopPage,
@@ -17,6 +18,7 @@ import {
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -715,3 +717,71 @@ test(
     expect((await printOpen()).stdout).toContain("No comment is open");
   },
 );
+
+test("on a phone, a tap outside the list closes it, a dialog of the page open or not, and a comment opened from it shows its element", async () => {
+  const list = `${layer}.shadowRoot.querySelector('.list:not([hidden])')`;
+
+  const isListed = `${list} !== null`;
+
+  const title = "document.querySelector('h1')";
+
+  async function openList(): Promise<void> {
+    if (await shop.page.evaluate(`${buttonNamed("Pick")} === undefined`)) {
+      await shop.page.tap(handle);
+    }
+
+    await shop.page.tap(buttonNamed("More"));
+
+    await shop.page.tap(buttonNamed(await shop.page.evaluate(status)));
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(isListed)).toBe(true);
+    });
+  }
+
+  async function tapOutside(): Promise<void> {
+    await shop.page.evaluate(
+      "document.body.append(Object.assign(document.createElement('i'), { id: 'outside', style: 'position: fixed; left: 2px; bottom: 2px; width: 4px; height: 4px' }))",
+    );
+
+    await shop.page.tap("document.querySelector('#outside')");
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(isListed)).toBe(false);
+    });
+  }
+
+  await open(shop.project.address);
+
+  await comment(title, "Larger");
+
+  await holdPhone(shop.page);
+
+  await openList();
+
+  await tapOutside();
+
+  await shop.page.evaluate("document.querySelector('dialog').showModal()");
+
+  await openList();
+
+  await tapOutside();
+
+  await openList();
+
+  await shop.page.tap(`${list}.querySelector('button')`);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isListed)).toBe(false);
+
+    expect(await shop.page.evaluate(`${editor} !== null`)).toBe(true);
+  });
+
+  expect(
+    await shop.page.evaluate(`(() => {
+      const { top, bottom } = ${title}.getBoundingClientRect();
+      const panel = ${editor}.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight && (panel.top >= bottom || panel.bottom <= top);
+    })()`),
+  ).toBe(true);
+});

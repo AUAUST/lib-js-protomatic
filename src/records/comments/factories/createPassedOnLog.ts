@@ -2,7 +2,6 @@ import { map } from "@auaust/toolkit/array";
 import { fromEntries } from "@auaust/toolkit/object";
 
 import { createJsonFolder } from "#foundation/files";
-import type { Answers } from "#exchange";
 import type { SavedNote } from "#notes";
 import type { PassedOnLog } from "#records/comments/apis";
 import type { PassedOn } from "#records/comments/types";
@@ -16,14 +15,11 @@ export function createPassedOnLog(folder: string): PassedOnLog {
     return files.read(passedOnFile);
   }
 
-  async function add(
-    comments: readonly SavedNote[],
-    answers: Answers,
-  ): Promise<void> {
+  async function add(comments: readonly SavedNote[]): Promise<void> {
     const kept = await read();
 
     const added = map(comments, ({ id, changed = "" }) => {
-      return [id, { at: answers[id]?.at ?? null, changed }] as const;
+      return [id, { changed }] as const;
     });
 
     await files.write(passedOnFile, {

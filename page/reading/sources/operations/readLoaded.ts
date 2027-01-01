@@ -4,13 +4,23 @@ const kinds = new Set(["script", "other", "link", "fetch", "xmlhttprequest"]);
 
 const aside = /\/node_modules\/|\/@(?:vite|id|protomatic)\/|\.(?:css|woff2?|png|jpe?g|svg|webp|avif|ico)$/u;
 
-const most = 400;
+/**
+ * How many a browser remembers unless told otherwise, dropping the next ones.
+ */
+const remembered = 250;
 
 /**
- * The paths of what the page loaded from its own server that may write or draw
- * its elements, in the order it asked for them.
+ * The paths of what the page loaded from its own server that may write or
+ * draw its elements, in the order it asked for them, `null` when the browser
+ * may have dropped some.
  */
-export function readLoaded(): readonly string[] {
+export function readLoaded(): readonly string[] | null {
+  const resources = performance.getEntriesByType("resource");
+
+  if (resources.length >= remembered) {
+    return null;
+  }
+
   const addresses = filter(
     [
       ...filter(
@@ -18,7 +28,7 @@ export function readLoaded(): readonly string[] {
         Boolean,
       ),
       ...map(
-        filter(performance.getEntriesByType("resource"), (entry) => {
+        filter(resources, (entry) => {
           return (
             entry instanceof PerformanceResourceTiming &&
             kinds.has(entry.initiatorType)
@@ -49,5 +59,5 @@ export function readLoaded(): readonly string[] {
     },
   );
 
-  return toDeduplicated(paths).slice(0, most);
+  return toDeduplicated(paths);
 }

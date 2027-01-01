@@ -125,10 +125,10 @@ export async function startProject({
     await outlastWrites(vite);
   }
 
-  const address = vite.resolvedUrls?.local[0];
+  const address = vite.resolvedUrls?.local[0] ?? vite.resolvedUrls?.network[0];
 
   if (address === undefined) {
-    throw new Error("Vite listens on no local address");
+    throw new Error("Vite listens on no address");
   }
 
   return {

@@ -12,9 +12,11 @@ export function createPageKeeper(client: CommentClient): PageKeeper {
   let keeping: Promise<void> = toPromise(undefined);
 
   function read(id: string): void {
+    const loaded = readLoaded();
+
     described = {
       id,
-      page: { ...readState(), loaded: readLoaded() },
+      page: { ...readState(), ...(loaded && { loaded }) },
     };
   }
 

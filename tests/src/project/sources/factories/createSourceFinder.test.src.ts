@@ -46,7 +46,10 @@ function element(texts: readonly string[], loaded: readonly string[] | null) {
   };
 }
 
-async function openProject(files: Readonly<Record<string, string>>) {
+async function openProject(
+  files: Readonly<Record<string, string>>,
+  drawing: readonly string[] = [],
+) {
   const root = await mkdtemp(join(tmpdir(), "protomatic-"));
 
   onTestFinished(() => rm(root, { recursive: true }));
@@ -64,7 +67,7 @@ async function openProject(files: Readonly<Record<string, string>>) {
       root,
       base: "/",
       folders: [root],
-      loaded: [],
+      loaded: map(drawing, (name) => join(root, name)),
       scales: [],
     }),
   };
@@ -169,6 +172,31 @@ test("an element holding several texts is found by its own name before a file of
   expect(title?.places).toEqual([
     expect.objectContaining({ file: join(root, "content.json") }),
   ]);
+});
+
+test("an element a component draws is told by the files its server ran, never by the names a test or data holds", async () => {
+  const files = {
+    "index.html": "<title>Shop</title>",
+    "price.js": "draw({ class: 'price', text: amount });",
+    "price.test.js": "expect(draw()).toBe('<b class=\"price\">Buy</b>');",
+    "data.json": '{ "class": "price", "label": "Buy" }',
+  };
+
+  const price = { ...element(["Buy"], []), classes: ["price"] };
+
+  const { root, finder } = await openProject(files, ["price.js"]);
+
+  expect(await finder.findMarkup(price, page)).toMatchObject({
+    found: { places: [{ file: join(root, "price.js") }] },
+    isLoaded: false,
+  });
+
+  const { finder: unaware } = await openProject(files);
+
+  expect(await unaware.findMarkup(price, page)).toMatchObject({
+    found: null,
+    others: [{ places: [] }, { places: [] }],
+  });
 });
 
 test("rules of a style element are found in the template writing it, whatever server wrote the page", async () => {

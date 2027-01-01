@@ -571,3 +571,13 @@ entries:
     tried: pnpm build at a load average near 30
     stopped: a 5 s test limit and the 15 s step limit failed, different tests each run, all passing alone
     created: 2027-01-01T15:04:20Z
+  - id: FR-c91389
+    subject: Browser tests over their 5 s limit when the whole dist suite runs beside other sessions
+    tried: Whole dist suite, then each failed file alone
+    stopped: 12 tests failed together, nearly all timeouts; each passes alone
+    created: 2027-01-01T19:36:13Z
+  - id: FR-9e2fed
+    subject: Claude Code sandbox blocks macOS file watching, failing tests that watch
+    tried: The commit, the file alone, then a longer limit
+    stopped: fs.watch gives EMFILE and no event; the commit gate passes only outside the sandbox
+    created: 2027-01-01T19:38:25Z

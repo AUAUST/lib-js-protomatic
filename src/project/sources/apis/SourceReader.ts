@@ -37,6 +37,11 @@ export interface SourceReader {
     paths: readonly string[] | null,
   ): Promise<readonly TextFile[]>;
   /**
+   * The files the server ran to draw any of its pages, style sheets and those
+   * git ignores aside.
+   */
+  readDrawing(): Promise<readonly TextFile[]>;
+  /**
    * The files of every folder of the project, style sheets and those git
    * ignores aside.
    */

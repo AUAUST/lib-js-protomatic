@@ -16,8 +16,10 @@ import { createTagStore } from "#records/tags";
 import { createEditWatch } from "#reporting/checks";
 import { remarksIn } from "#reporting/remarks";
 import { composePrivacy } from "#serving/plugin/utils/composePrivacy.ts";
+import { drawingFiles } from "#serving/plugin/utils/drawingFiles.ts";
 import { isOwn } from "#serving/plugin/utils/isOwn.ts";
 import { loadedFiles } from "#serving/plugin/utils/loadedFiles.ts";
+import { reachedUrl } from "#serving/plugin/utils/reachedUrl.ts";
 import { readPrivacy } from "#serving/plugin/utils/readPrivacy.ts";
 import {
   answerRequest,
@@ -102,9 +104,9 @@ export function protomatic({
       const states = createStateStore(statesIn);
 
       function readServer(): string | null {
-        const url = devServer.resolvedUrls?.local[0];
+        const url = reachedUrl(devServer.resolvedUrls, server.host);
 
-        return url === undefined ? null : new URL(layerAddress, url).href;
+        return url === null ? null : new URL(layerAddress, url).href;
       }
 
       const watch = createEditWatch(devServer, comments, pages, () => {
@@ -147,7 +149,7 @@ export function protomatic({
                 root,
                 base,
                 folders: filter(server.fs.allow, isOwn),
-                loaded: loadedFiles(devServer),
+                loaded: drawingFiles(devServer),
                 states: statesIn,
                 scales: map(scales, listSteps),
                 privacy,

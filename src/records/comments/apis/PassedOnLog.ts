@@ -1,4 +1,3 @@
-import type { Answers } from "#exchange";
 import type { SavedNote } from "#notes";
 import type { PassedOn } from "#records/comments/types";
 
@@ -11,7 +10,7 @@ export interface PassedOnLog {
    */
   read(): Promise<PassedOn | null>;
   /**
-   * Adds comments, as they were passed on.
+   * Adds comments, as their author last wrote them.
    */
-  add(comments: readonly SavedNote[], answers: Answers): Promise<void>;
+  add(comments: readonly SavedNote[]): Promise<void>;
 }
