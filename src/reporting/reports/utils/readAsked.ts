@@ -1,19 +1,20 @@
-import { find } from "@auaust/toolkit/array";
+import { filter } from "@auaust/toolkit/array";
 
 import { readUnanswered, type ExchangeEntry } from "#exchange";
 
 /**
- * The reply, Keep or Drop no agent answered yet, `null` when there is none.
+ * The Keep or Drop and the replies no agent answered yet, in order.
  */
 export function readAsked(
   exchange: readonly ExchangeEntry[],
-): ExchangeEntry | null {
-  return (
-    find(readUnanswered(exchange), (entry) => {
+): readonly Extract<ExchangeEntry, { speaker: "author" }>[] {
+  return filter(
+    readUnanswered(exchange),
+    (entry): entry is Extract<ExchangeEntry, { speaker: "author" }> => {
       return (
         entry.speaker === "author" &&
         (entry.text !== null || (entry.choice ?? null) !== null)
       );
-    }) ?? null
+    },
   );
 }

@@ -10,6 +10,10 @@ export interface CommentEntry extends PageComment {
    */
   exchange: readonly ExchangeEntry[];
   /**
+   * Whether it is kept or dropped, `null` when neither.
+   */
+  judged: "keep" | "drop" | null;
+  /**
    * The page and what it showed, in one line each.
    */
   address: string;

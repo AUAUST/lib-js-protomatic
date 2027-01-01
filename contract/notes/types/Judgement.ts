@@ -9,12 +9,12 @@ export interface Judgement {
    */
   choice: VariantVerdict["choice"] | null;
   /**
-   * When the comment had last changed as the agent answered it.
+   * When the words of the comment had last changed as it was given.
    */
   on: string;
   /**
-   * When it was given, which renewed its comment: changed since, the comment
-   * asks something new.
+   * When it was given, which renewed its comment. What is written since
+   * goes with it.
    */
   changed: string;
 }

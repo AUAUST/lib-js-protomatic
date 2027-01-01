@@ -1,16 +1,10 @@
-import { readJudgement } from "#exchange";
-import type { PageComment } from "#page/authoring/client";
-
 /**
- * Tells which choice a comment holds, a dropped one once it is restored, `""`
- * when it holds none.
+ * Tells the choice a comment holds, a drop once it is restored, `""` for none.
  */
 export function describeJudgement(
-  comment: PageComment,
+  choice: "keep" | "drop" | null,
   isDone: boolean,
 ): string {
-  const choice = readJudgement(comment);
-
   if (choice === null) {
     return "";
   }

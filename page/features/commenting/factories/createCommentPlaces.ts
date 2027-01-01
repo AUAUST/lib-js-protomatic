@@ -1,6 +1,5 @@
 import { filter, flatMap, some } from "@auaust/toolkit/array";
 
-import { readJudgement } from "#exchange";
 import { isAwaiting } from "#page/authoring/comments";
 import { createMarks } from "#page/features/marks";
 import { isShown } from "#page/reading/elements";
@@ -40,7 +39,7 @@ export function createCommentPlaces(
     return filter(book.all(), (comment) => {
       return (
         !book.isDone(comment) &&
-        (readJudgement(comment) === null || isAwaiting(book.answerTo(comment)))
+        (book.judgement(comment) === null || isAwaiting(book.answerTo(comment)))
       );
     });
   }

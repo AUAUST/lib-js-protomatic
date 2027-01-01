@@ -129,10 +129,7 @@ export function createCommenting(
   const list = createCommentList(host.root, {
     isAway: places.isAway,
     standingOf: places.standingOf,
-    isDone: book.isDone,
-    judging: book.judging,
-    answerTo: book.answerTo,
-    describeLastSaid: book.describeLastSaid,
+    book,
     summarize: (comment) => summarizeComment(attachments, comment),
     anchor: bar.bounds,
     onOpen: opening.open,

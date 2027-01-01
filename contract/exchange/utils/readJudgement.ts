@@ -1,12 +1,22 @@
-import type { Judged } from "#exchange/types";
+import { readClosing } from "#exchange/utils/readClosing.ts";
+import type { Answers, Judged } from "#exchange/types";
 
 /**
- * Whether a comment as it stands is kept or dropped, `null` when it is neither,
- * as once its author wrote in it since.
+ * Whether a comment is kept or dropped, whatever its author wrote in it since,
+ * `null` when it is neither: taken back, or written in once its choice closed it.
  */
-export function readJudgement({
-  changed = "",
-  judgement,
-}: Pick<Judged, "changed" | "judgement">): "keep" | "drop" | null {
-  return judgement?.changed === changed ? judgement.choice : null;
+export function readJudgement(
+  { id, changed = "", judgement }: Judged,
+  answers: Answers,
+): "keep" | "drop" | null {
+  const answer = answers[id];
+
+  const closing = readClosing(judgement, answer);
+
+  const isReopened = (
+    closing !== null &&
+    (closing.changed !== changed || answer?.changed !== changed)
+  );
+
+  return isReopened ? null : (judgement?.choice ?? null);
 }

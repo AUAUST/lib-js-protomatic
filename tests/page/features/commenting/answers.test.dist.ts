@@ -579,15 +579,43 @@ test(
 
     await shop.page.click(buttonNamed("Drop"));
 
+    await shop.page.click(fieldNamed("Reply"));
+
+    await shop.page.call("Input.insertText", { text: "Too heavy" });
+
+    expect(await shop.page.evaluate(`${buttonNamed("Drop")}.ariaPressed`)).toBe(
+      "true",
+    );
+
+    expect(await shop.page.evaluate(mark)).toBeNull();
+
+    await toggleList();
+
+    expect(
+      await shop.page.evaluate(
+        `${layer}.shadowRoot.querySelector('.list').textContent`,
+      ),
+    ).toMatch(/Kept or dropped.*Dropped.*Too heavy/u);
+
+    await toggleList();
+
     await send();
 
     const { stdout } = await waitForSend();
 
     expect(stdout).toContain(": dropped by its author");
 
-    expect(stdout).toContain("1 only kept or dropped");
+    expect(stdout).toContain("1 kept or dropped");
 
-    expect(stdout).toMatch(/Asked now, .*Take out the proof/u);
+    expect(stdout).toMatch(
+      /Asked now, .*Take out the proof.*\nAsked now, .*: Too heavy\n/u,
+    );
+
+    await expect(
+      shop.protomatic("proofs", shop.project.folder),
+    ).rejects.toMatchObject({
+      stdout: expect.stringContaining("dropped, to take out"),
+    });
 
     await answer([id]);
 

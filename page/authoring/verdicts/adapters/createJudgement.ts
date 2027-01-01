@@ -23,23 +23,24 @@ const style = `
  * to judge; the choice made is given again to take it back.
  */
 export function createJudgement(
-  {
-    judging,
-    answeredUpTo,
-  }: Pick<CommentBook<PageComment>, "judging" | "answeredUpTo">,
+  { judging }: Pick<CommentBook<PageComment>, "judging">,
   onGive: (id: string, judgement: Judgement) => void,
 ): Attachment {
   let shown: PageComment | null = null;
 
   const buttons = map(["keep", "drop"] as const, (choice) => {
     const button = buildButton(choiceNames[choice], () => {
-      if (shown) {
-        onGive(shown.id, {
-          choice: judging(shown) === choice ? null : choice,
-          on: answeredUpTo(shown) ?? "",
-          changed: "",
-        });
+      if (!shown) {
+        return;
       }
+
+      const { changed, judgement } = shown;
+
+      onGive(shown.id, {
+        choice: judging(shown) === choice ? null : choice,
+        on: judgement?.changed === changed ? judgement.on : changed,
+        changed: "",
+      });
     });
 
     return { choice, button };

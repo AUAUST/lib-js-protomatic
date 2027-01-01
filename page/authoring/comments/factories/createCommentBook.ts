@@ -1,7 +1,7 @@
 import { filter, map } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
-import { answerTo, readJudging, type Answer } from "#exchange";
+import { answerTo, readJudgement, readJudging, type Answer } from "#exchange";
 import {
   isUnanswered,
   type Note,
@@ -162,6 +162,7 @@ export function createCommentBook<Kept extends Note>(
     describeExchange: (comment) => describeExchange(comment, answers),
     describeLastSaid: (comment) => describeLastSaid(comment, answers),
     isDone,
+    judgement: (comment) => readJudgement(comment, answers),
     judging: (comment) => readJudging(comment, answers),
     isGrowing,
     isWaiting,

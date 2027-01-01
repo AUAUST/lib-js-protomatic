@@ -3,6 +3,7 @@ import {
   findLast,
   flatMap,
   includes,
+  some,
   last as toolkitLast,
 } from "@auaust/toolkit/array";
 
@@ -43,7 +44,7 @@ function writeEntry(entry: ExchangeEntry, isStanding: boolean): string {
 
 /**
  * Tells what was said of a comment, `State:` opening the answer that stands, but
- * the reply not answered. Shortened, it keeps the last entry of each side.
+ * what is not answered. Shortened, it keeps the last entry of each side.
  */
 export function writeExchange(
   exchange: readonly ExchangeEntry[],
@@ -51,7 +52,11 @@ export function writeExchange(
 ): readonly string[] {
   const last = toolkitLast(exchange);
 
-  const told = filter(exchange, (entry) => entry !== readAsked(exchange));
+  const asked = readAsked(exchange);
+
+  const told = filter(exchange, (entry) => {
+    return !some(asked, (each) => each === entry);
+  });
 
   const kept = [
     findLast(told, ({ speaker }) => speaker === "agent"),

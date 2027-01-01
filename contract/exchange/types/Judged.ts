@@ -6,7 +6,7 @@ export interface Judged {
   changed?: string;
   /**
    * What its author last settled of it, `choice` being `null` once taken back,
-   * `on` the version answered.
+   * `on` the version of its words then.
    */
   judgement?: {
     choice: "keep" | "drop" | null;

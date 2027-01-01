@@ -34,6 +34,10 @@ export interface CommentBook<Kept extends Note> {
    */
   isDone(comment: Kept): boolean;
   /**
+   * Whether it is kept or dropped, `null` when neither.
+   */
+  judgement(comment: Kept): "keep" | "drop" | null;
+  /**
    * What one an agent handled waits for, `null` when there is nothing to judge.
    */
   judging(comment: Kept): Judging | null;

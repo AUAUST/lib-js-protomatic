@@ -1,6 +1,5 @@
 import { filter, groupByToMap, map } from "@auaust/toolkit/array";
 
-import { readJudgement } from "#exchange";
 import { isAwaiting } from "#page/authoring/comments";
 import type { PageComment } from "#page/authoring/client";
 import type {
@@ -8,10 +7,8 @@ import type {
   CommentListOptions,
 } from "#page/features/list/types";
 
-type Reading = Pick<
-  CommentListOptions,
-  "answerTo" | "isAway" | "isDone" | "judging" | "standingOf"
->;
+type Reading = Pick<CommentListOptions, "isAway" | "standingOf"> &
+  Omit<CommentListOptions["book"], "describeLastSaid">;
 
 /**
  * Groups the comments by where they are: those waiting for their author first,
@@ -19,14 +16,14 @@ type Reading = Pick<
  */
 export function groupComments(
   comments: readonly PageComment[],
-  { answerTo, isAway, isDone, judging, standingOf }: Reading,
+  { answerTo, isAway, isDone, judgement, judging, standingOf }: Reading,
 ): readonly CommentGroup[] {
   function isQuestion(comment: PageComment): boolean {
     return isAwaiting(answerTo(comment));
   }
 
   function isJudged(comment: PageComment): boolean {
-    return readJudgement(comment) !== null && !isQuestion(comment);
+    return judgement(comment) !== null && !isQuestion(comment);
   }
 
   const open = filter(comments, (comment) => {

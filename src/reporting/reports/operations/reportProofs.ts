@@ -14,7 +14,7 @@ const due = {
 } as const;
 
 function writeStanding(comment: SavedNote, answers: Answers): string {
-  const choice = readJudgement(comment);
+  const choice = readJudgement(comment, answers);
 
   if (choice !== null) {
     return due[choice];

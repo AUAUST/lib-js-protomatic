@@ -4,7 +4,6 @@ import { filter, join, map } from "@auaust/toolkit/array";
 import { groupByToMap } from "@auaust/toolkit/iterable";
 import { addIfAbsent } from "@auaust/toolkit/setlike";
 
-import { readJudgement } from "#exchange";
 import { quote, shortenPath } from "#foundation/printing";
 import { nameOf, type Reaction, type StyledElement } from "#notes";
 import { describeNeighbours, type ScaleSteps } from "#project/scales";
@@ -57,7 +56,7 @@ interface ReportOptions {
   room: number | null;
 }
 
-const judged = { keep: "kept", drop: "dropped" } as const;
+const choices = { keep: "kept", drop: "dropped" } as const;
 
 function writeReaction({ verdict, subject, point, text }: Reaction): string {
   const name = join(
@@ -75,14 +74,12 @@ function writeHeading(
   index: number,
   detail: Detail,
 ): readonly string[] {
-  const { id, element, draft, exchange, verdict } = comment;
-
-  const judgement = readJudgement(comment);
+  const { id, element, draft, exchange, judged, verdict } = comment;
 
   const customElement = element?.customElement;
 
   return [
-    `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${judgement ? `: ${judged[judgement]} by its author` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
+    `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${judged ? `: ${choices[judged]} by its author` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
     ...writeExchange(exchange, detail),
   ];

@@ -103,7 +103,7 @@ export async function reportNextSend(folder: string): Promise<void> {
       fresh.length,
       file.comments.length - fresh.length,
       filter(fresh, (comment) => {
-        return readJudgement(comment) !== null;
+        return readJudgement(comment, answers) !== null;
       }).length,
     ),
     comments: fresh,

@@ -1,6 +1,5 @@
-import { filter, last, map } from "@auaust/toolkit/array";
+import { filter, last, map, toSorted } from "@auaust/toolkit/array";
 
-import { answerTo } from "#exchange/utils/answerTo.ts";
 import type { Answers, ExchangeEntry, Judged } from "#exchange/types";
 
 interface Replied extends Judged {
@@ -8,41 +7,77 @@ interface Replied extends Judged {
 }
 
 /**
- * What the author did after the version `covered`, up to `until`: their replies,
- * then the comment changed since, told only once something was said before.
+ * What the author did after the version `covered`, up to `until`: their replies
+ * and choice, then the comment changed since, told only once something was said.
  */
 function readWritten(
   { replies = [], judgement }: Pick<Replied, "replies" | "judgement">,
   { covered, until }: { covered: string; until: string },
   isFirst: boolean,
 ): readonly ExchangeEntry[] {
-  const written = filter(replies, ({ changed }) => {
-    return changed > covered && changed <= until;
-  });
+  const isChoiceTold = (
+    judgement && (judgement.choice !== null || judgement.changed === until)
+  );
 
-  const isChanged = until > covered && last(written)?.changed !== until;
+  const written = toSorted(
+    filter(
+      [
+        ...map(replies, ({ text, changed }) => {
+          return {
+            speaker: "author",
+            at: changed,
+            text,
+          } as const;
+        }),
+        ...(isChoiceTold
+          ? [
+              {
+                speaker: "author",
+                at: judgement.changed,
+                text: null,
+                choice: judgement.choice,
+              } as const,
+            ]
+          : []),
+      ],
+      ({ at }) => {
+        return at > covered && at <= until;
+      },
+    ),
+    (one, other) => one.at.localeCompare(other.at),
+  );
+
+  const isChanged = until > covered && last(written)?.at !== until;
 
   return [
-    ...map(written, ({ text, changed }) => {
-      return {
-        speaker: "author",
-        at: changed,
-        text,
-      } as const;
-    }),
+    ...written,
     ...(isChanged && !(isFirst && written.length === 0)
       ? [
           {
             speaker: "author",
             at: until,
             text: null,
-            ...(judgement?.changed === until && {
-              choice: judgement.choice,
-            }),
           } as const,
         ]
       : []),
   ];
+}
+
+/**
+ * The version the author left, a choice taken back before any answer covered it
+ * being as if never given.
+ */
+function readLastWritten(
+  { changed = "", judgement }: Judged,
+  covered: string,
+): string {
+  const isTakenBack = (
+    judgement?.choice === null &&
+    judgement.changed === changed &&
+    judgement.on >= covered
+  );
+
+  return isTakenBack ? judgement.on : changed;
 }
 
 /**
@@ -54,9 +89,7 @@ export function readExchange(
   comment: Replied,
   answers: Answers,
 ): readonly ExchangeEntry[] {
-  const { id, changed = "" } = comment;
-
-  const answer = answers[id];
+  const answer = answers[comment.id];
 
   if (!answer) {
     return [];
@@ -94,7 +127,7 @@ export function readExchange(
     ...entries,
     ...readWritten(
       comment,
-      { covered, until: answerTo(comment, answers) ? covered : changed },
+      { covered, until: readLastWritten(comment, covered) },
       entries.length === 0,
     ),
   ];

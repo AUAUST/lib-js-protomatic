@@ -19,7 +19,9 @@ export function describeExchange(
   const told = filter(exchange, (entry) => {
     return (
       !includes(unanswered, entry) ||
-      (entry.speaker === "author" && entry.text === null && !comment.draft)
+      (entry.speaker === "author" &&
+        entry.text === null &&
+        (entry.choice !== undefined || !comment.draft))
     );
   });
 

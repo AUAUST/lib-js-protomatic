@@ -1,5 +1,5 @@
-import type { Answer, Judging } from "#exchange";
 import type { PageComment } from "#page/authoring/client";
+import type { CommentBook } from "#page/authoring/comments";
 import type { Standing } from "#page/authoring/tracking";
 
 export interface CommentListOptions {
@@ -13,21 +13,12 @@ export interface CommentListOptions {
    */
   standingOf(comment: PageComment): Standing;
   /**
-   * Whether it waits for nobody, which lists it apart.
+   * What tells where each stands.
    */
-  isDone(comment: PageComment): boolean;
-  /**
-   * What one an agent handled waits for, `null` when there is nothing to judge.
-   */
-  judging(comment: PageComment): Judging | null;
-  /**
-   * What an agent answered to it as it stands, `null` when nothing.
-   */
-  answerTo(comment: PageComment): Answer | null;
-  /**
-   * The last thing said of it and by whom, `""` when nothing was.
-   */
-  describeLastSaid(comment: PageComment): string;
+  book: Pick<
+    CommentBook<PageComment>,
+    "answerTo" | "describeLastSaid" | "isDone" | "judgement" | "judging"
+  >;
   summarize(comment: PageComment): string;
   /**
    * What the list opens beside, unless its author moved it.

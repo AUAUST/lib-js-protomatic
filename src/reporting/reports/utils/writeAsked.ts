@@ -1,4 +1,4 @@
-import { findLast } from "@auaust/toolkit/array";
+import { findLast, map } from "@auaust/toolkit/array";
 
 import { readAsked } from "#reporting/reports/utils/readAsked.ts";
 import { writeLines } from "#reporting/reports/utils/writeLines.ts";
@@ -16,36 +16,24 @@ const asks = {
 } as const;
 
 /**
- * Tells the reply, Keep or Drop no agent answered yet, as what its
- * comment asks now.
+ * Tells the Keep or Drop and the replies no agent answered yet, as what
+ * their comment asks now.
  */
 export function writeAsked(
   exchange: readonly ExchangeEntry[],
   isDraft: boolean,
 ): readonly string[] {
-  const asked = readAsked(exchange);
+  const edited = findLast(exchange, (entry) => {
+    return entry.speaker === "agent" && entry.edit !== undefined;
+  });
 
-  if (asked?.speaker !== "author") {
-    return [];
-  }
+  const isProof = edited?.speaker === "agent" && edited.edit === "proof";
 
-  const { at, text, choice } = asked;
+  return map(readAsked(exchange), ({ at, text, choice }) => {
+    if (choice) {
+      return `Asked now, ${at}: ${asks[choice][isProof ? "proof" : "whole"]}. Then answer \`done\`, which closes it.`;
+    }
 
-  if (choice) {
-    const edited = findLast(exchange, (entry) => {
-      return entry.speaker === "agent" && entry.edit !== undefined;
-    });
-
-    const isProof = edited?.speaker === "agent" && edited.edit === "proof";
-
-    return [
-      `Asked now, ${at}: ${asks[choice][isProof ? "proof" : "whole"]}. Then answer \`done\`, which closes it.`,
-    ];
-  }
-
-  return text === null
-    ? []
-    : [
-        `Asked now, ${at}${isDraft ? " (draft, may stop short)" : ""}: ${writeLines(text)}`,
-      ];
+    return `Asked now, ${at}${isDraft ? " (draft, may stop short)" : ""}: ${writeLines(text ?? "")}`;
+  });
 }

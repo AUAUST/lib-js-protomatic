@@ -76,8 +76,10 @@ const style = `
 
 export function createCommentList(
   root: ShadowRoot,
-  { summarize, anchor, onOpen, ...reading }: CommentListOptions,
+  { summarize, anchor, onOpen, book, ...places }: CommentListOptions,
 ): CommentList {
+  const reading = { ...places, ...book };
+
   const box = build("section", {
     className: "list",
     hidden: true,
@@ -104,7 +106,7 @@ export function createCommentList(
         comment.draft ? "not finished" : "",
         isApart || standing === "gone" ? describePlace(comment, standing) : "",
         isApart && reading.isAway(comment) ? "its element not showing now" : "",
-        describeJudgement(comment, reading.isDone(comment)),
+        describeJudgement(reading.judgement(comment), reading.isDone(comment)),
         reading.describeLastSaid(comment),
       ],
       (text) => text !== "",
