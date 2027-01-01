@@ -1,12 +1,12 @@
 import { filter } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
-import { textNames } from "#notes/constants";
+import { confidentTag } from "#notes/constants";
 import { isAwaiting } from "#page/authoring/comments";
+import { addEntry } from "#page/authoring/entries";
 import { addReply } from "#page/authoring/replies";
 import { completeSubmission, readVariantOn } from "#page/authoring/visits";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
-import { addText } from "#page/features/commenting/utils/addText.ts";
 import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import type { Submission } from "#page/authoring/client";
 import type { CommentOpening } from "#page/features/commenting/apis";
@@ -145,7 +145,7 @@ export function createCommentOpening({
     const comment = writer.submission(id)?.comment;
 
     if (comment && text !== "") {
-      writer.write(id, addText(comment, textNames.confident, text));
+      writer.write(id, addEntry(comment, confidentTag, text));
     }
 
     open(id);

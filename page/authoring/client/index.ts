@@ -6,11 +6,9 @@ export { addressIn } from "#page/authoring/client/utils/addressIn.ts";
 export { isUnanswered } from "#page/authoring/client/utils/isUnanswered.ts";
 export type {
   CodeVersion,
-  CommentTexts,
   Moment,
   Note,
   PageComment,
-  Reaction,
   Session,
   Submission,
   Visit,

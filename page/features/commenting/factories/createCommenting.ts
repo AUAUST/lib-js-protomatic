@@ -1,9 +1,8 @@
 import { readComment } from "#notes";
 import { createCommentClient, type PageComment } from "#page/authoring/client";
 import { createCommentBook, type CommentBook } from "#page/authoring/comments";
-import { createReactions } from "#page/authoring/reactions";
+import { createEntries } from "#page/authoring/entries";
 import { createReply } from "#page/authoring/replies";
-import { createTexts } from "#page/authoring/texts";
 import { createTracker } from "#page/authoring/tracking";
 import { createJudgement, createVerdict } from "#page/authoring/verdicts";
 import { createPageMember } from "#page/features/commenting/adapters/createPageMember.ts";
@@ -52,8 +51,7 @@ function createAttachments(
     }),
     createReply(book.answeredUpTo),
     createVerdict(),
-    createTexts(),
-    createReactions(),
+    createEntries(),
   ];
 }
 

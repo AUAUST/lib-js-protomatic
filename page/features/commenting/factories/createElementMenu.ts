@@ -1,17 +1,13 @@
-import { filter, includes, some } from "@auaust/toolkit/array";
+import { filter, includes, map, some } from "@auaust/toolkit/array";
 
+import { writeTag, type Tag } from "#notes";
 import { commentName } from "#notes/constants";
-import {
-  isAround,
-  listReactionEntries,
-  writeReactionName,
-} from "#page/authoring/reactions";
+import { nameField } from "#page/authoring/entries";
+import { isAround, listReactionEntries } from "#page/authoring/reactions";
 import { listTagEntries } from "#page/authoring/tags";
-import { nameField } from "#page/authoring/texts";
 import { createMenu, type MenuEntry } from "#page/interface/menus";
 import { createOutline } from "#page/interface/outline";
 import { centerOf } from "#page/reading/elements";
-import type { Reaction } from "#page/authoring/client";
 import type { ElementMenu } from "#page/features/commenting/apis";
 import type { ElementMenuOptions } from "#page/features/commenting/types";
 import type { Point } from "#page/interface/placing";
@@ -21,7 +17,7 @@ export function createElementMenu(
   host: LayerHost,
   {
     elementOf,
-    reactionsOf,
+    entriesOf,
     listTags,
     onReact,
     onOpen,
@@ -50,23 +46,29 @@ export function createElementMenu(
     menu.close();
   }
 
-  function react(id: string, reaction: Reaction): void {
-    const name = writeReactionName(reaction);
+  function react(id: string, reaction: Tag): void {
+    const name = writeTag(reaction);
 
-    const reactions = reactionsOf(id);
+    const entries = entriesOf(id);
 
-    if (some(reactions, (other) => writeReactionName(other) === name)) {
+    if (some(entries, ({ tag }) => writeTag(tag) === name)) {
       return;
     }
 
-    const kept = filter(reactions, (other) => {
-      return !(
-        includes(added, writeReactionName(other)) && isAround(other, reaction)
-      );
+    const kept = filter(entries, ({ tag }) => {
+      return !(includes(added, writeTag(tag)) && isAround(tag, reaction));
     });
 
     added = [...added, name];
-    onReact(id, [...kept, reaction]);
+
+    onReact(id, [
+      ...kept,
+      {
+        tag: reaction,
+        text: "",
+        changed: "",
+      },
+    ]);
   }
 
   function listEntries(id: string): readonly MenuEntry[] {
@@ -93,12 +95,12 @@ export function createElementMenu(
         },
       },
       ...listReactionEntries({
-        chosen: reactionsOf(id),
+        chosen: map(entriesOf(id), ({ tag }) => tag),
         known,
         onChoose: (reaction) => void react(id, reaction),
         onWrite(reaction) {
           react(id, reaction);
-          write(id, writeReactionName(reaction));
+          write(id, writeTag(reaction));
         },
       }),
     ];

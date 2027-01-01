@@ -1,4 +1,4 @@
-import type { CommentTexts, Reaction, VariantVerdict } from "#notes/types";
+import type { Tag, VariantVerdict, Verdict } from "#notes/types";
 
 /**
  * What names a comment on no element of its page.
@@ -13,7 +13,7 @@ export const commentName = "Comment";
 /**
  * What each verdict is called.
  */
-export const verdictNames: Readonly<Record<Reaction["verdict"], string>> = {
+export const verdictNames: Readonly<Record<Verdict, string>> = {
   good: "Good",
   bad: "Bad",
 };
@@ -29,28 +29,35 @@ export const choiceNames: Readonly<Record<VariantVerdict["choice"], string>> = {
 /**
  * What each text of a comment is called.
  */
-export const textNames: Readonly<Record<keyof CommentTexts, string>> = {
+export const textNames = {
   confident: "Confident",
   unsure: "Unsure",
-  remember: "Later",
+  /**
+   * Not to forget, whatever is decided now.
+   */
+  later: "Later",
+  /**
+   * What must change in the code of the product, no matter of its looks.
+   */
   code: "Code",
-};
+} as const;
+
+/**
+ * What is said of a comment without telling how sure its author is.
+ */
+export const confidentTag: Tag = [commentName, textNames.confident];
 
 /**
  * The reaction asking where an element belongs, a matter of layout.
  */
-export const floating = {
-  verdict: "bad",
-  subject: "Place",
-  point: "Floating",
-} as const;
+export const floating = ["Bad", "Place", "Floating"] as const;
 
 /**
  * What each verdict offers before anything is named in a project: its subjects,
  * and each subject's points.
  */
 export const defaultPoints: Readonly<
-  Record<Reaction["verdict"], Readonly<Record<string, readonly string[]>>>
+  Record<Verdict, Readonly<Record<string, readonly string[]>>>
 > = {
   good: {
     Spacing: ["Breathes", "Groups well", "Well aligned"],
@@ -71,7 +78,7 @@ export const defaultPoints: Readonly<
       "Wrong order",
       "Belongs elsewhere",
       "In the way",
-      floating.point,
+      floating[2],
     ],
     Behavior: ["Unexpected", "No feedback", "Too slow", "Broken"],
     Idea: ["Not needed", "Repeats", "Something is missing"],

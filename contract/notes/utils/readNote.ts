@@ -1,16 +1,17 @@
 import { isNumber } from "@auaust/toolkit";
 
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
+import { readEntries } from "#notes/utils/readEntries.ts";
 import { readJudgement } from "#notes/utils/readJudgement.ts";
-import { readReplies } from "#notes/utils/readReplies.ts";
 import { textOf } from "#notes/utils/textOf.ts";
 import { readLeftOut } from "#privacy";
-import type { Note, SavedNote } from "#notes/types";
+import type { Note, SavedNote, Tag } from "#notes/types";
 
 /**
- * What anything written holds, whatever it is about.
+ * What anything written holds, whatever it is about, `plain` being what a reply
+ * without a meaning is taken for.
  */
-export function readNote(saved: SavedNote): Note {
+export function readNote(saved: SavedNote, plain: Tag): Note {
   const {
     page,
     draft,
@@ -36,7 +37,7 @@ export function readNote(saved: SavedNote): Note {
     draft: draft === true,
     written: textOf(saved.written),
     changed: textOf(saved.changed),
-    replies: readReplies(replies),
+    replies: readEntries(replies, plain),
     judgement: readJudgement(judgement),
     window: isNumber(width) && isNumber(height) ? { width, height } : null,
     scroll: isNumber(x) && isNumber(y) ? { x, y } : null,

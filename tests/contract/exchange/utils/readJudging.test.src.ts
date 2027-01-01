@@ -48,12 +48,18 @@ test("a reply leaves the choice offered, goes with it, and asks again once it is
   expect(readJudging(takenBack, answers)).toBe("adjusted");
 
   expect(readExchange(dropped, answers).slice(1)).toMatchObject([
-    { text: "Smaller" },
-    { choice: "drop" },
+    {
+      reply: { text: "Smaller" },
+    },
+    {
+      choice: "drop",
+    },
   ]);
 
   expect(readExchange(takenBack, answers).slice(1)).toMatchObject([
-    { text: "Smaller" },
+    {
+      reply: { text: "Smaller" },
+    },
   ]);
 });
 

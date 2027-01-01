@@ -4,6 +4,7 @@ import { editor, layer, longLimit, nested, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -146,9 +147,9 @@ test(
     const saved = await readComments();
 
     expect(saved).toMatchObject([
-      { confident: "Of A", variant: "A" },
-      { confident: "All of A", variant: "A" },
-      { confident: "Of B", variant: "B" },
+      { entries: [said("Confident", "Of A")], variant: "A" },
+      { entries: [said("Confident", "All of A")], variant: "A" },
+      { entries: [said("Confident", "Of B")], variant: "B" },
     ]);
 
     await shop.page.evaluate("declare(['B', 'C'])");
@@ -263,7 +264,7 @@ test(
 
       await expect
         .poll(async () => {
-          return (await readComments()).at(-1)?.confident;
+          return (await readComments()).at(-1)?.entries[0]?.text;
         })
         .toBe(text);
     }

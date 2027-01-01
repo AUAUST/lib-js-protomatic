@@ -10,9 +10,10 @@ export type ExchangeEntry =
       speaker: "author";
       at: string;
       /**
-       * Their reply, `null` when they changed the comment itself.
+       * What they replied and meant by it, `null` when they changed the
+       * comment itself.
        */
-      text: string | null;
+      reply: { tag: readonly string[]; text: string } | null;
       /**
        * What they settled of it once handled, `null` when they took it back,
        * missing when they settled nothing.

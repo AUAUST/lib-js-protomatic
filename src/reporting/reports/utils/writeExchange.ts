@@ -10,6 +10,7 @@ import {
 import { choiceNames } from "#notes/constants";
 import { readAsked } from "#reporting/reports/utils/readAsked.ts";
 import { writeLines } from "#reporting/reports/utils/writeLines.ts";
+import { writeReply } from "#reporting/reports/utils/writeReply.ts";
 import type { ExchangeEntry } from "#exchange";
 import type { Detail } from "#reporting/reports/types";
 
@@ -22,14 +23,14 @@ const names = {
 } as const;
 
 function writeDeed({
-  text,
+  reply,
   choice,
 }: Extract<ExchangeEntry, { speaker: "author" }>): string {
   if (choice !== undefined) {
     return choice === null ? "took the choice back" : choiceNames[choice];
   }
 
-  return text === null ? "changed the comment" : writeLines(text);
+  return reply === null ? "changed the comment" : writeReply(reply);
 }
 
 function writeEntry(entry: ExchangeEntry, isStanding: boolean): string {

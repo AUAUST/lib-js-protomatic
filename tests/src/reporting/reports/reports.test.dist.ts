@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import { split } from "@auaust/toolkit/string";
 
 import { shopPage } from "#tests/constants.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -204,7 +205,9 @@ test("open comments are printed again at will, those no report told apart, leavi
   await shop.page.press("Escape");
 
   await vi.waitFor(async () => {
-    expect(await readComments()).toMatchObject([{ confident: "Too tight" }]);
+    expect(await readComments()).toMatchObject([
+      { entries: [said("Confident", "Too tight")] },
+    ]);
   });
 
   const unsent = (await printOpen()).stdout;
@@ -227,8 +230,8 @@ test("open comments are printed again at will, those no report told apart, leavi
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
-      { confident: "Too tight" },
-      { confident: "Larger" },
+      { entries: [said("Confident", "Too tight")] },
+      { entries: [said("Confident", "Larger")] },
     ]);
   });
 

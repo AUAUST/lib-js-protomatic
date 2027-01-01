@@ -9,6 +9,7 @@ import { layer, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -44,28 +45,14 @@ test("a picked element opens its menu under the pointer, reactions adding up and
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
       {
-        confident: "",
         draft: false,
         element: {
           tag: "h1",
         },
-        reactions: [
-          {
-            verdict: "bad",
-            subject: "Spacing",
-            point: "Too close",
-            text: "",
-          },
-          {
-            verdict: "bad",
-            subject: "Spacing",
-            point: "Uneven",
-          },
-          {
-            verdict: "good",
-            subject: null,
-            point: null,
-          },
+        entries: [
+          said("Bad · Spacing · Too close"),
+          said("Bad · Spacing · Uneven"),
+          said("Good"),
         ],
       },
     ]);
@@ -81,7 +68,13 @@ test("a picked element opens its menu under the pointer, reactions adding up and
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
-      { confident: "Give it air", reactions: [{}, {}] },
+      {
+        entries: [
+          said("Bad · Spacing · Too close"),
+          said("Bad · Spacing · Uneven"),
+          said("Confident", "Give it air"),
+        ],
+      },
     ]);
   });
 });
@@ -133,9 +126,11 @@ test("a reaction takes a text of its own, and one field opens alone, by keys too
 
   expect(await readComments()).toMatchObject([
     {
-      unsure: "Or all smaller",
       draft: false,
-      reactions: [{ point: "Too big", text: "Twice the rest" }],
+      entries: [
+        said("Bad · Size · Too big", "Twice the rest"),
+        said("Unsure", "Or all smaller"),
+      ],
     },
   ]);
 
@@ -196,9 +191,10 @@ test("a name of one's own is typed in a menu, offered again to another browser, 
   const [saved] = await readComments();
 
   expect(saved).toMatchObject({
-    confident: "",
-    kinds: [{ name: "Question", text: "Is it a title?" }],
-    reactions: [{ subject: "Spacing", point: "Off the grid" }],
+    entries: [
+      said("Bad · Spacing · Off the grid"),
+      said("Question", "Is it a title?"),
+    ],
   });
 
   const report = (await printOpen()).stdout;
@@ -286,7 +282,7 @@ test("a menu left without a choice leaves no comment", async () => {
   await expect.poll(() => shop.page.evaluate(status)).toBe("1 comment");
 });
 
-test("a comment saved before reactions existed takes one", async () => {
+test("a comment saved before it held entries takes one", async () => {
   await open(shop.project.address);
 
   await comment("document.querySelector('h1')", "Old");
@@ -306,8 +302,8 @@ test("a comment saved before reactions existed takes one", async () => {
     JSON.stringify({
       ...file,
       comments: comments.map(
-        ({ reactions, ...old }: { reactions: unknown }) => {
-          return old;
+        ({ entries, ...old }: { entries: readonly { text: string }[] }) => {
+          return { ...old, confident: entries[0]?.text };
         },
       ),
     }),
@@ -327,7 +323,7 @@ test("a comment saved before reactions existed takes one", async () => {
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
-      { confident: "Old", reactions: [{ verdict: "good" }] },
+      { entries: [said("Confident", "Old"), said("Good")] },
     ]);
   });
 });

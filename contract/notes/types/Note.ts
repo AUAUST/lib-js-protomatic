@@ -1,6 +1,6 @@
+import type { Entry } from "#notes/types/Entry.ts";
 import type { Judgement } from "#notes/types/Judgement.ts";
 import type { Moment } from "#notes/types/Moment.ts";
-import type { Reply } from "#notes/types/Reply.ts";
 import type { LeftOut } from "#privacy";
 
 /**
@@ -23,9 +23,9 @@ export interface Note extends Moment {
   written: string;
   changed: string;
   /**
-   * What its author said back, in order, the last one alone maybe unanswered.
+   * What its author said back, in order.
    */
-  replies: readonly Reply[];
+  replies: readonly Entry[];
   /**
    * What they last settled of it once handled, `null` when they never did.
    */

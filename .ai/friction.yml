@@ -36,6 +36,7 @@ taps:
   - {id: FR-57e8d5, at: 2027-01-01T12:32:20Z, note: planning issue commands cannot reach GitHub in the command sandbox}
   - {id: FR-c243cb, at: 2027-01-01T13:53:34Z, note: late second page reload after an edit}
   - {id: FR-cd6752, at: 2027-01-01T19:58:47Z, note: a page test near its 5 s limit times out when every page file runs}
+  - {id: FR-cd6752, at: 2027-01-01T20:24:08Z, note: Browser tests time out in the full built suite}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library

@@ -11,8 +11,8 @@ import {
   toSorted,
 } from "@auaust/toolkit/array";
 
-import { writeTexts } from "#reporting/reports/utils/writeTexts.ts";
-import type { PageComment } from "#notes";
+import { isReaction, type PageComment } from "#notes";
+import { writeEntries } from "#reporting/reports/utils/writeEntries.ts";
 
 const choices = [
   ["keep", "Kept"],
@@ -43,7 +43,17 @@ function writeStage(
       return map(
         filter(judged, ({ verdict }) => verdict?.choice === choice),
         (comment) => {
-          return `- ${title}: ${join([comment.variant ?? "", ...writeTexts(comment)], "; ")}`;
+          return `- ${title}: ${join(
+            [
+              comment.variant ?? "",
+              ...writeEntries(
+                filter(comment.entries, ({ tag }) => {
+                  return !isReaction(tag);
+                }),
+              ),
+            ],
+            "; ",
+          )}`;
         },
       );
     }),

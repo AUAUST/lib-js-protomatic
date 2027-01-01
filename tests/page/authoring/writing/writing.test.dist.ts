@@ -13,6 +13,7 @@ import {
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -114,7 +115,7 @@ test("a text written first is kept until its element is picked, the page not tol
     expect(await readComments()).toMatchObject([
       {
         element: { tag: "button", text: "Sizes" },
-        confident: "Too many",
+        entries: [said("Confident", "Too many")],
         draft: false,
       },
     ]);
@@ -168,15 +169,15 @@ test("a text written first is kept until its element is picked, the page not tol
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
       {
-        confident: "Too many",
+        entries: [said("Confident", "Too many")],
       },
       {
         element: { tag: "h1" },
-        confident: "Left",
+        entries: [said("Confident", "Left")],
       },
       {
         element: null,
-        confident: "Whole",
+        entries: [said("Confident", "Whole")],
       },
     ]);
   });
@@ -277,60 +278,23 @@ test("a text written first goes on the reaction chosen for it, its subjects and 
 
   expect(await shop.page.evaluate(bar)).toBeNull();
 
-  const unwritten = {
-    confident: "",
-    unsure: "",
-    remember: "",
-    code: "",
-    kinds: [],
-    draft: false,
-  };
-
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
       {
-        ...unwritten,
-        reactions: [
-          {
-            verdict: "bad",
-            subject: "Spacing",
-            point: "Too close",
-            text: "By mouse\n\nAgain",
-          },
-        ],
+        draft: false,
+        entries: [said("Bad · Spacing · Too close", "By mouse\n\nAgain")],
       },
       {
-        ...unwritten,
-        reactions: [
-          {
-            verdict: "good",
-            subject: "Text",
-            point: null,
-            text: "By keys",
-          },
-        ],
+        draft: false,
+        entries: [said("Good · Text", "By keys")],
       },
       {
-        ...unwritten,
-        reactions: [
-          {
-            verdict: "bad",
-            subject: null,
-            point: null,
-            text: "At once",
-          },
-        ],
+        draft: false,
+        entries: [said("Bad", "At once")],
       },
       {
-        ...unwritten,
-        reactions: [
-          {
-            verdict: "good",
-            subject: "Text",
-            point: "Clear",
-            text: "By finger",
-          },
-        ],
+        draft: false,
+        entries: [said("Good · Text · Clear", "By finger")],
       },
     ]);
   });
@@ -381,18 +345,15 @@ test("a text for the code is chosen by keys, and written in the menu of an eleme
     expect(await readComments()).toMatchObject([
       {
         element: { tag: "h1" },
-        confident: "",
-        code: "Sort by family",
+        entries: [said("Code", "Sort by family")],
       },
       {
         element: { tag: "a" },
-        confident: "",
-        code: "A field for it",
+        entries: [said("Code", "A field for it")],
       },
       {
         element: null,
-        confident: "",
-        code: "Loads twice",
+        entries: [said("Code", "Loads twice")],
         draft: false,
       },
     ]);
@@ -450,7 +411,12 @@ test("a reload keeps the author in the field, at the caret and at the place they
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
-      { confident: "Sure", unsure: "half a word here" },
+      {
+        entries: [
+          said("Confident", "Sure"),
+          said("Unsure", "half a word here"),
+        ],
+      },
     ]);
   });
 });
@@ -510,8 +476,8 @@ test("a keystroke searches the page for no comment looked for already", async ()
 
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
-      { confident: "Lost" },
-      { confident: "Here and there" },
+      { entries: [said("Confident", "Lost")] },
+      { entries: [said("Confident", "Here and there")] },
     ]);
   });
 

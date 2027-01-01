@@ -3,7 +3,11 @@ import { filter, last, map, toSorted } from "@auaust/toolkit/array";
 import type { Answers, ExchangeEntry, Judged } from "#exchange/types";
 
 interface Replied extends Judged {
-  replies?: readonly { text: string; changed: string }[];
+  replies?: readonly {
+    tag?: readonly string[];
+    text: string;
+    changed: string;
+  }[];
 }
 
 /**
@@ -22,11 +26,11 @@ function readWritten(
   const written = toSorted(
     filter(
       [
-        ...map(replies, ({ text, changed }) => {
+        ...map(replies, ({ tag = [], text, changed }) => {
           return {
             speaker: "author",
             at: changed,
-            text,
+            reply: { tag, text },
           } as const;
         }),
         ...(isChoiceTold
@@ -34,7 +38,7 @@ function readWritten(
               {
                 speaker: "author",
                 at: judgement.changed,
-                text: null,
+                reply: null,
                 choice: judgement.choice,
               } as const,
             ]
@@ -56,7 +60,7 @@ function readWritten(
           {
             speaker: "author",
             at: until,
-            text: null,
+            reply: null,
           } as const,
         ]
       : []),

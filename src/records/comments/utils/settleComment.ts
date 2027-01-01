@@ -1,7 +1,18 @@
 import { every, some } from "@auaust/toolkit/array";
 
-import { readComment, type SavedNote } from "#notes";
-import { floating } from "#notes/constants";
+import {
+  isTagUnder,
+  readComment,
+  type Entry,
+  type SavedNote,
+  type Tag,
+} from "#notes";
+import {
+  commentName,
+  floating,
+  textNames,
+  verdictNames,
+} from "#notes/constants";
 import type { Answer } from "#exchange";
 
 interface Settled extends Pick<Answer, "state" | "note"> {
@@ -11,22 +22,33 @@ interface Settled extends Pick<Answer, "state" | "note"> {
   isKept: boolean;
 }
 
+const later = [commentName, textNames.later];
+
+const code = [commentName, textNames.code];
+
+const good = [verdictNames.good];
+
+function holds(entries: readonly Entry[], around: Tag): boolean {
+  return some(entries, ({ tag }) => isTagUnder(around, tag));
+}
+
+/**
+ * Whether an agent has nothing to do of an entry in the design.
+ */
+function isAskingNothing({ tag, text }: Entry): boolean {
+  return (
+    isTagUnder(later, tag) ||
+    isTagUnder(code, tag) ||
+    (isTagUnder(good, tag) && text === "")
+  );
+}
+
 /**
  * The answer a comment gets as it is sent, needing no agent to read it, `null`
  * when it needs one, as any reply or judgement does.
  */
 export function settleComment(saved: SavedNote): Settled | null {
-  const {
-    confident,
-    unsure,
-    remember,
-    code,
-    kinds,
-    reactions,
-    verdict: choice,
-    replies,
-    judgement,
-  } = readComment(saved);
+  const { entries, verdict: choice, replies, judgement } = readComment(saved);
 
   if (replies.length > 0 || judgement !== null) {
     return null;
@@ -40,15 +62,7 @@ export function settleComment(saved: SavedNote): Settled | null {
     };
   }
 
-  const isFloating = some(reactions, ({ verdict, subject, point }) => {
-    return (
-      verdict === floating.verdict &&
-      subject === floating.subject &&
-      point === floating.point
-    );
-  });
-
-  if (isFloating) {
+  if (holds(entries, floating)) {
     return {
       state: "passed-on",
       note: "Where it belongs is a matter of layout",
@@ -56,19 +70,11 @@ export function settleComment(saved: SavedNote): Settled | null {
     };
   }
 
-  if (confident !== "" || unsure !== "" || kinds.length > 0) {
+  if (entries.length === 0 || !every(entries, isAskingNothing)) {
     return null;
   }
 
-  const isPraise = every(reactions, ({ verdict, text }) => {
-    return verdict === "good" && text === "";
-  });
-
-  if (!isPraise) {
-    return null;
-  }
-
-  if (code !== "") {
+  if (holds(entries, code)) {
     return {
       state: "passed-on",
       note: "Kept for the code, outside the design",
@@ -76,21 +82,19 @@ export function settleComment(saved: SavedNote): Settled | null {
     };
   }
 
-  if (reactions.length === 0) {
-    return remember === ""
-      ? null
-      : {
-          state: "open",
-          note: "Kept for later",
-          isKept: true,
-        };
+  if (!holds(entries, later)) {
+    return {
+      state: "done",
+      note: "Noted",
+      isKept: false,
+    };
   }
 
-  return remember === ""
-    ? {
-        state: "done",
-        note: "Noted",
-        isKept: false,
-      }
-    : null;
+  return holds(entries, good)
+    ? null
+    : {
+        state: "open",
+        note: "Kept for later",
+        isKept: true,
+      };
 }

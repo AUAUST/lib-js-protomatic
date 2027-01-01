@@ -1,22 +1,10 @@
-import { filter, map } from "@auaust/toolkit/array";
-import { keys } from "@auaust/toolkit/object";
-import { trim } from "@auaust/toolkit/string";
+import { map } from "@auaust/toolkit/array";
 
-import { commentName, textNames } from "#notes/constants";
-import { tagOf } from "#notes/utils/tagOf.ts";
 import type { PageComment, Tag } from "#notes/types";
 
 /**
- * All a comment is tagged with, never what it says.
+ * All a comment and its replies are tagged with, never what they say.
  */
-export function tagsOf(comment: PageComment): readonly Tag[] {
-  const { kinds, reactions } = comment;
-
-  const written = filter(keys(textNames), (name) => trim(comment[name]) !== "");
-
-  return [
-    ...map(written, (name) => [commentName, textNames[name]]),
-    ...map(kinds, ({ name }) => [commentName, name]),
-    ...map(reactions, tagOf),
-  ];
+export function tagsOf({ entries, replies }: PageComment): readonly Tag[] {
+  return map([...entries, ...replies], ({ tag }) => tag);
 }

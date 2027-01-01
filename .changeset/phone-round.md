@@ -1,5 +1,5 @@
 ---
-"@auaust/protomatic": patch
+"@auaust/protomatic": minor
 ---
 
 - Fix `check`, `reload` and what `wait` tells the page not reaching a development server bound to one host, such as a network address
@@ -14,3 +14,7 @@
 - Change the list of comments to group them by whose turn it is, each bearing the sign of its mark, those settled folded
 - Fix the bar wrapping when it grew while open
 - Fix a comment left open in a page as Protomatic is upgraded losing the words not saved yet
+- Change! comments to hold `entries` in place of `confident`, `unsure`, `remember`, `code`, `kinds` and `reactions`, those saved before still read: an earlier Protomatic reads the ones saved from now on as empty
+  Migrate: Upgrade every checkout sharing a folder of comments together, and read `entries` in any script of yours reading `comments.json`.
+- Change reports to print `later:` in place of `remember:`, and what a reply means before its words
+- Fix the words of an answered reply being lost when a page not told of the answer yet changes it

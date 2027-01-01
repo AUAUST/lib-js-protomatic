@@ -1,3 +1,4 @@
+export { answeredUpTo } from "#exchange/utils/answeredUpTo.ts";
 export { answerTo } from "#exchange/utils/answerTo.ts";
 export { findRoute } from "#exchange/utils/findRoute.ts";
 export { isKeptPage } from "#exchange/utils/isKeptPage.ts";

@@ -1,7 +1,13 @@
 import { filter, map } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
-import { answerTo, readJudgement, readJudging, type Answer } from "#exchange";
+import {
+  answeredUpTo,
+  answerTo,
+  readJudgement,
+  readJudging,
+  type Answer,
+} from "#exchange";
 import {
   isUnanswered,
   type Note,
@@ -12,7 +18,6 @@ import { createUnsaved } from "#page/authoring/comments/factories/createUnsaved.
 import { createVersions } from "#page/authoring/comments/factories/createVersions.ts";
 import { readNextChange } from "#page/authoring/comments/operations/readNextChange.ts";
 import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
-import { answeredUpTo } from "#page/authoring/comments/utils/answeredUpTo.ts";
 import { describeExchange } from "#page/authoring/comments/utils/describeExchange.ts";
 import { describeLastSaid } from "#page/authoring/comments/utils/describeLastSaid.ts";
 import { describeLoss } from "#page/authoring/comments/utils/describeLoss.ts";

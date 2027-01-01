@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import { editor, layer, longLimit, outcome, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -44,7 +45,7 @@ test(
     await vi.waitFor(async () => {
       expect(await readComments()).toMatchObject([
         {
-          confident: "Approved",
+          entries: [said("Confident", "Approved")],
           element: null,
           source: null,
           page: "/",
@@ -129,7 +130,7 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
     expect(await readComments()).toMatchObject([
       {
         page: "/",
-        confident: "Too quiet",
+        entries: [said("Confident", "Too quiet")],
         draft: true,
         element: {
           tag: "a",
@@ -165,8 +166,10 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
       {
-        confident: "Too quiet",
-        unsure: "Or a button?",
+        entries: [
+          said("Confident", "Too quiet"),
+          said("Unsure", "Or a button?"),
+        ],
         draft: false,
       },
     ]);
@@ -251,7 +254,7 @@ test("Send saves first, and refuses while the server does not", async () => {
   });
 
   expect(await readComments()).toMatchObject([
-    { confident: "Good", draft: false },
+    { entries: [said("Confident", "Good")], draft: false },
   ]);
 });
 

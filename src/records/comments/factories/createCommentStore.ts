@@ -1,4 +1,11 @@
-import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
+import {
+  filter,
+  find,
+  flatMap,
+  includes,
+  map,
+  some,
+} from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
 import { fromEntries, omit } from "@auaust/toolkit/object";
 
@@ -7,6 +14,7 @@ import { createPassedOnLog } from "#records/comments/factories/createPassedOnLog
 import { createRemovedLog } from "#records/comments/factories/createRemovedLog.ts";
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
 import { watchChanges } from "#records/comments/operations/watchChanges.ts";
+import { keepAnswered } from "#records/comments/utils/keepAnswered.ts";
 import { lastTold } from "#records/comments/utils/lastTold.ts";
 import { listReopened } from "#records/comments/utils/listReopened.ts";
 import { marksOf } from "#records/comments/utils/marksOf.ts";
@@ -64,11 +72,17 @@ function prune({ sessions, visits, comments }: NoteFile): NoteFile {
 function put(
   { sessions, visits, comments }: NoteFile,
   { comment, visit, session }: SavedSubmission,
+  answers: Answers,
 ): NoteFile {
+  const standing = find(comments, ({ id }) => id === comment.id);
+
   return prune({
     sessions: replace(sessions, session),
     visits: replace(visits, visit),
-    comments: replace(comments, comment),
+    comments: replace(
+      comments,
+      standing ? keepAnswered(comment, standing, answers) : comment,
+    ),
   });
 }
 
@@ -183,7 +197,7 @@ export function createCommentStore(folder: string): CommentStore {
 
   function save(submission: SavedSubmission): Promise<void> {
     return enqueue(async () => {
-      const file = await read();
+      const [file, answers] = await awaitAll([read(), readAnswers()]);
 
       const { comment } = submission;
 
@@ -191,7 +205,7 @@ export function createCommentStore(folder: string): CommentStore {
         return;
       }
 
-      await write("comments.json", put(file, submission));
+      await write("comments.json", put(file, submission, answers));
     });
   }
 

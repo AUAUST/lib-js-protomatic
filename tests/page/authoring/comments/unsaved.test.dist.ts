@@ -8,6 +8,7 @@ import { repeat } from "@auaust/toolkit/string";
 import { editor, outcome } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -26,6 +27,34 @@ test("an unsent comment that cannot be read stays in the page, others being sent
       id: "older",
       visit: "visit",
       confident: "Said long ago",
+      unsure: "Maybe",
+      remember: "One day",
+      code: "In the data",
+      kinds: [
+        {
+          name: "Question",
+          text: "Is it a title?",
+        },
+      ],
+      reactions: [
+        {
+          verdict: "bad",
+          subject: "Spacing",
+          point: "Too close",
+          text: "To the price",
+        },
+        {
+          verdict: "good",
+          subject: null,
+          point: null,
+        },
+      ],
+      replies: [
+        {
+          text: "Not yet",
+          changed: "2026-12-01T10:00:00.000Z",
+        },
+      ],
     },
     visit,
     session: {
@@ -48,8 +77,16 @@ test("an unsent comment that cannot be read stays in the page, others being sent
   expect(await readComments()).toMatchObject([
     {
       id: "older",
-      confident: "Said long ago",
-      reactions: [],
+      entries: [
+        said("Confident", "Said long ago"),
+        said("Unsure", "Maybe"),
+        said("Later", "One day"),
+        said("Code", "In the data"),
+        said("Question", "Is it a title?"),
+        said("Bad · Spacing · Too close", "To the price"),
+        said("Good"),
+      ],
+      replies: [said("Confident", "Not yet")],
     },
   ]);
 });
@@ -68,6 +105,18 @@ test("a comment an earlier version left open keeps each of its words", async () 
         unsure: "Maybe",
         remember: "One day",
         code: "In the data",
+        kinds: [
+          {
+            name: "Question",
+            text: "Is it a title?",
+          },
+        ],
+        replies: [
+          {
+            text: "Not yet",
+            changed: "2026-12-01T10:00:00.000Z",
+          },
+        ],
         reactions: [
           {
             verdict: "bad",
@@ -102,7 +151,15 @@ test("a comment an earlier version left open keeps each of its words", async () 
 
   await expect
     .poll(() => shop.page.evaluate(readFields))
-    .toEqual(["Surely", "Maybe", "One day", "In the data", "To the price"]);
+    .toEqual([
+      "Not yet",
+      "Surely",
+      "Maybe",
+      "One day",
+      "In the data",
+      "Is it a title?",
+      "To the price",
+    ]);
 });
 
 test("a comment the server refuses holds back no other, however long", async () => {
@@ -130,7 +187,9 @@ test("a comment the server refuses holds back no other, however long", async () 
     })
     .toContain("Saved");
 
-  expect(await readComments()).toMatchObject([{ confident: "Taken" }]);
+  expect(await readComments()).toMatchObject([
+    { entries: [said("Confident", "Taken")] },
+  ]);
 
   const [{ id }] = await readComments();
 
@@ -145,7 +204,9 @@ test("a comment the server refuses holds back no other, however long", async () 
   await shop.page.call("Input.insertText", { text: repeat("long ", 14_000) });
 
   await expect
-    .poll(async () => (await readComments())[0].unsure.length)
+    .poll(async () => {
+      return (await readComments())[0].entries[1]?.text.length;
+    })
     .toBe(70_000);
 });
 
@@ -164,7 +225,9 @@ test("a comment is saved though the browser has no room to keep it", async () =>
 
   await comment("document.querySelector('h1')", "Kept");
 
-  await expect.poll(readComments).toMatchObject([{ confident: "Kept" }]);
+  await expect
+    .poll(readComments)
+    .toMatchObject([{ entries: [said("Confident", "Kept")] }]);
 });
 
 test("a Send right after a comment waits for what the project adds to it", async () => {

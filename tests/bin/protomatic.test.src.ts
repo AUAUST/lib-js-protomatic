@@ -12,6 +12,7 @@ import { entries, fromEntries } from "@auaust/toolkit/object";
 import { protomatic } from "#bin/protomatic";
 import { room } from "#foundation/printing/constants";
 import { allowedOrigin } from "#tests/constants.ts";
+import { said } from "#tests/helpers/said.ts";
 import { startProject } from "#tests/helpers/startProject.ts";
 
 test("every command is declared soundly", async () => {
@@ -353,7 +354,111 @@ test("praise and a text for the code wake an agent once their author replied", a
   });
 
   expect(await wait()).toMatch(
-    /Id: praised\n(?:.+\n)*Asked now, \S+: Not yet:\n {2}Id: other\n/u,
+    /Id: praised\n(?:.+\n)*Asked now, \S+, confident: Not yet:\n {2}Id: other\n/u,
+  );
+});
+
+test("a report tells each entry after its meaning, two of one meaning and the former form included", async () => {
+  const { send, folder, wait } = await startCommented();
+
+  const entries = [
+    said("Unsure", "Bluer"),
+    said("Unsure", "Rounder"),
+    said("Bad · Spacing · Too close · Top"),
+    said("Code", "Rename the class"),
+    said("Question", "Is it a title?"),
+  ];
+
+  await send({
+    asked: { entries },
+    former: { confident: "Larger", remember: "Wider" },
+  });
+
+  const report = await wait();
+
+  expect(report).toContain(
+    "Id: asked\nunsure: Bluer\nunsure: Rounder\nbad › Spacing › Too close › Top\ncode: Rename the class\nQuestion: Is it a title?\n",
+  );
+
+  expect(report).toContain("Id: former\nconfident: Larger\nlater: Wider\n");
+
+  await captureProgram(protomatic, [
+    "answer",
+    folder,
+    "asked",
+    "--state",
+    "done",
+    "--note",
+    "Now blue",
+  ]);
+
+  const changed = new Date().toISOString();
+
+  await send({
+    asked: {
+      entries,
+      changed,
+      replies: [
+        { ...said("Unsure", "Too blue?"), changed },
+        { ...said("Good · Color"), changed },
+      ],
+    },
+  });
+
+  expect(await wait()).toMatch(
+    /Asked now, \S+, unsure: Too blue\?\nAsked now, \S+, good › Color\n/u,
+  );
+});
+
+test("a reply answered keeps its words when a page not told of it changes it", async () => {
+  const { send, folder, wait } = await startCommented();
+
+  const entries = [said("Confident", "Larger")];
+
+  async function answer(note: string): Promise<void> {
+    await captureProgram(protomatic, [
+      "answer",
+      folder,
+      "asked",
+      "--state",
+      "awaiting",
+      "--note",
+      note,
+    ]);
+  }
+
+  async function reply(text: string): Promise<void> {
+    const changed = new Date().toISOString();
+
+    await send({
+      asked: {
+        entries,
+        changed,
+        replies: [{ ...said("Confident", text), changed }],
+      },
+    });
+  }
+
+  await send({
+    asked: { entries },
+  });
+
+  await wait();
+
+  await answer("How much?");
+
+  await reply("A third");
+
+  await wait();
+
+  await answer("In all of them?");
+
+  await reply("A third, at");
+
+  await reply("A third, at most");
+
+  expect(await wait()).toMatch(
+    /Agent, .+: How much\?\nAuthor, \S+: confident: A third\nAgent, .+: In all of them\?\nconfident: Larger\nAsked now, \S+, confident: A third, at most\n/u,
   );
 });
 

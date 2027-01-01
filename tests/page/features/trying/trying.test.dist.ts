@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import { bar, handle, layer } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -160,17 +161,17 @@ test("a comment holds the state it was left in, with what the project adds to it
       ],
       comments: [
         {
-          confident: "One",
+          entries: [said("Confident", "One")],
           dialog: null,
           facts: { step: 1 },
         },
         {
-          confident: "Two",
+          entries: [said("Confident", "Two")],
           dialog: "dialog “Close”",
           facts: { step: 2 },
         },
         {
-          confident: "Three",
+          entries: [said("Confident", "Three")],
           facts: null,
         },
       ],

@@ -503,7 +503,7 @@ An agent reads the folder without this package.
 
 | File             | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `comments.json`  | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`. A comment's `replies` hold the `text` of each and when it last `changed`                                                                                                                                                                                                                                                     |
+| `comments.json`  | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`. A comment's `replies` are entries, as what it says is                                                                                                                                                                                                                                                                        |
 | `sent.json`      | `at`, when the author last pressed Send, the `address` they were on, private parameters left out, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it                                                                                                                                                                                                                                                             |
 | `sources.json`   | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                                                                                                                                                                                                                          |
 | `reported.json`  | What `protomatic wait` printed last: `at`, when each comment had `changed`, and which were kept or dropped. The command leaves `sent.json` in place                                                                                                                                                                                                                                                                                                                |
@@ -515,22 +515,27 @@ An agent reads the folder without this package.
 
 Each comment holds all that was left on one element, its reactions included:
 
-| Key                                       | Holds                                                                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `confident`, `unsure`, `remember`, `code` | Its four texts, empty when not written                                                                                         |
-| `kinds`                                   | A list of `{ name, text }`, the texts under a name of its author's own                                                         |
-| `reactions`                               | A list of `{ verdict, subject, point, text }`, empty when there is none                                                        |
-| `draft`                                   | `true` until its author closes it: it may stop short                                                                           |
-| `page`                                    | The path of the page it was left on                                                                                            |
-| `element`                                 | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
-| `source`                                  | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
-| `written`, `changed`                      | When it was first written, and last changed                                                                                    |
+| Key                  | Holds                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `entries`            | What its author says, in order, each `{ tag, text, changed }`                                                                  |
+| `replies`            | What they said back once answered, in the same form                                                                            |
+| `draft`              | `true` until its author closes it: it may stop short                                                                           |
+| `page`               | The path of the page it was left on                                                                                            |
+| `element`            | `name`, `tag`, `path`, nearest `customElement`, `heading` before it, its `text`, and the text `around` it                      |
+| `source`             | What tells where it is written: `box`, `style`, `id`, `classes`, `texts`, `rules`, its `parent`, and the style sheets `unread` |
+| `written`, `changed` | When it was first written, and last changed                                                                                    |
 
-In a reaction, `verdict` is `good` or `bad`, `subject` and `point` are the words its author pressed, `null` where they stopped, and `text` what they added in their own, empty when nothing. Reactions saved before they had a `text` lack it. Comments saved before `kinds` or `code` existed lack it. Comments saved before reactions existed lack `reactions`, and those saved before `source` existed lack it; `source` is `null` when the page failed to read it.
+In an entry, `tag` is what its author means by it, from the widest: `["Comment", "Unsure"]`, or the words they pressed, as deep as they went; several entries may share one. `text` is empty on a reaction left without a word, and `changed` is when its words or meaning last did. A reply to a remark has an empty `tag`.
 
 ```json
-{ "verdict": "bad", "subject": "Spacing", "point": "Too close", "text": "" }
+{
+  "tag": ["Bad", "Spacing", "Too close"],
+  "text": "",
+  "changed": "2026-12-01T10:00:00.000Z"
+}
 ```
+
+Comments an earlier version saved hold `confident`, `unsure`, `remember`, `code`, `kinds` and `reactions` in place of `entries`, and replies without a `tag`: both forms are read, one file maybe holding both, and a comment takes the new one once its author changes it. Comments saved before `source` existed lack it; `source` is `null` when the page failed to read it.
 
 Beside them, each fact sits where it can change, read when the element is picked:
 

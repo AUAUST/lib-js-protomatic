@@ -8,7 +8,7 @@ export function readRemark(saved: SavedNote): Remark {
   const { text, layer } = fieldsOf(saved);
 
   return {
-    ...readNote(saved),
+    ...readNote(saved, []),
     text: textOf(text),
     layer: isLayerState(layer) ? layer : null,
   };

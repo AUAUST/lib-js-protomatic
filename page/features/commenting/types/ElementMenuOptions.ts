@@ -1,5 +1,4 @@
-import type { Tag } from "#notes";
-import type { Reaction } from "#page/authoring/client";
+import type { Entry, Tag } from "#notes";
 
 export interface ElementMenuOptions {
   /**
@@ -7,14 +6,14 @@ export interface ElementMenuOptions {
    */
   elementOf(id: string): Element | null;
   /**
-   * The reactions a comment holds now.
+   * The entries a comment holds now.
    */
-  reactionsOf(id: string): readonly Reaction[];
+  entriesOf(id: string): readonly Entry[];
   /**
    * The tags to offer, in order.
    */
   listTags(): readonly Tag[];
-  onReact(id: string, reactions: readonly Reaction[]): void;
+  onReact(id: string, entries: readonly Entry[]): void;
   /**
    * Opens the panel of a comment, on one of its fields alone when it is named.
    */

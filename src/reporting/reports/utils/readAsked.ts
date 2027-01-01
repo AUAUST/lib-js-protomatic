@@ -13,7 +13,7 @@ export function readAsked(
     (entry): entry is Extract<ExchangeEntry, { speaker: "author" }> => {
       return (
         entry.speaker === "author" &&
-        (entry.text !== null || (entry.choice ?? null) !== null)
+        (entry.reply !== null || (entry.choice ?? null) !== null)
       );
     },
   );

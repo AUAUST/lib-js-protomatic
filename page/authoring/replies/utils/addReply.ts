@@ -1,3 +1,4 @@
+import { confidentTag } from "#notes/constants";
 import type { Note } from "#page/authoring/client";
 
 /**
@@ -7,5 +8,14 @@ export function addReply(
   { replies }: Pick<Note, "replies">,
   text: string,
 ): Pick<Note, "replies"> {
-  return { replies: [...replies, { text, changed: "" }] };
+  return {
+    replies: [
+      ...replies,
+      {
+        tag: confidentTag,
+        text,
+        changed: "",
+      },
+    ],
+  };
 }

@@ -20,7 +20,7 @@ export function describeExchange(
     return (
       !includes(unanswered, entry) ||
       (entry.speaker === "author" &&
-        entry.text === null &&
+        entry.reply === null &&
         (entry.choice !== undefined || !comment.draft))
     );
   });

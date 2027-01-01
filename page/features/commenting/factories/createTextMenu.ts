@@ -1,27 +1,29 @@
-import { commentName, textNames } from "#notes/constants";
+import { map } from "@auaust/toolkit/array";
+
+import { commentName, confidentTag } from "#notes/constants";
 import { listReactionEntries } from "#page/authoring/reactions";
 import { listTagEntries } from "#page/authoring/tags";
 import { createMenu } from "#page/interface/menus";
 import { createOutline } from "#page/interface/outline";
 import { centerOf } from "#page/reading/elements";
-import type { Reaction } from "#page/authoring/client";
+import type { Tag } from "#notes";
 import type { TextMenu } from "#page/features/commenting/apis";
 import type { TextMenuOptions } from "#page/features/commenting/types";
 import type { LayerHost } from "#page/reading/host";
 
 export function createTextMenu(
   host: LayerHost,
-  { elementOf, reactionsOf, listTags, text, onChoose }: TextMenuOptions,
+  { elementOf, entriesOf, listTags, text, onChoose }: TextMenuOptions,
 ): TextMenu {
   const outline = createOutline(host.root);
 
   let opened: string | null = null;
 
   const menu = createMenu(host, {
-    onClose: () => void choose(textNames.confident),
+    onClose: () => void choose(confidentTag),
   });
 
-  function choose(place: string | Reaction): void {
+  function choose(tag: Tag): void {
     const id = opened;
 
     if (id === null) {
@@ -32,7 +34,7 @@ export function createTextMenu(
 
     const words = text();
 
-    if (onChoose(id, place)) {
+    if (onChoose(id, tag)) {
       outline.confirm(elementOf(id), words);
     } else {
       outline.show(null);
@@ -55,13 +57,13 @@ export function createTextMenu(
                 return {
                   id: name,
                   text: name,
-                  run: () => void choose(name),
+                  run: () => void choose([commentName, name]),
                 };
               },
-              onName: choose,
+              onName: (name) => void choose([commentName, name]),
             }),
             ...listReactionEntries({
-              chosen: reactionsOf(id),
+              chosen: map(entriesOf(id), ({ tag }) => tag),
               known,
               onChoose: choose,
             }),

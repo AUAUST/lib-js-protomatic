@@ -9,6 +9,7 @@ import { includes, raw, split } from "@auaust/toolkit/string";
 
 import { closingLimit, shopPage, status } from "#tests/constants.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -219,7 +220,7 @@ test(
 
       await vi.waitFor(async () => {
         expect((await readComments()).at(-1)).toMatchObject({
-          confident: name,
+          entries: [said("Confident", name)],
           draft: false,
         });
       });

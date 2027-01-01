@@ -18,6 +18,7 @@ import {
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { holdPhone } from "#tests/helpers/holdPhone.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -309,8 +310,7 @@ test("typing with Alt held in a text field presses no shortcut", async () => {
   await vi.waitFor(async () => {
     expect(await readComments()).toMatchObject([
       {
-        confident: "a{",
-        reactions: [],
+        entries: [said("Confident", "a{")],
         draft: false,
       },
     ]);

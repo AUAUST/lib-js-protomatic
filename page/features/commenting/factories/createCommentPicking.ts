@@ -1,23 +1,23 @@
 import { filter } from "@auaust/toolkit/array";
 
 import { isAwaiting } from "#page/authoring/comments";
+import { addEntry } from "#page/authoring/entries";
 import { readVariantOn } from "#page/authoring/visits";
 import { createElementMenu } from "#page/features/commenting/factories/createElementMenu.ts";
 import { createTextMenu } from "#page/features/commenting/factories/createTextMenu.ts";
-import { addAt } from "#page/features/commenting/utils/addAt.ts";
 import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags.ts";
 import { createPicker } from "#page/interface/picker";
-import type { PageComment, Reaction } from "#page/authoring/client";
+import type { PageComment } from "#page/authoring/client";
 import type { CommentPicking } from "#page/features/commenting/apis";
 import type { CommentPickingOptions } from "#page/features/commenting/types";
 import type { LayerHost } from "#page/reading/host";
 
-function readReactions(
+function readEntries(
   writer: CommentPickingOptions["writer"],
   id: string,
-): readonly Reaction[] {
-  return writer.submission(id)?.comment.reactions ?? [];
+): PageComment["entries"] {
+  return writer.submission(id)?.comment.entries ?? [];
 }
 
 function findOn(
@@ -61,7 +61,7 @@ export function createCommentPicking(
   let isFollowing = false;
 
   const listTags = () => listOfferedTags(book);
-  const reactionsOf = (id: string) => readReactions(writer, id);
+  const entriesOf = (id: string) => readEntries(writer, id);
 
   const picker = createPicker(host, {
     onSelect,
@@ -100,23 +100,23 @@ export function createCommentPicking(
 
   const menu = createElementMenu(host, {
     elementOf,
-    reactionsOf,
+    entriesOf,
     listTags,
-    onReact: (id, reactions) => void writer.write(id, { reactions }),
+    onReact: (id, entries) => void writer.write(id, { entries }),
     onOpen: writer.open,
     onClose: writer.drop,
   });
 
   const textMenu = createTextMenu(host, {
     elementOf,
-    reactionsOf,
+    entriesOf,
     listTags,
     text: () => text,
-    onChoose(id, place) {
+    onChoose(id, tag) {
       const comment = writer.submission(id)?.comment;
 
       if (comment) {
-        writer.write(id, addAt(comment, place, text));
+        writer.write(id, addEntry(comment, tag, text));
 
         tellPlaced();
       }

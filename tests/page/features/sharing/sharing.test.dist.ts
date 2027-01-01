@@ -21,6 +21,7 @@ import {
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 type Page = Awaited<ReturnType<typeof shop.openPage>>;
@@ -137,7 +138,9 @@ async function readSent(): Promise<number> {
 
 function expectSaved() {
   return expect.poll(async () => {
-    return map(await shop.readComments(), ({ confident }) => confident);
+    return map(await shop.readComments(), ({ entries }) => {
+      return entries[0]?.text;
+    });
   });
 }
 
@@ -224,8 +227,8 @@ test("picking begins, ends and places its text in every page at once", async () 
 
   await expect
     .poll(async () => {
-      return map(await shop.readComments(), ({ confident, element }) => {
-        return [confident, element?.tag];
+      return map(await shop.readComments(), ({ entries, element }) => {
+        return [entries[0]?.text, element?.tag];
       });
     })
     .toEqual([["Larger", "h1"]]);
@@ -454,7 +457,7 @@ test(
         ...comment,
         id,
         visit,
-        confident: "Older",
+        entries: [said("Confident", "Older")],
         changed: comment.written,
       },
       visit: {

@@ -1,13 +1,11 @@
-import type { CommentKind } from "#notes/types/CommentKind.ts";
-import type { CommentTexts } from "#notes/types/CommentTexts.ts";
 import type { ElementReach } from "#notes/types/ElementReach.ts";
 import type { ElementRecord } from "#notes/types/ElementRecord.ts";
 import type { ElementSource } from "#notes/types/ElementSource.ts";
+import type { Entry } from "#notes/types/Entry.ts";
 import type { Note } from "#notes/types/Note.ts";
-import type { Reaction } from "#notes/types/Reaction.ts";
 import type { VariantVerdict } from "#notes/types/VariantVerdict.ts";
 
-export interface PageComment extends CommentTexts, Note {
+export interface PageComment extends Note {
   /**
    * `null` when it is on the whole page, its path empty where nothing
    * was told of it.
@@ -24,10 +22,9 @@ export interface PageComment extends CommentTexts, Note {
    */
   reach: ElementReach | null;
   /**
-   * Those named by its author, each with a text.
+   * What its author says of it, in order, several maybe with one meaning.
    */
-  kinds: readonly CommentKind[];
-  reactions: readonly Reaction[];
+  entries: readonly Entry[];
   /**
    * What it settles of its variant, `null` when it is no such verdict.
    */

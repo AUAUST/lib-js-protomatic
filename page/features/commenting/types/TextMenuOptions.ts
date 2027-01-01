@@ -1,5 +1,4 @@
-import type { Tag } from "#notes";
-import type { Reaction } from "#page/authoring/client";
+import type { Entry, Tag } from "#notes";
 
 export interface TextMenuOptions {
   /**
@@ -7,9 +6,9 @@ export interface TextMenuOptions {
    */
   elementOf(id: string): Element | null;
   /**
-   * The reactions a comment holds now.
+   * The entries a comment holds now.
    */
-  reactionsOf(id: string): readonly Reaction[];
+  entriesOf(id: string): readonly Entry[];
   /**
    * The tags to offer, in order.
    */
@@ -19,8 +18,8 @@ export interface TextMenuOptions {
    */
   text(): string;
   /**
-   * Told the name or reaction given to the text, once an opening, telling
-   * whether the comment took it.
+   * Told the meaning given to the text, once an opening, telling whether
+   * the comment took it.
    */
-  onChoose(id: string, place: string | Reaction): boolean;
+  onChoose(id: string, tag: Tag): boolean;
 }

@@ -1,6 +1,6 @@
 import { startsWith } from "@auaust/toolkit/string";
 
-import { nameField } from "#page/authoring/texts/utils/nameField.ts";
+import { nameField } from "#page/authoring/entries/utils/nameField.ts";
 
 /**
  * The name of the text a field is of, `null` when it is of something else.

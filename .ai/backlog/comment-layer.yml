@@ -151,15 +151,6 @@ entries:
     why: Its shift is measured zoomed, then zoomed again as it is applied; read in code, not run
     done: Dragged under a zoom on html, it stays under the pointer
     created: 2026-12-30T23:04:06Z
-  - id: BL-1fea58
-    title: An answered reply still changed in a page not yet told the answer loses the words answered
-    sites:
-      - src/records/comments/factories/createCommentStore.ts
-    why: The page saves its whole comment; the store keeps the newest, replacing the reply
-    want: The store keeps each reply an answer covers
-    leads:
-      - "read on 2027-01-01 while building replies: the gap lasts until the page hears the answer"
-    created: 2027-01-01T13:05:41Z
   - id: BL-70b550
     title: "`step` tells a password page asked at its own address as the step"
     why: It compares addresses alone; `check` now looks for a commented element
@@ -170,3 +161,9 @@ entries:
     why: Suspected in the round of 2026-12-29, where another browser made the server lose its session; `check` still opens the steps no open page shows
     done: Shown or ruled out on such a server
     created: 2027-01-01T13:53:20Z
+  - id: BL-eaa7d4
+    title: A reply changed while an agent works on the report holding it loses the words that agent read
+    why: The store keeps replies once an answer covers them, and no answer does yet
+    want: The exchange shows the words the answer was given to
+    done: A reply changed between the report and the answer shows both versions
+    created: 2027-01-01T20:23:46Z

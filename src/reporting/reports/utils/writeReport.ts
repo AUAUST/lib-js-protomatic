@@ -5,7 +5,7 @@ import { groupByToMap } from "@auaust/toolkit/iterable";
 import { addIfAbsent } from "@auaust/toolkit/setlike";
 
 import { quote, shortenPath } from "#foundation/printing";
-import { nameOf, type Reaction, type StyledElement } from "#notes";
+import { isReaction, nameOf, type StyledElement } from "#notes";
 import { choiceNames } from "#notes/constants";
 import { describeNeighbours, type ScaleSteps } from "#project/scales";
 import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
@@ -15,12 +15,12 @@ import { keepNew } from "#reporting/reports/utils/keepNew.ts";
 import { writeAsked } from "#reporting/reports/utils/writeAsked.ts";
 import { writeCode } from "#reporting/reports/utils/writeCode.ts";
 import { writeDeclarations } from "#reporting/reports/utils/writeDeclarations.ts";
+import { writeEntries } from "#reporting/reports/utils/writeEntries.ts";
 import { writeExchange } from "#reporting/reports/utils/writeExchange.ts";
 import { writeGaps } from "#reporting/reports/utils/writeGaps.ts";
 import { writeKept } from "#reporting/reports/utils/writeKept.ts";
 import { writeProperties } from "#reporting/reports/utils/writeProperties.ts";
 import { writeTakenBack } from "#reporting/reports/utils/writeTakenBack.ts";
-import { writeTexts } from "#reporting/reports/utils/writeTexts.ts";
 import { writeWhere } from "#reporting/reports/utils/writeWhere.ts";
 import type { FoundRules, MissingRules } from "#project/sources";
 import type { Detail, LocatedComment } from "#reporting/reports/types";
@@ -59,17 +59,6 @@ interface ReportOptions {
 }
 
 const choices = { keep: "kept", drop: "dropped" } as const;
-
-function writeReaction({ verdict, subject, point, text }: Reaction): string {
-  const name = join(
-    filter([verdict, subject, point], (part) => {
-      return part !== null;
-    }),
-    " › ",
-  );
-
-  return text === "" ? name : `${name}: ${text}`;
-}
 
 function writeHeading(
   comment: LocatedComment,
@@ -258,8 +247,11 @@ function writeAt(
     return [
       "",
       ...writeHeading(comment, index, detail),
-      ...map(comment.reactions, writeReaction),
-      ...(comment.verdict ? [] : writeTexts(comment)),
+      ...writeEntries(
+        comment.verdict
+          ? filter(comment.entries, ({ tag }) => isReaction(tag))
+          : comment.entries,
+      ),
       ...writeTakenBack(comment),
       ...writeAsked(comment.exchange, comment.draft),
       writeWhere(comment, previous),

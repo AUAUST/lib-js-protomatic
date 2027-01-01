@@ -1,7 +1,7 @@
 import { findLast, map } from "@auaust/toolkit/array";
 
 import { readAsked } from "#reporting/reports/utils/readAsked.ts";
-import { writeLines } from "#reporting/reports/utils/writeLines.ts";
+import { writeReply } from "#reporting/reports/utils/writeReply.ts";
 import type { ExchangeEntry } from "#exchange";
 
 const asks = {
@@ -29,11 +29,11 @@ export function writeAsked(
 
   const isProof = edited?.speaker === "agent" && edited.edit === "proof";
 
-  return map(readAsked(exchange), ({ at, text, choice }) => {
+  return map(readAsked(exchange), ({ at, reply, choice }) => {
     if (choice) {
       return `Asked now, ${at}: ${asks[choice][isProof ? "proof" : "whole"]}. Then answer \`done\`, which closes it.`;
     }
 
-    return `Asked now, ${at}${isDraft ? " (draft, may stop short)" : ""}: ${writeLines(text ?? "")}`;
+    return `Asked now, ${at}${isDraft ? " (draft, may stop short)" : ""}, ${reply ? writeReply(reply) : ""}`;
   });
 }

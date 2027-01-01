@@ -19,6 +19,7 @@ import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { holdPhone } from "#tests/helpers/holdPhone.ts";
+import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -81,8 +82,8 @@ test("a comment done frees its element, and comes back as new only once amended"
   expect(stdout).toContain("confident: Now bolder");
 
   expect(await readComments()).toMatchObject([
-    { confident: "Larger" },
-    { confident: "Now bolder" },
+    { entries: [said("Confident", "Larger")] },
+    { entries: [said("Confident", "Now bolder")] },
   ]);
 
   await rm(join(shop.project.folder, "reported.json"));
@@ -239,7 +240,10 @@ test(
 
     await vi.waitFor(async () => {
       expect(await readComments()).toMatchObject([
-        { confident: "Larger", replies: [{ text: "A third larger" }] },
+        {
+          entries: [said("Confident", "Larger")],
+          replies: [{ text: "A third larger" }],
+        },
       ]);
     });
   },
@@ -356,7 +360,7 @@ test(
     const first = (await waitForSend()).stdout;
 
     expect(first).toMatch(
-      /Agent, done since \S+: Now 32px\nconfident: Larger\nAsked now, \S+: Too large\n/u,
+      /Agent, done since \S+: Now 32px\nconfident: Larger\nAsked now, \S+, confident: Too large\n/u,
     );
 
     await vi.waitFor(async () => {
@@ -374,7 +378,7 @@ test(
     });
 
     expect((await printOpen()).stdout).toMatch(
-      /Asked now, \S+ \(draft, may stop short\): Too large still\n/u,
+      /Asked now, \S+ \(draft, may stop short\), confident: Too large still\n/u,
     );
 
     const { stdout } = await answer([id], "done", "Now 28px");
@@ -390,7 +394,7 @@ test(
     await send();
 
     expect((await waitForSend()).stdout).toMatch(
-      /Agent, done since \S+: Now 28px\nconfident: Larger\nAsked now, \S+: Too large still\n/u,
+      /Agent, done since \S+: Now 28px\nconfident: Larger\nAsked now, \S+, confident: Too large still\n/u,
     );
 
     await answer([id], "awaiting", "26px?");
@@ -483,7 +487,10 @@ test(
 
       await vi.waitFor(async () => {
         expect(await readComments()).toMatchObject([
-          { confident: "Bigger", replies: [{ text: "32px" }] },
+          {
+            entries: [said("Confident", "Bigger")],
+            replies: [{ text: "32px" }],
+          },
         ]);
       });
     } finally {
@@ -508,7 +515,7 @@ test("a comment amended while the agent acts on it stays open", async () => {
   await shop.page.press("Escape");
 
   await vi.waitFor(async () => {
-    expect((await readComments())[0].confident).toContain("Much");
+    expect((await readComments())[0].entries[0].text).toContain("Much");
   });
 
   await answer([id]);
