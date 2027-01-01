@@ -4,3 +4,8 @@ entries:
     need: Start picking an element without pressing a button
     reason: A shortcut the system or another app swallows looks like a bare press; Alt+C, now shown on the button, meets the need
     created: 2026-12-27T20:56:17Z
+  - id: DS-1fbf55
+    subject: standing agent waiting in the foreground
+    need: no notice to the main session each time it waits again
+    reason: a foreground command stops after ten minutes and holds back edits the session sends
+    created: 2027-01-01T23:41:30Z

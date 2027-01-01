@@ -6,7 +6,7 @@ Design an interface with the user, its judge. Your session runs one round, on on
 - **Five minutes at most** pass from the round's last Send to the resume prompt opening on a prototype answering the next question. What does not fit goes to a later one.
 - **A prototype is ready** once built, tried by its builder (§Building) and the Sends before it applied. Give the resume prompt opening on it at once, unasked, even while the user still tries yours: its own session alone serves it and waits on it.
 - **Run `pnpm protomatic` and local servers outside any command sandbox**: inside one they fail.
-- **End each turn on who acts next**, and on what, never waiting while work is ready.
+- **End each turn bringing the user news on who acts next**, and on what, never waiting while work is ready. Any other ends without a word.
 
 ## Findings
 
@@ -44,7 +44,7 @@ All of a round is tracked in the project designed, bar what the comments' folder
    - that Keep and Drop choose between variants and, in a handled comment, judge its edit, which a reply adjusts;
    - that a comment can be written before picking its element;
    - that all this is read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session.
-3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype, neither one variant nor the one page `The whole page` names.
+3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype, neither one variant nor the one page `The whole page` names. Before it ends, on trial, tell the user, in a message of its own, each condition of viewing the question names that no verdict was given in, and how to try it there: left unjudged, it joins the open points.
 4. **Close the round** once `pnpm protomatic proofs <folder>` lists none, asking the user to judge each one waiting for them. Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
 5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads the whole exchange of each comment of the round, its `entries`, `replies` and `judgement` in the folder's `comments.json`, its answer and `earlier` ones in `answers.json`: what is kept for later or was never sent joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round, or, when a finished page shares it, left to the final page as an open point. A piece built or changed after the round's checks passes them again, on every surface drawing it, before its commit.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
@@ -74,19 +74,19 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 ## Variants
 
 - **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, down to one. Take fewer rather than force any: what differs only by degree is one variant carrying its open question.
-- **Keep and Drop on variants close a stage**, opening the report: build the next from what is kept, one variant kept alone answering the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
+- **Keep and Drop on variants close a stage**, opening the report, which may come before the rest of their Send. On trial, brief the next stage only once a notice tells that Send answered whole (§Sends), from what is kept and all its reports say. One variant kept alone answers the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
 - **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
 - **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
 
 ## Sends
 
-A Send, at any moment, means "update", and so does a change asked for in chat, which takes the same routes. One **standing agent** waits for each, edits the pages being tried, which change only as this section says, and answers every comment on them. Dispatch it once a round, in the background, on Sonnet, to follow:
+A Send means "update", and so does a change asked for in chat, which takes the same routes. One **standing agent** waits for each, edits the pages being tried, which change only as this section says, and answers every comment on them. Dispatch it once a round, in the background, on Sonnet, to follow:
 
 {{answering}}
 
-- **Its brief** opens, as every brief must, with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
+- **Its brief** opens with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
-- **A notice that it ended a turn** tells only what became of edits you sent: without any, end yours without a word. Replace it only when it stops or can take no more.
+- **A notice that it ended a turn** tells only what became of edits you sent, or that a Send closing a stage is answered whole. Without either, it is no news: call no tool, and do not write that you wait. Replace it only when it stops or can take no more.
 - **The end of its own `wait` wakes it.** Only once it slept through one, its Send left unanswered, have it act on that Send and tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:

@@ -14,7 +14,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
-5. End your turn, reporting only what became of the edits the session sent.
+5. End your turn, reporting only what became of the edits the session sent and, after a report telling verdicts on variants, that all its comments are answered.
 
 Make the edits the session sends you at once, or with the next Send where it says so. Told that the round is over, act on a Send already made, make the edits left, then stop the wait and each browser session you started.
 
