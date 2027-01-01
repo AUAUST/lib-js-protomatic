@@ -59,3 +59,15 @@ entries:
     why: "not published on 2026-12-30: engrenage is at 0.39.0, metalbrain at 0.6.6"
     owner: toolkit 0.12.0 upgrade
     created: 2026-12-30T14:23:42Z
+  - id: PD-adc162
+    subject: Comment panel to see in the next round
+    what: "Try on a real iPhone: the log scroll in Safari, check over HTTPS on a LAN address; watch for a wrong Written, the bar on two lines, and the take-over step of the standing agent"
+    why: Seen only in Chrome with touch emulated; the wrong Written was never reproduced
+    owner: "shape session: phone round"
+    created: 2027-01-01T21:29:58Z
+  - id: PD-cf0f12
+    subject: Panel at once on a phone pick
+    what: "Once the user answers: build outcome 5 of .ai/reports/phone-round/analyser-layer.md, or drop it; then delete .ai/reports/phone-round"
+    why: The user was asked; the design recommends the panel
+    owner: "shape session: phone round"
+    created: 2027-01-01T21:29:59Z

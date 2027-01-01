@@ -10,7 +10,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 
 ## Waiting
 
-1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you may have begun their edits. With any, before editing, run `check`, then read the code each edit would touch. The code alone tells whether an edit is written, half written or not begun: a change told may come from another edit, and `nothing changed` leaves out edits made before the server last started. Make only what is missing, then answer.
+1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you may have begun their edits. With any, run `check` before editing, then read the lines it names and the code each edit would touch. Comparing their values with those the comment and its last note give, settle whether each edit is written, half written or not begun: a change told may be another comment's, and one from before the server last started may go untold. Make only what is missing, then answer.
 2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
