@@ -9,7 +9,7 @@
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
-- Tell faults apart from views. A **fault** fails whatever design one prefers, or goes against the data, a settled rule or what the design itself sets out to show. A **view** is a preference on its merits. In doubt, it is a fault.
+- A **fault** fails whatever design one prefers, or goes against the data, a settled rule or what the design itself sets out to show. A **view** is a preference on its merits. In doubt, it is a fault.
 - Before returning, stop each server and browser session you started. Report briefly.
 
 ## Building
@@ -17,8 +17,9 @@
 - First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included. Read too what the comments and answers on the stage or prototype before approve or ask for, and return what became of each, and of what your brief adds.
 - Use real data and computed figures, drawing the case with the least data from the first stage on. Search the project's own references for each fact the design rests on, what its marks stand for included; draw one they lack in brackets, and return it as a question.
 - Start a surface from the piece of the one already doing the same job.
+- Where a comment's edit, done right, would rewrite a shared piece and adapt what depends on it, make a **proof** first: the quickest local override that looks right, beside what stood, the comment's id in a code comment. Return it as one. What existing pieces combine into, write cleanly at once.
 - State every variant's principle in a line, declared with it, before drawing any; drop one repeating another's idea, as one does that differs by degree or adds size, color or an image to the same facts. Name it as none of the page ever was, or it takes the old one's comments.
-- Before deleting a variant, answer as done each comment `pnpm protomatic comments <folder>` lists on it, its note telling what became of it. Leave an `awaiting` one whose question stands without that variant.
+- Before deleting a variant, answer as done each comment on it that `pnpm protomatic comments <folder>` or `proofs <folder>` lists, its note telling what became of it. Leave an `awaiting` one whose question stands without that variant.
 - Serve a prototype of its own by a server of your own, its comments saved beside it; a product's page by the project's, in your checkout. Change no file the tried prototype loads, as its pages would reload, but to open a next stage: your last edit then declares its variants and deletes the dropped ones it draws nothing from. Make it once `comments` prints none as reported and without a state, as the agent answering Sends edits those files until then, and bring over what it changed or passed on since you read them.
 - Every page carries the comment layer and comes back on a reload as it stood: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
 - Before your pages open to the user, at the window size their comments record, play the path once, by pointer, and, on trial, look once at each variant whole, as the user will judge it. Check nothing else. Mend each fault that would mislead their choice, or leave its variant out, returned as not ready; make variants not told apart at a glance one, its open question returned. Under a brief asking for renders alone, report the path as not played.

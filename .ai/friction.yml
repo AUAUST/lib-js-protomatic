@@ -561,3 +561,8 @@ entries:
     tried: adding a line to the shared test page
     stopped: two report tests failed; the tag went on an existing line
     created: 2027-01-01T14:31:16Z
+  - id: FR-452f8c
+    subject: grep crash on a minified bundle
+    tried: grep -oE with long bounded repeats on metalbrain dist
+    stopped: regex complexity abort; read the constants file instead
+    created: 2027-01-01T14:37:11Z

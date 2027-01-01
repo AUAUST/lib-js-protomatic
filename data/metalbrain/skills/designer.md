@@ -41,14 +41,15 @@ All of a round is tracked in the project designed, bar what the comments' folder
    - the address, persona, question and what ends the round;
    - what became of each thing approved or asked for before;
    - as questions, the facts the design needs and the project lacks;
-   - that Keep and Drop choose between variants, and that a comment can be written before picking its element;
-   - that comments are read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session.
+   - that Keep and Drop choose between variants and, in a handled comment, judge its edit, which a reply adjusts;
+   - that a comment can be written before picking its element;
+   - that all this is read only at a Send, which updates the page at any step and is answered on it, with a message to you where no command's exit wakes your session.
 3. **Take up what is passed on** (§Sends). Once larger points are open, propose ending the round to review them. It ends on the user's word, or on a comment passed on that judges the whole prototype, neither one variant nor the one page `The whole page` names.
-4. **Close the round.** Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
-5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads every comment of the round in the folder's `comments.json` and its answer in `answers.json`: what is kept for later or was never sent joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round, or, when a finished page shares it, left to the final page as an open point. A piece built or changed after the round's checks passes them again, on every surface drawing it, before its commit.
+4. **Close the round** once `pnpm protomatic proofs <folder>` lists none, asking the user to judge each one waiting for them. Tell the standing agent it is over; once it has stopped, stop your wait and the server if you started it, telling the user so. Have an agent bring settled edits of the product's pages, once any choice between variants is made, past the project's checks, then commit them.
+5. **Settle the findings** with the user (§Judgement), having them written meanwhile, defaults included. Their writer reads the whole exchange of each comment of the round, its words, `replies` and `judgement` in the folder's `comments.json`, its answer and `earlier` ones in `answers.json`: what is kept for later or was never sent joins the open points, what is praised is what later rounds keep, and it reports the questions §Judgement lists. A rule is settled only with the shared piece of the project holding it: have a missing one built in this round, or, when a finished page shares it, left to the final page as an open point. A piece built or changed after the round's checks passes them again, on every surface drawing it, before its commit.
 6. **Choose the next question** from the whole map, and a persona whose path, its surfaces listed, crosses the hardest one of the round. Have its prototype built (§Building), then wrap up.
 
-**Your context past about half its window mid-round.** Close as in step 4 and wrap up, the prompt opening on the same prototype, only edits no open choice holds being committed.
+**Your context past about half its window mid-round.** Close as in step 4, proofs left standing, and wrap up, the prompt opening on the same prototype, only edits no open choice holds being committed.
 
 ## Wrap-up
 
@@ -73,7 +74,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 ## Variants
 
 - **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, down to one. Take fewer rather than force any: what differs only by degree is one variant carrying its open question.
-- **Keep and Drop close a stage**, opening the report: build the next from what is kept, one variant kept alone answering the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
+- **Keep and Drop on variants close a stage**, opening the report: build the next from what is kept, one variant kept alone answering the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
 - **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
 - **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
 
@@ -83,16 +84,16 @@ A Send, at any moment, means "update", and so does a change asked for in chat, w
 
 {{answering}}
 
-- **Its brief** gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
+- **Its brief** opens, as every brief must, with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
 - **A notice that it ended a turn** tells only what became of edits you sent: without any, end yours without a word. Replace it only when it stops or can take no more.
-- **Where the end of its background command does not wake it**, run `wait` yourself and send it the file of each report, unread.
+- **The end of its own `wait` wakes it.** Only once it slept through one, its Send left unanswered, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 
 1. Route each comment, its `code:` text aside: nobody acts on it or copies it, `/shape` reviewing it after the round (§Wrap-up). Leave a comment with nothing else left to route as it stands. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
 2. Never have the pages being tried edited by another agent, bar the builder adding a next stage, whose files you then give the standing agent: an edit this settles on them, or a fault their check finds, goes to that agent, or, after the round's last Send, to the next prototype's builder. On trial, nobody edits a closed stage, which you tell the standing agent of when chat closed it: the next stage's builder reads its comments itself, and you send it only what chat and the check add. Where none follows, name the kept variant's files to the standing agent with the edits.
-3. Answer each on its page by `protomatic answer`: `done`, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
+3. Answer each on its page by `protomatic answer`: `done`, with `--proof` for a proof, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
 
 ## Building
 

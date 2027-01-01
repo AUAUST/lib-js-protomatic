@@ -99,6 +99,7 @@ The skill carries on trial:
 - **Ideas joined on the page the judge chose, the others' parts added to it.** Started from a rival's page, the joined one lost the look that had won and was rejected; started from the chosen page, its selection held and no comment rejected its look. One case each way, in rounds 6 to 11, so moved here from Held. It probes whether the chosen page's look survives the parts added. It is held once a second joined page keeps it, overturned when one started so loses it.
 - **A fault named without its cause drawn as rivals, a likely cause each, on the same fixes.** Seen once, in round 13. It probes whether the judge tells causes apart faster by trying them than by explaining. It is overturned when no rival answers the fault, or when the judge, asked, could have named the cause.
 - **The builder's one look at each whole variant before the judge can open it**, for faults misleading the choice. It probes whether the later check still finds such a fault, and what the look adds to the build. It is overturned when the check does, an agent apart then looking before the handover, or when the look takes a build past its limit.
+- **An edit proved by a local override before it rewrites what others depend on**, the agent judging by what doing it right would rewrite. Decided, untried: a new layout is cheap where the design system holds its pieces, risky where dependents must follow. It probes whether a proof dropped spares a rewrite. It is overturned when proofs are nearly all kept, each then written twice, or when one kept does not look the same once written cleanly.
 - **A closed stage edited by nobody**, its comments left to the next stage's builder. It probes whether each edit asked for at the closing Send shows once in the next stage. It is overturned when one goes missing, or when the judge misses an edit on the closed pages meanwhile.
 
 ## Failed
@@ -494,3 +495,12 @@ One question of form on a printed document, narrowed from ten variants to six, t
   - Rounds 5 and 12 had already handed over what one press would have shown broken; Seven stages had already found variants too alike.
   - No earlier round shows a closed stage edited: the skill sent the standing agent every Send and never told it what closes a stage.
 - **Set in place**: the builder looks at each variant whole before the judge can open it, and makes one of two not told apart at a glance; a report telling verdicts stops the standing agent's edits until the session names its next files, the next builder reading the comments; the session names only addresses and controls the builder tried where they are used. Untried in a round.
+
+### Comments settled by an exchange
+
+Decided on one design round and on the commands built after it; untried in a round.
+
+- **What the round showed.**
+  - The end of a background `wait` wakes the standing agent, which §The standing agent left to probe. A session took the wait over on a doubt it had not tested, then told the judge of each Send, who objected.
+  - The first dispatch of the standing agent was refused, its brief lacking a line every brief needs.
+- **Set in place**: the last reply, Keep or Drop says what a comment asks, what was answered before standing; no round closes on a proof left; findings are written from whole exchanges; an edit is checked on the pages the judge has open before any step reopened; the session holds the wait only once it has seen it fail.
