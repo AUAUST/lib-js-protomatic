@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { map } from "@auaust/toolkit/array";
 
 import { readCommentEntry } from "#reporting/reports/utils/readCommentEntry.ts";
+import { writeExchange } from "#reporting/reports/utils/writeExchange.ts";
 import { writeReport } from "#reporting/reports/utils/writeReport.ts";
 
 test("rules written on one line are each told in full", () => {
@@ -71,4 +72,36 @@ test("rules written on one line are each told in full", () => {
 
   expect(report).toContain("page.css:1 .rule-0 { color: red }");
   expect(report).toContain(":1 .rule-1 { color: blue }");
+});
+
+test("a shortened exchange keeps the last entry of each side", () => {
+  const exchange = [
+    {
+      speaker: "agent",
+      state: "awaiting",
+      note: "Which?",
+      at: "1",
+    },
+    {
+      speaker: "author",
+      at: "2",
+    },
+    {
+      speaker: "agent",
+      state: "awaiting",
+      note: "Sure?",
+      at: "3",
+    },
+    {
+      speaker: "author",
+      at: "4",
+    },
+  ] as const;
+
+  expect(writeExchange(exchange, "lines")).toEqual([
+    "Agent, awaiting its author since 3: Sure?",
+    "Author, 4: changed the comment",
+  ]);
+
+  expect(writeExchange(exchange, "full")).toHaveLength(4);
 });

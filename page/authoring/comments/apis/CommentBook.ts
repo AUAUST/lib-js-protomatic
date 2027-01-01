@@ -16,10 +16,10 @@ export interface CommentBook<Kept extends Note> {
    */
   answerTo(comment: Kept): Answer | null;
   /**
-   * What the panel of a comment tells of its answer: one whose author is writing
-   * in it keeps the last one given, though that opens it again.
+   * What was said of a comment since its first answer, in order, each as its
+   * author reads it, but the change they are writing.
    */
-  answerToldIn(comment: Kept): Answer | null;
+  describeExchange(comment: Kept): readonly string[];
   /**
    * Whether a comment is closed, waiting for nobody.
    */

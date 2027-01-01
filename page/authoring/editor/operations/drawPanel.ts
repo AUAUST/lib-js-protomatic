@@ -49,6 +49,9 @@ const style = `
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.editor .answer > * + * {
+  margin-top: 6px;
+}
 .editor label {
   display: block;
   margin-top: 10px;
@@ -95,9 +98,9 @@ interface DrawnPanel {
   box: HTMLElement;
   title: HTMLElement;
   /**
-   * What was answered, above the fields.
+   * What was said so far, above the fields.
    */
-  answered: HTMLElement;
+  exchange: HTMLElement;
   status: HTMLElement;
 }
 
@@ -111,7 +114,7 @@ export function drawPanel<Kept extends Note>(
 ): DrawnPanel {
   const title = build("h2");
 
-  const answered = build("div", {
+  const exchange = build("div", {
     className: "answer",
     hidden: true,
     ariaLive: "polite",
@@ -123,7 +126,7 @@ export function drawPanel<Kept extends Note>(
     "section",
     { className: "editor", hidden: true },
     title,
-    answered,
+    exchange,
     ...map(attachments, ({ element }) => element),
     build(
       "footer",
@@ -144,7 +147,7 @@ export function drawPanel<Kept extends Note>(
   return {
     box,
     title,
-    answered,
+    exchange,
     status,
   };
 }

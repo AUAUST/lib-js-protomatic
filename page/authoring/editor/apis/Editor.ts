@@ -31,10 +31,10 @@ export interface Editor<Kept extends Note> {
    */
   leave(): void;
   /**
-   * Tells what was answered above the fields, in the words given, nothing
-   * when they are empty.
+   * Tells what was said so far above the fields, in the words given, the last in
+   * view, nothing when there is none.
    */
-  showAnswer(answer: string): void;
+  showExchange(said: readonly string[]): void;
   /**
    * Tells how saving stands, in the words given.
    */

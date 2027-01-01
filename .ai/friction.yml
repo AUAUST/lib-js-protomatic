@@ -33,6 +33,7 @@ taps:
   - {id: FR-57e8d5, at: 2026-12-30T22:03:28Z, note: metalbrain planning commands offline in the Claude Code sandbox}
   - {id: FR-05ba2e, at: 2026-12-31T01:49:57Z, note: Chrome refuses to start inside the Claude Code sandbox}
   - {id: FR-580a34, at: 2026-12-31T02:18:51Z, note: Chrome refused by the command sandbox}
+  - {id: FR-57e8d5, at: 2027-01-01T12:32:20Z, note: planning issue commands cannot reach GitHub in the command sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -544,3 +545,8 @@ entries:
     tried: pnpm engrenage vitest:dist tests/page
     stopped: a comment done frees its element timed out at 5000 ms; rerun alone
     created: 2026-12-31T01:55:18Z
+  - id: FR-6f66a4
+    subject: browser tests cannot launch Chrome in the Claude Code sandbox
+    tried: pnpm engrenage vitest:dist inside the sandbox
+    stopped: Chrome profile socket refused; rerun outside the sandbox
+    created: 2027-01-01T12:48:14Z

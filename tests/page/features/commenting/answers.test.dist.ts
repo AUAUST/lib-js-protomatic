@@ -284,6 +284,22 @@ test("the panel of a comment tells its answer above the fields, while its author
   });
 
   expect(await shop.page.evaluate(written)).toContain("Twice");
+
+  await shop.page.press("Escape");
+
+  await vi.waitFor(async () => {
+    await shop.page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+  });
+
+  expect(await shop.page.evaluate(told)).toMatch(
+    /^Awaiting you, .+: Which size\?You, .+: changed the comment$/u,
+  );
+
+  await send();
+
+  expect((await waitForSend()).stdout).toMatch(
+    /Agent, awaiting its author since \S+: Which size\?\nAuthor, \S+: changed the comment\n/u,
+  );
 });
 
 test("a comment amended while the agent acts on it stays open", async () => {

@@ -19,6 +19,7 @@ export interface CommentStore {
   /**
    * Takes away the visits and sessions no comment needs any more too. Leaves a
    * comment changed since `changed`, and tells whether none is there any more.
+   * Its answers go with it.
    */
   remove(id: string, { changed }: Removal): Promise<boolean>;
   /**
@@ -44,9 +45,9 @@ export interface CommentStore {
    */
   readAnswers(): Promise<Answers>;
   /**
-   * Answers comments, each as an agent was last told it, so that what its
-   * author changed since stays open. Gives the ids it does not hold, answering
-   * none when there is any.
+   * Answers comments, each as an agent was last told it, so that what its author
+   * changed since stays open, and keeps those before that held a note. Gives the
+   * ids it does not hold, answering none when there is any.
    */
   answer(
     ids: readonly string[],

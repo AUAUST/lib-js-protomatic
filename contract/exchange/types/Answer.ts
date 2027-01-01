@@ -1,20 +1,11 @@
-import type { AnswerState } from "#exchange/types/AnswerState.ts";
+import type { GivenAnswer } from "#exchange/types/GivenAnswer.ts";
 
 /**
  * What an agent last said of a comment.
  */
-export interface Answer {
-  state: AnswerState;
+export interface Answer extends GivenAnswer {
   /**
-   * Empty when nothing was added.
+   * Those it replaced that held a note, in order, missing where there is none.
    */
-  note: string;
-  /**
-   * When it was given, `null` for a comment an earlier version marked as handled.
-   */
-  at: string | null;
-  /**
-   * When the comment answered had last changed: changed since, it is open.
-   */
-  changed: string;
+  earlier?: readonly GivenAnswer[];
 }

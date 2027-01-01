@@ -1,6 +1,6 @@
 import { filter, map } from "@auaust/toolkit/array";
 
-import { answerTo, type Answers } from "#exchange";
+import { readExchange, type Answers } from "#exchange";
 import { writeMoment } from "#foundation/printing";
 import { joinNote, readComment, type NoteFile, type SavedNote } from "#notes";
 import type { CommentEntry } from "#reporting/reports/types";
@@ -17,7 +17,7 @@ export function readCommentEntry(
 
   return {
     ...comment,
-    answer: answerTo(saved, answers),
+    exchange: readExchange(saved, answers),
     address: visit.address,
     moment: writeMoment(comment),
     told: map(

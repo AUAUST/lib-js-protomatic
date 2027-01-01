@@ -3,8 +3,8 @@ import { createHolding } from "#page/authoring/writing/factories/createHolding.t
 import { createShownVersion } from "#page/authoring/writing/factories/createShownVersion.ts";
 import { changeSubmission } from "#page/authoring/writing/operations/changeSubmission.ts";
 import { settleClosed } from "#page/authoring/writing/operations/settleClosed.ts";
-import { describeAnswerIn } from "#page/authoring/writing/utils/describeAnswerIn.ts";
 import { describeSaving } from "#page/authoring/writing/utils/describeSaving.ts";
+import { listSaid } from "#page/authoring/writing/utils/listSaid.ts";
 import type { Note, Submission } from "#page/authoring/client";
 import type { Writer } from "#page/authoring/writing/apis";
 import type { WriterOptions } from "#page/authoring/writing/types";
@@ -99,7 +99,7 @@ export function createWriter<Kept extends Note>(
 
     version.show(opening.comment.changed);
     editor.open(opening.comment, field ?? holding.panelOf(id));
-    editor.showAnswer(describeAnswerIn(book, id));
+    editor.showExchange(listSaid(book, editor.opened()));
     remember();
   }
 
@@ -129,7 +129,7 @@ export function createWriter<Kept extends Note>(
 
   function refresh(): void {
     version.catchUp();
-    editor.showAnswer(describeAnswerIn(book, editor.opened()));
+    editor.showExchange(listSaid(book, editor.opened()));
 
     const saving = describeSaving(book, editor.opened(), refusal);
 

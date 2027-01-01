@@ -3,6 +3,7 @@ import { isString } from "@auaust/toolkit";
 import { createFieldFocus } from "#page/authoring/editor/factories/createFieldFocus.ts";
 import { createPlacement } from "#page/authoring/editor/factories/createPlacement.ts";
 import { drawPanel } from "#page/authoring/editor/operations/drawPanel.ts";
+import { tellExchange } from "#page/authoring/editor/operations/tellExchange.ts";
 import type { Note } from "#page/authoring/client";
 import type { Editor } from "#page/authoring/editor/apis";
 import type { EditorOptions, PanelState } from "#page/authoring/editor/types";
@@ -21,7 +22,7 @@ export function createEditor<Kept extends Note>(
     onRemove,
   }: EditorOptions<Kept>,
 ): Editor<Kept> {
-  const { box, title, answered, status } = drawPanel(root, attachments, {
+  const { box, title, exchange, status } = drawPanel(root, attachments, {
     onRemove: remove,
     onDone: close,
   });
@@ -105,14 +106,6 @@ export function createEditor<Kept extends Note>(
     }
   }
 
-  function showAnswer(answer: string): void {
-    if (answered.textContent !== answer) {
-      answered.textContent = answer;
-    }
-
-    answered.hidden = answer === "";
-  }
-
   function readAttached(): Partial<Kept> {
     let attached: Partial<Kept> = {};
 
@@ -159,7 +152,7 @@ export function createEditor<Kept extends Note>(
     amend,
     close,
     leave: () => void hide(),
-    showAnswer,
+    showExchange: (said) => void tellExchange(exchange, said),
     showStatus(text) {
       status.textContent = text;
     },

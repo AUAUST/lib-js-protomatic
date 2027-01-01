@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { filter, flatMap, includes, map, some } from "@auaust/toolkit/array";
 import { awaitAll, toPromise } from "@auaust/toolkit/async";
-import { fromEntries } from "@auaust/toolkit/object";
+import { fromEntries, omit } from "@auaust/toolkit/object";
 
 import { createJsonFolder } from "#foundation/files";
 import { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
@@ -12,6 +12,7 @@ import { watchChanges } from "#records/comments/operations/watchChanges.ts";
 import { lastTold } from "#records/comments/utils/lastTold.ts";
 import { marksOf } from "#records/comments/utils/marksOf.ts";
 import { readFormerAnswers } from "#records/comments/utils/readFormerAnswers.ts";
+import { replaceAnswer } from "#records/comments/utils/replaceAnswer.ts";
 import { settleSent } from "#records/comments/utils/settleSent.ts";
 import type { Answer, Answers } from "#exchange";
 import type { NoteFile, Removal, SavedEntry, SavedSubmission } from "#notes";
@@ -135,12 +136,12 @@ export function createCommentStore(folder: string): CommentStore {
 
       const kept = flatMap(comments, ({ id, changed = "" }) => {
         const given = includes(ids, id)
-          ? {
+          ? replaceAnswer(answers[id], {
               state,
               note,
               at,
               changed: lastTold(id, reported, passedOn) ?? changed,
-            }
+            })
           : answers[id];
 
         return given === undefined ? [] : [[id, given] as const];
@@ -177,6 +178,8 @@ export function createCommentStore(folder: string): CommentStore {
       await removedLog.add(id, removal);
 
       await write("comments.json", leaveOut(file, id));
+
+      await write(answersFile, { comments: omit(await readAnswers(), id) });
 
       return true;
     });

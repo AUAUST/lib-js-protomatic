@@ -7,13 +7,13 @@ import { addIfAbsent } from "@auaust/toolkit/setlike";
 import { quote, shortenPath } from "#foundation/printing";
 import { nameOf, type Reaction, type StyledElement } from "#notes";
 import { describeNeighbours, type ScaleSteps } from "#project/scales";
-import { writeAnswer } from "#records/comments";
 import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reporting/reports/utils/createPlaceWriter.ts";
 import { createReachWriter } from "#reporting/reports/utils/createReachWriter.ts";
 import { keepNew } from "#reporting/reports/utils/keepNew.ts";
 import { writeCode } from "#reporting/reports/utils/writeCode.ts";
 import { writeDeclarations } from "#reporting/reports/utils/writeDeclarations.ts";
+import { writeExchange } from "#reporting/reports/utils/writeExchange.ts";
 import { writeGaps } from "#reporting/reports/utils/writeGaps.ts";
 import { writeKept } from "#reporting/reports/utils/writeKept.ts";
 import { writeProperties } from "#reporting/reports/utils/writeProperties.ts";
@@ -69,15 +69,16 @@ function writeReaction({ verdict, subject, point, text }: Reaction): string {
 function writeHeading(
   comment: LocatedComment,
   index: number,
+  detail: Detail,
 ): readonly string[] {
-  const { id, element, draft, answer, verdict } = comment;
+  const { id, element, draft, exchange, verdict } = comment;
 
   const customElement = element?.customElement;
 
   return [
     `## ${index + 1}. ${nameOf(comment)}${verdict ? `: ${verdict.choice}, told above` : ""}${customElement ? ` in ${customElement}` : ""}${draft ? " (draft, may stop short)" : ""}`,
     `Id: ${id}`,
-    ...writeAnswer(answer),
+    ...writeExchange(exchange, detail),
   ];
 }
 
@@ -251,7 +252,7 @@ function writeAt(
 
     return [
       "",
-      ...writeHeading(comment, index),
+      ...writeHeading(comment, index, detail),
       ...map(comment.reactions, writeReaction),
       ...(comment.verdict ? [] : writeTexts(comment)),
       writeWhere(comment, previous),

@@ -151,6 +151,16 @@ async function startCommented() {
 
       await post("send", address === undefined ? undefined : { address });
     },
+    async remove(id: string): Promise<void> {
+      await fetch(new URL(`@protomatic/comments/${id}`, project.address), {
+        method: "DELETE",
+        headers: {
+          "origin": allowedOrigin,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ changed: new Date().toISOString() }),
+      });
+    },
     async readAnswers(): Promise<unknown> {
       const file: unknown = JSON.parse(
         await readFile(join(project.folder, "answers.json"), "utf-8"),
@@ -269,6 +279,50 @@ test("a comment for the code alone is passed on without waking anyone, found amo
   ]);
 
   expect(await wait("--passed-on")).toContain("Id: alone");
+});
+
+test("what was said of a comment is told in order until it is deleted, an answer without a note left out once replaced", async () => {
+  const { folder, send, wait, remove, readAnswers } = await startCommented();
+
+  async function answer(state: string, note: string): Promise<void> {
+    await captureProgram(protomatic, [
+      "answer",
+      folder,
+      "asked",
+      "--state",
+      state,
+      "--note",
+      note,
+    ]);
+  }
+
+  await send({
+    asked: { confident: "Bluer" },
+  });
+
+  await wait();
+
+  await answer("taken", "");
+
+  await answer("awaiting", "Which blue?");
+
+  await send({
+    asked: { confident: "The light one" },
+  });
+
+  expect(await wait()).toMatch(
+    /Id: asked\nAgent, awaiting its author since \S+: Which blue\?\nAuthor, \S+: changed the comment\n/u,
+  );
+
+  await answer("passed-on", "For the theme");
+
+  expect(await wait("--passed-on")).toMatch(
+    /Id: asked\nAgent, awaiting .+\nAuthor, .+\nState: passed on since \S+: For the theme\n/u,
+  );
+
+  await remove("asked");
+
+  expect(await readAnswers()).toEqual({});
 });
 
 test("a wait whose server is gone prints its report, then tells what alone was not done", async () => {

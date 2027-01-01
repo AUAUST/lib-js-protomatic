@@ -3,6 +3,7 @@ import { fromEntries } from "@auaust/toolkit/object";
 
 import { answerTo, type Answers } from "#exchange";
 import { isReported } from "#records/comments/utils/isReported.ts";
+import { replaceAnswer } from "#records/comments/utils/replaceAnswer.ts";
 import { settleComment } from "#records/comments/utils/settleComment.ts";
 import type { SavedNote } from "#notes";
 import type { Reported } from "#records/comments/types";
@@ -27,12 +28,12 @@ export function settleSent(
       ? [
           [
             comment.id,
-            {
+            replaceAnswer(answers[comment.id], {
               state: given.state,
               note: given.note,
               at,
               changed: comment.changed ?? "",
-            },
+            }),
           ] as const,
         ]
       : [];

@@ -1,4 +1,4 @@
-import type { Answer } from "#exchange";
+import type { ExchangeEntry } from "#exchange";
 import type { PageComment } from "#notes";
 
 /**
@@ -6,9 +6,9 @@ import type { PageComment } from "#notes";
  */
 export interface CommentEntry extends PageComment {
   /**
-   * `null` when none stands.
+   * What was said of it since its first answer, in order.
    */
-  answer: Answer | null;
+  exchange: readonly ExchangeEntry[];
   /**
    * The page and what it showed, in one line each.
    */

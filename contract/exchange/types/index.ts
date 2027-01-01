@@ -3,7 +3,9 @@
 export type * from "#exchange/types/Answer.ts";
 export type * from "#exchange/types/Answers.ts";
 export type * from "#exchange/types/AnswerState.ts";
+export type * from "#exchange/types/ExchangeEntry.ts";
 export type * from "#exchange/types/FoundRoute.ts";
+export type * from "#exchange/types/GivenAnswer.ts";
 export type * from "#exchange/types/KeptPage.ts";
 export type * from "#exchange/types/MeasuredElement.ts";
 export type * from "#exchange/types/MeasuredPart.ts";

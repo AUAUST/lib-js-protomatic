@@ -12,7 +12,7 @@ import { createUnsaved } from "#page/authoring/comments/factories/createUnsaved.
 import { createVersions } from "#page/authoring/comments/factories/createVersions.ts";
 import { readNextChange } from "#page/authoring/comments/operations/readNextChange.ts";
 import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
-import { answerToldIn } from "#page/authoring/comments/utils/answerToldIn.ts";
+import { describeExchange } from "#page/authoring/comments/utils/describeExchange.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
 import type { UnsavedEntry } from "#page/authoring/comments/types";
@@ -156,7 +156,7 @@ export function createCommentBook<Kept extends Note>(
   return {
     all,
     answerTo: readAnswer,
-    answerToldIn: (comment) => answerToldIn(comment, answers),
+    describeExchange: (comment) => describeExchange(comment, answers),
     isDone,
     isGrowing,
     isWaiting,
