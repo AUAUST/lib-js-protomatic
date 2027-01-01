@@ -9,23 +9,35 @@ import type { AnswerState } from "#exchange";
 interface AnswerOptions {
   state: AnswerState;
   note: string;
+  /**
+   * Whether the edit is a proof, to write cleanly once kept.
+   */
+  proof: boolean | undefined;
 }
 
 /**
  * Tells the author where comments stand, then prints which were answered, and
  * which stay open as their author wrote since.
  *
- * @throws {Error} When the folder does not hold one of them, none being answered.
+ * @throws {Error} When the folder does not hold one of them, or a proof is not
+ * done, none being answered.
  */
 export async function answerComments(
   folder: string,
   ids: readonly string[],
-  given: AnswerOptions,
+  { state, note, proof = false }: AnswerOptions,
 ): Promise<void> {
-  const {
-    unknown,
-    reopened,
-  } = await createCommentStore(resolve(folder)).answer(ids, given);
+  if (proof && state !== "done") {
+    throw new Error("Only an edit that is done is a proof: none was answered");
+  }
+
+  const { unknown, reopened } = await createCommentStore(
+    resolve(folder),
+  ).answer(ids, {
+    state,
+    note,
+    ...(state === "done" && { edit: proof ? "proof" : "whole" }),
+  });
 
   if (unknown.length > 0) {
     throw new Error(
@@ -33,7 +45,9 @@ export async function answerComments(
     );
   }
 
-  await print(`Answered as ${given.state}: ${join(ids, ", ")}\n`);
+  await print(
+    `Answered as ${state}${proof ? ", as a proof" : ""}: ${join(ids, ", ")}\n`,
+  );
 
   if (reopened.length > 0) {
     await print(

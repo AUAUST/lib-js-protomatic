@@ -13,7 +13,9 @@ export function replaceAnswer(
 
   const { earlier = [], ...last } = former;
 
-  const kept = last.note === "" ? earlier : [...earlier, last];
+  const kept = last.note === "" && last.edit === undefined
+    ? earlier
+    : [...earlier, last];
 
   return kept.length === 0 ? given : { ...given, earlier: kept };
 }

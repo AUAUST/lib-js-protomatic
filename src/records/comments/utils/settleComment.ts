@@ -13,7 +13,7 @@ interface Settled extends Pick<Answer, "state" | "note"> {
 
 /**
  * The answer a comment gets as it is sent, needing no agent to read it, `null`
- * when it needs one, as any reply does.
+ * when it needs one, as any reply or judgement does.
  */
 export function settleComment(saved: SavedNote): Settled | null {
   const {
@@ -25,9 +25,10 @@ export function settleComment(saved: SavedNote): Settled | null {
     reactions,
     verdict: choice,
     replies,
+    judgement,
   } = readComment(saved);
 
-  if (replies.length > 0) {
+  if (replies.length > 0 || judgement !== null) {
     return null;
   }
 

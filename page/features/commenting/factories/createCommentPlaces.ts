@@ -1,5 +1,7 @@
 import { filter, flatMap, some } from "@auaust/toolkit/array";
 
+import { readJudgement } from "#exchange";
+import { isAwaiting } from "#page/authoring/comments";
 import { createMarks } from "#page/features/marks";
 import { isShown } from "#page/reading/elements";
 import type { PageComment } from "#page/authoring/client";
@@ -35,7 +37,16 @@ export function createCommentPlaces(
   }
 
   function listOpen(): readonly PageComment[] {
-    return filter(book.all(), (comment) => !book.isDone(comment));
+    return filter(book.all(), (comment) => {
+      return (
+        !book.isDone(comment) &&
+        (readJudgement(comment) === null || isAwaiting(book.answerTo(comment)))
+      );
+    });
+  }
+
+  function listHandled(): readonly PageComment[] {
+    return filter(book.all(), (comment) => book.judging(comment) === "due");
   }
 
   function refresh(started: PageComment | null, isPageChanged = false): void {
@@ -49,7 +60,7 @@ export function createCommentPlaces(
     );
 
     marks.show(
-      flatMap(listOpen(), (comment) => {
+      flatMap([...listOpen(), ...listHandled()], (comment) => {
         const element = tracker.elementOf(comment.id);
 
         return element
@@ -71,6 +82,7 @@ export function createCommentPlaces(
     standingOf: tracker.standingOf,
     isAway,
     listOpen,
+    listHandled,
     refresh,
   };
 }

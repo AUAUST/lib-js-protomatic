@@ -27,7 +27,7 @@ const sendingTexts = {
 export function createCommentingBar({
   book,
   picking,
-  places: { isAway, listOpen, standingOf },
+  places: { isAway, listHandled, listOpen, standingOf },
   list,
   sending,
   draft,
@@ -45,6 +45,8 @@ export function createCommentingBar({
       return isAwaiting(book.answerTo(comment));
     }).length;
 
+    const handled = listHandled().length;
+
     const unsaved = book.unsaved().length;
 
     const isFailing = book.failure() !== null;
@@ -56,6 +58,7 @@ export function createCommentingBar({
             countComments(open),
             questions === 1 && "1 question for you",
             questions > 1 && `${questions} questions for you`,
+            handled > 0 && `${handled} to keep or drop`,
             away > 0 && `${away} not showing`,
             isFailing && unsaved > 0 && `${unsaved} not saved`,
             isFailing && "server unreachable",

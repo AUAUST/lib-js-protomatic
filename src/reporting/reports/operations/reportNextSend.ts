@@ -4,6 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { filter } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
+import { readJudgement, type Answers } from "#exchange";
 import { routes } from "#exchange/constants";
 import { askServer } from "#foundation/calls";
 import { room } from "#foundation/printing/constants";
@@ -19,7 +20,6 @@ import {
 } from "#records/comments";
 import { printComments } from "#reporting/reports/operations/printComments.ts";
 import { writeSent } from "#reporting/reports/utils/writeSent.ts";
-import type { Answers } from "#exchange";
 import type { NoteFile, SavedNote } from "#notes";
 
 const interval = 100;
@@ -98,7 +98,14 @@ export async function reportNextSend(folder: string): Promise<void> {
     file,
     answers,
     scope,
-    opening: writeSent(sent, fresh.length, file.comments.length - fresh.length),
+    opening: writeSent(
+      sent,
+      fresh.length,
+      file.comments.length - fresh.length,
+      filter(fresh, (comment) => {
+        return readJudgement(comment) !== null;
+      }).length,
+    ),
     comments: fresh,
     room,
   });

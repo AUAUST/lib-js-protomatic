@@ -1,3 +1,4 @@
+import type { Judgement } from "#notes/types/Judgement.ts";
 import type { Moment } from "#notes/types/Moment.ts";
 import type { Reply } from "#notes/types/Reply.ts";
 import type { LeftOut } from "#privacy";
@@ -25,6 +26,10 @@ export interface Note extends Moment {
    * What its author said back, in order, the last one alone maybe unanswered.
    */
   replies: readonly Reply[];
+  /**
+   * What they last settled of it once handled, `null` when they never did.
+   */
+  judgement: Judgement | null;
   /**
    * What the page held that the project keeps private.
    */

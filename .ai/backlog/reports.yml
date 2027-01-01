@@ -36,3 +36,10 @@ entries:
     why: Only a Code comment passed on at its Send is left out, not one answered so by an agent
     want: wait --passed-on ends only for comments with something left to route
     created: 2026-12-30T14:12:01Z
+  - id: BL-87f149
+    title: A comment deleted with its proof standing leaves the proof in the code, listed nowhere
+    sites:
+      - src/records/comments/factories/createCommentStore.ts
+    why: Its answers go with it, and `proofs` reads answers
+    want: "`protomatic proofs` tells it too"
+    created: 2027-01-01T13:19:54Z

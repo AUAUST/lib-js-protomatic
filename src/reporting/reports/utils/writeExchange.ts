@@ -6,6 +6,7 @@ import {
   last as toolkitLast,
 } from "@auaust/toolkit/array";
 
+import { choiceNames } from "#notes/constants";
 import { readAsked } from "#reporting/reports/utils/readAsked.ts";
 import { writeLines } from "#reporting/reports/utils/writeLines.ts";
 import type { ExchangeEntry } from "#exchange";
@@ -19,14 +20,25 @@ const names = {
   "awaiting": "awaiting its author",
 } as const;
 
-function writeEntry(entry: ExchangeEntry, isStanding: boolean): string {
-  if (entry.speaker === "author") {
-    return `Author, ${entry.at}: ${entry.text === null ? "changed the comment" : writeLines(entry.text)}`;
+function writeDeed({
+  text,
+  choice,
+}: Extract<ExchangeEntry, { speaker: "author" }>): string {
+  if (choice !== undefined) {
+    return choice === null ? "took the choice back" : choiceNames[choice];
   }
 
-  const { state, note, at } = entry;
+  return text === null ? "changed the comment" : writeLines(text);
+}
 
-  return `${isStanding ? "State:" : "Agent,"} ${names[state]}${at === null ? "" : ` since ${at}`}${note === "" ? "" : `: ${writeLines(note)}`}`;
+function writeEntry(entry: ExchangeEntry, isStanding: boolean): string {
+  if (entry.speaker === "author") {
+    return `Author, ${entry.at}: ${writeDeed(entry)}`;
+  }
+
+  const { state, note, at, edit } = entry;
+
+  return `${isStanding ? "State:" : "Agent,"} ${names[state]}${edit === "proof" ? " as a proof" : ""}${at === null ? "" : ` since ${at}`}${note === "" ? "" : `: ${writeLines(note)}`}`;
 }
 
 /**

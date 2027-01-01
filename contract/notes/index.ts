@@ -23,6 +23,7 @@ export type { ElementNames } from "#notes/types/ElementNames.ts";
 export type { ElementReach } from "#notes/types/ElementReach.ts";
 export type { ElementRecord } from "#notes/types/ElementRecord.ts";
 export type { ElementSource } from "#notes/types/ElementSource.ts";
+export type { Judgement } from "#notes/types/Judgement.ts";
 export type { LayerState } from "#notes/types/LayerState.ts";
 export type { MatchedRule } from "#notes/types/MatchedRule.ts";
 export type { Moment } from "#notes/types/Moment.ts";

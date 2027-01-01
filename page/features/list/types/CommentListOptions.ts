@@ -1,4 +1,4 @@
-import type { Answer } from "#exchange";
+import type { Answer, Judging } from "#exchange";
 import type { PageComment } from "#page/authoring/client";
 import type { Standing } from "#page/authoring/tracking";
 
@@ -16,6 +16,10 @@ export interface CommentListOptions {
    * Whether it waits for nobody, which lists it apart.
    */
   isDone(comment: PageComment): boolean;
+  /**
+   * What one an agent handled waits for, `null` when there is nothing to judge.
+   */
+  judging(comment: PageComment): Judging | null;
   /**
    * What an agent answered to it as it stands, `null` when nothing.
    */

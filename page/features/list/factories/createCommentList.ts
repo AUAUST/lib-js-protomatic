@@ -2,6 +2,7 @@ import { filter, flatMap, map } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
 import { isAwaiting } from "#page/authoring/comments";
+import { describeJudgement } from "#page/features/list/utils/describeJudgement.ts";
 import { describePlace } from "#page/features/list/utils/describePlace.ts";
 import { groupComments } from "#page/features/list/utils/groupComments.ts";
 import { build, buildButton } from "#page/interface/dom";
@@ -103,6 +104,7 @@ export function createCommentList(
         comment.draft ? "not finished" : "",
         isApart || standing === "gone" ? describePlace(comment, standing) : "",
         isApart && reading.isAway(comment) ? "its element not showing now" : "",
+        describeJudgement(comment, reading.isDone(comment)),
         reading.describeLastSaid(comment),
       ],
       (text) => text !== "",

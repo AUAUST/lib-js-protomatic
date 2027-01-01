@@ -20,13 +20,19 @@ export function createCommands(getFolder: () => string) {
     readComments: () => readSaved("comments.json"),
     readRemarks: () => readSaved("tool/comments.json"),
     checkEdit: () => protomatic("check", getFolder()),
-    answer: (ids: readonly string[], state = "done", note = "") => {
+    answer: (
+      ids: readonly string[],
+      state = "done",
+      note = "",
+      ...options: readonly string[]
+    ) => {
       return protomatic(
         "answer",
         getFolder(),
         ...ids,
         `--state=${state}`,
         `--note=${note}`,
+        ...options,
       );
     },
     waitForSend: (signal?: AbortSignal) => {

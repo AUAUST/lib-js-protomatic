@@ -5,7 +5,7 @@ import { createReactions } from "#page/authoring/reactions";
 import { createReply } from "#page/authoring/replies";
 import { createTexts } from "#page/authoring/texts";
 import { createTracker } from "#page/authoring/tracking";
-import { createVerdict } from "#page/authoring/verdicts";
+import { createJudgement, createVerdict } from "#page/authoring/verdicts";
 import { createPageMember } from "#page/features/commenting/adapters/createPageMember.ts";
 import { createCommentingBar } from "#page/features/commenting/factories/createCommentingBar.ts";
 import { createCommentOpening } from "#page/features/commenting/factories/createCommentOpening.ts";
@@ -22,7 +22,7 @@ import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
 import type { Attachment } from "#page/authoring/attachments";
-import type { Writing } from "#page/authoring/writing";
+import type { Writer, Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 import type { Commenting } from "#page/features/commenting/apis";
 import type { OpenPages } from "#page/features/sharing";
@@ -44,8 +44,12 @@ interface CommentingOptions {
 
 function createAttachments(
   book: CommentBook<PageComment>,
+  getWriter: () => Writer<PageComment>,
 ): readonly Attachment[] {
   return [
+    createJudgement(book, (id, judgement) => {
+      getWriter().write(id, { judgement });
+    }),
     createReply(book.answeredUpTo),
     createVerdict(),
     createTexts(),
@@ -76,7 +80,7 @@ export function createCommenting(
     onSave: pages.tellChange,
   });
 
-  const attachments = createAttachments(book);
+  const attachments = createAttachments(book, () => writer);
 
   const places = createCommentPlaces(host.root, {
     book,
@@ -126,6 +130,7 @@ export function createCommenting(
     isAway: places.isAway,
     standingOf: places.standingOf,
     isDone: book.isDone,
+    judging: book.judging,
     answerTo: book.answerTo,
     describeLastSaid: book.describeLastSaid,
     summarize: (comment) => summarizeComment(attachments, comment),

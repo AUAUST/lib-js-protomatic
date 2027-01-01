@@ -1,4 +1,4 @@
-import type { Answer } from "#exchange";
+import type { Answer, Judging } from "#exchange";
 import type { Tag } from "#notes";
 import type { Note, Submission } from "#page/authoring/client";
 
@@ -33,6 +33,10 @@ export interface CommentBook<Kept extends Note> {
    * Whether a comment is closed, waiting for nobody.
    */
   isDone(comment: Kept): boolean;
+  /**
+   * What one an agent handled waits for, `null` when there is nothing to judge.
+   */
+  judging(comment: Kept): Judging | null;
   /**
    * Whether what is added on its element goes to it, rather than to a new one.
    */

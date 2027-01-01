@@ -1,3 +1,5 @@
+import { filter, includes } from "@auaust/toolkit/array";
+
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import type { BarOutcome } from "#page/features/bar";
 import type { Sending } from "#page/features/commenting/apis";
@@ -64,7 +66,13 @@ export function createSending({
         return { isGood: false, text: refusal };
       }
 
-      const saved = countComments(places.listOpen());
+      const saved = countComments(
+        filter(book.all(), (comment) => {
+          return (
+            includes(places.listOpen(), comment) || book.isWaiting(comment)
+          );
+        }),
+      );
 
       await client.send();
 

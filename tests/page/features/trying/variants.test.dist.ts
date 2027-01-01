@@ -288,7 +288,7 @@ test(
 
     await answer([elsewhere.id], "done");
 
-    await told("1 comment, 2 questions for you");
+    await told("1 comment, 2 questions for you, 1 to keep or drop");
 
     await shop.page.click(
       `${layer}.shadowRoot.querySelector('.list h2').nextElementSibling`,
@@ -300,13 +300,13 @@ test(
 
     await shop.page.call("Input.insertText", { text: ", the blue" });
 
-    await told("1 comment, 1 question for you");
+    await told("1 comment, 1 question for you, 1 to keep or drop");
 
     await shop.page.press("Escape");
 
     await answer([here.id], "done");
 
-    await told("1 comment");
+    await told("1 comment, 2 to keep or drop");
 
     await toggleList();
 

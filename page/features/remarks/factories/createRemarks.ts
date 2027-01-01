@@ -72,6 +72,7 @@ export function createRemarks(
         written: now,
         changed: now,
         replies: [],
+        judgement: null,
         ...readMoment(),
         leftOut: readLeftOut(described),
       },

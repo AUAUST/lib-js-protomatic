@@ -50,7 +50,7 @@ export interface CommentStore {
    */
   answer(
     ids: readonly string[],
-    given: Pick<Answer, "state" | "note">,
+    given: Pick<Answer, "state" | "note" | "edit">,
   ): Promise<Answered>;
   /**
    * Tells each answer given, by any process, until what it returns is called.

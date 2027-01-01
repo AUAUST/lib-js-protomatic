@@ -16,6 +16,7 @@ export function writeAnswer({
   state,
   note,
   at,
-}: Pick<Answer, "state" | "note" | "at">): string {
-  return `${names[state]}${at === null ? "" : `, ${writeTime(at)}`}${note === "" ? "" : `: ${note}`}`;
+  edit,
+}: Pick<Answer, "state" | "note" | "at" | "edit">): string {
+  return `${names[state]}${edit === "proof" ? " as a proof" : ""}${at === null ? "" : `, ${writeTime(at)}`}${note === "" ? "" : `: ${note}`}`;
 }

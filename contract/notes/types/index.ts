@@ -10,6 +10,7 @@ export type * from "#notes/types/ElementNames.ts";
 export type * from "#notes/types/ElementReach.ts";
 export type * from "#notes/types/ElementRecord.ts";
 export type * from "#notes/types/ElementSource.ts";
+export type * from "#notes/types/Judgement.ts";
 export type * from "#notes/types/LayerState.ts";
 export type * from "#notes/types/MatchedRule.ts";
 export type * from "#notes/types/Moment.ts";

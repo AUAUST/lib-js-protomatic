@@ -1,10 +1,9 @@
 import { filter, last, map } from "@auaust/toolkit/array";
 
-import type { Answers, ExchangeEntry } from "#exchange/types";
+import { answerTo } from "#exchange/utils/answerTo.ts";
+import type { Answers, ExchangeEntry, Judged } from "#exchange/types";
 
-interface Replied {
-  id: string;
-  changed?: string;
+interface Replied extends Judged {
   replies?: readonly { text: string; changed: string }[];
 }
 
@@ -13,7 +12,7 @@ interface Replied {
  * then the comment changed since, told only once something was said before.
  */
 function readWritten(
-  replies: NonNullable<Replied["replies"]>,
+  { replies = [], judgement }: Pick<Replied, "replies" | "judgement">,
   { covered, until }: { covered: string; until: string },
   isFirst: boolean,
 ): readonly ExchangeEntry[] {
@@ -37,6 +36,9 @@ function readWritten(
             speaker: "author",
             at: until,
             text: null,
+            ...(judgement?.changed === until && {
+              choice: judgement.choice,
+            }),
           } as const,
         ]
       : []),
@@ -49,9 +51,11 @@ function readWritten(
  * the comment since.
  */
 export function readExchange(
-  { id, changed = "", replies = [] }: Replied,
+  comment: Replied,
   answers: Answers,
 ): readonly ExchangeEntry[] {
+  const { id, changed = "" } = comment;
+
   const answer = answers[id];
 
   if (!answer) {
@@ -63,11 +67,11 @@ export function readExchange(
   let covered = "";
 
   for (const given of [...(answer.earlier ?? []), answer]) {
-    const { state, note, at } = given;
+    const { state, note, at, edit } = given;
 
     entries.push(
       ...readWritten(
-        replies,
+        comment,
         { covered, until: given.changed },
         entries.length === 0,
       ),
@@ -79,6 +83,7 @@ export function readExchange(
         state,
         note,
         at,
+        ...(edit && { edit }),
       });
     }
 
@@ -87,6 +92,10 @@ export function readExchange(
 
   return [
     ...entries,
-    ...readWritten(replies, { covered, until: changed }, entries.length === 0),
+    ...readWritten(
+      comment,
+      { covered, until: answerTo(comment, answers) ? covered : changed },
+      entries.length === 0,
+    ),
   ];
 }

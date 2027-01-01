@@ -105,7 +105,9 @@ test(
     await reload();
 
     await vi.waitFor(async () => {
-      expect(await shop.page.evaluate(status)).toBe("0 comments");
+      expect(await shop.page.evaluate(status)).toBe(
+        "0 comments, 1 to keep or drop",
+      );
     });
 
     await openBar();

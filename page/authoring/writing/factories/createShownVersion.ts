@@ -16,9 +16,12 @@ export function createShownVersion<Kept extends Note>(
 
   let answered: string | null = null;
 
+  let judging: ReturnType<typeof book.judging> = null;
+
   function show(note: Kept): void {
     shown = note.changed;
     answered = book.answeredUpTo(note);
+    judging = book.judging(note);
   }
 
   function catchUp(): void {
@@ -32,7 +35,8 @@ export function createShownVersion<Kept extends Note>(
 
     const isNewer = (
       known.comment.changed > shown ||
-      book.answeredUpTo(known.comment) !== answered
+      book.answeredUpTo(known.comment) !== answered ||
+      book.judging(known.comment) !== judging
     );
 
     if (isNewer) {

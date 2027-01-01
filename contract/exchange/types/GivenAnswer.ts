@@ -1,4 +1,5 @@
 import type { AnswerState } from "#exchange/types/AnswerState.ts";
+import type { EditKind } from "#exchange/types/EditKind.ts";
 
 /**
  * What an agent said of a comment at one moment.
@@ -17,4 +18,9 @@ export interface GivenAnswer {
    * When the comment answered had last changed: changed since, it is open.
    */
   changed: string;
+  /**
+   * What an agent did, for the author to judge, missing where it did nothing:
+   * when not done, answered without an agent, or answered by an earlier version.
+   */
+  edit?: EditKind;
 }

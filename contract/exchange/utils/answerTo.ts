@@ -1,14 +1,20 @@
-import type { Answer, Answers } from "#exchange/types";
+import type { Answer, Answers, Judged } from "#exchange/types";
 
 /**
  * The answer standing for a comment, `null` when it has none or its author
- * changed it since, which opens it.
+ * changed it since, which opens it. A choice taken back changes nothing.
  */
 export function answerTo(
-  { id, changed = "" }: { id: string; changed?: string },
+  { id, changed = "", judgement }: Judged,
   answers: Answers,
 ): Answer | null {
   const answer = answers[id];
 
-  return answer?.changed === changed ? answer : null;
+  const isTakenBack = (
+    judgement?.choice === null &&
+    judgement.changed === changed &&
+    judgement.on === answer?.changed
+  );
+
+  return answer?.changed === changed || isTakenBack ? (answer ?? null) : null;
 }

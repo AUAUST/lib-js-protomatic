@@ -201,6 +201,23 @@ The page the author has open answers for those it shows; each other step is open
   },
 });
 
+const proofs = command({
+  name: "proofs",
+  description: "List the edits still standing as proofs, failing while there is any.",
+  annotations: [
+    helpNotes({
+      consider: "Before closing a round or committing its edits.",
+      after: `A proof leaves the list once its comment is answered \`done\` without \`--proof\`: written cleanly as its author kept it, taken out as they dropped it, or replaced.`,
+    }),
+  ],
+  arguments: [folder],
+  async action() {
+    const { reportProofs } = await import("#reporting/reports");
+
+    return reportProofs;
+  },
+});
+
 const answer = command({
   name: "answer",
   description: "Tell the author where comments stand, in the page they have open: taken, done, passed on or awaiting them.",
@@ -208,10 +225,12 @@ const answer = command({
     helpNotes({
       consider: "As a comment is taken up, once its edits are in, or when it needs its author or someone else.",
       after: `- \`taken\`: someone is acting on it
-- \`done\`: nothing is left to do, and its element takes a new comment
+- \`done\`: nothing is left to do, and its element takes a new comment. Its author keeps or drops what was done, and a \`done\` answering that closes it
 - \`passed-on\`: someone else will act on it
 - \`awaiting\`: its author must answer the note
 - \`open\`: nobody has it any more
+
+With \`--proof\`, the edit looks right by the quickest means, a local override beside what stood: write the id of its comment in it, as a code comment, for any agent to find it. Once kept it is written cleanly, and \`proofs\` lists it until then.
 
 Each answer replaces the one before. The element of a comment passed on or awaiting its author takes a new one too.
 A comment its author changed since it was printed stays open, and \`wait\` prints it again.
@@ -240,6 +259,11 @@ For remarks on Protomatic, the folder is \`<folder>/tool\`, with the ids \`remar
       description: "a short text for the author, such as what changed or a question",
       default: "",
     }),
+    option({
+      name: "proof",
+      type: "boolean",
+      description: "with `done`, the edit is a proof, to write cleanly once kept",
+    }),
   ],
   async action() {
     const { answerComments } = await import("#records/comments");
@@ -260,6 +284,7 @@ export const protomatic = program({
       styles,
       step,
       check,
+      proofs,
       answer,
     ],
   }),

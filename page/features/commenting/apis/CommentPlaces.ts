@@ -18,9 +18,14 @@ export interface CommentPlaces extends Pick<Tracker, "standingOf"> {
    */
   isAway(comment: PageComment): boolean;
   /**
-   * The comments not done as they stand.
+   * The comments not done as they stand, those kept or dropped left out unless
+   * they await their author.
    */
   listOpen(): readonly PageComment[];
+  /**
+   * Those an agent handled, to be kept or dropped.
+   */
+  listHandled(): readonly PageComment[];
   /**
    * Marks the comments as they are now, the one just started being tracked too,
    * each looked for again where the page changed.

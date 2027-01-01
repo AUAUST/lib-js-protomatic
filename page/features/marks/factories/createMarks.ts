@@ -52,6 +52,16 @@ const style = `
 .mark[data-state="awaiting"] {
   background: #8a5a00;
 }
+.mark[data-state="done"] {
+  border-color: #2c6e49;
+  background: #fff;
+  color: #2c6e49;
+  box-shadow: none;
+  opacity: 0.85;
+}
+.mark[data-state="done"]:is(:hover, :focus-visible) {
+  opacity: 1;
+}
 .mark span {
   position: absolute;
   display: none;
@@ -61,6 +71,7 @@ const style = `
   padding: 6px 8px;
   border-radius: 6px;
   background: #1c1c1c;
+  color: #fff;
   box-shadow: 0 2px 8px #0006;
   font-weight: 500;
   line-height: 1.35;

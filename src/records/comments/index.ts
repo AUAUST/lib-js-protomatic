@@ -5,6 +5,7 @@ export { isKept } from "#records/comments/utils/isKept.ts";
 export { isReported } from "#records/comments/utils/isReported.ts";
 export { listOpen } from "#records/comments/utils/listOpen.ts";
 export { listPassedOn } from "#records/comments/utils/listPassedOn.ts";
+export { listProofs } from "#records/comments/utils/listProofs.ts";
 export { marksOf } from "#records/comments/utils/marksOf.ts";
 export type { CommentStore } from "#records/comments/apis/CommentStore.ts";
 export type { Reported } from "#records/comments/types/Reported.ts";

@@ -5,7 +5,7 @@ import type { GivenAnswer } from "#exchange/types/GivenAnswer.ts";
  * did since the one before.
  */
 export type ExchangeEntry =
-  | ({ speaker: "agent" } & Pick<GivenAnswer, "state" | "note" | "at">)
+  | ({ speaker: "agent" } & Pick<GivenAnswer, "state" | "note" | "at" | "edit">)
   | {
       speaker: "author";
       at: string;
@@ -13,4 +13,9 @@ export type ExchangeEntry =
        * Their reply, `null` when they changed the comment itself.
        */
       text: string | null;
+      /**
+       * What they settled of it once handled, `null` when they took it back,
+       * missing when they settled nothing.
+       */
+      choice?: "keep" | "drop" | null;
     };

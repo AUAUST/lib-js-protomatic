@@ -62,12 +62,10 @@ test("a comment done frees its element, and comes back as new only once amended"
   await reload();
 
   await vi.waitFor(async () => {
-    expect(await shop.page.evaluate(status)).toBe("0 comments");
+    expect(await shop.page.evaluate(status)).toBe(
+      "0 comments, 1 to keep or drop",
+    );
   });
-
-  expect(
-    await shop.page.evaluate(`${layer}.shadowRoot.querySelector('.mark')`),
-  ).toBeNull();
 
   await comment(title, "Now bolder");
 
@@ -100,7 +98,7 @@ test("a comment done frees its element, and comes back as new only once amended"
 
   await shop.page.press("Escape");
 
-  expect(await shop.page.evaluate(status)).toBe("1 comment");
+  expect(await shop.page.evaluate(status)).toBe("1 comment, 1 to keep or drop");
 
   await toggleList();
 
@@ -339,7 +337,7 @@ test(
     await answer([id], "done", "Now 32px");
 
     await vi.waitFor(async () => {
-      expect(await shop.page.evaluate(mark)).toBeNull();
+      expect(await shop.page.evaluate(`${mark}.dataset.state`)).toBe("done");
     });
 
     await toggleList();
@@ -522,3 +520,97 @@ test("a comment amended while the agent acts on it stays open", async () => {
 
   expect((await waitForSend()).stdout).toContain("Much");
 });
+
+test(
+  "a handled comment stays marked until kept or dropped, a Keep taken back reporting nothing",
+  { timeout: longLimit },
+  async () => {
+    const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+
+    const judging = `${editor}.querySelector('.judgement')`;
+
+    await open(shop.project.address);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await send();
+
+    await waitForSend();
+
+    const [{ id }] = await readComments();
+
+    await answer([id], "done", "Set to 40px", "--proof");
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(`${mark}?.dataset.state`)).toBe("done");
+
+      expect(await shop.page.evaluate(`${mark}.ariaLabel`)).toMatch(
+        /Done as a proof, .*: Set to 40px/u,
+      );
+    });
+
+    await expect(
+      shop.protomatic("proofs", shop.project.folder),
+    ).rejects.toMatchObject({
+      stdout: expect.stringContaining(`${id}, `),
+    });
+
+    await shop.page.click(mark);
+
+    await shop.page.click(buttonNamed("Keep"));
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(mark)).toBeNull();
+    });
+
+    await shop.page.click(buttonNamed("Keep"));
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(status)).toBe(
+        "0 comments, 1 to keep or drop",
+      );
+
+      const [saved] = await readComments();
+
+      expect(saved.judgement.choice).toBeNull();
+    });
+
+    expect((await printOpen()).stdout).toContain("No comment is open");
+
+    await shop.page.click(buttonNamed("Drop"));
+
+    await send();
+
+    const { stdout } = await waitForSend();
+
+    expect(stdout).toContain(": dropped by its author");
+
+    expect(stdout).toContain("1 only kept or dropped");
+
+    expect(stdout).toMatch(/Asked now, .*Take out the proof/u);
+
+    await answer([id]);
+
+    expect(
+      (await shop.protomatic("proofs", shop.project.folder)).stdout,
+    ).toContain("No proof is left");
+
+    await toggleList();
+
+    await vi.waitFor(async () => {
+      expect(
+        await shop.page.evaluate(
+          `${layer}.shadowRoot.querySelector('.list').textContent`,
+        ),
+      ).toMatch(/Kept or dropped.*Dropped, restored/u);
+    });
+
+    expect(await shop.page.evaluate(mark)).toBeNull();
+
+    await shop.page.click(
+      `${layer}.shadowRoot.querySelector('.list h2 + button')`,
+    );
+
+    expect(await shop.page.evaluate(`${judging}.hidden`)).toBe(true);
+  },
+);
