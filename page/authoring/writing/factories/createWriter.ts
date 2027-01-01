@@ -13,19 +13,19 @@ import type { LayerHost } from "#page/reading/host";
 export function createWriter<Kept extends Note>(
   host: LayerHost,
   {
-    book,
-    key,
     attachments,
     titleOf,
     labelOf,
     refusal,
     elementOf,
-    isHere,
     onWrite,
+    ...held
   }: WriterOptions<Kept>,
   { makeRoom, onTake }: { makeRoom(): void; onTake(id: string): void },
 ): Writer<Kept> {
-  const holding = createHolding(book, key, isHere);
+  const { book } = held;
+
+  const holding = createHolding(held);
 
   const { submission, isWritten, forget } = holding;
 

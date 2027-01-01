@@ -587,3 +587,8 @@ entries:
     tried: vitest:dist inside the sandbox
     stopped: Chrome profile lock and process signals refused; ran outside it
     created: 2027-01-01T19:58:23Z
+  - id: FR-eecfbb
+    subject: a pure util of page cannot be tested by a .test.src file
+    tried: a src test importing page/authoring/comments/utils/describeLoss.ts
+    stopped: the tests typecheck has no DOM lib, so modules it reaches fail; covered in a browser test instead
+    created: 2027-01-01T20:07:24Z

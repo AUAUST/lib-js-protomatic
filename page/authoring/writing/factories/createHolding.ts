@@ -1,14 +1,17 @@
 import { readLeftOpen } from "#page/authoring/writing/operations/readLeftOpen.ts";
 import type { Note, Submission } from "#page/authoring/client";
-import type { CommentBook } from "#page/authoring/comments";
 import type { Holding } from "#page/authoring/writing/apis";
-import type { LeftOpen } from "#page/authoring/writing/types";
+import type { LeftOpen, WriterOptions } from "#page/authoring/writing/types";
 
-export function createHolding<Kept extends Note>(
-  book: CommentBook<Kept>,
-  key: string,
-  isHere: (comment: Kept) => boolean,
-): Holding<Kept> {
+export function createHolding<Kept extends Note>({
+  book,
+  key,
+  read,
+  isHere,
+}: Pick<
+  WriterOptions<Kept>,
+  "book" | "key" | "read" | "isHere"
+>): Holding<Kept> {
   let started: Submission<Kept> | null = null;
 
   /**
@@ -66,7 +69,7 @@ export function createHolding<Kept extends Note>(
   }
 
   function restore(): string | null {
-    const found = readLeftOpen<Kept>(key);
+    const found = readLeftOpen(key, read);
 
     if (!found || !isHere(found.submission.comment)) {
       return null;

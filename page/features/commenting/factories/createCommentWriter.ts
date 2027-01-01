@@ -1,3 +1,4 @@
+import { readComment } from "#notes";
 import { nameOf, type PageComment } from "#page/authoring/client";
 import type { Attachment } from "#page/authoring/attachments";
 import type { CommentBook } from "#page/authoring/comments";
@@ -23,6 +24,7 @@ export function createCommentWriter(
   return writing.createWriter<PageComment>({
     ...options,
     key: "protomatic:open",
+    read: readComment,
     titleOf: nameOf,
     labelOf: (comment) => `Comment on ${nameOf(comment)}`,
     refusal: "Not saved, kept in this page: the server did not take it.",

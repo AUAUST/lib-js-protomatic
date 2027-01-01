@@ -32,6 +32,7 @@ export function createRemarks(
   const writer = writing.createWriter<Remark>({
     book,
     key: "protomatic:open-remark",
+    read: readRemark,
     attachments: [text],
     titleOf: () => "On Protomatic",
     labelOf: () => "Remark on Protomatic",

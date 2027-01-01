@@ -560,6 +560,14 @@ test(
 
     await shop.page.click(mark);
 
+    await shop.page.click(buttonNamed("Delete"));
+
+    expect(await shop.page.evaluate(`${editor}.textContent`)).toContain(
+      "What was answered goes too. Its proof stays in the code.",
+    );
+
+    await shop.page.click(buttonNamed("Cancel deleting"));
+
     await shop.page.click(buttonNamed("Keep"));
 
     await vi.waitFor(async () => {

@@ -13,3 +13,4 @@
 - Add "Review" to the bar, with the count of comments to answer or judge, and a dot on the handle, while some wait for you
 - Change the list of comments to group them by whose turn it is, each bearing the sign of its mark, those settled folded
 - Fix the bar wrapping when it grew while open
+- Fix a comment left open in a page as Protomatic is upgraded losing the words not saved yet

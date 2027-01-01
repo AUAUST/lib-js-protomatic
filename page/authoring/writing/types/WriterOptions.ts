@@ -1,3 +1,4 @@
+import type { SavedNote } from "#notes";
 import type { Attachment } from "#page/authoring/attachments";
 import type { Note } from "#page/authoring/client";
 import type { CommentBook } from "#page/authoring/comments";
@@ -8,6 +9,10 @@ export interface WriterOptions<Kept extends Note> {
    * What the one open is kept under in the tab, to open again after a reload.
    */
   key: string;
+  /**
+   * Reads one as this version writes it, whichever version left it.
+   */
+  read(saved: SavedNote): Kept;
   attachments: readonly Attachment<Kept>[];
   titleOf(comment: Kept): string;
   labelOf(comment: Kept): string;

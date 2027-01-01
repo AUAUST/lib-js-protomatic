@@ -54,6 +54,57 @@ test("an unsent comment that cannot be read stays in the page, others being sent
   ]);
 });
 
+test("a comment an earlier version left open keeps each of its words", async () => {
+  await open(shop.project.address);
+
+  const left = {
+    submission: {
+      comment: {
+        id: "left",
+        visit: "visit",
+        page: "/",
+        element: null,
+        confident: "Surely",
+        unsure: "Maybe",
+        remember: "One day",
+        code: "In the data",
+        reactions: [
+          {
+            verdict: "bad",
+            subject: "Spacing",
+            point: "Too close",
+            text: "To the price",
+          },
+        ],
+        draft: true,
+        written: "2026-12-01T10:00:00.000Z",
+        changed: "2026-12-01T10:00:00.000Z",
+      },
+      visit: {
+        id: "visit",
+        session: "session",
+      },
+      session: {
+        id: "session",
+      },
+    },
+    isWritten: true,
+    panel: null,
+  };
+
+  await shop.page.evaluate(
+    `sessionStorage.setItem("protomatic:open", ${JSON.stringify(JSON.stringify(left))})`,
+  );
+
+  await reload();
+
+  const readFields = `[...${editor}.querySelectorAll("textarea")].filter((area) => area.checkVisibility()).map(({ value }) => value)`;
+
+  await expect
+    .poll(() => shop.page.evaluate(readFields))
+    .toEqual(["Surely", "Maybe", "One day", "In the data", "To the price"]);
+});
+
 test("a comment the server refuses holds back no other, however long", async () => {
   await open(shop.project.address);
 
