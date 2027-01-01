@@ -1,4 +1,7 @@
 purpose: The layer a person comments with, laid over the pages.
+taps:
+  - {id: BL-16451a, at: 2027-01-01T12:27:44Z, note: "A second round met it: every edit checked on saved copies, none measured on the page"}
+  - {id: BL-16451a, at: 2027-01-01T12:31:26Z, note: "A password asked at the address of the step itself goes untold: comparePage compares addresses alone, so its comments read as not showing"}
 entries:
   - id: BL-099212
     title: An error thrown by a script inside the page is told at its served address and line
@@ -166,3 +169,12 @@ entries:
     why: Its shift is measured zoomed, then zoomed again as it is applied; read in code, not run
     done: Dragged under a zoom on html, it stays under the pointer
     created: 2026-12-30T23:04:06Z
+  - id: BL-262745
+    title: "`check` tells what one open page shows, though several are open and answer"
+    sites:
+      - src/reporting/checks/factories/createPageAsker.ts
+    why: The page showing the most comments wins; those another shows are opened again as steps, which a password stops
+    want: Each comment measured on whichever open page shows it
+    related:
+      - BL-16451a
+    created: 2027-01-01T12:31:23Z

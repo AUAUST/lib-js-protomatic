@@ -169,7 +169,7 @@ export function createCommentStore(folder: string): CommentStore {
 
   function remove(id: string, removal: Removal): Promise<boolean> {
     return enqueue(async () => {
-      const file = await read();
+      const [file, answers] = await awaitAll([read(), readAnswers()]);
 
       if (await removedLog.isOutdated(id, removal, file.comments)) {
         return !some(file.comments, (comment) => comment.id === id);
@@ -179,7 +179,9 @@ export function createCommentStore(folder: string): CommentStore {
 
       await write("comments.json", leaveOut(file, id));
 
-      await write(answersFile, { comments: omit(await readAnswers(), id) });
+      if (answers[id]) {
+        await write(answersFile, { comments: omit(answers, id) });
+      }
 
       return true;
     });
