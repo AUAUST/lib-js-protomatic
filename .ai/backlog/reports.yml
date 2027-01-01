@@ -43,3 +43,13 @@ entries:
     why: Its answers go with it, and `proofs` reads answers
     want: "`protomatic proofs` tells it too"
     created: 2027-01-01T13:19:54Z
+  - id: BL-cea18a
+    title: A proof in a comment answered passed-on or awaiting is listed nowhere
+    sites:
+      - src/records/comments/operations/answerComments.ts
+      - src/records/comments/utils/listProofs.ts
+    why: "`answer` takes `--proof` with `done` alone, so a comment partly proved, partly passed on closes its round unseen"
+    want: "`protomatic proofs` tells it too"
+    related:
+      - BL-87f149
+    created: 2027-01-01T14:39:40Z

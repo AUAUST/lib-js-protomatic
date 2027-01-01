@@ -20,13 +20,13 @@ Make the edits the session sends you at once, or with the next Send where it say
 
 ## Editing or passing on
 
-A comment asks what its `Asked now` lines say, where it has any. The exchange above them tells what is done already: build on it, never redo it. Carry out a Keep or Drop whatever it changes, passing it on only where its stage is closed.
+A comment asks what its `Asked now` lines say, where it has any. Its exchange tells what is done already: build on it, never redo it. Carry out a Keep or Drop whatever it changes, passing it on only where its stage is closed.
 
 For anything else, what the edit reaches decides, never the kind of the comment. State the change as one sentence with one result, taking an unsure comment by its plain reading and a reaction without text as confident. A comment asking no change now is `done`, its text for later left to the round's findings.
 
 The `code:` text of a comment is no point of it, but for the product's code, after the round: do nothing for it, and answer `passed-on` where you would answer `done`.
 
-Take each point of a comment by itself. Its one state is `passed-on` when any point is, otherwise `awaiting` when any asks, its note telling what is done and what is left.
+Take each point of a comment by itself. Its one state is `passed-on` when any point is, otherwise `awaiting` when any asks, its note telling what is done, a proof included, and what is left.
 
 Pass on, editing nothing for it, a point when any of these holds:
 
@@ -48,7 +48,7 @@ Pass on, editing nothing for it, a point when any of these holds:
    | Follows them, and no step answers, the nearest overshooting it too | None: answer `awaiting`, asking with the nearest steps in the note |
 
 2. Know what the rule you change reaches: where the report shortens or leaves it out, read `pnpm protomatic styles <folder> <id>` first.
-3. Where doing it right would rewrite a shared piece and adapt what depends on it, make a **proof** first: the quickest local override that looks right, beside what stood, the comment's id in a code comment, answered `done` with `--proof`. What existing pieces or steps combine into, write cleanly at once.
+3. On trial, where doing it right would rewrite a shared piece and adapt what depends on it, make a **proof** first: the quickest local override that looks right, beside what stood, the comment's id in a code comment. What existing pieces or steps combine into, write cleanly at once.
 4. Search the settled files, in one command, for the looks the edit changes, on every surface the rule reaches.
 5. Edit by `Rules` for looks, `Written` for words, `Scripts` for behavior, in as few saves as it takes. Of an element holding several texts, the words may stand at the place in parentheses; a count of places without a file names none: search for the text.
 6. Run `check` once, before opening any step: it first measures the pages the person has open, one behind a password included. The change, or the `now` value, told for the comment confirms the edit; `nothing changed` means it missed, unless parts were not compared. Those, an element not measured, not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens.
@@ -63,5 +63,6 @@ pnpm protomatic answer <folder> <id>… --state <done|passed-on|awaiting> --note
 ```
 
 - One command answers all the comments sharing a state and a note.
+- `--proof` with each `done` leaving a proof of the comment in the code: `proofs` forgets it otherwise.
 - `awaiting` only where one answer from the person decides the edit: the note asks it.
 - The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows and what it takes away besides what was asked, the reading taken of an unsure comment, or why it is passed on.

@@ -13,6 +13,7 @@ taps:
   - {id: IL-adb1b1, at: 2026-12-30T14:12:04Z, note: "reviewer of the Code change: whole skill, README and code read in two batches past 10k characters"}
   - {id: IL-2238f3, at: 2027-01-01T12:32:21Z, note: issues read through gh instead of planning issue}
   - {id: IL-ae3ec0, at: 2027-01-01T13:20:08Z, note: files read whole in batches before the next edit needed them}
+  - {id: IL-adb1b1, at: 2027-01-01T14:39:37Z, note: "a scoped review printed README, skills and issues whole"}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

@@ -87,13 +87,13 @@ A Send, at any moment, means "update", and so does a change asked for in chat, w
 - **Its brief** opens, as every brief must, with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
 - **A notice that it ended a turn** tells only what became of edits you sent: without any, end yours without a word. Replace it only when it stops or can take no more.
-- **The end of its own `wait` wakes it.** Only once it slept through one, its Send left unanswered, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
+- **The end of its own `wait` wakes it.** Only once it slept through one, its Send left unanswered, have it act on that Send and tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 
 1. Route each comment, its `code:` text aside: nobody acts on it or copies it, `/shape` reviewing it after the round (§Wrap-up). Leave a comment with nothing else left to route as it stands. One on the tool goes to protomatic's resume prompt: the comment layer never changes while a prototype is tried. One on the business model goes to the project's reference on it, settled with the user before a design is finished on it. One against a settled look is a question to the user. Any other missing no answer or verdict is built (§Building), a layout, `Floating` included, designed again as a whole.
 2. Never have the pages being tried edited by another agent, bar the builder adding a next stage, whose files you then give the standing agent: an edit this settles on them, or a fault their check finds, goes to that agent, or, after the round's last Send, to the next prototype's builder. On trial, nobody edits a closed stage, which you tell the standing agent of when chat closed it: the next stage's builder reads its comments itself, and you send it only what chat and the check add. Where none follows, name the kept variant's files to the standing agent with the edits.
-3. Answer each on its page by `protomatic answer`: `done`, with `--proof` for a proof, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
+3. Answer each on its page by `protomatic answer`: `done`, with `--proof` while a proof of it stands, or `passed-on` where it holds a `code:` text, its note telling what became of it and where, or `awaiting`, its question as the note. Tell in chat only those you ask about or have built, a line each.
 
 ## Building
 

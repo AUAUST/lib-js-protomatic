@@ -47,6 +47,7 @@ reports:
     - BL-89667a
     - BL-6fa24c
     - BL-87f149
+    - BL-cea18a
 tests:
   purpose: The test suites and the helpers and settings they run with.
   entries:
