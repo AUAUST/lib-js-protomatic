@@ -32,7 +32,7 @@ export interface Editor<Kept extends Note> {
   leave(): void;
   /**
    * Tells what was said so far above the fields, in the words given, the last in
-   * view, nothing when there is none.
+   * view with what is being written, nothing when there is none.
    */
   showExchange(said: readonly string[]): void;
   /**

@@ -34,6 +34,11 @@ export function createWriter<Kept extends Note>(
     elementOf,
     titleOf,
     labelOf,
+    lossOf(id) {
+      const written = submission(id);
+
+      return written ? book.describeLoss(written.comment) : "";
+    },
     onWrite: (id, attached) => void write(id, attached, true),
     onStir: remember,
     onClose(id) {

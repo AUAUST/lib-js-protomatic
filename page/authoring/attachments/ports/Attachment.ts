@@ -11,6 +11,11 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   element: HTMLElement;
   /**
+   * Whether it stays in reach under the others, which scroll, as what the
+   * author is asked for.
+   */
+  isKeptInReach?: boolean;
+  /**
    * What draws its fields, in CSS for the panel holding them.
    */
   style: string;

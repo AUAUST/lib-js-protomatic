@@ -1,7 +1,7 @@
 import { filter, includes, join, map } from "@auaust/toolkit/array";
 
-import { isAwaiting } from "#page/authoring/comments";
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
+import { countDue } from "#page/features/commenting/utils/countDue.ts";
 import type {
   BarAction,
   BarExtension,
@@ -66,11 +66,7 @@ export function createCommentingBar({
 
     const away = filter(open, isAway).length;
 
-    const questions = filter(book.all(), (comment) => {
-      return isAwaiting(book.answerTo(comment));
-    }).length;
-
-    const handled = listHandled().length;
+    const { questions, handled } = countDue(book, { listHandled });
 
     const unsaved = book.unsaved().length;
 
@@ -93,6 +89,7 @@ export function createCommentingBar({
         ", ",
       ),
       isAlert: isFailing,
+      isDue: questions + handled > 0,
     };
   }
 
@@ -103,6 +100,10 @@ export function createCommentingBar({
     ]).size;
 
     const state = sending.state();
+
+    const { questions, handled } = countDue(book, { listHandled });
+
+    const due = questions + handled;
 
     const sendingText = sendingTexts[state];
 
@@ -129,6 +130,17 @@ export function createCommentingBar({
         isPrimary: true,
         run: sending.send,
       },
+      ...(due > 0
+        ? [
+            {
+              id: "review",
+              text: `Review ${due}`,
+              title: "List what awaits you",
+              isPrimary: true,
+              run: () => void list.toggle(true),
+            },
+          ]
+        : []),
       {
         id: "comments",
         text: status().text,

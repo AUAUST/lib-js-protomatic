@@ -56,7 +56,7 @@ test(
     const list = `${layer}.shadowRoot.querySelector('.list').innerText`;
 
     function entryUnder(title: string): string {
-      return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
+      return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent.startsWith('${title}')).nextElementSibling`;
     }
 
     await open(`${shop.project.address}?protomatic-variant=A`);
@@ -99,7 +99,7 @@ test(
 
     await toggleList();
 
-    await shop.page.click(entryUnder("This page, variant A"));
+    await shop.page.click(entryUnder("To send"));
 
     await shop.page.press("Digit1", { alt: true });
 
@@ -113,7 +113,7 @@ test(
 
     await toggleList();
 
-    await shop.page.click(entryUnder("This page, variant A"));
+    await shop.page.click(entryUnder("To send"));
 
     await expect
       .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
@@ -171,7 +171,7 @@ test(
       "left on variant A, now gone",
     );
 
-    await shop.page.click(entryUnder("Questions for you"));
+    await shop.page.click(entryUnder("For you"));
 
     expect(await shop.page.evaluate(`${editor}.innerText`)).toContain(
       "Which cup?",
@@ -201,7 +201,7 @@ test(
 
     await toggleList();
 
-    await shop.page.click(entryUnder("Questions for you"));
+    await shop.page.click(entryUnder("For you"));
 
     await expect
       .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
@@ -236,7 +236,7 @@ test(
 
     const headings = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].map((each) => each.textContent)`;
 
-    const questions = `[...${layer}.shadowRoot.querySelectorAll('.list button')].slice(0, 3).map((each) => each.querySelector('small').textContent)`;
+    const questions = `[...${layer}.shadowRoot.querySelectorAll('.list .entry')].slice(0, 3).map((each) => each.querySelector('small').textContent)`;
 
     function told(count: string) {
       return expect.poll(() => shop.page.evaluate(status)).toBe(count);
@@ -278,12 +278,12 @@ test(
 
     await toggleList();
 
-    expect(await shop.page.evaluate(headings)).toEqual(["Questions for you"]);
+    expect(await shop.page.evaluate(headings)).toEqual(["For you · 3"]);
 
     expect(await shop.page.evaluate(questions)).toEqual([
       "on /other, variant A",
       "on variant B",
-      "on variant A",
+      expect.stringMatching(/^Awaiting you.*Which\?$/u),
     ]);
 
     await answer([elsewhere.id], "done");
@@ -310,9 +310,10 @@ test(
 
     await toggleList();
 
-    expect(await shop.page.evaluate(headings)).not.toContain(
-      "Questions for you",
-    );
+    expect(await shop.page.evaluate(headings)).toEqual([
+      "For you · 2",
+      "To send · 1",
+    ]);
   },
 );
 

@@ -20,12 +20,21 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: it is then clear that a pick places something, and that it did. The look alone is provisional until the author has tried it.
 - **The page is not told that its focus went to the layer**, until another of its elements takes it.
   - Premise: a menu of the page closing on it would vanish before it is picked.
-- **The bar holds Pick, Page, Send and "⋯"**, in that order, an action its project marks as primary standing before "⋯", as does the variant shown, by name, where the page declares some. Page comments on the whole page, as its tooltip tells. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, page controls, remarks on Protomatic, turning off.
+- **The bar holds Pick, Page, Send and "⋯"**, in that order, Review standing after Send while something awaits the author, an action its project marks as primary standing before "⋯", as does the variant shown, by name, where the page declares some. Page comments on the whole page, as its tooltip tells. Send always shows, with its count, disabled when nothing waits. All else lies under "⋯": comments and their list, page controls, remarks on Protomatic, turning off.
   - Premise: Interscript's bar had grown to seven items; picking, commenting on the page and sending are the three fast paths.
+- **"Review", with its count, shows only while a question or something to keep or drop awaits the author**, wherever it stands, and opens the list there; the handle bears a dot for it, beside the place of a variant.
+  - Premise: the author asked for an obvious "come check that" area, and judging what was done is a path as frequent as the three the bar holds. Provisional until a round from a phone: overturned if it crowds the bar or goes unused.
 - **What needs attention shows without opening**: an unreachable server or unsaved comments mark the handle.
   - Premise: these statuses stood in the bar, now closed at rest.
-- **A question an agent asks is counted under "⋯" wherever its comment stands**, on another variant, a deleted one or another page, until its author answers it or it is closed. The list holds these first, under a heading of their own, each telling its page, its variant and whether that one is gone. The other counts follow the variant shown.
+- **A question an agent asks is counted under "⋯" wherever its comment stands**, on another variant, a deleted one or another page, until its author answers it or it is closed. The list holds these first, among what awaits the author. The other counts follow the variant shown.
   - Premise: a question unseen is never answered, and a comment on a variant not shown has no mark to tell it.
+- **The list groups comments by whose turn it is**: For you, questions then what is to keep or drop; To send, drafts and choices not sent included; Sent, not done; then Settled, folded.
+  - Premise: these are what the author looks for, where headings by place hid them.
+- **An entry tells its place only when it is not the page shown**: its page, its variant, that variant gone, or its element not showing.
+  - Premise: the same facts stay, without ten headings.
+- **The text of the list is neutral, and only a sign is colored, the one its mark bears on the page.**
+  - Premise: red everywhere read as discarded, and list and page then say one thing one way.
+- **The list closes by its ×, or a press outside the layer.**
 - **While the page is pinched, the layer stands in the part of it seen**, enlarged with the page, and goes back to its place once the pinch ends. A page zooming its root element leaves the layer at its usual size.
   - Premise: scaled back, the layer would have other coordinates than the page it points at.
 - **Turning off hides everything, handle and marks included**, until `Alt+Space` or a reload of the page.
@@ -57,6 +66,17 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **A reaction may hold a text of its own**, which the pencil at the right of each entry opens. The reports print it with its reaction.
   - Premise: a reaction alone often leaves nothing to act on.
 - **The rows of reactions above the fields, and their digit shortcuts, go.**
+
+## Panel
+
+- **The title, with Delete and ×, and the foot, with Keep, Drop and Done, stay; only what is between scrolls.**
+  - Premise: closing, judging and ending are then reachable whatever the length.
+- **× closes as Escape and Done do, and never discards.**
+  - Premise: peeking must cost no decision.
+- **Delete asks once more, for every pointer, Cancel standing where the first press was**, and tells when answers go too and when a proof stays in the code. Escape then only cancels.
+  - Premise: comments were lost to a fast second tap, and deletion is rare, so a mouse loses nothing noticeable.
+- **On a phone, a comment holding something opens without the keyboard**, unless one of its fields was chosen, or written in before a reload.
+  - Premise: the keyboard covers half of what one came to read.
 
 ## Across a reload
 

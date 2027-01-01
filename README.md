@@ -308,10 +308,12 @@ A server over HTTPS is asked with every certificate the machine trusts, one of `
 
 At rest, the layer shows a handle, a small round button, and the marks of the comments. A click on it opens the bar beside it, and dragging it moves it where it hides nothing.
 
-- **The bar** holds **Pick**, **Page**, which comments on the whole page, **Send** with how many comments wait for it, the variant shown where the page declares some, and "⋯" for all else.
+- **The bar** holds **Pick**, **Page**, which comments on the whole page, **Send** with how many comments wait for it, **Review** with how many wait for you, only while some do, the variant shown where the page declares some, and "⋯" for all else.
 - **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
 - **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
+- **What waits for you**, a question or a change to keep or drop, puts a dot on the handle; **Review** opens the list on it.
+- **The list** groups the comments by whose turn it is: `For you`, `To send`, `Sent, not done`, then `Settled`, folded. Each bears the sign of its mark, and tells its page or variant when it is not the one shown. × or a press outside closes it.
 - **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by replying in the comment or it is closed.
 - **While you pinch the page**, the layer stands in the part of it you see.
 - **On a phone**, the handle opens the bar without the keyboard. Its field, once tapped, turns it into a sheet right above the keyboard, the page dimmed; closing the keyboard or tapping the page gives the bar back, its text kept. The panel of a comment stays above the keyboard too, scrolling when taller.
@@ -340,7 +342,7 @@ With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a tr
 
 A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done or passed on: picking then starts a new one. One awaiting its author opens instead, to reply, a text written first being the reply. The mark of a comment opens the comment itself.
 
-An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it before the others of the page. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
+An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and its entry in the list tells so. The marks and the counts concern the comments not done; the list holds the done ones last, under `Settled`, each reopened by writing in it.
 
 ## Writing before picking
 
@@ -374,7 +376,7 @@ A comment holds up to four texts. Three go by how sure its author is, praise inc
 
 ## Saving and sending
 
-The panel saves as it is filled in; `Escape` or Done closes it, and closing it empty removes it.
+The panel saves as it is filled in; `Escape`, × or Done closes it, and closing it empty removes it. **Delete** asks once more, telling when answers go too and when a proof stays in the code. On a phone, a comment holding something opens with the keyboard closed.
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
 - **An open panel** opens again after a reload, at the same place, its author in the same field and at the same caret, even with nothing written yet.
@@ -454,7 +456,7 @@ Every key is optional, and what is not declared shows nowhere.
 - **A variant is kept or dropped as a whole** by **Keep** and **Drop**, last in the menu of the variants, for the one shown; the pencil adds texts to it. Pressed again, it is taken back, its texts then staying on the whole page. It is a comment as the rest, saved with its `verdict` and waiting for **Send**, and the menu tells it beside each variant. Several may be kept, and a part to keep is told by a comment on that part.
 - **Actions** run from "⋯", or from the bar itself with `isPrimary`.
 - **A comment** saves the persona and the variant it was left on, which the reports tell.
-- **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown, [questions to you](#calling-the-bar) aside. The list groups the others by variant, and opening one shows its variant first. One left before any variant was declared shows on each.
+- **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown, [questions to you](#calling-the-bar) aside. The list tells the variant of the others, and opening one shows its variant first. One left before any variant was declared shows on each.
 - **Once its variant is no longer declared**, others being so, a comment stays in the list, which tells so and opens its answer. A page declaring no variant shows them all, as the last one left becomes the page.
 - **`applyVariant` may answer a promise**, resolved once the variant is drawn: a comment opened from the list then opens on it.
 - **Without the layer**, as in the browser of `protomatic step` and `protomatic check`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.

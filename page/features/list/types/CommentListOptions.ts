@@ -17,7 +17,12 @@ export interface CommentListOptions {
    */
   book: Pick<
     CommentBook<PageComment>,
-    "answerTo" | "describeLastSaid" | "isDone" | "judgement" | "judging"
+    | "answerTo"
+    | "describeLastSaid"
+    | "isDone"
+    | "isWaiting"
+    | "judgement"
+    | "judging"
   >;
   summarize(comment: PageComment): string;
   /**

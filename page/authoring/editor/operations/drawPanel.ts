@@ -1,17 +1,19 @@
-import { join, map } from "@auaust/toolkit/array";
+import { filter, join, map } from "@auaust/toolkit/array";
 
 import { build, buildButton } from "#page/interface/dom";
+import { handheldQuery } from "#page/interface/placing/constants";
 import type { Attachment } from "#page/authoring/attachments";
 import type { Note } from "#page/authoring/client";
+import type { Removal } from "#page/authoring/editor/apis";
 
 const style = `
 .editor {
   position: fixed;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: min(320px, 100% - 16px);
-  overflow: auto;
-  padding: 0 12px 12px;
   border: 1px solid light-dark(#0003, #fff4);
   border-radius: 8px;
   background: light-dark(#fff, #1c1c1c);
@@ -20,27 +22,66 @@ const style = `
   font: 500 13px/1.3 system-ui, sans-serif;
   pointer-events: auto;
 }
-.editor[hidden] {
-  display: none;
+@media ${handheldQuery} {
+  .editor {
+    width: min(360px, 100% - 16px);
+  }
 }
+.editor[hidden],
 .editor [hidden] {
   display: none;
 }
+.editor header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 6px 6px 12px;
+}
+.editor header :is(h2, strong) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.editor header small {
+  order: 1;
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.editor .asked {
+  min-width: 70px;
+}
+.editor .confirm {
+  background: #b3261e;
+  color: #fff;
+}
+.editor .close {
+  min-width: 32px;
+  padding: 0;
+  font-size: 18px;
+}
+@media (any-pointer: coarse) {
+  .editor .close {
+    min-width: 44px;
+  }
+}
+.editor .middle {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 12px;
+}
 .editor h2 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0 -12px;
-  padding: 10px 12px 6px;
-  background: inherit;
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
   font: inherit;
   font-weight: 650;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
 }
 .editor .answer {
   box-sizing: border-box;
-  max-height: 24vh;
-  overflow: auto;
   margin-top: 4px;
   padding: 7px;
   border-radius: 5px;
@@ -76,10 +117,13 @@ const style = `
   outline-offset: 1px;
 }
 .editor footer {
+  padding: 0 12px 10px;
+}
+.editor .saving {
   display: flex;
   gap: 6px;
   align-items: center;
-  margin-top: 10px;
+  padding-top: 8px;
 }
 .editor p {
   flex: 1;
@@ -88,14 +132,15 @@ const style = `
 }
 `;
 
-interface PanelEvents {
-  onRemove(): void;
-  onDone(): void;
+interface PanelParts<Kept extends Note> {
+  attachments: readonly Attachment<Kept>[];
+  title: HTMLElement;
+  removal: Removal;
+  onClose(): void;
 }
 
 interface DrawnPanel {
   box: HTMLElement;
-  title: HTMLElement;
   /**
    * What was said so far, above the fields.
    */
@@ -104,15 +149,13 @@ interface DrawnPanel {
 }
 
 /**
- * Adds the panel to the layer, closed, the fields of its attachments in it.
+ * Adds the panel to the layer, closed, the fields of its attachments scrolling
+ * between what closes it and what ends it.
  */
 export function drawPanel<Kept extends Note>(
   root: ShadowRoot,
-  attachments: readonly Attachment<Kept>[],
-  { onRemove, onDone }: PanelEvents,
+  { attachments, title, removal, onClose }: PanelParts<Kept>,
 ): DrawnPanel {
-  const title = build("h2");
-
   const exchange = build("div", {
     className: "answer",
     hidden: true,
@@ -121,18 +164,41 @@ export function drawPanel<Kept extends Note>(
 
   const status = build("p", { role: "status" });
 
+  function listElements(isKeptInReach: boolean): readonly HTMLElement[] {
+    return map(
+      filter(attachments, (each) => {
+        return (each.isKeptInReach ?? false) === isKeptInReach;
+      }),
+      ({ element }) => element,
+    );
+  }
+
   const box = build(
     "section",
     { className: "editor", hidden: true },
-    title,
-    exchange,
-    ...map(attachments, ({ element }) => element),
+    build(
+      "header",
+      {},
+      title,
+      ...removal.question,
+      ...removal.buttons,
+      buildButton("×", onClose, {
+        className: "close",
+        ariaLabel: "Close",
+        title: "Escape",
+      }),
+    ),
+    build("div", { className: "middle" }, exchange, ...listElements(false)),
     build(
       "footer",
       {},
-      status,
-      buildButton("Delete", onRemove),
-      buildButton("Done", onDone, { title: "Escape" }),
+      ...listElements(true),
+      build(
+        "div",
+        { className: "saving" },
+        status,
+        buildButton("Done", onClose, { title: "Escape" }),
+      ),
     ),
   );
 
@@ -145,7 +211,6 @@ export function drawPanel<Kept extends Note>(
 
   return {
     box,
-    title,
     exchange,
     status,
   };

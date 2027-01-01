@@ -4,8 +4,7 @@ import type { PageComment } from "#page/authoring/client";
 import type { Standing } from "#page/authoring/tracking";
 
 /**
- * Tells where a comment listed apart from its page and variant is, `""` when it
- * is on the page shown, whatever its variant.
+ * Tells where a comment is, `""` when it is on the page and the variant shown.
  */
 export function describePlace(
   { page, variant }: PageComment,
@@ -15,10 +14,14 @@ export function describePlace(
     return `left on variant ${variant}, now gone`;
   }
 
+  if (standing === "here") {
+    return "";
+  }
+
   const parts = filter(
     [standing === "page" && page, variant !== null && `variant ${variant}`],
     (part) => part !== false,
   );
 
-  return parts.length === 0 ? "" : `on ${join(parts, ", ")}`;
+  return `on ${join(parts, ", ")}`;
 }

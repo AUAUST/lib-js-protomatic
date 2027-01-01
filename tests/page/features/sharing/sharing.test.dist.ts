@@ -482,6 +482,8 @@ test(
 
     await first.click(buttonNamed("Delete"));
 
+    await first.click(buttonNamed("Delete for good"));
+
     await expectSaved().toEqual([]);
 
     await expectOn(first, stored).toBe("");

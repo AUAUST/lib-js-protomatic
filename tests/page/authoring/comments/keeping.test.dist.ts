@@ -86,7 +86,7 @@ test(
       await shop.page.evaluate(
         `${layer}.shadowRoot.querySelector('.list').innerText`,
       ),
-    ).toMatch(/This page\s+The whole page\s+Approved/u);
+    ).toMatch(/To send · 1\s+The whole page\s+Approved/u);
 
     await send();
 
@@ -176,6 +176,8 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
 
   await shop.page.click(buttonNamed("Delete"));
 
+  await shop.page.click(buttonNamed("Delete for good"));
+
   await vi.waitFor(async () => {
     expect(await readComments()).toEqual([]);
   });
@@ -209,7 +211,7 @@ test("an open comment comes back after a reload, and one whose element is gone i
       await shop.page.evaluate(
         `${layer}.shadowRoot.querySelector('.list').textContent`,
       ),
-    ).toMatch(/their element not showing now.*Which one\?/u);
+    ).toMatch(/Which one\?.*its element not showing now/u);
   });
 });
 

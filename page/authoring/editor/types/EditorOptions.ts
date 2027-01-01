@@ -15,6 +15,10 @@ export interface EditorOptions<Kept extends Note> {
    * What names the panel for who does not see it.
    */
   labelOf(comment: Kept): string;
+  /**
+   * What else its author loses by deleting it, `""` when nothing.
+   */
+  lossOf(id: string): string;
   onWrite(id: string, attached: Partial<Kept>): void;
   /**
    * Its author moved the focus, the caret or the panel.

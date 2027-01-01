@@ -3,6 +3,7 @@ import { abs, max, min } from "@auaust/toolkit/math";
 
 import { nameOf } from "#page/authoring/client";
 import { describeAnswer } from "#page/authoring/comments";
+import { signs, signStyle } from "#page/features/marks/constants";
 import { build, buildButton } from "#page/interface/dom";
 import { readView } from "#page/interface/placing";
 import {
@@ -26,12 +27,7 @@ const style = `
   min-width: 0;
   min-height: 0;
   padding: 0;
-  border: 2px solid #fff;
   border-radius: 50% 50% 50% 0;
-  background: #b83505;
-  color: #fff;
-  font: 700 12px/18px system-ui, sans-serif;
-  text-align: center;
   box-shadow: 0 1px 4px #0006;
   pointer-events: auto;
 }
@@ -43,19 +39,7 @@ const style = `
 .mark[hidden] {
   display: none;
 }
-.mark[data-state="taken"] {
-  background: #1d5fa8;
-}
-.mark[data-state="passed-on"] {
-  background: #6a3fa0;
-}
-.mark[data-state="awaiting"] {
-  background: #8a5a00;
-}
 .mark[data-state="done"] {
-  border-color: #2c6e49;
-  background: #fff;
-  color: #2c6e49;
   box-shadow: none;
   opacity: 0.85;
 }
@@ -86,14 +70,6 @@ const style = `
   display: block;
 }
 `;
-
-const signs = {
-  "open": "",
-  "taken": "…",
-  "done": "✓",
-  "passed-on": "→",
-  "awaiting": "?",
-} as const;
 
 interface ShownMark extends Mark {
   button: HTMLButtonElement;
@@ -165,7 +141,7 @@ function insetBeside({ x, y }: Point): string {
 }
 
 function buildMark(open: () => void): Pick<ShownMark, "button" | "told"> {
-  const button = buildButton("", open, { className: "mark" });
+  const button = buildButton("", open, { className: "mark sign" });
 
   const told = build("span");
 
@@ -275,7 +251,7 @@ export function createMarks(
     follow();
   }
 
-  root.append(build("style", { textContent: style }), box);
+  root.append(build("style", { textContent: `${signStyle}${style}` }), box);
 
   return { show };
 }

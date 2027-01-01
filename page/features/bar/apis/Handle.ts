@@ -12,12 +12,16 @@ export interface Handle {
   style: string;
   /**
    * Tells how the comments stand, `title` saying it in words. Shows `sign` at
-   * rest when there is one, and nothing when `isHidden`, unless it alerts,
-   * keeping its place.
+   * rest when there is one, a dot when something `isDue`, and nothing when
+   * `isHidden`, unless it alerts, keeping its place.
    */
   show(
     state: "resting" | "alert" | "busy",
     title: string,
-    options?: { sign?: string | undefined; isHidden?: boolean },
+    options?: {
+      sign?: string | undefined;
+      isDue?: boolean;
+      isHidden?: boolean;
+    },
   ): void;
 }

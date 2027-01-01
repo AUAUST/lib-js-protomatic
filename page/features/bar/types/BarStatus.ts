@@ -8,6 +8,10 @@ export interface BarStatus {
    */
   isAlert: boolean;
   /**
+   * Whether something awaits them, which a dot on the handle tells.
+   */
+  isDue?: boolean;
+  /**
    * What the handle shows of it at rest, two characters at most.
    */
   sign?: string;

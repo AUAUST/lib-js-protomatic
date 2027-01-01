@@ -1,27 +1,24 @@
-import { filter, flatMap, includes, map } from "@auaust/toolkit/array";
+import { flatMap, groupBy, includes, map, sortBy } from "@auaust/toolkit/array";
 
-import { nameOf, type PageComment } from "#page/authoring/client";
 import { isAwaiting } from "#page/authoring/comments";
-import { describeJudgement } from "#page/features/list/utils/describeJudgement.ts";
-import { describePlace } from "#page/features/list/utils/describePlace.ts";
-import { groupComments } from "#page/features/list/utils/groupComments.ts";
+import { buildEntry } from "#page/features/list/operations/buildEntry.ts";
+import { turnOf } from "#page/features/list/utils/turnOf.ts";
+import { signStyle } from "#page/features/marks/constants";
 import { build, buildButton } from "#page/interface/dom";
 import { listenOutside } from "#page/interface/menus";
 import { createMovable, placeBeside } from "#page/interface/placing";
+import type { PageComment } from "#page/authoring/client";
 import type { CommentList } from "#page/features/list/apis";
-import type {
-  CommentGroup,
-  CommentListOptions,
-} from "#page/features/list/types";
+import type { CommentListOptions, Turn } from "#page/features/list/types";
 
 const style = `
 .list {
   position: fixed;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: min(340px, 100% - 24px);
   max-height: min(480px, 100% - 90px);
-  overflow: auto;
-  padding: 0 8px 8px;
   border: 1px solid light-dark(#0003, #fff4);
   border-radius: 8px;
   background: light-dark(#fff, #1c1c1c);
@@ -33,34 +30,71 @@ const style = `
 .list[hidden] {
   display: none;
 }
+.list header {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 6px 6px 16px;
+  font-weight: 650;
+}
+.list header > span {
+  flex: 1;
+}
+.list .close {
+  min-width: 32px;
+  padding: 0;
+  font-size: 18px;
+}
+.list .entries {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 8px;
+}
 .list h2 {
   margin: 8px 8px 4px;
   font: inherit;
   color: light-dark(#555, #bbb);
-  overflow-wrap: anywhere;
 }
-.list header {
-  position: sticky;
-  top: 0;
-  margin: 0 -8px;
-  padding: 10px 16px 6px;
-  background: inherit;
-  font-weight: 650;
+.list summary {
+  display: flex;
+  align-items: center;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.list summary::before {
+  width: 18px;
+  content: "▸";
+  text-align: end;
+}
+.list details[open] > summary::before {
+  content: "▾";
 }
 .list p {
   margin: 8px;
 }
-.list button {
+.list .entry {
+  position: relative;
   display: block;
   width: 100%;
-  padding: 8px;
+  padding: 6px 8px 6px 38px;
   background: none;
+  font-weight: 650;
   text-align: start;
+  overflow-wrap: anywhere;
 }
-.list button:hover {
+.list .entry:hover {
   background: light-dark(#f0f0f0, #333);
 }
-.list span {
+.list .sign {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.list .words {
   display: block;
   overflow: hidden;
   font-weight: 400;
@@ -69,11 +103,26 @@ const style = `
 }
 .list small {
   display: block;
-  overflow-wrap: anywhere;
-  color: light-dark(#a33005, #ff8a5c);
+  color: light-dark(#555, #bbb);
+  font-weight: 400;
   font-size: 12px;
 }
+@media (any-pointer: coarse) {
+  .list .close {
+    min-width: 44px;
+  }
+  .list summary {
+    min-height: 44px;
+  }
+}
 `;
+
+const turns: readonly Readonly<{ turn: Turn; title: string }>[] = [
+  { turn: "author", title: "For you" },
+  { turn: "send", title: "To send" },
+  { turn: "agent", title: "Sent, not done" },
+  { turn: "nobody", title: "Settled" },
+];
 
 export function createCommentList(
   root: ShadowRoot,
@@ -87,45 +136,69 @@ export function createCommentList(
     ariaLabel: "Every comment",
   });
 
-  const header = build("header", {}, "⠿ Every comment");
+  const title = build("span", {}, "⠿ Every comment");
 
-  const entries = build("div");
+  const header = build(
+    "header",
+    {},
+    title,
+    buildButton("×", () => void toggle(false), {
+      className: "close",
+      ariaLabel: "Close",
+    }),
+  );
 
-  const movable = createMovable(box, { grip: () => header, name: "list" });
+  const entries = build("div", { className: "entries" });
+
+  const movable = createMovable(box, { grip: () => title, name: "list" });
+
+  let isUnfolded = false;
 
   let listed: readonly PageComment[] = [];
 
-  function buildEntry(comment: PageComment): HTMLElement {
-    const entry = buildButton(nameOf(comment), () => void onOpen(comment.id));
-
-    const standing = reading.standingOf(comment);
-
-    const isApart = isAwaiting(reading.answerTo(comment));
-
-    const told = filter(
-      [
-        comment.draft ? "not finished" : "",
-        isApart || standing === "gone" ? describePlace(comment, standing) : "",
-        isApart && reading.isAway(comment) ? "its element not showing now" : "",
-        describeJudgement(reading.judgement(comment), reading.isDone(comment)),
-        reading.describeLastSaid(comment),
-      ],
-      (text) => text !== "",
+  /**
+   * Folds what waits for nobody, left as its author put it.
+   */
+  function buildSettled(heading: HTMLElement): HTMLElement {
+    const settled = build(
+      "details",
+      { open: isUnfolded },
+      build("summary", {}, heading),
     );
 
-    entry.append(
-      build("span", {}, summarize(comment)),
-      ...map(told, (text) => build("small", {}, text)),
-    );
+    settled.addEventListener("toggle", () => {
+      if (settled.isConnected) {
+        isUnfolded = settled.open;
+      }
+    });
 
-    return entry;
+    return settled;
   }
 
-  function buildGroup({
-    title,
-    comments,
-  }: CommentGroup): readonly HTMLElement[] {
-    return [build("h2", {}, title), ...map(comments, buildEntry)];
+  function buildGroup(
+    turn: Turn,
+    title: string,
+    comments: readonly PageComment[],
+  ): readonly HTMLElement[] {
+    const heading = build("h2", {}, `${title} · ${comments.length}`);
+
+    const built = map(comments, (comment) => {
+      return buildEntry(comment, {
+        ...reading,
+        summarize,
+        onOpen,
+      });
+    });
+
+    if (turn !== "nobody") {
+      return [heading, ...built];
+    }
+
+    const settled = buildSettled(heading);
+
+    settled.append(...built);
+
+    return [settled];
   }
 
   function follow(): void {
@@ -147,7 +220,21 @@ export function createCommentList(
   }
 
   function draw(): void {
-    const groups = flatMap(groupComments(listed, reading), buildGroup);
+    const byTurn = groupBy(listed, (comment) => turnOf(comment, reading));
+
+    const groups = flatMap(turns, ({ turn, title }) => {
+      const comments = byTurn[turn] ?? [];
+
+      return comments.length === 0
+        ? []
+        : buildGroup(
+            turn,
+            title,
+            sortBy(comments, (comment) => {
+              return isAwaiting(reading.answerTo(comment)) ? 0 : 1;
+            }),
+          );
+    });
 
     entries.replaceChildren(
       ...(groups.length > 0 ? groups : [build("p", {}, "No comment yet.")]),
@@ -177,7 +264,7 @@ export function createCommentList(
   }
 
   box.append(header, entries);
-  root.append(build("style", { textContent: style }), box);
+  root.append(build("style", { textContent: `${signStyle}${style}` }), box);
 
   listenOutside(
     (path) => includes(path, root),

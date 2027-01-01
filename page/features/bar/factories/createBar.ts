@@ -118,6 +118,7 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
         told ? `Protomatic: ${told}` : "Protomatic",
         {
           sign: find(statuses, ({ sign }) => sign !== undefined)?.sign,
+          isDue: some(statuses, ({ isDue = false }) => isDue),
           isHidden: rest.isHidden(),
         },
       );

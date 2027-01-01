@@ -1,10 +1,14 @@
 import { build } from "#page/interface/dom";
 
 /**
- * Tells what was said in its box, a line each, the last changed in view. Lines
- * already told are left alone, not to be read aloud again.
+ * Tells what was said in its box, a line each, the last changed in view, with the
+ * field written in. Lines already told are left alone, not to be read aloud again.
  */
-export function tellExchange(box: HTMLElement, said: readonly string[]): void {
+export function tellExchange(
+  box: HTMLElement,
+  said: readonly string[],
+  root: ShadowRoot,
+): void {
   box.hidden = said.length === 0;
 
   const told = [...box.children];
@@ -25,6 +29,10 @@ export function tellExchange(box: HTMLElement, said: readonly string[]): void {
     }
 
     line.textContent = text;
-    box.scrollTop = box.scrollHeight;
+    line.scrollIntoView({ block: "nearest" });
+
+    if (root.activeElement instanceof HTMLTextAreaElement) {
+      root.activeElement.scrollIntoView({ block: "nearest" });
+    }
   }
 }

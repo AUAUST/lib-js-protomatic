@@ -11,7 +11,7 @@ const style = `
 .editor .judgement {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  padding-top: 8px;
 }
 .editor .judgement [aria-pressed="true"] {
   outline: 2px solid currentColor;
@@ -60,6 +60,7 @@ export function createJudgement(
 
   return {
     element,
+    isKeptInReach: true,
     style,
     fill(comment) {
       const standing = judging(comment);

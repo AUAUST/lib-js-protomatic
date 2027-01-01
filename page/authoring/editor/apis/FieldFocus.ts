@@ -17,4 +17,8 @@ export interface FieldFocus {
    * otherwise the first one.
    */
   take(): void;
+  /**
+   * Whether its author is in a field now.
+   */
+  isHeld(): boolean;
 }

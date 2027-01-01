@@ -2,8 +2,13 @@ import { isString } from "@auaust/toolkit";
 
 import { createFieldFocus } from "#page/authoring/editor/factories/createFieldFocus.ts";
 import { createPlacement } from "#page/authoring/editor/factories/createPlacement.ts";
+import { createRemoval } from "#page/authoring/editor/factories/createRemoval.ts";
 import { drawPanel } from "#page/authoring/editor/operations/drawPanel.ts";
 import { tellExchange } from "#page/authoring/editor/operations/tellExchange.ts";
+import { isLeaving } from "#page/authoring/editor/utils/isLeaving.ts";
+import { isToRead } from "#page/authoring/editor/utils/isToRead.ts";
+import { readAttached } from "#page/authoring/editor/utils/readAttached.ts";
+import { build } from "#page/interface/dom";
 import type { Note } from "#page/authoring/client";
 import type { Editor } from "#page/authoring/editor/apis";
 import type { EditorOptions, PanelState } from "#page/authoring/editor/types";
@@ -16,15 +21,28 @@ export function createEditor<Kept extends Note>(
     elementOf,
     titleOf,
     labelOf,
+    lossOf,
     onWrite,
     onStir,
     onClose,
     onRemove,
   }: EditorOptions<Kept>,
 ): Editor<Kept> {
-  const { box, title, exchange, status } = drawPanel(root, attachments, {
+  const title = build("h2");
+
+  const removal = createRemoval(root, {
+    title,
+    readLoss: () => {
+      return id === null ? "" : lossOf(id);
+    },
     onRemove: remove,
-    onDone: close,
+  });
+
+  const { box, exchange, status } = drawPanel(root, {
+    attachments,
+    title,
+    removal,
+    onClose: close,
   });
 
   const placement = createPlacement(root, box, {
@@ -49,6 +67,7 @@ export function createEditor<Kept extends Note>(
     }
 
     id = null;
+    removal.cancel();
     box.hidden = true;
     placement.leave();
 
@@ -93,11 +112,14 @@ export function createEditor<Kept extends Note>(
     fill(comment);
     box.hidden = false;
     placement.follow(comment.id, state?.place ?? null);
-    focus.take();
+
+    if (field !== null || state?.focus || !isToRead(comment, attachments)) {
+      focus.take();
+    }
   }
 
   function amend(comment: Kept): void {
-    const isHeld = box.contains(root.activeElement);
+    const isHeld = focus.isHeld();
 
     fill(comment);
 
@@ -106,19 +128,9 @@ export function createEditor<Kept extends Note>(
     }
   }
 
-  function readAttached(): Partial<Kept> {
-    let attached: Partial<Kept> = {};
-
-    for (const { read } of attachments) {
-      attached = { ...attached, ...read() };
-    }
-
-    return attached;
-  }
-
   box.addEventListener("input", () => {
     if (id !== null) {
-      onWrite(id, readAttached());
+      onWrite(id, readAttached(attachments));
     }
   });
 
@@ -127,16 +139,17 @@ export function createEditor<Kept extends Note>(
       return false;
     }
 
-    const isLeaving = (
-      event.key === "Escape" ||
-      (event.key === "Enter" && (event.metaKey || event.ctrlKey))
-    );
+    if (event.key === "Escape" && removal.cancel()) {
+      return true;
+    }
 
-    if (isLeaving) {
+    const isClosing = isLeaving(event);
+
+    if (isClosing) {
       close();
     }
 
-    return isLeaving;
+    return isClosing;
   });
 
   return {
@@ -152,7 +165,7 @@ export function createEditor<Kept extends Note>(
     amend,
     close,
     leave: () => void hide(),
-    showExchange: (said) => void tellExchange(exchange, said),
+    showExchange: (said) => void tellExchange(exchange, said, root),
     showStatus(text) {
       status.textContent = text;
     },

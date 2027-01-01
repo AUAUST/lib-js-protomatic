@@ -10,6 +10,7 @@ export const style = `
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  width: max-content;
   max-width: calc(100% - 16px);
   overflow: auto;
   padding: 4px;
@@ -148,6 +149,7 @@ export const style = `
   display: none;
 }
 .menu.sheet {
+  width: auto;
   max-width: none;
   padding: 8px 8px 12px;
   border-width: 1px 0 0;
@@ -160,6 +162,7 @@ export const style = `
   order: -1;
 }
 .menu.apart {
+  width: auto;
   flex-wrap: nowrap;
   gap: 0;
   overflow: visible;

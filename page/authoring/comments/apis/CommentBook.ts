@@ -30,6 +30,11 @@ export interface CommentBook<Kept extends Note> {
    */
   describeLastSaid(comment: Kept): string;
   /**
+   * What else deleting a comment loses or leaves behind, as its author reads it,
+   * `""` when nothing but its own words.
+   */
+  describeLoss(comment: Kept): string;
+  /**
    * Whether a comment is closed, waiting for nobody.
    */
   isDone(comment: Kept): boolean;

@@ -15,6 +15,7 @@ import { saveEach } from "#page/authoring/comments/operations/saveEach.ts";
 import { answeredUpTo } from "#page/authoring/comments/utils/answeredUpTo.ts";
 import { describeExchange } from "#page/authoring/comments/utils/describeExchange.ts";
 import { describeLastSaid } from "#page/authoring/comments/utils/describeLastSaid.ts";
+import { describeLoss } from "#page/authoring/comments/utils/describeLoss.ts";
 import { isWaiting } from "#page/authoring/comments/utils/isWaiting.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
@@ -159,6 +160,7 @@ export function createCommentBook<Kept extends Note>(
     answeredUpTo: (comment) => answeredUpTo(comment, progress.answers),
     describeExchange: (comment) => describeExchange(comment, progress.answers),
     describeLastSaid: (comment) => describeLastSaid(comment, progress.answers),
+    describeLoss: (comment) => describeLoss(comment, progress.answers),
     isDone,
     judgement: (comment) => readJudgement(comment, progress.answers),
     judging: (comment) => readJudging(comment, progress.answers),

@@ -33,6 +33,7 @@ const style = `
   visibility: hidden;
 }
 .handle.signed,
+.handle.due,
 .handle:hover,
 .handle:focus-visible,
 .handle.alert,
@@ -44,6 +45,17 @@ const style = `
   border-color: #fff;
   background: #b83505;
   color: #fff;
+}
+.handle.due::after {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #8a5a00;
+  content: "";
 }
 @media (any-pointer: coarse) {
   .handle::before {
@@ -91,11 +103,12 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
   return {
     element,
     style,
-    show(state, title, { sign, isHidden = false } = {}) {
+    show(state, title, { sign, isDue = false, isHidden = false } = {}) {
       const shown = (state === "resting" && sign) || signs[state];
 
       element.className = `handle ${state}`;
       element.classList.toggle("signed", shown === sign);
+      element.classList.toggle("due", isDue);
       element.classList.toggle("hidden", state !== "alert" && isHidden);
       element.title = title;
 

@@ -30,10 +30,18 @@ export function createFieldFocus(
     }
   }
 
-  function stir(): void {
+  function readHeld(): HTMLTextAreaElement | null {
     const area = root.activeElement;
 
-    if (!(area instanceof HTMLTextAreaElement) || !box.contains(area)) {
+    return area instanceof HTMLTextAreaElement && box.contains(area)
+      ? area
+      : null;
+  }
+
+  function stir(): void {
+    const area = readHeld();
+
+    if (!area) {
       return;
     }
 
@@ -57,5 +65,6 @@ export function createFieldFocus(
       focused = left;
     },
     take,
+    isHeld: () => readHeld() !== null,
   };
 }

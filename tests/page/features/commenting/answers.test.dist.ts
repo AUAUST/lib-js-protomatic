@@ -89,7 +89,7 @@ test("a comment done frees its element, and comes back as new only once amended"
 
   expect((await waitForSend()).stdout).not.toContain("Larger");
 
-  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('Done')).nextElementSibling`;
+  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('For you')).nextElementSibling`;
 
   await toggleList();
 
@@ -152,7 +152,7 @@ test(
 
     const mark = `${layer}.shadowRoot.querySelector('.mark')`;
 
-    const answered = `${layer}.shadowRoot.querySelector('.list button small')?.textContent`;
+    const answered = `${layer}.shadowRoot.querySelector('.list .entry small')?.textContent`;
 
     const second = { timeout: 1000 };
 
@@ -319,7 +319,7 @@ test(
   async () => {
     const mark = `${layer}.shadowRoot.querySelector('.mark')`;
 
-    const listed = `${layer}.shadowRoot.querySelector('.list button')`;
+    const listed = `${layer}.shadowRoot.querySelector('.list .entry')`;
 
     const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
 
@@ -598,7 +598,7 @@ test(
       await shop.page.evaluate(
         `${layer}.shadowRoot.querySelector('.list').textContent`,
       ),
-    ).toMatch(/Kept or dropped.*Dropped.*Too heavy/u);
+    ).toMatch(/To send · 1.*Dropped.*Too heavy/u);
 
     await toggleList();
 
@@ -633,14 +633,14 @@ test(
         await shop.page.evaluate(
           `${layer}.shadowRoot.querySelector('.list').textContent`,
         ),
-      ).toMatch(/Kept or dropped.*Dropped, restored/u);
+      ).toMatch(/Settled · 1.*Dropped, restored/u);
     });
 
     expect(await shop.page.evaluate(mark)).toBeNull();
 
-    await shop.page.click(
-      `${layer}.shadowRoot.querySelector('.list h2 + button')`,
-    );
+    await shop.page.click(`${layer}.shadowRoot.querySelector('.list summary')`);
+
+    await shop.page.click(`${layer}.shadowRoot.querySelector('.list .entry')`);
 
     expect(await shop.page.evaluate(`${judging}.hidden`)).toBe(true);
   },
@@ -684,9 +684,7 @@ test(
 
     await toggleList();
 
-    await shop.page.click(
-      `${layer}.shadowRoot.querySelector('.list h2 + button')`,
-    );
+    await shop.page.click(`${layer}.shadowRoot.querySelector('.list .entry')`);
 
     await shop.page.click(buttonNamed("Keep"));
 
@@ -769,7 +767,7 @@ test("on a phone, a tap outside the list closes it, a dialog of the page open or
 
   await openList();
 
-  await shop.page.tap(`${list}.querySelector('button')`);
+  await shop.page.tap(`${list}.querySelector('.entry')`);
 
   await vi.waitFor(async () => {
     expect(await shop.page.evaluate(isListed)).toBe(false);
@@ -784,4 +782,85 @@ test("on a phone, a tap outside the list closes it, a dialog of the page open or
       return top >= 0 && bottom <= innerHeight && (panel.top >= bottom || panel.bottom <= top);
     })()`),
   ).toBe(true);
+});
+
+test("on a phone, what awaits its author is reviewed from the bar, read without the keyboard, and deleted only once asked again", async () => {
+  const isDue = `${handle}.classList.contains('due')`;
+
+  const box = (name: string) => {
+    return `JSON.stringify(${buttonNamed(name)}.getBoundingClientRect())`;
+  };
+
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await shop.page.press("Escape");
+
+  await send();
+
+  expect(await shop.page.evaluate(isDue)).toBe(false);
+
+  const [{ id }] = await readComments();
+
+  await answer([id], "done", "One step up");
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isDue)).toBe(true);
+  });
+
+  await holdPhone(shop.page);
+
+  await shop.page.tap(buttonNamed("Review 1"));
+
+  await shop.page.tap(
+    `${layer}.shadowRoot.querySelector('.list:not([hidden]) .entry')`,
+  );
+
+  expect(
+    await shop.page.evaluate(
+      `${editor}.contains(${layer}.shadowRoot.activeElement)`,
+    ),
+  ).toBe(false);
+
+  const pressed = await shop.page.evaluate(box("Delete"));
+
+  await shop.page.tap(buttonNamed("Delete"));
+
+  expect(await shop.page.evaluate(box("Cancel deleting"))).toBe(pressed);
+
+  expect(await shop.page.evaluate(`${editor}.textContent`)).toContain(
+    "What was answered goes too.",
+  );
+
+  await shop.page.tap(buttonNamed("Cancel deleting"));
+
+  await shop.page.tap(`${editor}.querySelector('button[aria-label="Close"]')`);
+
+  expect(await shop.page.evaluate(editor)).toBeNull();
+
+  expect(await readComments()).toHaveLength(1);
+});
+
+test("the title and the foot of a panel stay in reach whatever its length", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  const openKeyboard = await holdPhone(shop.page);
+
+  await openKeyboard(400);
+
+  await vi.waitFor(async () => {
+    expect(
+      await shop.page.evaluate(`(() => {
+        const inView = (each) => {
+          const { top, bottom } = each.getBoundingClientRect();
+          return top >= 0 && bottom <= 360;
+        };
+        const middle = ${editor}.querySelector('.middle');
+        return middle.scrollHeight > middle.clientHeight && inView(${editor}.querySelector('header')) && inView(${editor}.querySelector('footer'));
+      })()`),
+    ).toBe(true);
+  });
 });

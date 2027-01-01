@@ -3,3 +3,4 @@
 export type * from "#page/authoring/editor/apis/Editor.ts";
 export type * from "#page/authoring/editor/apis/FieldFocus.ts";
 export type * from "#page/authoring/editor/apis/Placement.ts";
+export type * from "#page/authoring/editor/apis/Removal.ts";

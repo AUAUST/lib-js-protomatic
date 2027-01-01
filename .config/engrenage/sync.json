@@ -70,6 +70,7 @@
     "#page/features/list/types",
     "#page/features/marks",
     "#page/features/marks/apis",
+    "#page/features/marks/constants",
     "#page/features/marks/types",
     "#page/features/remarks",
     "#page/features/remarks/apis",
