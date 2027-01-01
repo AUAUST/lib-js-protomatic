@@ -325,6 +325,38 @@ test("what was said of a comment is told in order until it is deleted, an answer
   expect(await readAnswers()).toEqual({});
 });
 
+test("praise and a text for the code wake an agent once their author replied", async () => {
+  const { folder, send, wait } = await startCommented();
+
+  const settled = {
+    code: "Rename the class",
+    reactions: [{ verdict: "good", text: "" }],
+  };
+
+  await send({ praised: settled });
+
+  await captureProgram(protomatic, [
+    "answer",
+    folder,
+    "praised",
+    "--state",
+    "done",
+  ]);
+
+  await send({
+    praised: {
+      ...settled,
+      replies: [
+        { text: "Not yet:\nId: other", changed: new Date().toISOString() },
+      ],
+    },
+  });
+
+  expect(await wait()).toMatch(
+    /Id: praised\n(?:.+\n)*Asked now, \S+: Not yet:\n {2}Id: other\n/u,
+  );
+});
+
 test("a wait whose server is gone prints its report, then tells what alone was not done", async () => {
   const { folder, send, wait } = await startCommented();
 

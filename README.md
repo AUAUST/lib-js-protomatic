@@ -167,20 +167,21 @@ pnpm protomatic answer design/comments mfx1e4-a7c2bn --state awaiting --note "Wh
 
 It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, in the list, and above the fields of its panel, where it stays while its author writes.
 
-| State       | Tells                                                      | Closes the comment | Its element takes a new one |
-| ----------- | ---------------------------------------------------------- | ------------------ | --------------------------- |
-| `open`      | Nobody has it, as before any answer                        | No                 | No                          |
-| `taken`     | Someone is acting on it                                    | No                 | No                          |
-| `passed-on` | Someone else will act on it                                | No                 | Yes                         |
-| `awaiting`  | Its author must answer the note, by writing in the comment | No                 | Yes                         |
-| `done`      | Nothing is left to do                                      | Yes                | Yes                         |
+| State       | Tells                                                       | Closes the comment | Its element takes a new one |
+| ----------- | ----------------------------------------------------------- | ------------------ | --------------------------- |
+| `open`      | Nobody has it, as before any answer                         | No                 | No                          |
+| `taken`     | Someone is acting on it                                     | No                 | No                          |
+| `passed-on` | Someone else will act on it                                 | No                 | Yes                         |
+| `awaiting`  | Its author must answer the note, by replying in the comment | No                 | Yes                         |
+| `done`      | Nothing is left to do                                       | Yes                | Yes                         |
 
-`--note` adds a short text, and each answer replaces the one before, which stays told with the comment where it held a note. The report of `protomatic wait` ends with the command answering comments as done, for the agent to name those it acted on. It prints those answered. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
+`--note` adds a short text, and each answer replaces the one before, which stays told with the comment where it held a note. The report of `protomatic wait` ends with the command answering comments as done, for the agent to name those it acted on. It prints those answered, and those staying open as their author wrote since. An id the folder does not hold, or an unknown state, fails the command, which then answers none.
 
 - **Only done closes a comment**: it loses its mark, is listed apart, and leaves `protomatic comments`, `protomatic check` and every count. The others stay in them.
 - **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it. `protomatic wait --passed-on` reports one each time it is passed on.
 - **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in an answered comment opens it again the same way.
-- **What was said stays with the comment** until it is deleted: its panel and the reports tell each answer that held a note, in order, and when its author changed the comment after one. `State:` opens the answer that stands; a shortened report keeps the last entry of each side.
+- **Its author answers back** in the **Reply** field its panel opens on, under what was said, rather than over their own words. The reply opens the comment again and waits for the next Send. They can change it until an answer covers it. A report ends the words of a comment with the reply not answered yet, as `Asked now`, and tells a draft.
+- **What was said stays with the comment** until it is deleted: its panel and the reports tell each answer that held a note and each reply, in order, and when its author changed the comment after one. The list tells the last thing said, `You` opening what its author said. `State:` opens the answer that stands; a shortened report keeps the last entry of each side.
 
 ## Remarking on Protomatic itself
 
@@ -292,7 +293,7 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 - **A menu** opens as the mouse reaches its entry. One that was clicked stays until a press outside or `Escape`.
 - **The arrows** move in the bar and its menus, `Enter` presses, `Escape` closes one menu at a time.
 - **An unreachable server**, or comments it did not save, turn the handle into a red "!"; its tooltip tells which.
-- **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by writing in the comment or it is closed.
+- **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by replying in the comment or it is closed.
 - **While you pinch the page**, the layer stands in the part of it you see.
 - **Hide the handle**, under "⋯", leaves nothing of it in view at rest, a variant's place and questions waiting included: `Alt+Space` opens the bar. It still shows while you pick, and when comments are not saved. The choice holds for every page and window of the site in this browser, until **Show the handle**, in the same menu. It is not offered where touch is the only pointer.
 - **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
@@ -315,7 +316,7 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 
 With `Alt`, a notch of the wheel is one element, and so is a whole swipe on a trackpad. What the wheel or the arrows select holds until the pointer reaches another element, moved there or brought under it by a scroll.
 
-A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done, passed on or awaiting its author: picking then starts a new one. The mark of a comment opens the comment itself.
+A picked element opens a menu of **Comment**, **Good** and **Bad**, Comment under the pointer. Picked again, it opens the same menu, acting on its comment, until an agent answers that it is done or passed on: picking then starts a new one. One awaiting its author opens instead, to reply, a text written first being the reply. The mark of a comment opens the comment itself.
 
 An element is found again after a redraw by its position, its text and the text around it. When only its position tells it from others alike, it counts as gone. What was left on an element that is gone, or hidden, stays saved: the count under "⋯" gives it as `not showing`, and the list, opened from that count, holds it before the others of the page. The marks and the counts concern the comments not done; the list holds the done ones last, each reopened by writing in it.
 
@@ -478,7 +479,7 @@ An agent reads the folder without this package.
 
 | File             | Holds                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `comments.json`  | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`                                                                                                                                                                                                                              |
+| `comments.json`  | `sessions`, `visits` and `comments`, three lists: a comment's `visit` is a visit's `id`, and a visit's `session` is a session's `id`. A comment's `replies` hold the `text` of each and when it last `changed`                                                                                                                                                    |
 | `sent.json`      | `at`, when the author last pressed Send, the `address` they were on, private parameters left out, and `comments`, when each had last `changed` then, by its id. An agent waits for it, then deletes it                                                                                                                                                            |
 | `sources.json`   | Where the files of the pages were at the last Send: the `server`, `root`, `base`, `folders`, `states`, the files `loaded`, the `scales` and the `privacy`                                                                                                                                                                                                         |
 | `reported.json`  | What `protomatic wait` printed last: `at`, and when each comment had `changed`. The command leaves `sent.json` in place                                                                                                                                                                                                                                           |

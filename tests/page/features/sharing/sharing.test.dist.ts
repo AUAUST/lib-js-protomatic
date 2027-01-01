@@ -20,6 +20,7 @@ import {
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
+import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 type Page = Awaited<ReturnType<typeof shop.openPage>>;
@@ -72,7 +73,7 @@ const recover = 'window.isFailing = false; window.dispatchEvent(new Event("focus
 
 const mark = `${layer}.shadowRoot.querySelector(".mark")`;
 
-const written = `${editor}?.querySelector("textarea").value`;
+const written = `${fieldNamed("Confident")}?.value`;
 
 const stored = 'Object.keys(localStorage).filter((key) => key.startsWith("protomatic:http")).map((key) => localStorage.getItem(key)).join()';
 
@@ -295,17 +296,13 @@ test("a comment saved shows in the other page, leaving the one written there as 
 
   await second.call("Input.insertText", { text: "Smaller" });
 
-  await expectOn(first, `${editor}?.querySelector("textarea").value`).toBe(
-    "Larger",
-  );
+  await expectOn(first, written).toBe("Larger");
 
   await expect.poll(async () => (await shop.readComments()).length).toBe(2);
 
   await first.call("Input.insertText", { text: " still" });
 
-  expect(
-    await first.evaluate(`${editor}.querySelector("textarea").value`),
-  ).toBe("Larger still");
+  expect(await first.evaluate(written)).toBe("Larger still");
 
   await first.press("Escape");
 

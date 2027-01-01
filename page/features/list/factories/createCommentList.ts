@@ -1,7 +1,7 @@
 import { filter, flatMap, map } from "@auaust/toolkit/array";
 
 import { nameOf, type PageComment } from "#page/authoring/client";
-import { describeAnswer, isAwaiting } from "#page/authoring/comments";
+import { isAwaiting } from "#page/authoring/comments";
 import { describePlace } from "#page/features/list/utils/describePlace.ts";
 import { groupComments } from "#page/features/list/utils/groupComments.ts";
 import { build, buildButton } from "#page/interface/dom";
@@ -94,18 +94,16 @@ export function createCommentList(
   function buildEntry(comment: PageComment): HTMLElement {
     const entry = buildButton(nameOf(comment), () => void onOpen(comment.id));
 
-    const answer = reading.answerTo(comment);
-
     const standing = reading.standingOf(comment);
 
-    const isApart = isAwaiting(answer);
+    const isApart = isAwaiting(reading.answerTo(comment));
 
     const told = filter(
       [
         comment.draft ? "not finished" : "",
         isApart || standing === "gone" ? describePlace(comment, standing) : "",
         isApart && reading.isAway(comment) ? "its element not showing now" : "",
-        describeAnswer(answer),
+        reading.describeLastSaid(comment),
       ],
       (text) => text !== "",
     );

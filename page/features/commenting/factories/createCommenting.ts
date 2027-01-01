@@ -1,7 +1,8 @@
 import { readComment } from "#notes";
-import { createCommentClient } from "#page/authoring/client";
-import { createCommentBook } from "#page/authoring/comments";
+import { createCommentClient, type PageComment } from "#page/authoring/client";
+import { createCommentBook, type CommentBook } from "#page/authoring/comments";
 import { createReactions } from "#page/authoring/reactions";
+import { createReply } from "#page/authoring/replies";
 import { createTexts } from "#page/authoring/texts";
 import { createTracker } from "#page/authoring/tracking";
 import { createVerdict } from "#page/authoring/verdicts";
@@ -20,6 +21,7 @@ import { commentPage } from "#page/features/commenting/operations/commentPage.ts
 import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
+import type { Attachment } from "#page/authoring/attachments";
 import type { Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 import type { Commenting } from "#page/features/commenting/apis";
@@ -40,6 +42,21 @@ interface CommentingOptions {
   showVariant(name: string): Promise<void>;
 }
 
+function createAttachments(
+  book: CommentBook<PageComment>,
+): readonly Attachment[] {
+  return [
+    createReply(book.answeredUpTo),
+    createVerdict(),
+    createTexts(),
+    createReactions(),
+  ];
+}
+
+function rereadQuietly(book: CommentBook<PageComment>): Promise<void> {
+  return book.refresh().catch((error: unknown) => void console.error(error));
+}
+
 export function createCommenting(
   host: LayerHost,
   { bar, writing, pages, address, showVariant }: CommentingOptions,
@@ -47,6 +64,8 @@ export function createCommenting(
   const draft = createDraft(host, () => void picking.start());
 
   const tracker = createTracker();
+
+  const reread = () => rereadQuietly(book);
 
   const client = createCommentClient(address);
 
@@ -57,7 +76,7 @@ export function createCommenting(
     onSave: pages.tellChange,
   });
 
-  const attachments = [createVerdict(), createTexts(), createReactions()];
+  const attachments = createAttachments(book);
 
   const places = createCommentPlaces(host.root, {
     book,
@@ -108,6 +127,7 @@ export function createCommenting(
     standingOf: places.standingOf,
     isDone: book.isDone,
     answerTo: book.answerTo,
+    describeLastSaid: book.describeLastSaid,
     summarize: (comment) => summarizeComment(attachments, comment),
     anchor: bar.bounds,
     onOpen: opening.open,
@@ -132,10 +152,6 @@ export function createCommenting(
     writer.refresh();
     bar.refresh();
     pages.refresh();
-  }
-
-  function reread(): Promise<void> {
-    return book.refresh().catch((error: unknown) => void console.error(error));
   }
 
   bar.extend(

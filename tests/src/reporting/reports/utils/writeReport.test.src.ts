@@ -85,6 +85,7 @@ test("a shortened exchange keeps the last entry of each side", () => {
     {
       speaker: "author",
       at: "2",
+      text: null,
     },
     {
       speaker: "agent",
@@ -95,6 +96,7 @@ test("a shortened exchange keeps the last entry of each side", () => {
     {
       speaker: "author",
       at: "4",
+      text: null,
     },
   ] as const;
 

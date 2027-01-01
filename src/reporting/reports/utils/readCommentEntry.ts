@@ -17,7 +17,7 @@ export function readCommentEntry(
 
   return {
     ...comment,
-    exchange: readExchange(saved, answers),
+    exchange: readExchange(comment, answers),
     address: visit.address,
     moment: writeMoment(comment),
     told: map(

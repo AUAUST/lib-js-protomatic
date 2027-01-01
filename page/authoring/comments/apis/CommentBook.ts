@@ -16,10 +16,19 @@ export interface CommentBook<Kept extends Note> {
    */
   answerTo(comment: Kept): Answer | null;
   /**
+   * The version of a comment last answered, `null` when nothing was said of it.
+   */
+  answeredUpTo(comment: Kept): string | null;
+  /**
    * What was said of a comment since its first answer, in order, each as its
-   * author reads it, but the change they are writing.
+   * author reads it, but what they can still change.
    */
   describeExchange(comment: Kept): readonly string[];
+  /**
+   * The last thing said of a comment as its author reads it, a reply not answered
+   * yet included, `""` when nothing was since it was written.
+   */
+  describeLastSaid(comment: Kept): string;
   /**
    * Whether a comment is closed, waiting for nobody.
    */

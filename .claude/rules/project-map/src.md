@@ -45,6 +45,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    │  ├─ comments  Hold what the author writes, in one store of the server each, losing nothing the server has not confirmed.
    │  ├─ editor  Let the author fill in what is attached to one note, beside the element it is on, if any.
    │  ├─ reactions  Attach reactions to an element in a few presses: good or bad, on a subject, for a precise point.
+   │  ├─ replies  Let the author of a comment answer what was said of it, in words of their own.
    │  ├─ tags  Offer the names a comment or a reaction can take, those of the project after the default ones, and take a new one.
    │  ├─ texts  Attach a written comment to an element, in three texts by how sure its author is.
    │  ├─ tracking  Know where in the page each comment stands, as the page changes.

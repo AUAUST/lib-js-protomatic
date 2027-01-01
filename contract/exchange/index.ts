@@ -7,6 +7,7 @@ export { isReloaded } from "#exchange/utils/isReloaded.ts";
 export { nestSelector } from "#exchange/utils/nestSelector.ts";
 export { pathOf } from "#exchange/utils/pathOf.ts";
 export { readExchange } from "#exchange/utils/readExchange.ts";
+export { readUnanswered } from "#exchange/utils/readUnanswered.ts";
 export { splitSelectors } from "#exchange/utils/splitSelectors.ts";
 export type { ProjectDeclaration } from "#exchange/ports/ProjectDeclaration.ts";
 export type { Answer } from "#exchange/types/Answer.ts";

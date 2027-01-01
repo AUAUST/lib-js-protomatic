@@ -1,17 +1,37 @@
-import { isString } from "@auaust/toolkit";
-import { find } from "@auaust/toolkit/array";
+import { filter } from "@auaust/toolkit/array";
 
+import { isAwaiting } from "#page/authoring/comments";
 import { readVariantOn } from "#page/authoring/visits";
 import { createElementMenu } from "#page/features/commenting/factories/createElementMenu.ts";
 import { createTextMenu } from "#page/features/commenting/factories/createTextMenu.ts";
-import { addReaction } from "#page/features/commenting/utils/addReaction.ts";
-import { addText } from "#page/features/commenting/utils/addText.ts";
+import { addAt } from "#page/features/commenting/utils/addAt.ts";
+import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags.ts";
 import { createPicker } from "#page/interface/picker";
-import type { Reaction } from "#page/authoring/client";
+import type { PageComment, Reaction } from "#page/authoring/client";
 import type { CommentPicking } from "#page/features/commenting/apis";
 import type { CommentPickingOptions } from "#page/features/commenting/types";
 import type { LayerHost } from "#page/reading/host";
+
+function readReactions(
+  writer: CommentPickingOptions["writer"],
+  id: string,
+): readonly Reaction[] {
+  return writer.submission(id)?.comment.reactions ?? [];
+}
+
+function findOn(
+  element: Element,
+  tracker: CommentPickingOptions["tracker"],
+  book: CommentPickingOptions["book"],
+  writer: CommentPickingOptions["writer"],
+): PageComment | null {
+  const left = filter(tracker.commentsOn(element), ({ id }) => {
+    return writer.submission(id) !== null;
+  });
+
+  return findLeft(left, readVariantOn(element), book);
+}
 
 export function createCommentPicking(
   host: LayerHost,
@@ -40,10 +60,7 @@ export function createCommentPicking(
   let isFollowing = false;
 
   const listTags = () => listOfferedTags(book);
-
-  function reactionsOf(id: string): readonly Reaction[] {
-    return writer.submission(id)?.comment.reactions ?? [];
-  }
+  const reactionsOf = (id: string) => readReactions(writer, id);
 
   const picker = createPicker(host, {
     onToggle(picking) {
@@ -64,15 +81,14 @@ export function createCommentPicking(
       }
     },
     onPick(element, at) {
-      const variant = readVariantOn(element);
+      const existing = findOn(element, tracker, book, writer);
 
-      const existing = find(tracker.commentsOn(element), (comment) => {
-        return (
-          (variant === null || comment.variant === variant) &&
-          book.isGrowing(comment) &&
-          writer.submission(comment.id) !== null
-        );
-      });
+      if (existing && isAwaiting(book.answerTo(existing))) {
+        opening.reply(existing.id, text);
+        tellPlaced();
+
+        return;
+      }
 
       const id = existing?.id ?? opening.start(element);
 
@@ -98,15 +114,9 @@ export function createCommentPicking(
       const comment = writer.submission(id)?.comment;
 
       if (comment) {
-        writer.write(
-          id,
-          isString(place)
-            ? addText(comment, place, text)
-            : addReaction(comment, place, text),
-        );
+        writer.write(id, addAt(comment, place, text));
 
-        forgetText(text);
-        pages.tell({ type: "place", text });
+        tellPlaced();
       }
 
       writer.drop();
@@ -119,6 +129,15 @@ export function createCommentPicking(
     if (draft.text() === placed) {
       draft.clear();
     }
+  }
+
+  function tellPlaced(): void {
+    if (text === "") {
+      return;
+    }
+
+    forgetText(text);
+    pages.tell({ type: "place", text });
   }
 
   function startWith(given: string): void {

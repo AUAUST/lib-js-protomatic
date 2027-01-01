@@ -71,6 +71,7 @@ export function createRemarks(
         draft: true,
         written: now,
         changed: now,
+        replies: [],
         ...readMoment(),
         leftOut: readLeftOut(described),
       },

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { editor, layer, nested, status } from "#tests/constants.ts";
+import { editor, layer, longLimit, nested, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
@@ -19,9 +19,12 @@ const {
   waitForSend,
 } = shop;
 
-test("a comment shows on its variant alone, or in the container naming it, and is listed once that variant is gone", async () => {
-  await shop.restart({
-    page: `<!doctype html>
+test(
+  "a comment shows on its variant alone, or in the container naming it, and is listed once that variant is gone",
+  { timeout: longLimit },
+  async () => {
+    await shop.restart({
+      page: `<!doctype html>
 <title>Cups</title>
 <h1>Cups</h1>
 <main></main>
@@ -41,177 +44,183 @@ test("a comment shows on its variant alone, or in the container naming it, and i
   };
   declare(["B", "A"]);
 </script>`,
-    server: {
-      cors: {},
-    },
-  });
+      server: {
+        cors: {},
+      },
+    });
 
-  const marks = `${layer}.shadowRoot.querySelectorAll('.mark').length`;
+    const marks = `${layer}.shadowRoot.querySelectorAll('.mark').length`;
 
-  const shown = "document.querySelector('main').className";
+    const shown = "document.querySelector('main').className";
 
-  const list = `${layer}.shadowRoot.querySelector('.list').innerText`;
+    const list = `${layer}.shadowRoot.querySelector('.list').innerText`;
 
-  function entryUnder(title: string): string {
-    return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
-  }
+    function entryUnder(title: string): string {
+      return `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((each) => each.textContent === '${title}').nextElementSibling`;
+    }
 
-  await open(`${shop.project.address}?protomatic-variant=A`);
+    await open(`${shop.project.address}?protomatic-variant=A`);
 
-  await comment("document.querySelector('main b')", "Of A");
+    await comment("document.querySelector('main b')", "Of A");
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  await openBar();
+    await openBar();
 
-  await shop.page.click(buttonNamed("Page"));
+    await shop.page.click(buttonNamed("Page"));
 
-  await shop.page.call("Input.insertText", { text: "All of A" });
+    await shop.page.call("Input.insertText", { text: "All of A" });
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  expect(await shop.page.evaluate(status)).toBe("2 comments");
+    expect(await shop.page.evaluate(status)).toBe("2 comments");
 
-  await shop.page.press("Digit1", { alt: true });
+    await shop.page.press("Digit1", { alt: true });
 
-  await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
+    await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
 
-  await expect.poll(() => shop.page.evaluate(status)).toBe("0 comments");
+    await expect.poll(() => shop.page.evaluate(status)).toBe("0 comments");
 
-  expect(await shop.page.evaluate(marks)).toBe(0);
+    expect(await shop.page.evaluate(marks)).toBe(0);
 
-  await openBar();
+    await openBar();
 
-  await shop.page.click(buttonNamed("Page"));
+    await shop.page.click(buttonNamed("Page"));
 
-  expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe("");
+    expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
+      "",
+    );
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  await shop.page.evaluate(
-    "window.drawn = []; window.late = new Promise((done) => { window.draw = done; }); 0",
-  );
+    await shop.page.evaluate(
+      "window.drawn = []; window.late = new Promise((done) => { window.draw = done; }); 0",
+    );
 
-  await toggleList();
+    await toggleList();
 
-  await shop.page.click(entryUnder("This page, variant A"));
+    await shop.page.click(entryUnder("This page, variant A"));
 
-  await shop.page.press("Digit1", { alt: true });
+    await shop.page.press("Digit1", { alt: true });
 
-  await shop.page.evaluate("window.draw(); window.late = undefined; 0");
+    await shop.page.evaluate("window.draw(); window.late = undefined; 0");
 
-  await expect
-    .poll(() => shop.page.evaluate("window.drawn"))
-    .toEqual(["A", "B"]);
+    await expect
+      .poll(() => shop.page.evaluate("window.drawn"))
+      .toEqual(["A", "B"]);
 
-  expect(await shop.page.evaluate(editor)).toBeNull();
+    expect(await shop.page.evaluate(editor)).toBeNull();
 
-  await toggleList();
+    await toggleList();
 
-  await shop.page.click(entryUnder("This page, variant A"));
+    await shop.page.click(entryUnder("This page, variant A"));
 
-  await expect
-    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-    .toBe("Of A");
+    await expect
+      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+      .toBe("Of A");
 
-  expect(await shop.page.evaluate(shown)).toBe("A");
+    expect(await shop.page.evaluate(shown)).toBe("A");
 
-  expect(await shop.page.evaluate("location.search")).toBe(
-    "?protomatic-variant=A",
-  );
+    expect(await shop.page.evaluate("location.search")).toBe(
+      "?protomatic-variant=A",
+    );
 
-  expect(await shop.page.evaluate(marks)).toBe(1);
+    expect(await shop.page.evaluate(marks)).toBe(1);
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  await comment("document.querySelector('section b')", "Of B");
+    await comment("document.querySelector('section b')", "Of B");
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  expect(await shop.page.evaluate(marks)).toBe(2);
+    expect(await shop.page.evaluate(marks)).toBe(2);
 
-  await send();
+    await send();
 
-  const { stdout } = await waitForSend();
+    const { stdout } = await waitForSend();
 
-  expect(stdout).toContain("on variant A");
+    expect(stdout).toContain("on variant A");
 
-  expect(stdout).toContain("on variant B");
+    expect(stdout).toContain("on variant B");
 
-  const saved = await readComments();
+    const saved = await readComments();
 
-  expect(saved).toMatchObject([
-    { confident: "Of A", variant: "A" },
-    { confident: "All of A", variant: "A" },
-    { confident: "Of B", variant: "B" },
-  ]);
+    expect(saved).toMatchObject([
+      { confident: "Of A", variant: "A" },
+      { confident: "All of A", variant: "A" },
+      { confident: "Of B", variant: "B" },
+    ]);
 
-  await shop.page.evaluate("declare(['B', 'C'])");
+    await shop.page.evaluate("declare(['B', 'C'])");
 
-  await expect.poll(() => shop.page.evaluate(status)).toBe("1 comment");
+    await expect.poll(() => shop.page.evaluate(status)).toBe("1 comment");
 
-  expect(await shop.page.evaluate(marks)).toBe(1);
+    expect(await shop.page.evaluate(marks)).toBe(1);
 
-  await answer([saved[0].id], "awaiting", "Which cup?");
+    await answer([saved[0].id], "awaiting", "Which cup?");
 
-  await expect
-    .poll(() => shop.page.evaluate(status))
-    .toBe("1 comment, 1 question for you");
+    await expect
+      .poll(() => shop.page.evaluate(status))
+      .toBe("1 comment, 1 question for you");
 
-  await toggleList();
+    await toggleList();
 
-  await expect.poll(() => shop.page.evaluate(list)).toContain("Which cup?");
+    await expect.poll(() => shop.page.evaluate(list)).toContain("Which cup?");
 
-  expect(await shop.page.evaluate(list)).toContain(
-    "left on variant A, now gone",
-  );
+    expect(await shop.page.evaluate(list)).toContain(
+      "left on variant A, now gone",
+    );
 
-  await shop.page.click(entryUnder("Questions for you"));
+    await shop.page.click(entryUnder("Questions for you"));
 
-  expect(await shop.page.evaluate(`${editor}.innerText`)).toContain(
-    "Which cup?",
-  );
+    expect(await shop.page.evaluate(`${editor}.innerText`)).toContain(
+      "Which cup?",
+    );
 
-  expect(await shop.page.evaluate(shown)).toBe("B");
+    expect(await shop.page.evaluate(shown)).toBe("B");
 
-  await shop.page.press("Escape");
+    await shop.page.press("Escape");
 
-  await shop.page.evaluate("window.protomatic = {}");
+    await shop.page.evaluate("window.protomatic = {}");
 
-  await expect
-    .poll(() => {
-      return shop.page.evaluate(status);
-    })
-    .toBe("3 comments, 1 question for you");
+    await expect
+      .poll(() => {
+        return shop.page.evaluate(status);
+      })
+      .toBe("3 comments, 1 question for you");
 
-  await shop.page.evaluate("location.assign('/other')");
+    await shop.page.evaluate("location.assign('/other')");
 
-  await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
+    await expect.poll(() => shop.page.evaluate(shown)).toBe("B");
 
-  await expect
-    .poll(() => {
-      return shop.page.evaluate(status);
-    })
-    .toBe("3 comments, 1 question for you");
+    await expect
+      .poll(() => {
+        return shop.page.evaluate(status);
+      })
+      .toBe("3 comments, 1 question for you");
 
-  await toggleList();
+    await toggleList();
 
-  await shop.page.click(entryUnder("Questions for you"));
+    await shop.page.click(entryUnder("Questions for you"));
 
-  await expect
-    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-    .toBe("Of A");
+    await expect
+      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+      .toBe("Of A");
 
-  expect(await shop.page.evaluate("location.pathname + location.search")).toBe(
-    "/?protomatic-variant=A",
-  );
+    expect(
+      await shop.page.evaluate("location.pathname + location.search"),
+    ).toBe("/?protomatic-variant=A");
 
-  expect(await shop.page.evaluate(shown)).toBe("A");
-});
+    expect(await shop.page.evaluate(shown)).toBe("A");
+  },
+);
 
-test("a question waits for its author in the bar and first in the list, whatever its variant or page, until answered or closed", async () => {
-  await shop.restart({
-    page: `<!doctype html>
+test(
+  "a question waits for its author in the bar and first in the list, whatever its variant or page, until answered or closed",
+  { timeout: longLimit },
+  async () => {
+    await shop.restart({
+      page: `<!doctype html>
 <title>Cups</title>
 <h1>Cups</h1>
 <script>
@@ -220,89 +229,92 @@ test("a question waits for its author in the bar and first in the list, whatever
     applyVariant() {},
   };
 </script>`,
-    server: {
-      cors: {},
-    },
-  });
-
-  const headings = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].map((each) => each.textContent)`;
-
-  const questions = `[...${layer}.shadowRoot.querySelectorAll('.list button')].slice(0, 3).map((each) => each.querySelector('small').textContent)`;
-
-  function told(count: string) {
-    return expect.poll(() => shop.page.evaluate(status)).toBe(count);
-  }
-
-  for (const [address, text] of [
-    ["other?protomatic-variant=A", "Elsewhere"],
-    ["?protomatic-variant=B", "On another"],
-    ["?protomatic-variant=A", "Shown"],
-  ] as const) {
-    await shop.page.call("Page.navigate", {
-      url: `${shop.project.address}${address}`,
+      server: {
+        cors: {},
+      },
     });
 
-    await expect
-      .poll(() => {
-        return shop.page.evaluate(`${status} ?? null`);
-      })
-      .toBeTruthy();
+    const headings = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].map((each) => each.textContent)`;
 
-    await comment("document.querySelector('h1')", text);
+    const questions = `[...${layer}.shadowRoot.querySelectorAll('.list button')].slice(0, 3).map((each) => each.querySelector('small').textContent)`;
+
+    function told(count: string) {
+      return expect.poll(() => shop.page.evaluate(status)).toBe(count);
+    }
+
+    for (const [address, text] of [
+      ["other?protomatic-variant=A", "Elsewhere"],
+      ["?protomatic-variant=B", "On another"],
+      ["?protomatic-variant=A", "Shown"],
+    ] as const) {
+      await shop.page.call("Page.navigate", {
+        url: `${shop.project.address}${address}`,
+      });
+
+      await expect
+        .poll(() => {
+          return shop.page.evaluate(`${status} ?? null`);
+        })
+        .toBeTruthy();
+
+      await comment("document.querySelector('h1')", text);
+
+      await shop.page.press("Escape");
+
+      await expect
+        .poll(async () => {
+          return (await readComments()).at(-1)?.confident;
+        })
+        .toBe(text);
+    }
+
+    await told("2 comments");
+
+    const [elsewhere, another, here] = await readComments();
+
+    await answer([elsewhere.id, another.id, here.id], "awaiting", "Which?");
+
+    await told("2 comments, 3 questions for you");
+
+    await toggleList();
+
+    expect(await shop.page.evaluate(headings)).toEqual(["Questions for you"]);
+
+    expect(await shop.page.evaluate(questions)).toEqual([
+      "on /other, variant A",
+      "on variant B",
+      "on variant A",
+    ]);
+
+    await answer([elsewhere.id], "done");
+
+    await told("1 comment, 2 questions for you");
+
+    await shop.page.click(
+      `${layer}.shadowRoot.querySelector('.list h2').nextElementSibling`,
+    );
+
+    await expect
+      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
+      .toBe("On another");
+
+    await shop.page.call("Input.insertText", { text: ", the blue" });
+
+    await told("1 comment, 1 question for you");
 
     await shop.page.press("Escape");
 
-    await expect
-      .poll(async () => {
-        return (await readComments()).at(-1)?.confident;
-      })
-      .toBe(text);
-  }
+    await answer([here.id], "done");
 
-  await told("2 comments");
+    await told("1 comment");
 
-  const [elsewhere, another, here] = await readComments();
+    await toggleList();
 
-  await answer([elsewhere.id, another.id, here.id], "awaiting", "Which?");
-
-  await told("2 comments, 3 questions for you");
-
-  await toggleList();
-
-  expect(await shop.page.evaluate(headings)).toEqual(["Questions for you"]);
-
-  expect(await shop.page.evaluate(questions)).toEqual([
-    "on /other, variant A",
-    "on variant B",
-    "on variant A",
-  ]);
-
-  await answer([elsewhere.id], "done");
-
-  await told("1 comment, 2 questions for you");
-
-  await shop.page.click(
-    `${layer}.shadowRoot.querySelector('.list h2').nextElementSibling`,
-  );
-
-  await expect
-    .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-    .toBe("On another");
-
-  await shop.page.call("Input.insertText", { text: ", the blue" });
-
-  await told("1 comment, 1 question for you");
-
-  await shop.page.press("Escape");
-
-  await answer([here.id], "done");
-
-  await told("1 comment");
-
-  await toggleList();
-
-  expect(await shop.page.evaluate(headings)).not.toContain("Questions for you");
-});
+    expect(await shop.page.evaluate(headings)).not.toContain(
+      "Questions for you",
+    );
+  },
+);
 
 test("a variant is kept or dropped from its switcher, changed or taken back there, and a report opens on the verdicts", async () => {
   await shop.restart({

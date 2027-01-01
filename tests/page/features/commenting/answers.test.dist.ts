@@ -5,10 +5,17 @@ import type { ServerResponse } from "node:http";
 import { expect, test, vi } from "vitest";
 
 import { sleep } from "@auaust/toolkit";
-import { endsWith } from "@auaust/toolkit/string";
+import { endsWith, raw } from "@auaust/toolkit/string";
 
-import { editor, layer, shopPage, status } from "#tests/constants.ts";
+import {
+  editor,
+  layer,
+  longLimit,
+  shopPage,
+  status,
+} from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -223,12 +230,15 @@ test(
       "1 comment, 1 question for you",
     );
 
-    await comment(title, "Bolder too");
+    await pick();
+
+    await shop.page.click(title);
+
+    await shop.page.call("Input.insertText", { text: "A third larger" });
 
     await vi.waitFor(async () => {
       expect(await readComments()).toMatchObject([
-        { confident: "Larger" },
-        { confident: "Bolder too" },
+        { confident: "Larger", replies: [{ text: "A third larger" }] },
       ]);
     });
   },
@@ -301,6 +311,185 @@ test("the panel of a comment tells its answer above the fields, while its author
     /Agent, awaiting its author since \S+: Which size\?\nAuthor, \S+: changed the comment\n/u,
   );
 });
+
+test(
+  "a reply opens a comment done again, and stays asked under an answer given while it is written",
+  { timeout: longLimit },
+  async () => {
+    const mark = `${layer}.shadowRoot.querySelector('.mark')`;
+
+    const listed = `${layer}.shadowRoot.querySelector('.list button')`;
+
+    const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
+
+    const reply = `${fieldNamed("Reply")}?.value`;
+
+    const isHeld = `${layer}.shadowRoot.activeElement === ${fieldNamed("Reply")}`;
+
+    await open(shop.project.address);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await send();
+
+    await waitForSend();
+
+    const [{ id }] = await readComments();
+
+    await answer([id], "done", "Now 32px");
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(mark)).toBeNull();
+    });
+
+    await toggleList();
+
+    await shop.page.click(listed);
+
+    expect(await shop.page.evaluate(isHeld)).toBe(true);
+
+    await shop.page.call("Input.insertText", { text: "Too large" });
+
+    await send();
+
+    const first = (await waitForSend()).stdout;
+
+    expect(first).toMatch(
+      /Agent, done since \S+: Now 32px\nconfident: Larger\nAsked now, \S+: Too large\n/u,
+    );
+
+    await vi.waitFor(async () => {
+      await shop.page.click(mark);
+    });
+
+    expect(await shop.page.evaluate(reply)).toBe("Too large");
+
+    await shop.page.call("Input.insertText", { text: " still" });
+
+    await vi.waitFor(async () => {
+      expect((await readComments())[0].replies).toMatchObject([
+        { text: "Too large still" },
+      ]);
+    });
+
+    expect((await printOpen()).stdout).toMatch(
+      /Asked now, \S+ \(draft, may stop short\): Too large still\n/u,
+    );
+
+    const { stdout } = await answer([id], "done", "Now 28px");
+
+    expect(stdout).toMatch(new RegExp(raw`Still open, .+: ${id}\n`, "u"));
+
+    await expect
+      .poll(() => shop.page.evaluate(told))
+      .toMatch(/Done, .+: Now 28px$/u);
+
+    expect(await shop.page.evaluate(reply)).toBe("Too large still");
+
+    await send();
+
+    expect((await waitForSend()).stdout).toMatch(
+      /Agent, done since \S+: Now 28px\nconfident: Larger\nAsked now, \S+: Too large still\n/u,
+    );
+
+    await answer([id], "awaiting", "26px?");
+
+    await shop.page.press("Escape");
+
+    await vi.waitFor(async () => {
+      await shop.page.click(mark);
+
+      expect(await shop.page.evaluate(told)).toContain("Too large still");
+    });
+
+    expect(await shop.page.evaluate(reply)).toBe("");
+
+    await shop.page.call("Input.insertText", { text: "Yes" });
+
+    await shop.page.press("Escape");
+
+    await toggleList();
+
+    expect(
+      await shop.page.evaluate(`${listed}.querySelector('small').textContent`),
+    ).toMatch(/^You, .+: Yes$/u);
+
+    await vi.waitFor(async () => {
+      expect((await readComments())[0].replies).toMatchObject([
+        { text: "Too large still" },
+        { text: "Yes" },
+      ]);
+    });
+  },
+);
+
+/**
+ * Writes in a field whichever page has the focus of the browser.
+ */
+function writeIn(name: string, text: string): string {
+  return `(() => {
+    const field = ${fieldNamed(name)};
+    field.value = "${text}";
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+  })()`;
+}
+
+test(
+  "a reply being written in one window is kept by another changing its comment",
+  { timeout: longLimit },
+  async () => {
+    await open(shop.project.address);
+
+    const other = await shop.openPage();
+
+    await createGestures(
+      () => other,
+      () => shop.project.folder,
+    ).open(shop.project.address);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await send();
+
+    await waitForSend();
+
+    const [{ id }] = await readComments();
+
+    await answer([id], "awaiting", "Which size?");
+
+    try {
+      const openMark = `${layer}.shadowRoot.querySelector('.mark').click()`;
+
+      await vi.waitFor(async () => {
+        await shop.page.evaluate(openMark);
+
+        expect(
+          await shop.page.evaluate(`Boolean(${fieldNamed("Reply")})`),
+        ).toBe(true);
+      });
+
+      await shop.page.evaluate(writeIn("Reply", "32px"));
+
+      await vi.waitFor(async () => {
+        await other.evaluate(openMark);
+
+        expect(await other.evaluate(`${fieldNamed("Reply")}?.value`)).toBe(
+          "32px",
+        );
+      });
+
+      await other.evaluate(writeIn("Confident", "Bigger"));
+
+      await vi.waitFor(async () => {
+        expect(await readComments()).toMatchObject([
+          { confident: "Bigger", replies: [{ text: "32px" }] },
+        ]);
+      });
+    } finally {
+      await other.close();
+    }
+  },
+);
 
 test("a comment amended while the agent acts on it stays open", async () => {
   await open(shop.project.address);

@@ -1,6 +1,7 @@
 import { isNumber } from "@auaust/toolkit";
 
 import { fieldsOf } from "#notes/utils/fieldsOf.ts";
+import { readReplies } from "#notes/utils/readReplies.ts";
 import { textOf } from "#notes/utils/textOf.ts";
 import { readLeftOut } from "#privacy";
 import type { Note, SavedNote } from "#notes/types";
@@ -12,6 +13,7 @@ export function readNote(saved: SavedNote): Note {
   const {
     page,
     draft,
+    replies,
     window,
     scroll,
     colorScheme,
@@ -32,6 +34,7 @@ export function readNote(saved: SavedNote): Note {
     draft: draft === true,
     written: textOf(saved.written),
     changed: textOf(saved.changed),
+    replies: readReplies(replies),
     window: isNumber(width) && isNumber(height) ? { width, height } : null,
     scroll: isNumber(x) && isNumber(y) ? { x, y } : null,
     colorScheme: colorScheme === "light" || colorScheme === "dark"

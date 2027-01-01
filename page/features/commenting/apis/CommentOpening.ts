@@ -12,8 +12,12 @@ export interface CommentOpening {
    */
   open(id: string): void;
   /**
+   * Opens a comment awaiting its author, `text` being their reply unless empty.
+   */
+  reply(id: string, text: string): void;
+  /**
    * Opens the comment on the whole page, starting it when none is open, `text`
-   * added to it unless empty.
+   * added to it unless empty, as a reply where it awaits its author.
    */
   openPage(text: string): void;
   /**

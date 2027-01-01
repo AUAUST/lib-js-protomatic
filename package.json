@@ -76,6 +76,7 @@
     "#page/authoring/editor/apis": "./page/authoring/editor/apis/index.ts",
     "#page/authoring/editor/types": "./page/authoring/editor/types/index.ts",
     "#page/authoring/reactions": "./page/authoring/reactions/index.ts",
+    "#page/authoring/replies": "./page/authoring/replies/index.ts",
     "#page/authoring/tags": "./page/authoring/tags/index.ts",
     "#page/authoring/texts": "./page/authoring/texts/index.ts",
     "#page/authoring/tracking": "./page/authoring/tracking/index.ts",

@@ -20,6 +20,7 @@ export type * from "#notes/types/PageComment.ts";
 export type * from "#notes/types/Reaction.ts";
 export type * from "#notes/types/Remark.ts";
 export type * from "#notes/types/Removal.ts";
+export type * from "#notes/types/Reply.ts";
 export type * from "#notes/types/RuleReach.ts";
 export type * from "#notes/types/SavedEntry.ts";
 export type * from "#notes/types/SavedNote.ts";

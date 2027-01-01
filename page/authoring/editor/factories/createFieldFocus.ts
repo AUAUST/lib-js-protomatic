@@ -21,7 +21,9 @@ export function createFieldFocus(
 
     const same = find(areas, ({ name }) => name === left?.name);
 
-    (same ?? written ?? areas[0])?.focus({ preventScroll: true });
+    const first = find(areas, ({ autofocus }) => autofocus);
+
+    (same ?? first ?? written ?? areas[0])?.focus({ preventScroll: true });
 
     if (same && left) {
       same.setSelectionRange(left.start, left.end, left.direction);

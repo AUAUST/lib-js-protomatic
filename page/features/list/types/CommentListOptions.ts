@@ -20,6 +20,10 @@ export interface CommentListOptions {
    * What an agent answered to it as it stands, `null` when nothing.
    */
   answerTo(comment: PageComment): Answer | null;
+  /**
+   * The last thing said of it and by whom, `""` when nothing was.
+   */
+  describeLastSaid(comment: PageComment): string;
   summarize(comment: PageComment): string;
   /**
    * What the list opens beside, unless its author moved it.

@@ -1,13 +1,12 @@
-import { last, map } from "@auaust/toolkit/array";
+import { filter, includes, map } from "@auaust/toolkit/array";
 
-import { readExchange, type Answers } from "#exchange";
-import { writeAnswer } from "#page/authoring/comments/utils/writeAnswer.ts";
-import { writeTime } from "#page/authoring/comments/utils/writeTime.ts";
+import { readExchange, readUnanswered, type Answers } from "#exchange";
+import { writeEntry } from "#page/authoring/comments/utils/writeEntry.ts";
 import type { Note } from "#page/authoring/client";
 
 /**
  * Tells the author what was said of a comment since its first answer, in order,
- * but the change they are writing.
+ * but the reply no answer fixed yet and the change they are writing.
  */
 export function describeExchange(
   comment: Note,
@@ -15,11 +14,14 @@ export function describeExchange(
 ): readonly string[] {
   const exchange = readExchange(comment, answers);
 
-  const isChanging = comment.draft && last(exchange)?.speaker === "author";
+  const unanswered = readUnanswered(exchange);
 
-  return map(isChanging ? exchange.slice(0, -1) : exchange, (entry) => {
-    return entry.speaker === "agent"
-      ? writeAnswer(entry)
-      : `You, ${writeTime(entry.at)}: changed the comment`;
+  const told = filter(exchange, (entry) => {
+    return (
+      !includes(unanswered, entry) ||
+      (entry.speaker === "author" && entry.text === null && !comment.draft)
+    );
   });
+
+  return map(told, writeEntry);
 }

@@ -1,13 +1,31 @@
-import { find } from "@auaust/toolkit/array";
+import { filter } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 
 import { textNames } from "#notes/constants";
+import { isAwaiting } from "#page/authoring/comments";
+import { addReply } from "#page/authoring/replies";
 import { completeSubmission, readVariantOn } from "#page/authoring/visits";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
 import { addText } from "#page/features/commenting/utils/addText.ts";
+import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
 import type { Submission } from "#page/authoring/client";
 import type { CommentOpening } from "#page/features/commenting/apis";
 import type { CommentOpeningOptions } from "#page/features/commenting/types";
+
+function openElsewhere(
+  writer: CommentOpeningOptions["writer"],
+  { comment, visit }: Submission,
+): void {
+  const {
+    pathname,
+    search,
+    hash,
+  } = new URL(visit.address || comment.page, location.href);
+
+  writer.close();
+  writer.openLater(comment.id);
+  location.assign(`${pathname}${search}${hash}`);
+}
 
 export function createCommentOpening({
   book,
@@ -66,18 +84,6 @@ export function createCommentOpening({
     return id;
   }
 
-  function openElsewhere({ comment, visit }: Submission): void {
-    const {
-      pathname,
-      search,
-      hash,
-    } = new URL(visit.address || comment.page, location.href);
-
-    writer.close();
-    writer.openLater(comment.id);
-    location.assign(`${pathname}${search}${hash}`);
-  }
-
   function openHere(id: string): void {
     writer.open(id);
 
@@ -101,7 +107,7 @@ export function createCommentOpening({
     const standing = places.standingOf(comment);
 
     if (standing === "page") {
-      openElsewhere(submission);
+      openElsewhere(writer, submission);
     } else if (standing === "variant" && comment.variant !== null) {
       void showVariant(comment.variant).then(() => {
         if (places.standingOf(comment) === "here") {
@@ -113,18 +119,26 @@ export function createCommentOpening({
     }
   }
 
-  function openPage(text: string): void {
-    const variant = readVariantOn(null);
+  function reply(id: string, text: string): void {
+    const comment = writer.submission(id)?.comment;
 
-    const existing = find(book.all(), (comment) => {
-      return (
-        comment.page === location.pathname &&
-        comment.element === null &&
-        comment.verdict === null &&
-        (variant === null || comment.variant === variant) &&
-        book.isGrowing(comment)
-      );
+    if (comment && text !== "") {
+      writer.write(id, addReply(comment, text));
+    }
+
+    open(id);
+  }
+
+  function openPage(text: string): void {
+    const left = filter(book.all(), ({ page, element, verdict }) => {
+      return page === location.pathname && element === null && verdict === null;
     });
+
+    const existing = findLeft(left, readVariantOn(null), book);
+
+    if (existing && isAwaiting(book.answerTo(existing))) {
+      return void reply(existing.id, text);
+    }
 
     const id = existing?.id ?? start(null);
 
@@ -158,6 +172,7 @@ export function createCommentOpening({
   return {
     start,
     open,
+    reply,
     openPage,
     reopen,
     settle: () => completing,

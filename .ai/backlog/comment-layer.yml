@@ -178,3 +178,12 @@ entries:
     related:
       - BL-16451a
     created: 2027-01-01T12:31:23Z
+  - id: BL-1fea58
+    title: An answered reply still changed in a page not yet told the answer loses the words answered
+    sites:
+      - src/records/comments/factories/createCommentStore.ts
+    why: The page saves its whole comment; the store keeps the newest, replacing the reply
+    want: The store keeps each reply an answer covers
+    leads:
+      - "read on 2027-01-01 while building replies: the gap lasts until the page hears the answer"
+    created: 2027-01-01T13:05:41Z

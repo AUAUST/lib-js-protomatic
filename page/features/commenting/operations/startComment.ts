@@ -51,6 +51,7 @@ export function startComment(element: Element | null): Submission {
       draft: true,
       written: now,
       changed: now,
+      replies: [],
       ...moment,
       variant: readVariantOn(element),
       leftOut: readLeftOut(described),

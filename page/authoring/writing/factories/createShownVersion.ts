@@ -11,8 +11,15 @@ export function createShownVersion<Kept extends Note>(
   holding: Holding<Kept>,
   editor: Editor<Kept>,
   onCatchUp: () => void,
-): ShownVersion {
+): ShownVersion<Kept> {
   let shown = "";
+
+  let answered: string | null = null;
+
+  function show(note: Kept): void {
+    shown = note.changed;
+    answered = book.answeredUpTo(note);
+  }
 
   function catchUp(): void {
     const id = editor.opened();
@@ -23,10 +30,13 @@ export function createShownVersion<Kept extends Note>(
       return;
     }
 
-    const isNewer = known.comment.changed > shown;
+    const isNewer = (
+      known.comment.changed > shown ||
+      book.answeredUpTo(known.comment) !== answered
+    );
 
     if (isNewer) {
-      shown = known.comment.changed;
+      show(known.comment);
       editor.amend(known.comment);
     }
 
@@ -38,10 +48,5 @@ export function createShownVersion<Kept extends Note>(
     onCatchUp();
   }
 
-  return {
-    show(changed) {
-      shown = changed;
-    },
-    catchUp,
-  };
+  return { show, catchUp };
 }

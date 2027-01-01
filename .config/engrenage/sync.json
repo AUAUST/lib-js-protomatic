@@ -43,6 +43,7 @@
     "#page/authoring/editor/apis",
     "#page/authoring/editor/types",
     "#page/authoring/reactions",
+    "#page/authoring/replies",
     "#page/authoring/tags",
     "#page/authoring/texts",
     "#page/authoring/tracking",

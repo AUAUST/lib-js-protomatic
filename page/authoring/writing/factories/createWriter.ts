@@ -78,7 +78,7 @@ export function createWriter<Kept extends Note>(
     const changed = changeSubmission(written, { ...change, draft });
 
     if (draft) {
-      version.show(changed.comment.changed);
+      version.show(changed.comment);
     }
 
     holding.drop(id);
@@ -97,7 +97,7 @@ export function createWriter<Kept extends Note>(
       return;
     }
 
-    version.show(opening.comment.changed);
+    version.show(opening.comment);
     editor.open(opening.comment, field ?? holding.panelOf(id));
     editor.showExchange(listSaid(book, editor.opened()));
     remember();

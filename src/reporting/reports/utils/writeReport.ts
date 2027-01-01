@@ -11,6 +11,7 @@ import { arrangeComments } from "#reporting/reports/utils/arrangeComments.ts";
 import { createPlaceWriter } from "#reporting/reports/utils/createPlaceWriter.ts";
 import { createReachWriter } from "#reporting/reports/utils/createReachWriter.ts";
 import { keepNew } from "#reporting/reports/utils/keepNew.ts";
+import { writeAsked } from "#reporting/reports/utils/writeAsked.ts";
 import { writeCode } from "#reporting/reports/utils/writeCode.ts";
 import { writeDeclarations } from "#reporting/reports/utils/writeDeclarations.ts";
 import { writeExchange } from "#reporting/reports/utils/writeExchange.ts";
@@ -255,6 +256,7 @@ function writeAt(
       ...writeHeading(comment, index, detail),
       ...map(comment.reactions, writeReaction),
       ...(comment.verdict ? [] : writeTexts(comment)),
+      ...writeAsked(comment.exchange, comment.draft),
       writeWhere(comment, previous),
       ...writeKept(comment),
       ...(markup ? [writeMarkup(markup), ...writeScripts(markup)] : []),

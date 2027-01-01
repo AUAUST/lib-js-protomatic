@@ -12,7 +12,8 @@ interface AnswerOptions {
 }
 
 /**
- * Tells the author where comments stand, then prints which were answered.
+ * Tells the author where comments stand, then prints which were answered, and
+ * which stay open as their author wrote since.
  *
  * @throws {Error} When the folder does not hold one of them, none being answered.
  */
@@ -21,7 +22,10 @@ export async function answerComments(
   ids: readonly string[],
   given: AnswerOptions,
 ): Promise<void> {
-  const unknown = await createCommentStore(resolve(folder)).answer(ids, given);
+  const {
+    unknown,
+    reopened,
+  } = await createCommentStore(resolve(folder)).answer(ids, given);
 
   if (unknown.length > 0) {
     throw new Error(
@@ -30,4 +34,10 @@ export async function answerComments(
   }
 
   await print(`Answered as ${given.state}: ${join(ids, ", ")}\n`);
+
+  if (reopened.length > 0) {
+    await print(
+      `Still open, their author having written since you were told them: ${join(reopened, ", ")}\n`,
+    );
+  }
 }

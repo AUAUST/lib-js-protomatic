@@ -550,3 +550,8 @@ entries:
     tried: pnpm engrenage vitest:dist inside the sandbox
     stopped: Chrome profile socket refused; rerun outside the sandbox
     created: 2027-01-01T12:48:14Z
+  - id: FR-fb49e3
+    subject: Browser tests near the 5 s default limit fail beside others
+    tried: Running test files of the page side by side
+    stopped: Two variants tests take 3.8 s and 4.7 s alone; given longLimit
+    created: 2027-01-01T13:05:40Z

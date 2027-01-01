@@ -10,15 +10,27 @@ import { createRemovedLog } from "#records/comments/factories/createRemovedLog.t
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
 import { watchChanges } from "#records/comments/operations/watchChanges.ts";
 import { lastTold } from "#records/comments/utils/lastTold.ts";
+import { listReopened } from "#records/comments/utils/listReopened.ts";
 import { marksOf } from "#records/comments/utils/marksOf.ts";
 import { readFormerAnswers } from "#records/comments/utils/readFormerAnswers.ts";
 import { replaceAnswer } from "#records/comments/utils/replaceAnswer.ts";
 import { settleSent } from "#records/comments/utils/settleSent.ts";
 import type { Answer, Answers } from "#exchange";
-import type { NoteFile, Removal, SavedEntry, SavedSubmission } from "#notes";
+import type {
+  NoteFile,
+  Removal,
+  SavedEntry,
+  SavedNote,
+  SavedSubmission,
+} from "#notes";
 import type { SourceScope } from "#project/sources";
 import type { CommentStore } from "#records/comments/apis";
-import type { FormerAnswers, Reported, Sent } from "#records/comments/types";
+import type {
+  Answered,
+  FormerAnswers,
+  Reported,
+  Sent,
+} from "#records/comments/types";
 
 const answersFile = "answers.json";
 
@@ -63,6 +75,23 @@ function leaveOut(file: NoteFile, id: string): NoteFile {
     ...file,
     comments: filter(file.comments, (comment) => comment.id !== id),
   });
+}
+
+/**
+ * The answers of comments once `give` replaces some, those of no comment left out.
+ */
+function replaceEach(
+  comments: readonly SavedNote[],
+  answers: Answers,
+  give: (comment: SavedNote) => Answer | null,
+): Answers {
+  return fromEntries(
+    flatMap(comments, (comment) => {
+      const given = give(comment) ?? answers[comment.id];
+
+      return given === undefined ? [] : [[comment.id, given] as const];
+    }),
+  );
 }
 
 export function createCommentStore(folder: string): CommentStore {
@@ -115,7 +144,7 @@ export function createCommentStore(folder: string): CommentStore {
   function answer(
     ids: readonly string[],
     { state, note }: Pick<Answer, "state" | "note">,
-  ): Promise<readonly string[]> {
+  ): Promise<Answered> {
     return enqueue(async () => {
       const [{ comments }, reported, passedOn, answers] = await awaitAll([
         read(),
@@ -129,27 +158,25 @@ export function createCommentStore(folder: string): CommentStore {
       });
 
       if (unknown.length > 0) {
-        return unknown;
+        return { unknown, reopened: [] };
       }
 
       const at = new Date().toISOString();
 
-      const kept = flatMap(comments, ({ id, changed = "" }) => {
-        const given = includes(ids, id)
+      const kept = replaceEach(comments, answers, ({ id, changed = "" }) => {
+        return includes(ids, id)
           ? replaceAnswer(answers[id], {
               state,
               note,
               at,
               changed: lastTold(id, reported, passedOn) ?? changed,
             })
-          : answers[id];
-
-        return given === undefined ? [] : [[id, given] as const];
+          : null;
       });
 
-      await write(answersFile, { comments: fromEntries(kept) });
+      await write(answersFile, { comments: kept });
 
-      return [];
+      return { unknown, reopened: listReopened(ids, comments, kept) };
     });
   }
 
