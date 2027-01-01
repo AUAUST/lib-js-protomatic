@@ -1,3 +1,5 @@
+import { join } from "@auaust/toolkit/array";
+
 import type { Note } from "#page/authoring/client";
 import type { CommentBook } from "#page/authoring/comments";
 import type { Editor } from "#page/authoring/editor";
@@ -14,13 +16,17 @@ export function createShownVersion<Kept extends Note>(
 ): ShownVersion<Kept> {
   let shown = "";
 
-  let answered: string | null = null;
+  let told = "";
 
   let judging: ReturnType<typeof book.judging> = null;
 
+  function readTold(note: Kept): string {
+    return join(book.describeExchange(note), "\n");
+  }
+
   function show(note: Kept): void {
     shown = note.changed;
-    answered = book.answeredUpTo(note);
+    told = readTold(note);
     judging = book.judging(note);
   }
 
@@ -35,7 +41,7 @@ export function createShownVersion<Kept extends Note>(
 
     const isNewer = (
       known.comment.changed > shown ||
-      book.answeredUpTo(known.comment) !== answered ||
+      readTold(known.comment) !== told ||
       book.judging(known.comment) !== judging
     );
 

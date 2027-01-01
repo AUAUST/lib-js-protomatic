@@ -3,14 +3,20 @@ import { join } from "node:path";
 
 import { expect, test, vi } from "vitest";
 
+import { editor, layer } from "#tests/constants.ts";
+import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
+import { logged } from "#tests/helpers/logged.ts";
+import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
 
-const { open, comment, readComments, reload } = shop;
+const { open, pick, comment, send, answer, readComments, reload } = shop;
 
-test("entries no field shows alone are kept, with their dates, as another is changed", async () => {
+test("entries and replies already said are kept, with their dates, as another is added", async () => {
   await open(shop.project.address);
 
   await comment("document.querySelector('h1')", "Old");
@@ -56,7 +62,7 @@ test("entries no field shows alone are kept, with their dates, as another is cha
 
   await reload();
 
-  await comment("document.querySelector('h1')", "er");
+  await comment("document.querySelector('h1')", "Newer");
 
   await shop.page.press("Escape");
 
@@ -64,9 +70,196 @@ test("entries no field shows alone are kept, with their dates, as another is cha
     expect(await readComments()).toMatchObject([
       {
         draft: false,
-        entries: [...kept, said("Confident", "Older")],
+        entries: [
+          ...kept,
+          said("Confident", "Old"),
+          said("Confident", "Newer"),
+        ],
         replies,
       },
     ]);
+  });
+});
+
+test("a meaning is chosen a level at a time, by keys too, and an entry changed from the log keeps its place", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Too near");
+
+  for (const name of ["Bad", "Spacing", "Too close", "Top"]) {
+    await shop.page.click(meaningNamed(name));
+  }
+
+  await shop.page.press("Escape");
+
+  await comment("document.querySelector('h1')", "Bolder");
+
+  await shop.page.press("Escape");
+
+  await comment("document.querySelector('h1')", "");
+
+  await shop.page.click(
+    buttonNamed("Change Bad › Spacing › Too close › Top Too near"),
+  );
+
+  expect(await shop.page.evaluate(`${fieldNamed("Top")}.value`)).toBe(
+    "Too near",
+  );
+
+  expect(await shop.page.evaluate(logged)).toEqual(["Confident: Bolder"]);
+
+  await shop.page.click(buttonNamed("‹ Bad › Spacing › Too close"));
+
+  await shop.page.evaluate(`${meaningNamed("Too close")}.control.focus()`);
+
+  await shop.page.press("ArrowRight");
+
+  expect(
+    await shop.page.evaluate(`${meaningNamed("Too far")}.control.checked`),
+  ).toBe(true);
+
+  expect(
+    await shop.page.evaluate(`Boolean(${buttonNamed("‹ Bad › Spacing")})`),
+  ).toBe(true);
+
+  await shop.page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        entries: [
+          said("Bad · Spacing · Too far", "Too near"),
+          said("Confident", "Bolder"),
+        ],
+        replies: [],
+      },
+    ]);
+  });
+});
+
+test("the menus of an element go as deep as names exist", async () => {
+  await open(shop.project.address);
+
+  await pick();
+
+  await shop.page.click("document.querySelector('h1')");
+
+  for (const name of ["Bad", "Spacing", "Too close", "Top"]) {
+    await shop.page.click(buttonNamed(name));
+  }
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { entries: [said("Bad · Spacing · Too close · Top")] },
+    ]);
+  });
+});
+
+test("once answered, a text replies unless it is for later or for the code", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  const [{ id }] = await readComments();
+
+  await answer([id], "awaiting", "By how much?");
+
+  for (const [name, text] of [
+    ["Later", "Try a serif"],
+    ["Code", "Read it from the shop"],
+    ["Unsure", "Twice"],
+  ] as const) {
+    await shop.page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+
+    await shop.page.call("Input.insertText", { text });
+
+    await shop.page.click(meaningNamed(name));
+
+    await shop.page.press("Escape");
+  }
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        entries: [
+          said("Confident", "Larger"),
+          said("Later", "Try a serif"),
+          said("Code", "Read it from the shop"),
+        ],
+        replies: [said("Unsure", "Twice")],
+      },
+    ]);
+  });
+});
+
+test("on a phone, the last answer stays readable over the reply as the keyboard opens, the meanings folding for it", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await shop.page.press("Escape");
+
+  await comment("document.querySelector('h1')", "And with more air above it");
+
+  await send();
+
+  const [{ id }] = await readComments();
+
+  await answer(
+    [id],
+    "done",
+    "One step up in the scale, and the same space over it as over the list, which the price and the link take too; the button keeps its own, as it stands in a row",
+  );
+
+  const setKeyboard = await holdPhone(shop.page, { width: 393, height: 695 });
+
+  const isAnswerRead = `(() => {
+    const line = [...${editor}.querySelectorAll('.line')].at(-1).getBoundingClientRect();
+    const log = ${editor}.querySelector('.log').getBoundingClientRect();
+    return line.top >= log.top - 1 && line.bottom <= log.bottom + 1 && log.bottom <= ${fieldNamed("Reply")}.getBoundingClientRect().top;
+  })()`;
+
+  await shop.page.tap(`${layer}.shadowRoot.querySelector('.mark')`);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isAnswerRead)).toBe(true);
+  });
+
+  await shop.page.tap(fieldNamed("Reply"));
+
+  await setKeyboard(336);
+
+  const isOffered = `${meaningNamed("Unsure")}.checkVisibility()`;
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isOffered)).toBe(false);
+
+    expect(await shop.page.evaluate(isAnswerRead)).toBe(true);
+  });
+
+  await shop.page.tap(buttonNamed("Means Confident, change"));
+
+  await shop.page.tap(meaningNamed("Unsure"));
+
+  expect(await shop.page.evaluate(isOffered)).toBe(true);
+
+  await shop.page.call("Input.insertText", { text: "Maybe" });
+
+  await vi.waitFor(async () => {
+    expect(
+      await shop.page.evaluate(
+        `${buttonNamed("Means Unsure, change")}.checkVisibility()`,
+      ),
+    ).toBe(true);
+
+    expect(await shop.page.evaluate(isAnswerRead)).toBe(true);
+  });
+
+  await setKeyboard(0);
+
+  await vi.waitFor(async () => {
+    expect(await shop.page.evaluate(isOffered)).toBe(true);
   });
 });

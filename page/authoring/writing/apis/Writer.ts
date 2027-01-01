@@ -1,3 +1,4 @@
+import type { Composing } from "#page/authoring/attachments";
 import type { Note, Submission } from "#page/authoring/client";
 
 /**
@@ -25,9 +26,9 @@ export interface Writer<Kept extends Note> {
    */
   drop(): void;
   /**
-   * Opens one, on one of its fields alone when it is named.
+   * Opens one, on what its author goes on writing when it is told.
    */
-  open(id: string, field?: string): void;
+  open(id: string, composing?: Composing): void;
   /**
    * Changes one, started or kept, whether it is open or not.
    */

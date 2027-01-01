@@ -1,4 +1,5 @@
 import type { Entry, Tag } from "#notes";
+import type { Composing } from "#page/authoring/attachments";
 
 export interface ElementMenuOptions {
   /**
@@ -15,8 +16,9 @@ export interface ElementMenuOptions {
   listTags(): readonly Tag[];
   onReact(id: string, entries: readonly Entry[]): void;
   /**
-   * Opens the panel of a comment, on one of its fields alone when it is named.
+   * Opens the panel of a comment, on what its author goes on writing
+   * when it is told.
    */
-  onOpen(id: string, field?: string): void;
+  onOpen(id: string, composing?: Composing): void;
   onClose(): void;
 }

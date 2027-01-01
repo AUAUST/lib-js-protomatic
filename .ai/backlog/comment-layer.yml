@@ -132,13 +132,6 @@ entries:
       - Remark my9iqkvo-hrwuz8 on Protomatic, left in Interscript on 2026-12-30
       - "PD-26a8c3 of Interscript, 2026-12-30: three principles read, what the variants change still unclear"
     created: 2026-12-30T13:52:02Z
-  - id: BL-867830
-    title: Reactions stop at a fixed depth of subject and point
-    why: "Meaning decides the depth: Spacing, Too close, Top is sound at three, others need two"
-    want: Reactions nest as deep as their meaning needs, and names of ones own can be added at any depth
-    leads:
-      - Remark my9iz16v-jzk0ja on Protomatic, left in Interscript on 2026-12-30
-    created: 2026-12-30T13:52:04Z
   - id: BL-7b3821
     title: The layer is drawn enlarged with the page while it is pinched
     why: Scaling it back gives it other coordinates than the page, converting every place, drag and hover

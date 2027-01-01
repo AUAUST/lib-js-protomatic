@@ -5,6 +5,7 @@ export { isNoteFile } from "#notes/utils/isNoteFile.ts";
 export { isOlder } from "#notes/utils/isOlder.ts";
 export { isReaction } from "#notes/utils/isReaction.ts";
 export { isRemoval } from "#notes/utils/isRemoval.ts";
+export { isSameEntry } from "#notes/utils/isSameEntry.ts";
 export { isSubmission } from "#notes/utils/isSubmission.ts";
 export { isTagUnder } from "#notes/utils/isTagUnder.ts";
 export { joinNote } from "#notes/utils/joinNote.ts";

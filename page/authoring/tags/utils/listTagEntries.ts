@@ -1,13 +1,8 @@
-import {
-  filter,
-  find,
-  flatMap,
-  map,
-  toDeduplicated,
-} from "@auaust/toolkit/array";
-import { toLowerCase } from "@auaust/toolkit/string";
+import { map } from "@auaust/toolkit/array";
 
-import { isTagUnder, type Tag } from "#notes";
+import { listNames } from "#page/authoring/tags/utils/listNames.ts";
+import { readTyped } from "#page/authoring/tags/utils/readTyped.ts";
+import type { Tag } from "#notes";
 import type { MenuEntry } from "#page/interface/menus";
 
 interface TagEntriesOptions {
@@ -35,27 +30,14 @@ export function listTagEntries({
   toEntry,
   onName,
 }: TagEntriesOptions): readonly MenuEntry[] {
-  const names = toDeduplicated(
-    flatMap(
-      filter(known, (tag) => isTagUnder(under, tag)),
-      (tag) => {
-        return tag[under.length] ?? [];
-      },
-    ),
-  );
+  const names = listNames(under, known);
 
   return [
     ...map(names, toEntry),
     {
       id: "other…",
       text: "Other…",
-      onType(typed) {
-        const same = find(names, (name) => {
-          return toLowerCase(name) === toLowerCase(typed);
-        });
-
-        onName(same ?? typed);
-      },
+      onType: (typed) => void onName(readTyped(typed, names)),
     },
   ];
 }

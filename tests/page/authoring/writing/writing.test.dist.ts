@@ -13,6 +13,7 @@ import {
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -282,7 +283,10 @@ test("a text written first goes on the reaction chosen for it, its subjects and 
     expect(await readComments()).toMatchObject([
       {
         draft: false,
-        entries: [said("Bad · Spacing · Too close", "By mouse\n\nAgain")],
+        entries: [
+          said("Bad · Spacing · Too close", "By mouse"),
+          said("Bad · Spacing · Too close", "Again"),
+        ],
       },
       {
         draft: false,
@@ -323,9 +327,9 @@ test("a text for the code is chosen by keys, and written in the menu of an eleme
 
   await shop.page.click("document.querySelector('a')");
 
-  await shop.page.point(buttonNamed("Comment"));
+  await shop.page.click(buttonNamed("Comment"));
 
-  await shop.page.click(buttonNamed("Code"));
+  await shop.page.click(meaningNamed("Code"));
 
   await shop.page.call("Input.insertText", { text: "A field for it" });
 
@@ -335,7 +339,7 @@ test("a text for the code is chosen by keys, and written in the menu of an eleme
 
   await shop.page.click(buttonNamed("Page"));
 
-  await shop.page.evaluate(`${fieldNamed("Code")}.focus()`);
+  await shop.page.click(meaningNamed("Code"));
 
   await shop.page.call("Input.insertText", { text: "Loads twice" });
 
@@ -363,9 +367,7 @@ test("a text for the code is chosen by keys, and written in the menu of an eleme
 test("a reload keeps the author in the field, at the caret and at the place they were writing at", async () => {
   await open(shop.project.address);
 
-  const focused = `${layer}.shadowRoot.activeElement?.closest("label")?.firstChild.data`;
-
-  const fields = `[...${layer}.shadowRoot.querySelectorAll('.editor:not([hidden]) label')].filter((label) => label.checkVisibility()).map((label) => label.firstChild.data)`;
+  const focused = `${layer}.shadowRoot.activeElement?.closest(".composer")?.querySelector(":checked").parentElement.textContent`;
 
   const place = `(({ x, y }) => ({ x, y }))(${editor}.getBoundingClientRect())`;
 
@@ -375,19 +377,23 @@ test("a reload keeps the author in the field, at the caret and at the place they
 
   await shop.page.click("document.querySelector('li button')");
 
-  await shop.page.point(buttonNamed("Comment"));
+  await shop.page.click(buttonNamed("Comment"));
 
-  await shop.page.click(buttonNamed("Unsure"));
+  await shop.page.click(meaningNamed("Unsure"));
 
   await reload();
 
   await expect.poll(() => shop.page.evaluate(focused)).toBe("Unsure");
 
-  expect(await shop.page.evaluate(fields)).toEqual(["Unsure"]);
-
   await shop.page.press("Escape");
 
   await shop.comment("document.querySelector('h1')", "Sure");
+
+  await shop.page.click(buttonNamed("Save"));
+
+  await shop.page.click(`${layer}.shadowRoot.querySelector(".mark")`);
+
+  await shop.page.click(meaningNamed("Unsure"));
 
   await shop.page.click(unsure);
 

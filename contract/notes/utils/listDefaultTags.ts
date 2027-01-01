@@ -1,13 +1,29 @@
-import { flatMap, map } from "@auaust/toolkit/array";
+import { flatMap, map, some } from "@auaust/toolkit/array";
 import { entries, values } from "@auaust/toolkit/object";
 
 import {
   commentName,
   defaultPoints,
+  sidedPoints,
+  sideNames,
   textNames,
   verdictNames,
 } from "#notes/constants";
+import { isTagUnder } from "#notes/utils/isTagUnder.ts";
 import type { Tag } from "#notes/types";
+
+function listPoint(point: Tag): readonly Tag[] {
+  const isSided = some(sidedPoints, (sided) => isTagUnder(sided, point));
+
+  return [
+    point,
+    ...(isSided
+      ? map(sideNames, (side) => {
+          return [...point, side];
+        })
+      : []),
+  ];
+}
 
 /**
  * The tags every project offers, each after the one it makes more precise.
@@ -23,7 +39,7 @@ export function listDefaultTags(): readonly Tag[] {
         ...flatMap(entries(defaultPoints[verdict]), ([subject, points]) => {
           return [
             [name, subject],
-            ...map(points, (point) => [name, subject, point]),
+            ...flatMap(points, (point) => listPoint([name, subject, point])),
           ];
         }),
       ];

@@ -1,5 +1,4 @@
-import { isString } from "@auaust/toolkit";
-
+import { createContents } from "#page/authoring/editor/factories/createContents.ts";
 import { createFieldFocus } from "#page/authoring/editor/factories/createFieldFocus.ts";
 import { createPlacement } from "#page/authoring/editor/factories/createPlacement.ts";
 import { createRemoval } from "#page/authoring/editor/factories/createRemoval.ts";
@@ -9,6 +8,7 @@ import { isLeaving } from "#page/authoring/editor/utils/isLeaving.ts";
 import { isToRead } from "#page/authoring/editor/utils/isToRead.ts";
 import { readAttached } from "#page/authoring/editor/utils/readAttached.ts";
 import { build } from "#page/interface/dom";
+import type { Composing } from "#page/authoring/attachments";
 import type { Note } from "#page/authoring/client";
 import type { Editor } from "#page/authoring/editor/apis";
 import type { EditorOptions, PanelState } from "#page/authoring/editor/types";
@@ -35,15 +35,21 @@ export function createEditor<Kept extends Note>(
     readLoss: () => {
       return id === null ? "" : lossOf(id);
     },
-    onRemove: remove,
+    onRemove: () => void end(onRemove),
   });
 
-  const { box, exchange, status } = drawPanel(root, {
+  const { box, exchange, status, submit } = drawPanel(root, {
     attachments,
     title,
     removal,
-    onClose: close,
+    onClose: () => void close(),
   });
+
+  const {
+    fill,
+    composing: readComposing,
+    nameSubmit,
+  } = createContents(attachments, submit);
 
   const placement = createPlacement(root, box, {
     grip: title,
@@ -53,19 +59,12 @@ export function createEditor<Kept extends Note>(
 
   let id: string | null = null;
 
-  let field: PanelState["field"] = null;
-
   const focus = createFieldFocus(root, box, onStir);
 
   function hide(): string | null {
     const closed = id;
 
-    const held = root.activeElement;
-
-    if (held instanceof HTMLElement && box.contains(held)) {
-      held.blur();
-    }
-
+    focus.leave();
     id = null;
     removal.cancel();
     box.hidden = true;
@@ -74,34 +73,26 @@ export function createEditor<Kept extends Note>(
     return closed;
   }
 
-  function close(): void {
-    const closed = hide();
+  function end(onEnd: (id: string) => void): void {
+    const ended = hide();
 
-    if (closed !== null) {
-      onClose(closed);
+    if (ended !== null) {
+      onEnd(ended);
     }
   }
 
-  function remove(): void {
-    const removed = hide();
+  const close = () => void end(onClose);
 
-    if (removed !== null) {
-      onRemove(removed);
-    }
-  }
-
-  function fill(comment: Kept): void {
-    for (const { fill: fillOne } of attachments) {
-      fillOne(comment, field, focus.read()?.name);
-    }
-  }
-
-  function open(comment: Kept, left: string | PanelState | null = null): void {
+  function open(
+    comment: Kept,
+    left: Composing | PanelState | null = null,
+  ): void {
     close();
 
-    const state = left === null || isString(left) ? null : left;
+    const state = left && "place" in left ? left : null;
 
-    field = isString(left) ? left : (state?.field ?? null);
+    const composing = (left && "tag" in left ? left : state?.composing) ?? null;
+
     focus.set(state?.focus ?? null);
 
     id = comment.id;
@@ -109,11 +100,11 @@ export function createEditor<Kept extends Note>(
     box.ariaLabel = labelOf(comment);
     status.textContent = "Saves as you type";
 
-    fill(comment);
     box.hidden = false;
+    fill(comment, composing);
     placement.follow(comment.id, state?.place ?? null);
 
-    if (field !== null || state?.focus || !isToRead(comment, attachments)) {
+    if (composing?.at || state?.focus || !isToRead(comment, attachments)) {
       focus.take();
     }
   }
@@ -132,6 +123,11 @@ export function createEditor<Kept extends Note>(
     if (id !== null) {
       onWrite(id, readAttached(attachments));
     }
+  });
+
+  box.addEventListener("change", () => {
+    nameSubmit();
+    onStir();
   });
 
   onKey((event) => {
@@ -157,7 +153,7 @@ export function createEditor<Kept extends Note>(
     open,
     read: () => {
       return {
-        field,
+        composing: readComposing(),
         focus: focus.read(),
         place: placement.read(),
       };

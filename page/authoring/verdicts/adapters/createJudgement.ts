@@ -11,7 +11,6 @@ const style = `
 .editor .judgement {
   display: flex;
   gap: 6px;
-  padding-top: 8px;
 }
 .editor .judgement [aria-pressed="true"] {
   outline: 2px solid currentColor;

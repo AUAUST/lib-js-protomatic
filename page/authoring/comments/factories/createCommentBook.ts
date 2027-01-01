@@ -4,6 +4,7 @@ import { toPromise } from "@auaust/toolkit/async";
 import {
   answeredUpTo,
   answerTo,
+  readExchange,
   readJudgement,
   readJudging,
   type Answer,
@@ -164,6 +165,7 @@ export function createCommentBook<Kept extends Note>(
     answerTo: readAnswer,
     answeredUpTo: (comment) => answeredUpTo(comment, progress.answers),
     describeExchange: (comment) => describeExchange(comment, progress.answers),
+    readExchange: (comment) => readExchange(comment, progress.answers),
     describeLastSaid: (comment) => describeLastSaid(comment, progress.answers),
     describeLoss: (comment) => describeLoss(comment, progress.answers),
     isDone,

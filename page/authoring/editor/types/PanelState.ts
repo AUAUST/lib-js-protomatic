@@ -1,3 +1,4 @@
+import type { Composing } from "#page/authoring/attachments";
 import type { PanelPlace } from "#page/authoring/editor/types/PanelPlace.ts";
 
 /**
@@ -5,9 +6,9 @@ import type { PanelPlace } from "#page/authoring/editor/types/PanelPlace.ts";
  */
 export interface PanelState {
   /**
-   * The field it was opened on alone, `null` when it shows each.
+   * What its author was writing, `null` when the note tells it.
    */
-  field: string | null;
+  composing: Composing | null;
   /**
    * The field written in last, with its caret or selection.
    */

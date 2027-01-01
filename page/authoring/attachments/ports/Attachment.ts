@@ -1,3 +1,4 @@
+import type { Composing } from "#page/authoring/attachments/ports/Composing.ts";
 import type { Note, PageComment } from "#page/authoring/client";
 
 /**
@@ -20,10 +21,22 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   style: string;
   /**
-   * Shows the field of this name alone, every one of its fields when `null`, the
-   * one `focused` names being drawn even when the note holds nothing for it.
+   * Whether it tells what was said so far, which the panel then leaves to it.
    */
-  fill(comment: Kept, field: string | null, focused?: string | null): void;
+  isTelling?: boolean;
+  /**
+   * Shows what the note holds, `composing` as it opens telling what its author
+   * writes in it, `null` when that is new, missing when they go on.
+   */
+  fill(comment: Kept, composing?: Composing | null): void;
+  /**
+   * What its author writes now, missing where nothing tells it from the note.
+   */
+  composing?(): Composing;
+  /**
+   * What the button ending the panel does, missing when it only saves.
+   */
+  submitName?(): string;
   /**
    * What its fields hold now, under the keys it owns in a note.
    */

@@ -116,7 +116,7 @@ export function createCommentPicking(
       const comment = writer.submission(id)?.comment;
 
       if (comment) {
-        writer.write(id, addEntry(comment, tag, text));
+        writer.write(id, addEntry(comment, tag, text).change);
 
         tellPlaced();
       }

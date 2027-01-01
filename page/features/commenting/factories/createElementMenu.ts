@@ -1,13 +1,18 @@
-import { filter, includes, map, some } from "@auaust/toolkit/array";
+import {
+  filter,
+  findLastIndex,
+  includes,
+  map,
+  some,
+} from "@auaust/toolkit/array";
 
 import { writeTag, type Tag } from "#notes";
 import { commentName } from "#notes/constants";
-import { nameField } from "#page/authoring/entries";
 import { isAround, listReactionEntries } from "#page/authoring/reactions";
-import { listTagEntries } from "#page/authoring/tags";
 import { createMenu, type MenuEntry } from "#page/interface/menus";
 import { createOutline } from "#page/interface/outline";
 import { centerOf } from "#page/reading/elements";
+import type { Composing } from "#page/authoring/attachments";
 import type { ElementMenu } from "#page/features/commenting/apis";
 import type { ElementMenuOptions } from "#page/features/commenting/types";
 import type { Point } from "#page/interface/placing";
@@ -41,8 +46,8 @@ export function createElementMenu(
     },
   });
 
-  function write(id: string, field?: string): void {
-    onOpen(id, field);
+  function write(id: string, composing?: Composing): void {
+    onOpen(id, composing);
     menu.close();
   }
 
@@ -79,20 +84,6 @@ export function createElementMenu(
         id: "comment",
         text: commentName,
         run: () => void write(id),
-        entries: () => {
-          return listTagEntries({
-            under: [commentName],
-            known,
-            toEntry: (name) => {
-              return {
-                id: name,
-                text: name,
-                run: () => void write(id, nameField(name)),
-              };
-            },
-            onName: (name) => void write(id, nameField(name)),
-          });
-        },
       },
       ...listReactionEntries({
         chosen: map(entriesOf(id), ({ tag }) => tag),
@@ -100,7 +91,17 @@ export function createElementMenu(
         onChoose: (reaction) => void react(id, reaction),
         onWrite(reaction) {
           react(id, reaction);
-          write(id, writeTag(reaction));
+
+          const name = writeTag(reaction);
+
+          const index = findLastIndex(entriesOf(id), ({ tag }) => {
+            return writeTag(tag) === name;
+          });
+
+          write(id, {
+            tag: reaction,
+            at: { list: "entries", index },
+          });
         },
       }),
     ];

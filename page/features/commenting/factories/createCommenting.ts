@@ -2,7 +2,6 @@ import { readComment } from "#notes";
 import { createCommentClient, type PageComment } from "#page/authoring/client";
 import { createCommentBook, type CommentBook } from "#page/authoring/comments";
 import { createEntries } from "#page/authoring/entries";
-import { createReply } from "#page/authoring/replies";
 import { createTracker } from "#page/authoring/tracking";
 import { createJudgement, createVerdict } from "#page/authoring/verdicts";
 import { createPageMember } from "#page/features/commenting/adapters/createPageMember.ts";
@@ -18,6 +17,7 @@ import { createVerdicts } from "#page/features/commenting/factories/createVerdic
 import { answerMeasures } from "#page/features/commenting/operations/answerMeasures.ts";
 import { commentPage } from "#page/features/commenting/operations/commentPage.ts";
 import { readLayer } from "#page/features/commenting/operations/readLayer.ts";
+import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags.ts";
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
 import type { Attachment } from "#page/authoring/attachments";
@@ -42,16 +42,23 @@ interface CommentingOptions {
 }
 
 function createAttachments(
+  host: LayerHost,
   book: CommentBook<PageComment>,
   getWriter: () => Writer<PageComment>,
 ): readonly Attachment[] {
   return [
+    createVerdict(),
+    ...createEntries(host, {
+      answeredUpTo: book.answeredUpTo,
+      readExchange: book.readExchange,
+      readCurrent: (id) => {
+        return getWriter().submission(id)?.comment ?? null;
+      },
+      listTags: () => listOfferedTags(book),
+    }),
     createJudgement(book, (id, judgement) => {
       getWriter().write(id, { judgement });
     }),
-    createReply(book.answeredUpTo),
-    createVerdict(),
-    createEntries(),
   ];
 }
 
@@ -78,7 +85,7 @@ export function createCommenting(
     onSave: pages.tellChange,
   });
 
-  const attachments = createAttachments(book, () => writer);
+  const attachments = createAttachments(host, book, () => writer);
 
   const places = createCommentPlaces(host.root, {
     book,

@@ -53,6 +53,19 @@ export const confidentTag: Tag = [commentName, textNames.confident];
 export const floating = ["Bad", "Place", "Floating"] as const;
 
 /**
+ * Where the distance of an element is wrong, all that remains to say of it.
+ */
+export const sideNames = ["Top", "Right", "Bottom", "Left"] as const;
+
+/**
+ * The points offering the sides.
+ */
+export const sidedPoints: readonly Tag[] = [
+  ["Bad", "Spacing", "Too close"],
+  ["Bad", "Spacing", "Too far"],
+];
+
+/**
  * What each verdict offers before anything is named in a project: its subjects,
  * and each subject's points.
  */

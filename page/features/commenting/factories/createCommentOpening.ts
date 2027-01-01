@@ -4,10 +4,10 @@ import { toPromise } from "@auaust/toolkit/async";
 import { confidentTag } from "#notes/constants";
 import { isAwaiting } from "#page/authoring/comments";
 import { addEntry } from "#page/authoring/entries";
-import { addReply } from "#page/authoring/replies";
 import { completeSubmission, readVariantOn } from "#page/authoring/visits";
 import { startComment } from "#page/features/commenting/operations/startComment.ts";
 import { findLeft } from "#page/features/commenting/utils/findLeft.ts";
+import type { Composing, EntryPlace } from "#page/authoring/attachments";
 import type { Submission } from "#page/authoring/client";
 import type { CommentOpening } from "#page/features/commenting/apis";
 import type { CommentOpeningOptions } from "#page/features/commenting/types";
@@ -84,8 +84,8 @@ export function createCommentOpening({
     return id;
   }
 
-  function openHere(id: string): void {
-    writer.open(id);
+  function openHere(id: string, composing?: Composing): void {
+    writer.open(id, composing);
 
     places.elementOf(id)?.scrollIntoView({
       block: "nearest",
@@ -93,7 +93,7 @@ export function createCommentOpening({
     });
   }
 
-  function open(id: string): void {
+  function open(id: string, composing?: Composing): void {
     const submission = writer.submission(id);
 
     if (!submission) {
@@ -111,22 +111,32 @@ export function createCommentOpening({
     } else if (standing === "variant" && comment.variant !== null) {
       void showVariant(comment.variant).then(() => {
         if (places.standingOf(comment) === "here") {
-          openHere(id);
+          openHere(id, composing);
         }
       });
     } else {
-      openHere(id);
+      openHere(id, composing);
     }
   }
 
-  function reply(id: string, text: string): void {
+  /**
+   * Opens one on a text just added to it, its meaning still to choose.
+   */
+  function openOn(id: string, text: string, list: EntryPlace["list"]): void {
     const comment = writer.submission(id)?.comment;
 
-    if (comment && text !== "") {
-      writer.write(id, addReply(comment, text));
+    if (!comment || text === "") {
+      return void open(id);
     }
 
-    open(id);
+    const { change, at } = addEntry(comment, confidentTag, text, list);
+
+    writer.write(id, change);
+    open(id, { tag: confidentTag, at });
+  }
+
+  function reply(id: string, text: string): void {
+    openOn(id, text, "replies");
   }
 
   function openPage(text: string): void {
@@ -140,15 +150,7 @@ export function createCommentOpening({
       return void reply(existing.id, text);
     }
 
-    const id = existing?.id ?? start(null);
-
-    const comment = writer.submission(id)?.comment;
-
-    if (comment && text !== "") {
-      writer.write(id, addEntry(comment, confidentTag, text));
-    }
-
-    open(id);
+    openOn(existing?.id ?? start(null), text, "entries");
   }
 
   function reopen(): void {
@@ -171,7 +173,7 @@ export function createCommentOpening({
 
   return {
     start,
-    open,
+    open: (id) => void open(id),
     reply,
     openPage,
     reopen,

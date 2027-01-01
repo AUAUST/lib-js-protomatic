@@ -57,41 +57,52 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **Picking an element opens Comment, Good and Bad, Comment under the pointer.** Choosing depth while picking stays as it is: arrows, or Alt and the wheel.
 - **An element already commented on opens the same menu**, acting on its comment; its mark opens the comment itself.
   - Premise: one gesture gives one result, and adding a reaction to it stays as quick.
-- **Comment** opens every field, the element's reactions included; its children, Confident, Unsure, Later and Code, open that field alone.
+- **Comment** opens the panel, and has no children.
+  - Premise: the meaning is chosen in the panel, beside the text it is given to.
 - **Code is the text for what must change in the code of the product**, no matter of looks: data, content, behavior, structure, tooling.
   - Premise: it is mostly noticed about an element, beside a point of design, so it is a text of the comment and no remark; and a kind of one's own reaches the designer as any other, so none could be routed.
 - **A comment asking nothing now but its Code text is passed on at its Send, waking nobody**, and stays among the open ones; one also holding a point of design stays open and is reported.
   - Premise: nothing is built from it while the page is judged, and the session shaping the work after the round reads these comments itself; told as passed on, a mixed one would lose its point of design.
-- **Good and Bad** nest their subjects, then their points. An entry clicked adds the reaction at its level, the menu staying open; a deeper choice replaces it, so one path adds one reaction.
+- **Good and Bad** nest as deep as names exist, subjects and points first; past a point, a level opens only where names exist. The sides, Top, Right, Bottom and Left, stand under Too close and Too far of Bad › Spacing.
+  - Premise: the meaning decides the depth, and an empty level would cost a tap more by touch.
+- An entry clicked adds the reaction at its level, the menu staying open; a deeper choice replaces it, so one path adds one reaction.
 - **A reaction may hold a text of its own**, which the pencil at the right of each entry opens. The reports print it with its reaction.
   - Premise: a reaction alone often leaves nothing to act on.
-- **The rows of reactions above the fields, and their digit shortcuts, go.**
 
 ## Panel
 
-- **The title, with Delete and ×, and the foot, with Keep, Drop and Done, stay; only what is between scrolls.**
-  - Premise: closing, judging and ending are then reachable whatever the length.
-- **× closes as Escape and Done do, and never discards.**
+- **One field writes an entry of any meaning, under a log of all that was said**, entries, replies and answers in order. The panel never lengthens with the number of meanings.
+  - Premise: a field per meaning fills the screen of a phone, and the aim is only to attach a meaning to a text.
+- **The meanings are one row of options under the field, one level at a time**, the way back first, each level ending in "Other…", and scrolling past two lines. Any level is a complete meaning, Confident unless another is chosen; a reaction without words counts.
+  - Premise: the height then holds at any depth. A press opens the next level, where the arrows only choose, `Enter` opening it.
+- **A press on an entry of the log puts it back in the field**, what stood there being kept first; it keeps its place, and Remove takes it out. An answered reply is fixed.
+- **Once answered, the field and its button read Reply, right under the last message**, the meanings staying its options; Later and Code stay entries of the comment.
+  - Premise: Reply tells what a text responds to, a meaning what it says; listed together, they mix two questions.
+- **The title, with Delete and ×, and the foot, with the field, then Keep, Drop and Save on one row, stay; only the log scrolls**, its end staying in view as its height changes.
+  - Premise: closing, judging and ending are then reachable whatever the length, and the last message shows with the keyboard open.
+- **Where the keyboard leaves the last message too little room, the meanings fold while typing** into the one chosen, beside the name of the field; a press on it opens them until the next letter.
+  - Premise: at 393×695 they take half of the foot, and what is answered must stay readable.
+- **× closes as Escape and Save do, and never discards.**
   - Premise: peeking must cost no decision.
 - **Delete asks once more, for every pointer, Cancel standing where the first press was**, and tells when answers go too and when a proof stays in the code. Escape then only cancels.
   - Premise: comments were lost to a fast second tap, and deletion is rare, so a mouse loses nothing noticeable.
-- **On a phone, a comment holding something opens without the keyboard**, unless one of its fields was chosen, or written in before a reload.
+- **On a phone, a comment holding something opens without the keyboard**, its meanings folded, unless one of its entries was chosen, or written in before a reload.
   - Premise: the keyboard covers half of what one came to read.
 
 ## Across a reload
 
-- **The panel open stays as its author left it**: the same comment, even with nothing written yet, the same fields and place, the focus in the same field, at the same caret or selection. It opens without waiting for the server, whose answer replaces only an older text.
+- **The panel open stays as its author left it**: the same comment, even with nothing written yet, the same entry being written, its meaning and the place, the focus in the field, at the same caret or selection. It opens without waiting for the server, whose answer replaces only an older text.
   - Premise: agents reload the page while its author writes, and a word must stay under the heading it was meant for.
 - **The bar, its menus, the list and picking close.**
   - Premise: none of them puts a word under a wrong heading.
 
 ## Tags of one's own
 
-- **Every nested menu of Comment, Good and Bad ends in "Other…"**, where a name typed adds a subject, a point, or a kind of comment beside Confident, Unsure, Later and Code. It is offered again in that project from then on.
+- **Every nested menu of Good and Bad, and every level of the panel, ends in "Other…"**, where a name typed adds a subject, a point, one more precise, or a kind of comment beside Confident, Unsure, Later and Code. It is offered again in that project from then on.
 - **The server answers the names to offer again**, from its counts.
   - Premise: they then outlive a cleared browser and serve each browser of the project.
-- **The panel shows a kind of one's own only on a comment holding it, or once its entry is chosen**, though Comment opens every other field.
-  - Premise: names are kept for good, so showing all would lengthen every panel at each name typed.
+- **The panel offers each kind of one's own in the row of the meanings.**
+  - Premise: the row scrolls past two lines, so names kept for good lengthen nothing.
 - **The designer receives it as any other reaction or comment**, nothing telling it apart.
 - **Protomatic receives, at each Send, the tags used with their counts, those of one's own marked as such**, by the way remarks on the tool already take, and `protomatic remarks` prints them, with the default tags never used.
   - Premise: unused defaults are then trimmed, and names typed often become defaults.

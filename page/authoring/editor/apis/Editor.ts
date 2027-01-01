@@ -1,3 +1,4 @@
+import type { Composing } from "#page/authoring/attachments";
 import type { Note } from "#page/authoring/client";
 import type { PanelState } from "#page/authoring/editor/types";
 
@@ -10,10 +11,10 @@ export interface Editor<Kept extends Note> {
    */
   opened(): string | null;
   /**
-   * Opens a comment, on one of its fields alone when it is named, or as its
-   * author had left it.
+   * Opens a comment, on what its author goes on writing when it is told, or
+   * as they had left it.
    */
-  open(comment: Kept, left?: string | PanelState | null): void;
+  open(comment: Kept, left?: Composing | PanelState | null): void;
   /**
    * How its author left it so far.
    */

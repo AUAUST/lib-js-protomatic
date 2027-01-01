@@ -6,6 +6,8 @@ import { expect, test, vi } from "vitest";
 import { editor, layer, longLimit, outcome, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { logged } from "#tests/helpers/logged.ts";
+import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -75,9 +77,7 @@ test(
       `Comment on ${whole}`,
     );
 
-    expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
-      "Approved",
-    );
+    expect(await shop.page.evaluate(logged)).toContain("Confident: Approved");
 
     await shop.page.press("Escape");
 
@@ -115,7 +115,7 @@ test(
 
     await shop.page.click(buttonNamed("Page"));
 
-    expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
+    expect(await shop.page.evaluate(`${fieldNamed("Confident")}?.value`)).toBe(
       "",
     );
   },
@@ -153,11 +153,9 @@ test("a comment is kept as a draft until closed, then reopened, changed and remo
 
   await shop.page.click(buttonNamed("Comment"));
 
-  expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
-    "Too quiet",
-  );
+  expect(await shop.page.evaluate(logged)).toContain("Confident: Too quiet");
 
-  await shop.page.evaluate(`${fieldNamed("Unsure")}.focus()`);
+  await shop.page.click(meaningNamed("Unsure"));
 
   await shop.page.call("Input.insertText", { text: "Or a button?" });
 
@@ -289,9 +287,9 @@ test("a comment emptied then opened again from its mark is gone, rather than wri
 
   await shop.page.click(mark);
 
-  await shop.page.evaluate(
-    `(() => { const area = ${fieldNamed("Confident")}; area.value = ""; area.dispatchEvent(new Event("input", { bubbles: true })); })()`,
-  );
+  await shop.page.click(`${editor}.querySelector(".line button")`);
+
+  await shop.page.click(buttonNamed("Remove"));
 
   await shop.page.click(mark);
 
@@ -317,7 +315,13 @@ test("a reload right after typing loses nothing, even while the server saves not
     );
   });
 
-  await shop.page.evaluate(`${fieldNamed("Unsure")}.focus()`);
+  await shop.page.click(buttonNamed("Save"));
+
+  await vi.waitFor(async () => {
+    await shop.page.click(`${layer}.shadowRoot.querySelector(".mark")`);
+  });
+
+  await shop.page.click(meaningNamed("Unsure"));
 
   await shop.page.call("Input.insertText", { text: "Second" });
 
@@ -326,8 +330,8 @@ test("a reload right after typing loses nothing, even while the server saves not
   await vi.waitFor(async () => {
     expect(
       await shop.page.evaluate(
-        `[${fieldNamed("Confident")}?.value, ${fieldNamed("Unsure")}?.value]`,
+        `[...${logged}, ${fieldNamed("Unsure")}?.value]`,
       ),
-    ).toEqual(["First", "Second"]);
+    ).toEqual(["Confident: First", "Second"]);
   });
 });

@@ -19,6 +19,7 @@ import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { holdPhone } from "#tests/helpers/holdPhone.ts";
+import { logged } from "#tests/helpers/logged.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -96,9 +97,7 @@ test("a comment done frees its element, and comes back as new only once amended"
 
   await shop.page.click(listed);
 
-  expect(await shop.page.evaluate(`${fieldNamed("Confident")}.value`)).toBe(
-    "Larger",
-  );
+  expect(await shop.page.evaluate(logged)).toContain("Confident: Larger");
 
   await shop.page.press("Escape");
 
@@ -250,7 +249,7 @@ test(
 );
 
 test("the panel of a comment tells its answer above the fields, while its author writes and after a reload", async () => {
-  const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
+  const told = `${editor}?.querySelector('.log .line:last-child > span')?.textContent`;
 
   const written = `${fieldNamed("Confident")}.value`;
 
@@ -270,7 +269,7 @@ test("the panel of a comment tells its answer above the fields, while its author
 
   expect(await shop.page.evaluate(`Boolean(${editor})`)).toBe(true);
 
-  expect(await shop.page.evaluate(told)).toBeUndefined();
+  expect(await shop.page.evaluate(told)).toBe("ConfidentLarger");
 
   await shop.page.call("Input.insertText", { text: "Much " });
 
@@ -286,7 +285,7 @@ test("the panel of a comment tells its answer above the fields, while its author
 
   expect(
     await shop.page.evaluate(
-      `${editor}.querySelector('.answer').getBoundingClientRect().bottom <= ${fieldNamed("Confident")}.getBoundingClientRect().top`,
+      `${editor}.querySelector('.log').getBoundingClientRect().bottom <= ${fieldNamed("Confident")}.getBoundingClientRect().top`,
     ),
   ).toBe(true);
 
@@ -306,14 +305,12 @@ test("the panel of a comment tells its answer above the fields, while its author
     await shop.page.click(`${layer}.shadowRoot.querySelector('.mark')`);
   });
 
-  expect(await shop.page.evaluate(told)).toMatch(
-    /^Awaiting you, .+: Which size\?You, .+: changed the comment$/u,
-  );
+  expect(await shop.page.evaluate(told)).toMatch(/^You, .+: Twice Much $/u);
 
   await send();
 
   expect((await waitForSend()).stdout).toMatch(
-    /Agent, awaiting its author since \S+: Which size\?\nAuthor, \S+: changed the comment\n/u,
+    /Agent, awaiting its author since \S+: Which size\?\nconfident: Larger\nAsked now, \S+, confident: Twice Much/u,
   );
 });
 
@@ -325,7 +322,7 @@ test(
 
     const listed = `${layer}.shadowRoot.querySelector('.list .entry')`;
 
-    const told = `${editor}?.querySelector('.answer:not([hidden])')?.textContent`;
+    const told = `${editor}?.querySelector('.log .line:last-child > span')?.textContent`;
 
     const reply = `${fieldNamed("Reply")}?.value`;
 
@@ -367,7 +364,11 @@ test(
       await shop.page.click(mark);
     });
 
-    expect(await shop.page.evaluate(reply)).toBe("Too large");
+    expect(await shop.page.evaluate(logged)).toContainEqual(
+      expect.stringMatching(/^You, .+: Too large$/u),
+    );
+
+    await shop.page.click(`${editor}.querySelector(".line:last-child button")`);
 
     await shop.page.call("Input.insertText", { text: " still" });
 
@@ -404,7 +405,9 @@ test(
     await vi.waitFor(async () => {
       await shop.page.click(mark);
 
-      expect(await shop.page.evaluate(told)).toContain("Too large still");
+      expect(await shop.page.evaluate(logged)).toContainEqual(
+        expect.stringMatching(/^You, .+: Too large still$/u),
+      );
     });
 
     expect(await shop.page.evaluate(reply)).toBe("");
@@ -478,12 +481,14 @@ test(
       await vi.waitFor(async () => {
         await other.evaluate(openMark);
 
-        expect(await other.evaluate(`${fieldNamed("Reply")}?.value`)).toBe(
-          "32px",
+        expect(await other.evaluate(logged)).toContainEqual(
+          expect.stringMatching(/: 32px$/u),
         );
       });
 
-      await other.evaluate(writeIn("Confident", "Bigger"));
+      await other.click(buttonNamed("Change Confident Larger"));
+
+      await other.evaluate(writeIn("Change", "Bigger"));
 
       await vi.waitFor(async () => {
         expect(await readComments()).toMatchObject([
@@ -515,7 +520,7 @@ test("a comment amended while the agent acts on it stays open", async () => {
   await shop.page.press("Escape");
 
   await vi.waitFor(async () => {
-    expect((await readComments())[0].entries[0].text).toContain("Much");
+    expect((await readComments())[0].entries[1].text).toContain("Much");
   });
 
   await answer([id]);
@@ -860,7 +865,9 @@ test("on a phone, what awaits its author is reviewed from the bar, read without 
 test("the title and the foot of a panel stay in reach whatever its length", async () => {
   await open(shop.project.address);
 
-  await comment("document.querySelector('h1')", "Larger");
+  for (const words of ["Larger", "Bolder", "Darker", "Wider", "Quieter"]) {
+    await comment("document.querySelector('h1')", words);
+  }
 
   const openKeyboard = await holdPhone(shop.page);
 
@@ -873,8 +880,8 @@ test("the title and the foot of a panel stay in reach whatever its length", asyn
           const { top, bottom } = each.getBoundingClientRect();
           return top >= 0 && bottom <= 360;
         };
-        const middle = ${editor}.querySelector('.middle');
-        return middle.scrollHeight > middle.clientHeight && inView(${editor}.querySelector('header')) && inView(${editor}.querySelector('footer'));
+        const log = ${editor}.querySelector('.log');
+        return log.scrollHeight > log.clientHeight && inView(${editor}.querySelector('header')) && inView(${editor}.querySelector('footer'));
       })()`),
     ).toBe(true);
   });

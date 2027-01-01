@@ -65,10 +65,15 @@ const style = `
   }
 }
 .editor .middle {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 2px 12px;
+}
+.editor .middle > * {
+  flex: none;
 }
 .editor h2 {
   display: -webkit-box;
@@ -117,13 +122,17 @@ const style = `
   outline-offset: 1px;
 }
 .editor footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  align-items: center;
   padding: 0 12px 10px;
 }
 .editor .saving {
   display: flex;
+  flex: 1;
   gap: 6px;
   align-items: center;
-  padding-top: 8px;
 }
 .editor p {
   flex: 1;
@@ -146,6 +155,7 @@ interface DrawnPanel {
    */
   exchange: HTMLElement;
   status: HTMLElement;
+  submit: HTMLElement;
 }
 
 /**
@@ -163,6 +173,10 @@ export function drawPanel<Kept extends Note>(
   });
 
   const status = build("p", { role: "status" });
+
+  const submit = buildButton("Save", onClose, {
+    title: "Escape, Ctrl+Enter or ⌘+Enter",
+  });
 
   function listElements(isKeptInReach: boolean): readonly HTMLElement[] {
     return map(
@@ -193,12 +207,7 @@ export function drawPanel<Kept extends Note>(
       "footer",
       {},
       ...listElements(true),
-      build(
-        "div",
-        { className: "saving" },
-        status,
-        buildButton("Done", onClose, { title: "Escape" }),
-      ),
+      build("div", { className: "saving" }, status, submit),
     ),
   );
 
@@ -213,5 +222,6 @@ export function drawPanel<Kept extends Note>(
     box,
     exchange,
     status,
+    submit,
   };
 }

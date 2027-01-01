@@ -7,7 +7,7 @@ import { sleep } from "@auaust/toolkit";
 
 import { layer, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
-import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
@@ -60,9 +60,9 @@ test("a picked element opens its menu under the pointer, reactions adding up and
 
   await comment("document.querySelector('h1')", "Give it air");
 
-  await shop.page.evaluate(`${buttonNamed("Remove Good")}.scrollIntoView()`);
+  await shop.page.click(buttonNamed("Change Good"));
 
-  await shop.page.click(buttonNamed("Remove Good"));
+  await shop.page.click(buttonNamed("Remove"));
 
   await shop.page.press("Escape");
 
@@ -92,10 +92,6 @@ test("a reaction takes a text of its own, and one field opens alone, by keys too
 
   await shop.page.click(buttonNamed("Too big, with a text"));
 
-  expect(
-    await shop.page.evaluate(`${fieldNamed("Confident")}.checkVisibility()`),
-  ).toBe(false);
-
   await shop.page.call("Input.insertText", { text: "Twice the rest" });
 
   await shop.page.press("Escape");
@@ -106,19 +102,11 @@ test("a reaction takes a text of its own, and one field opens alone, by keys too
 
   await shop.page.press("Enter");
 
-  await shop.page.press("ArrowDown");
-
-  await shop.page.press("ArrowDown");
-
   await shop.page.press("Enter", { text: "\r" });
 
   await shop.page.call("Input.insertText", { text: "Or all smaller" });
 
-  expect(
-    await shop.page.evaluate(
-      `${fieldNamed("Bad · Size · Too big")}.checkVisibility()`,
-    ),
-  ).toBe(false);
+  await shop.page.click(meaningNamed("Unsure"));
 
   await shop.page.press("Escape");
 
@@ -166,21 +154,15 @@ test("a name of one's own is typed in a menu, offered again to another browser, 
     await shop.page.evaluate(`${buttonNamed("Off the grid")}.ariaChecked`),
   ).toBe("true");
 
-  await shop.page.point(buttonNamed("Comment"));
+  await shop.page.click(buttonNamed("Comment"));
 
-  await shop.page.click(buttonNamed("Other…"));
-
-  await shop.page.press("Escape");
-
-  await shop.page.click(buttonNamed("Other…"));
+  await shop.page.click(
+    `${layer}.shadowRoot.querySelector(".meanings button")`,
+  );
 
   await shop.page.call("Input.insertText", { text: "Question" });
 
   await shop.page.press("Enter");
-
-  expect(
-    await shop.page.evaluate(`${fieldNamed("Confident")}.checkVisibility()`),
-  ).toBe(false);
 
   await shop.page.call("Input.insertText", { text: "Is it a title?" });
 
@@ -207,9 +189,7 @@ test("a name of one's own is typed in a menu, offered again to another browser, 
 
   await shop.page.click("document.querySelector('h1')");
 
-  await shop.page.point(buttonNamed("Comment"));
-
-  await shop.page.click(buttonNamed("Confident"));
+  await shop.page.click(buttonNamed("Comment"));
 
   await shop.page.call("Input.insertText", { text: "Yes" });
 
@@ -247,14 +227,14 @@ test("a name of one's own is typed in a menu, offered again to another browser, 
 
   await shop.page.click("document.querySelector('h1')");
 
-  await shop.page.point(buttonNamed("Comment"));
+  await shop.page.click(buttonNamed("Comment"));
 
-  expect(await shop.page.evaluate(`${buttonNamed("Question")}?.role`)).toBe(
-    "menuitem",
+  expect(await shop.page.evaluate(`Boolean(${meaningNamed("Question")})`)).toBe(
+    true,
   );
 
-  expect(await shop.page.evaluate(`${buttonNamed("Unsure")}?.role`)).toBe(
-    "menuitem",
+  expect(await shop.page.evaluate(`Boolean(${meaningNamed("Unsure")})`)).toBe(
+    true,
   );
 });
 

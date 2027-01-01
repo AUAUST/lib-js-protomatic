@@ -1,4 +1,4 @@
-import type { Answer, Judging } from "#exchange";
+import type { Answer, ExchangeEntry, Judging } from "#exchange";
 import type { Tag } from "#notes";
 import type { Note, Submission } from "#page/authoring/client";
 
@@ -24,6 +24,10 @@ export interface CommentBook<Kept extends Note> {
    * author reads it, but what they can still change.
    */
   describeExchange(comment: Kept): readonly string[];
+  /**
+   * What was said of a comment since its first answer, in order.
+   */
+  readExchange(comment: Kept): readonly ExchangeEntry[];
   /**
    * The last thing said of a comment as its author reads it, a reply not answered
    * yet included, `""` when nothing was since it was written.

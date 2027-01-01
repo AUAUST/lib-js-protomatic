@@ -1,9 +1,14 @@
-import { last, map } from "@auaust/toolkit/array";
+import { last, map, some } from "@auaust/toolkit/array";
 
-import { writeTag, type Tag } from "#notes";
+import { isTagUnder, writeTag, type Tag } from "#notes";
 import { verdictNames } from "#notes/constants";
 import { listTagEntries } from "#page/authoring/tags";
 import type { MenuEntry } from "#page/interface/menus";
+
+/**
+ * How deep a reaction goes wherever it starts: its verdict, subject and point.
+ */
+const usualDepth = 3;
 
 interface ReactionEntriesOptions {
   /**
@@ -23,8 +28,8 @@ interface ReactionEntriesOptions {
 }
 
 /**
- * The verdicts to choose from, each opening its subjects, and each
- * subject its points.
+ * The verdicts to choose from, each opening its subjects, each subject its
+ * points, and a point what is known to make it more precise, to any depth.
  */
 export function listReactionEntries({
   chosen,
@@ -35,10 +40,16 @@ export function listReactionEntries({
   const names = new Set(map(chosen, writeTag));
 
   return map(["good", "bad"] as const, (verdict) => {
-    function toEntry(
-      reaction: Tag,
-      entries?: () => readonly MenuEntry[],
-    ): MenuEntry {
+    function isOpening(reaction: Tag): boolean {
+      return (
+        reaction.length < usualDepth ||
+        some(known, (tag) => {
+          return tag.length > reaction.length && isTagUnder(reaction, tag);
+        })
+      );
+    }
+
+    function toEntry(reaction: Tag): MenuEntry {
       const text = last(reaction) ?? "";
 
       return {
@@ -54,33 +65,25 @@ export function listReactionEntries({
             run: () => void onWrite(reaction),
           },
         }),
-        ...(entries && { entries, isOpenedFirst: !onWrite }),
+        ...(isOpening(reaction) && {
+          entries: () => listUnder(reaction),
+          isOpenedFirst: !onWrite,
+        }),
       };
     }
 
     /**
      * What makes `around` more precise.
      */
-    function listUnder(
-      around: Tag,
-      toNested: (reaction: Tag) => MenuEntry,
-    ): readonly MenuEntry[] {
+    function listUnder(around: Tag): readonly MenuEntry[] {
       return listTagEntries({
         under: around,
         known,
-        toEntry: (name) => toNested([...around, name]),
+        toEntry: (name) => toEntry([...around, name]),
         onName: (name) => void onChoose([...around, name]),
       });
     }
 
-    const reaction = [verdictNames[verdict]];
-
-    return toEntry(reaction, () => {
-      return listUnder(reaction, (subject) => {
-        return toEntry(subject, () => {
-          return listUnder(subject, (point) => toEntry(point));
-        });
-      });
-    });
+    return toEntry([verdictNames[verdict]]);
   });
 }

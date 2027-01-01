@@ -8,19 +8,20 @@ type Browser = Awaited<ReturnType<typeof openBrowser>>;
  */
 export async function holdPhone(
   page: Awaited<ReturnType<Browser["openPage"]>>,
+  { width = 390, height = 760 }: { width?: number; height?: number } = {},
 ): Promise<(height: number) => Promise<void>> {
   await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
 
   await page.call("Emulation.setDeviceMetricsOverride", {
-    width: 390,
-    height: 760,
+    width,
+    height,
     deviceScaleFactor: 2,
     mobile: true,
   });
 
-  return (height) => {
+  return (covered) => {
     return page.evaluate(
-      `(() => { Object.defineProperty(visualViewport, "height", { configurable: true, value: 760 - ${height} }); visualViewport.dispatchEvent(new Event("resize")); })()`,
+      `(() => { Object.defineProperty(visualViewport, "height", { configurable: true, value: ${height - covered} }); visualViewport.dispatchEvent(new Event("resize")); })()`,
     );
   };
 }

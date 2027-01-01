@@ -178,7 +178,7 @@ pnpm protomatic answer design/comments mfx1c2-k3j9qa mfx1d8-p0z4rt --state done
 pnpm protomatic answer design/comments mfx1e4-a7c2bn --state awaiting --note "Which of the two blues?"
 ```
 
-It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, in the list, and above the fields of its panel, where it stays while its author writes.
+It tells the author where comments stand, in the page they have open, within a second and without a reload: on the mark of each comment, which tells the note once pointed at, in the list, and right above the field of its panel, where it stays while its author writes.
 
 | State       | Tells                                                       | Closes the comment | Its element takes a new one |
 | ----------- | ----------------------------------------------------------- | ------------------ | --------------------------- |
@@ -196,7 +196,7 @@ It tells the author where comments stand, in the page they have open, within a s
 - **`--proof`**, with `--state done`, tells that the edit looks right by the quickest means, a local override beside what stood, holding the id of its comment as a code comment. Kept, it is written cleanly; dropped, it is taken out. `pnpm protomatic proofs design/comments` lists those left and fails while there is any. Deleting a comment takes its proof off that list, not out of the code.
 - **None is reported again** by `protomatic wait`, whatever its state, unless its author changes it. `protomatic wait --passed-on` reports one passed on once, and again only once its author changed it: an answer given to what it told ends no later run.
 - **A comment changed** since it was last reported stays open, and the next Send reports it. Writing in an answered comment opens it again the same way.
-- **Its author answers back** in the **Reply** field its panel opens on, under what was said, rather than over their own words. The reply opens the comment again and waits for the next Send. They can change it until an answer covers it. A report ends the words of a comment with the reply not answered yet, as `Asked now`, and tells a draft.
+- **Its author answers back** in the field of its panel, then named **Reply**, right under what was said. It takes a meaning as any text does, Later and Code staying texts of the comment rather than replies. The reply opens the comment again and waits for the next Send. They can change it until an answer covers it. A report ends the words of a comment with the reply not answered yet, as `Asked now`, and tells a draft.
 - **What was said stays with the comment** until it is deleted: its panel and the reports tell each answer that held a note and each reply, in order, and when its author changed the comment after one. The list tells the last thing said, `You` opening what its author said. `State:` opens the answer that stands; a shortened report keeps the last entry of each side.
 
 ## Remarking on Protomatic itself
@@ -316,7 +316,7 @@ At rest, the layer shows a handle, a small round button, and the marks of the co
 - **The list** groups the comments by whose turn it is: `For you`, `To send`, `Sent, not done`, then `Settled`, folded. Each bears the sign of its mark, and tells its page or variant when it is not the one shown. × or a press outside closes it.
 - **A question an agent asked you** is counted under "⋯", as `1 question for you`, on whichever variant or page its comment is, and the list, opened from that count, holds it first, until you answer by replying in the comment or it is closed.
 - **While you pinch the page**, the layer stands in the part of it you see.
-- **On a phone**, the handle opens the bar without the keyboard. Its field, once tapped, turns it into a sheet right above the keyboard, the page dimmed; closing the keyboard or tapping the page gives the bar back, its text kept. The panel of a comment stays above the keyboard too, scrolling when taller.
+- **On a phone**, the handle opens the bar without the keyboard. Its field, once tapped, turns it into a sheet right above the keyboard, the page dimmed; closing the keyboard or tapping the page gives the bar back, its text kept. The panel of a comment stays above the keyboard too, its log alone scrolling. Where the last answer would not fit, the meanings fold as you type into the one chosen, which opens them again.
 - **Hide the handle**, under "⋯", leaves nothing of it in view at rest, a variant's place and questions waiting included: `Alt+Space` opens the bar. It still shows while you pick, and when comments are not saved. The choice holds for every page and window of the site in this browser, until **Show the handle**, in the same menu. It is not offered where touch is the only pointer.
 - **Turn off**, under "⋯", hides the whole layer until `Alt+Space` or a reload, and shows the page's own controls again.
 
@@ -358,28 +358,34 @@ The bar holds a text field, focused as it opens, unless by touch. Type what you 
 
 ## Leaving a reaction
 
-Press **Good** or **Bad**, or go on to a subject, then a precise point: `Bad` → `Spacing` → `Too close`. The menu stays open, for several reactions on one element.
+Press **Good** or **Bad**, or go on to a subject, then a precise point, as deep as names exist: `Bad` → `Spacing` → `Too close` → `Top`. The menu stays open, for several reactions on one element.
 
 - **Each press saves** the reaction at its level; a more precise one, pressed after it in the same menu, replaces it.
 - **The pencil**, at the right of each choice, leaves the reaction and opens a text of its own. `Tab` reaches it by keys.
-- **To take one back**, open the comment and press its `×`.
+- **To take one back**, open the comment, press it, then **Remove**.
 
-- **Other…**, last in each menu of Comment, Good and Bad, takes a name of your own, `Enter` keeping it: a subject, a point, or a kind of text beside Confident, Unsure, Later and Code. Once on a comment, it is offered again on every page of the project.
+- **Other…**, last in each menu of Good and Bad, and among the meanings of the panel, takes a name of your own, `Enter` keeping it: a subject, a point, one more precise still, or a kind of text beside Confident, Unsure, Later and Code. Once on a comment, it is offered again on every page of the project.
 
 The names offered before any of your own are one declaration, `defaultPoints` in `contract/notes/constants.ts`.
 
 ## Writing a comment
 
-A comment holds up to four texts. Three go by how sure its author is, praise included: confident, unsure, and later, what is not to be forgotten. The fourth, code, is what must change in the code of the product rather than in its looks: its data, content, behavior or tooling. It waits for the round to end, waking no agent by itself. **Comment** opens a panel with all four and the texts of the reactions; **Confident**, **Unsure**, **Later** and **Code**, in its menu, open that one alone.
+**Comment** opens the panel: a log of all that was said of the element, answers included, over one field for the next text. What the text means is chosen under the field, a level at a time, and told before its words in the log:
+
+- **Confident**, unless another is chosen, **Unsure** and **Later**, what is not to be forgotten, go by how sure you are, praise included.
+- **Good** and **Bad** open their subjects, then their points, as in the menu, `‹` leading back. Any level is a meaning, with or without a text.
+- **Code** is what must change in the code of the product rather than in its looks: its data, content, behavior or tooling. It waits for the round to end, waking no agent by itself.
+
+Press a text in the log to change it: it goes back to the field, what stood there being kept first, and keeps its place. **Remove** takes it out. A reply is fixed once answered.
 
 `Alt+C` starts nothing while the focus is in a text field, of the page too, where it types what the keyboard has there; `Alt+Space` works there as well.
 
 ## Saving and sending
 
-The panel saves as it is filled in; `Escape`, × or Done closes it, and closing it empty removes it. **Delete** asks once more, telling when answers go too and when a proof stays in the code. On a phone, a comment holding something opens with the keyboard closed.
+The panel saves as you type; `Escape`, ×, or **Save**, named **Reply** once answered, closes it, and closing it empty removes it. **Delete** asks once more, telling when answers go too and when a proof stays in the code. On a phone, a comment holding something opens with the keyboard closed.
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
-- **An open panel** opens again after a reload, at the same place, its author in the same field and at the same caret, even with nothing written yet.
+- **An open panel** opens again after a reload, at the same place, its author in the same text and at the same caret, even with nothing written yet.
 - **`Send`** closes the open panel and saves everything first, and refuses when that fails. The bar then says when it was sent and how many open comments are saved, or what failed, until a press outside. It counts the comments written or changed since the last Send, and is disabled when none is. A server silent for 10 seconds counts as failing.
 
 ## Working in several windows

@@ -21,6 +21,7 @@ import {
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { createGestures } from "#tests/helpers/createGestures.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { logged } from "#tests/helpers/logged.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -402,6 +403,8 @@ test("a comment opened in another page closes in the first, its last words going
 
   await expectOn(first, `${editor} === null`).toBe(true);
 
+  await second.click(`${editor}.querySelector(".line button")`);
+
   expect(await second.evaluate(written)).toBe("Larger still");
 
   await second.call("Input.insertText", { text: " and bold" });
@@ -422,6 +425,8 @@ test("words of both pages are saved once the server answers again, the older one
 
   await expectOn(first, `${editor} === null`).toBe(true);
 
+  await second.click(`${editor}.querySelector(".line button")`);
+
   await second.call("Input.insertText", { text: " and bold" });
 
   await second.evaluate(recover);
@@ -440,7 +445,7 @@ test("words of both pages are saved once the server answers again, the older one
 
   await first.click(mark);
 
-  await expectOn(first, written).toBe("Larger still and bold");
+  await expectOn(first, logged).toEqual(["Confident: Larger still and bold"]);
 });
 
 test(
@@ -511,6 +516,8 @@ test("a save ending late leaves the newer words another page could not save", as
 
   await second.click(mark);
 
+  await second.click(`${editor}.querySelector(".line button")`);
+
   await second.call("Input.insertText", { text: " and bold" });
 
   await first.evaluate("window.answer(true)");
@@ -539,7 +546,9 @@ test("a comment open in a page that stopped opens in another at once, with its u
 
   await second.click(mark);
 
-  expect(await second.evaluate(written)).toBe("Larger still");
+  expect(await second.evaluate(logged)).toEqual(["Confident: Larger still"]);
+
+  await second.click(`${editor}.querySelector(".line button")`);
 
   await goOn(first);
 

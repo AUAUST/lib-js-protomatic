@@ -21,4 +21,8 @@ export interface FieldFocus {
    * Whether its author is in a field now.
    */
   isHeld(): boolean;
+  /**
+   * Gives up the focus of whatever holds it in the panel.
+   */
+  leave(): void;
 }

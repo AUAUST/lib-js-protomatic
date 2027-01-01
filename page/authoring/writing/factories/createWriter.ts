@@ -5,6 +5,7 @@ import { changeSubmission } from "#page/authoring/writing/operations/changeSubmi
 import { settleClosed } from "#page/authoring/writing/operations/settleClosed.ts";
 import { describeSaving } from "#page/authoring/writing/utils/describeSaving.ts";
 import { listSaid } from "#page/authoring/writing/utils/listSaid.ts";
+import type { Composing } from "#page/authoring/attachments";
 import type { Note, Submission } from "#page/authoring/client";
 import type { Writer } from "#page/authoring/writing/apis";
 import type { WriterOptions } from "#page/authoring/writing/types";
@@ -91,7 +92,7 @@ export function createWriter<Kept extends Note>(
     remember();
   }
 
-  function open(id: string, field?: string): void {
+  function open(id: string, composing?: Composing): void {
     makeRoom();
     onTake(id);
     book.takeOver(id);
@@ -103,8 +104,8 @@ export function createWriter<Kept extends Note>(
     }
 
     version.show(opening.comment);
-    editor.open(opening.comment, field ?? holding.panelOf(id));
-    editor.showExchange(listSaid(book, editor.opened()));
+    editor.open(opening.comment, composing ?? holding.panelOf(id));
+    editor.showExchange(listSaid(book, editor.opened(), attachments));
     remember();
   }
 
@@ -134,7 +135,7 @@ export function createWriter<Kept extends Note>(
 
   function refresh(): void {
     version.catchUp();
-    editor.showExchange(listSaid(book, editor.opened()));
+    editor.showExchange(listSaid(book, editor.opened(), attachments));
 
     const saving = describeSaving(book, editor.opened(), refusal);
 

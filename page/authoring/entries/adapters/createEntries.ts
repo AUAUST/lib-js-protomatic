@@ -1,143 +1,158 @@
-import { every, filter, flatMap, includes, map } from "@auaust/toolkit/array";
-import { toLowerCase } from "@auaust/toolkit/string";
+import { every } from "@auaust/toolkit/array";
 
-import { isBlank, isReaction, writeTag, type Entry } from "#notes";
-import { commentName } from "#notes/constants";
-import { listWritten } from "#page/authoring/entries/utils/listWritten.ts";
-import { readField } from "#page/authoring/entries/utils/readField.ts";
+import { isBlank } from "#notes";
+import { confidentTag } from "#notes/constants";
+import { style } from "#page/authoring/entries/constants";
+import { createComposition } from "#page/authoring/entries/factories/createComposition.ts";
+import { createFold } from "#page/authoring/entries/factories/createFold.ts";
+import { createLog } from "#page/authoring/entries/factories/createLog.ts";
+import { createMeanings } from "#page/authoring/entries/factories/createMeanings.ts";
+import { listLog } from "#page/authoring/entries/utils/listLog.ts";
 import { summarizeEntries } from "#page/authoring/entries/utils/summarizeEntries.ts";
 import { build, buildButton } from "#page/interface/dom";
+import { isHandheld } from "#page/interface/placing";
 import type { Attachment } from "#page/authoring/attachments";
+import type { PageComment } from "#page/authoring/client";
+import type { EntriesOptions } from "#page/authoring/entries/types";
+import type { LayerHost } from "#page/reading/host";
 
-const style = `
-.entries .reaction {
-  display: flex;
-  gap: 4px;
-  align-items: end;
-}
-.entries .reaction label {
-  flex: 1;
-}
-.entries .good label {
-  color: light-dark(#1c6b2c, #8fe0a0);
-}
-.entries .bad label {
-  color: light-dark(#b83505, #ff9d78);
-}
-.entries .reaction textarea {
-  color: light-dark(#222, #eee);
-}
-`;
-
-interface Written {
-  entry: Entry;
-  /**
-   * What names its field, the whole of its meaning.
-   */
-  name: string;
-  box: HTMLElement;
-  area: HTMLTextAreaElement;
+function isSilent({ entries, replies }: PageComment): boolean {
+  return every(entries, isBlank) && replies.length === 0;
 }
 
 /**
- * Lets the author write each entry of a comment in a field of its own, a reaction
- * being chosen elsewhere.
+ * Lets the author write one entry at a time under a log of what was said, which
+ * gives back the one to change. Once answered, it is a reply.
  */
-export function createEntries(): Attachment {
-  const element = build("div", { className: "entries" });
+export function createEntries(
+  host: LayerHost,
+  { readExchange, listTags, ...kept }: EntriesOptions,
+): readonly Attachment[] {
+  const name = build("span");
 
-  let held: readonly Entry[] = [];
+  const area = build("textarea", { name: "entry", rows: 1 });
 
-  let shown: readonly Written[] = [];
+  const remove = buildButton("Remove", clearAway);
 
-  function remove(entry: Entry, box: HTMLElement): void {
-    shown = filter(shown, (other) => other.entry !== entry);
-    box.remove();
-    element.dispatchEvent(new Event("input", { bubbles: true }));
-  }
+  const meanings = createMeanings(host, listTags, tell, () => {
+    return void area.focus();
+  });
 
-  function draw(entry: Entry): Written {
-    const { tag, text } = entry;
+  const composition = createComposition(area, meanings, kept);
 
-    const name = writeTag(tag);
+  const log = createLog((at) => {
+    composition.load(at);
+    takeUp();
+  });
 
-    const area = build("textarea", {
-      name,
-      rows: 1,
-      value: text,
-    });
+  const fold = createFold(() => field, area, meanings, log);
 
-    const label = build(
-      "label",
-      {},
-      tag[0] === commentName ? writeTag(tag.slice(1)) : name,
-      area,
-    );
+  const field: HTMLElement = build(
+    "div",
+    { className: "composer" },
+    build("div", { className: "said" }, name, fold.element, remove),
+    area,
+    meanings.element,
+  );
 
-    if (!isReaction(tag)) {
-      return {
-        entry,
-        name,
-        box: label,
-        area,
-      };
+  function draw(): void {
+    const comment = composition.comment();
+
+    const { at, isOwn } = composition.composing();
+
+    const answered = composition.answered();
+
+    if (comment) {
+      log.show(listLog(comment, at, answered, readExchange));
     }
 
-    const box = build(
-      "div",
-      { className: `reaction ${toLowerCase(tag[0]) ?? ""}` },
-      label,
-    );
+    remove.hidden = at === null;
 
-    box.append(
-      buildButton("×", () => void remove(entry, box), {
-        ariaLabel: `Remove ${name}`,
-      }),
-    );
+    if (composition.isReplying()) {
+      name.textContent = "Reply";
+    } else {
+      name.textContent = isOwn ? "Change" : "Comment";
+    }
 
-    return {
-      entry,
-      name,
-      box,
-      area,
-    };
+    area.ariaLabel = name.textContent;
+    fold.refresh();
   }
 
-  return {
-    element,
-    style,
-    fill({ entries }, field, focused = field) {
-      held = entries;
+  function dispatch(type: "input" | "change"): void {
+    field.dispatchEvent(new Event(type, { bubbles: true }));
+  }
 
-      shown = map(
-        listWritten(entries, readField(focused ?? field ?? "")),
-        draw,
-      );
+  function takeUp(): void {
+    draw();
+    area.focus({ preventScroll: true });
+    dispatch("change");
+  }
 
-      for (const { name, box } of shown) {
-        box.hidden = field !== null && field !== name;
+  /**
+   * Has the change kept, unless there is nothing to keep nor to take out.
+   */
+  function tell(): void {
+    const isSaying = !isBlank({ tag: meanings.tag(), text: area.value });
+
+    if (isSaying || composition.composing().at) {
+      dispatch("input");
+    }
+
+    remove.hidden = composition.composing().at === null;
+    fold.refresh();
+    dispatch("change");
+  }
+
+  function clearAway(): void {
+    area.value = "";
+    meanings.show(confidentTag);
+    tell();
+    composition.clear();
+    takeUp();
+  }
+
+  for (const element of [area, meanings.element]) {
+    element.addEventListener("input", (event) => {
+      event.stopPropagation();
+
+      if (event.target === area) {
+        tell();
       }
+    });
+  }
 
-      element.replaceChildren(...map(shown, ({ box }) => box));
+  return [
+    {
+      element: log.element,
+      isTelling: true,
+      style: "",
+      fill: () => {},
+      read: () => {
+        return {};
+      },
+      isBlank: () => true,
+      summarize: () => "",
     },
-    read: () => {
-      const written = [
-        ...flatMap(held, (entry) => {
-          return filter(shown, (each) => each.entry === entry);
-        }),
-        ...filter(shown, ({ entry }) => !includes(held, entry)),
-      ];
+    {
+      element: field,
+      isKeptInReach: true,
+      style,
+      fill(comment, composing) {
+        composition.fill(comment, composing);
 
-      return {
-        entries: filter(
-          map(written, ({ entry, area }) => {
-            return { ...entry, text: area.value };
-          }),
-          (entry) => !isBlank(entry),
-        ),
-      };
+        if (composing !== undefined) {
+          fold.reset(isHandheld() && composing === null && !isSilent(comment));
+        }
+
+        draw();
+      },
+      read: composition.read,
+      composing: composition.composing,
+      submitName: () => {
+        return composition.isReplying() ? "Reply" : "Save";
+      },
+      isBlank: isSilent,
+      summarize: ({ entries }) => summarizeEntries(entries),
     },
-    isBlank: ({ entries }) => every(entries, isBlank),
-    summarize: ({ entries }) => summarizeEntries(entries),
-  };
+  ];
 }

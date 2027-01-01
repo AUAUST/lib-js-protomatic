@@ -66,5 +66,12 @@ export function createFieldFocus(
     },
     take,
     isHeld: () => readHeld() !== null,
+    leave() {
+      const held = root.activeElement;
+
+      if (held instanceof HTMLElement && box.contains(held)) {
+        held.blur();
+      }
+    },
   };
 }

@@ -593,3 +593,18 @@ entries:
     tried: a src test importing page/authoring/comments/utils/describeLoss.ts
     stopped: the tests typecheck has no DOM lib, so modules it reaches fail; covered in a browser test instead
     created: 2027-01-01T20:07:24Z
+  - id: FR-2f6c08
+    subject: Keydown listeners inside the layer never fire
+    tried: addEventListener keydown on a radio and an input of the panel
+    stopped: The host stops keys at the window in capture; only its onKey tells them
+    created: 2027-01-01T20:47:32Z
+  - id: FR-c899d0
+    subject: Answer state guessed in a test
+    tried: answer --state=question
+    stopped: The state of a question is awaiting; named in the README only
+    created: 2027-01-01T21:20:21Z
+  - id: FR-e83a83
+    subject: Browser tests time out near their 5 s limit in full runs
+    tried: the whole built-output suite, then each failing test alone
+    stopped: '"a comment done frees its element" 5.8 s and "open comments are printed again at will" 5.4 s, both 3.4 s alone'
+    created: 2027-01-01T21:24:07Z

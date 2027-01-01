@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { editor, layer, longLimit, nested, status } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { logged } from "#tests/helpers/logged.ts";
 import { runIn } from "#tests/helpers/runIn.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
@@ -117,8 +118,8 @@ test(
     await shop.page.click(entryUnder("To send"));
 
     await expect
-      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-      .toBe("Of A");
+      .poll(() => shop.page.evaluate(logged))
+      .toContain("Confident: Of A");
 
     expect(await shop.page.evaluate(shown)).toBe("A");
 
@@ -205,8 +206,8 @@ test(
     await shop.page.click(entryUnder("For you"));
 
     await expect
-      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-      .toBe("Of A");
+      .poll(() => shop.page.evaluate(logged))
+      .toContain("Confident: Of A");
 
     expect(
       await shop.page.evaluate("location.pathname + location.search"),
@@ -296,8 +297,8 @@ test(
     );
 
     await expect
-      .poll(() => shop.page.evaluate(`${fieldNamed("Confident")}?.value`))
-      .toBe("On another");
+      .poll(() => shop.page.evaluate(logged))
+      .toContain("Confident: On another");
 
     await shop.page.call("Input.insertText", { text: ", the blue" });
 

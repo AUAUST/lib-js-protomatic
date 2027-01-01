@@ -7,7 +7,8 @@ import { repeat } from "@auaust/toolkit/string";
 
 import { editor, outcome } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
-import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { logged } from "#tests/helpers/logged.ts";
+import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -147,18 +148,16 @@ test("a comment an earlier version left open keeps each of its words", async () 
 
   await reload();
 
-  const readFields = `[...${editor}.querySelectorAll("textarea")].filter((area) => area.checkVisibility()).map(({ value }) => value)`;
-
   await expect
-    .poll(() => shop.page.evaluate(readFields))
+    .poll(() => shop.page.evaluate(logged))
     .toEqual([
-      "Not yet",
-      "Surely",
-      "Maybe",
-      "One day",
-      "In the data",
-      "Is it a title?",
-      "To the price",
+      "Confident: Surely",
+      "Unsure: Maybe",
+      "Later: One day",
+      "Code: In the data",
+      "Question: Is it a title?",
+      "Bad › Spacing › Too close: To the price",
+      expect.stringMatching(/^You, .+: Not yet$/u),
     ]);
 });
 
@@ -199,13 +198,13 @@ test("a comment the server refuses holds back no other, however long", async () 
     .poll(() => shop.page.evaluate(`${editor}.textContent`))
     .toContain("On it");
 
-  await shop.page.evaluate(`${fieldNamed("Unsure")}.focus()`);
+  await shop.page.click(meaningNamed("Unsure"));
 
   await shop.page.call("Input.insertText", { text: repeat("long ", 14_000) });
 
   await expect
     .poll(async () => {
-      return (await readComments())[0].entries[1]?.text.length;
+      return (await readComments())[0].replies[0]?.text.length;
     })
     .toBe(70_000);
 });
