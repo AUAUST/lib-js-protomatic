@@ -139,9 +139,7 @@ test("a session holds the layer on request only, the request kept from the brows
   ).rejects.toThrow("--layer goes with open or attach");
 });
 
-test("a session tries what a page declares beside its author, leaving no comment and never answering check", async () => {
-  const shop = await startProject({
-    page: `<!doctype html>
+const tea = `<!doctype html>
 <meta name="viewport" content="width=device-width"><title>Tea</title>
 <h1>Tea</h1>
 <script>
@@ -153,36 +151,89 @@ test("a session tries what a page declares beside its author, leaving no comment
     applyVariant: ({ name }) => told.push(name),
     actions: [{ label: "Fill", run: () => told.push("filled") }],
   };
-</script>`,
-  });
+</script>`;
+
+/**
+ * Serves a page declaring all it can, tried in a session of its own, where
+ * scripts then run.
+ */
+async function startTrying(session: string) {
+  const shop = await startProject({ page: tea });
 
   onTestFinished(async () => {
-    await awaitAll([browser("-s=author", "close"), browser("-s=try", "close")]);
+    await browser(`-s=${session}`, "close");
 
     await shop.stop();
   });
 
-  async function press(...names: readonly string[]): Promise<void> {
-    await browser(
-      "-s=try",
-      "--raw",
-      "run-code",
-      `async (page) => {
-        await page.getByRole("button", { name: /^Protomatic/ }).click();
-        for (const name of ${JSON.stringify(names)}) {
-          await page.locator("protomatic-layer .menu").getByText(new RegExp("^" + name)).click();
-        }
-      }`,
-    );
-  }
+  return {
+    shop,
+    open: () => {
+      return browser(
+        `-s=${session}`,
+        "open",
+        shop.address,
+        "--try",
+        "--mobile",
+      );
+    },
+    /**
+     * Runs a script given the page and what presses entries of its bar in turn.
+     */
+    async runScript(script: string): Promise<unknown> {
+      const { stdout } = await browser(
+        `-s=${session}`,
+        "--raw",
+        "run-code",
+        `async (page) => {
+          const layer = page.locator("protomatic-layer");
+          const press = async (...names) => {
+            await page.getByRole("button", { name: /^Protomatic/ }).click();
+            for (const name of names) {
+              await layer.locator(".menu").getByText(new RegExp("^" + name)).click();
+            }
+          };
+          ${script}
+        }`,
+      );
 
-  async function read(expression: string): Promise<unknown> {
-    const {
-      stdout,
-    } = await browser("-s=try", "--raw", "eval", `() => ${expression}`);
+      return JSON.parse(stdout);
+    },
+  };
+}
 
-    return JSON.parse(stdout);
-  }
+test("a session tries what a page declares, offered nothing that comments", async () => {
+  const { open, runScript } = await startTrying("try");
+
+  await open();
+
+  const tried = await runScript(`
+    const story = await layer.locator(".story").innerText();
+    await press("⋯", "Fill");
+    await press("⋯", "Persona: Vera", "Omar");
+    await press("⋯", "Persona: Omar", "Restart");
+    await press("Variant: A", "B: All at once");
+    const told = await page.evaluate("window.told");
+    await press("Variant: B");
+    const offered = await layer.evaluate(({ shadowRoot }) => {
+      return shadowRoot.querySelector(".menu").parentNode.textContent;
+    });
+    return { story, told, offered };
+  `);
+
+  expect(tried).toEqual({
+    story: expect.stringContaining("Buys tea"),
+    told: ["Vera load", "A", "filled", "Omar choice", "Omar restart", "B"],
+    offered: expect.not.stringMatching(/Keep B|Drop B|Pick|Send/u),
+  });
+});
+
+test("a session trying a page beside its author changes none of their comments and never answers check", async () => {
+  const { shop, open, runScript } = await startTrying("beside");
+
+  onTestFinished(async () => {
+    await browser("-s=author", "close");
+  });
 
   await browser("-s=author", "open", shop.address, "--layer");
 
@@ -213,49 +264,29 @@ test("a session tries what a page declares beside its author, leaving no comment
 
   const before = await readSaved();
 
-  await browser("-s=try", "open", shop.address, "--try", "--mobile");
+  await open();
 
-  const root = "document.querySelector('protomatic-layer').shadowRoot";
-
-  expect(await read(`${root}.querySelector('.story').innerText`)).toContain(
-    "Buys tea",
-  );
-
-  await press("⋯", "Fill");
-
-  await press("⋯", "Persona: Vera", "Omar");
-
-  await press("⋯", "Persona: Omar", "Restart");
-
-  await press("Variant: A", "B: All at once");
-
-  expect(await read("window.told")).toEqual([
-    "Vera load",
-    "A",
-    "filled",
-    "Omar choice",
-    "Omar restart",
-    "B",
-  ]);
-
-  await press("Variant: B");
-
-  expect(
-    await read(`${root}.querySelector('.menu').parentNode.textContent`),
-  ).not.toMatch(/Keep B|Drop B|Pick|Send/u);
+  await runScript(`
+    await press("⋯", "Persona: Vera", "Omar");
+    await press("Variant: A", "B: All at once");
+    return page.evaluate(() => {
+      document.querySelector("h1").style.color = "red";
+      return null;
+    });
+  `);
 
   expect(await readSaved()).toEqual(before);
-
-  await read("document.querySelector('h1').style.color = 'red'");
 
   const { stdout } = await protomatic("check", shop.folder);
 
   expect(stdout).toMatch(
     /In the page its author has open:\n- .+: nothing changed/u,
   );
+});
 
+test("a session takes one of --try and --layer", async () => {
   await expect(
-    browser("-s=both", "open", shop.address, "--try", "--layer"),
+    browser("-s=both", "open", project.address, "--try", "--layer"),
   ).rejects.toThrow("--try and --layer exclude each other");
 });
 
