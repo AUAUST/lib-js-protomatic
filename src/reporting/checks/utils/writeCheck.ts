@@ -10,9 +10,8 @@ import {
 } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
-import { writePage } from "#driving/steps";
+import { isRecognised, writePage } from "#driving/steps";
 import { compareBoxes } from "#reporting/checks/utils/compareBoxes.ts";
-import { isRecognised } from "#reporting/checks/utils/isRecognised.ts";
 import { otherPageOf } from "#reporting/checks/utils/otherPageOf.ts";
 import { pickEarlier } from "#reporting/checks/utils/pickEarlier.ts";
 import { pickShowing } from "#reporting/checks/utils/pickShowing.ts";
@@ -126,7 +125,7 @@ function writeAt(
 
     const isOther = otherPageOf(opened) !== null;
 
-    if (isOther || !isRecognised(opened, comments)) {
+    if (isOther || !isRecognised(step.address, measure, comments)) {
       const doubt = ". It may not be the step's page, nothing commented being recognised there for certain: a password or a sign-in may be asked at its address, cookies never being kept, and the page its author has open can answer for it";
 
       const reason = isOther

@@ -173,6 +173,7 @@ It starts a session of `protomatic browser` on the step the comment was left on:
 - **That state may hold a sign-in**, so it never joins the comments: the server keeps it in Vite's cache folder, out of git, readable by its owner alone, and removes it with its comment. The paths of the files the page had loaded, which the report ranks the code by, are kept there too; without them, the scripts named in the page's own file stand in.
 - **Storage the project keeps private** is not restored, the keys left out being named.
 - **A step reopening on another page**, a sign-in for instance, cookies never being kept, is told with the address and title reached: the page its author has open can then answer for it. An address the page rewrites itself is told as such.
+- **A page at its own address where nothing commented is recognised for certain** is told as maybe not the step, a password being perhaps asked there: `protomatic check` measures the page its author has open. For a comment on the whole page, the title it had is looked for instead.
 - **A state gone missing**, or never kept by an earlier version, is told, and the page opened at its address alone.
 
 ## Answering comments

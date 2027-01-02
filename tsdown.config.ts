@@ -47,10 +47,7 @@ const overlay: UserConfig = {
 /**
  * Called from a session with arguments, so given as functions.
  */
-const called = [
-  "page/reading/measures/scripts/readReached.ts",
-  "page/authoring/visits/scripts/restoreState.ts",
-];
+const called = ["page/authoring/visits/scripts/restoreState.ts"];
 
 /**
  * One configuration for each, as a script given as text imports nothing.

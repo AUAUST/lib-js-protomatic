@@ -281,3 +281,72 @@ test(
     ]);
   },
 );
+
+test(
+  "a password asked at the address of a step is told as doubtful, and the page itself as the step",
+  { timeout: 30_000 },
+  async () => {
+    let isAsking = false;
+
+    const askPassword: Plugin = {
+      name: "ask-password",
+      configureServer({ middlewares }) {
+        middlewares.use("/shop.html", (_, response, next) => {
+          if (isAsking) {
+            response
+              .writeHead(200, { "content-type": "text/html" })
+              .end("<!doctype html><title>Shop</title><p>Password</p>");
+          } else {
+            next();
+          }
+        });
+      },
+    };
+
+    await shop.restart({
+      page: shopPage,
+      files: {
+        "shop.html": "<!doctype html><title>Shop</title><main><h1>Orders</h1></main>",
+      },
+      before: askPassword,
+    });
+
+    const address = new URL("shop.html", shop.project.address).href;
+
+    await open(address);
+
+    await comment("document.querySelector('h1')", "Too small");
+
+    await send();
+
+    const [{ id }] = await readComments();
+
+    const folder = await mkdtemp(join(tmpdir(), "protomatic-agent-"));
+
+    const protomatic = runIn(folder);
+
+    onTestFinished(async () => {
+      await protomatic("browser", "-s=asked", "close");
+
+      await rm(folder, { recursive: true });
+    }, closingLimit);
+
+    async function openStep(): Promise<string> {
+      const {
+        stdout,
+      } = await protomatic("step", shop.project.folder, id, "-s=asked");
+
+      return stdout;
+    }
+
+    expect(await openStep()).toContain(`On the step of ${id}`);
+
+    isAsking = true;
+
+    const told = await openStep();
+
+    expect(told).toContain(`The page at ${address} may not be the step of`);
+    expect(told).toContain("`protomatic check` measures the page");
+    expect(told).not.toContain("On the step of");
+  },
+);

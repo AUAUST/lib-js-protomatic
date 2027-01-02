@@ -1,6 +1,7 @@
+import { isString } from "@auaust/toolkit";
 import { find, includes, map } from "@auaust/toolkit/array";
 
-import { isRecognised } from "#reporting/checks/utils/isRecognised.ts";
+import { isRecognised } from "#driving/steps";
 import { otherPageOf } from "#reporting/checks/utils/otherPageOf.ts";
 import { shorten } from "#reporting/checks/utils/shorten.ts";
 import { writeList } from "#reporting/checks/utils/writeList.ts";
@@ -32,8 +33,17 @@ function writeMetOn(
     return `at ${other.address}, where the step of ${comment} reopens`;
   }
 
-  return opened && !isRecognised(opened, comments)
-    ? `at ${opened.step.address}, which may not show the step of ${comment}`
+  if (!opened) {
+    return `on the step of ${comment}`;
+  }
+
+  const {
+    step: { address },
+    measure,
+  } = opened;
+
+  return isString(measure) || !isRecognised(address, measure, comments)
+    ? `at ${address}, which may not show the step of ${comment}`
     : `on the step of ${comment}`;
 }
 

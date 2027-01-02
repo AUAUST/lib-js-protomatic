@@ -6,17 +6,21 @@ import { find, join } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 
 import { isRestartable, runBrowser } from "#driving/driver";
+import { composeMeasure } from "#driving/steps/operations/composeMeasure.ts";
 import { composeStep } from "#driving/steps/operations/composeStep.ts";
 import { comparePage } from "#driving/steps/utils/comparePage.ts";
-import { isReached } from "#driving/steps/utils/isReached.ts";
+import { isRecognised } from "#driving/steps/utils/isRecognised.ts";
+import { isSeenPage } from "#driving/steps/utils/isSeenPage.ts";
 import { readStep } from "#driving/steps/utils/readStep.ts";
 import { writePage } from "#driving/steps/utils/writePage.ts";
 import { composeCall } from "#foundation/injections";
 import { print } from "#foundation/printing";
+import { joinNote, readComment } from "#notes";
 import { createCommentStore } from "#records/comments";
 import { createStateStore, writeLeftOut } from "#records/states";
-import type { Step } from "#driving/steps/types";
-import type { Reached } from "#exchange";
+import type { SeenPage, Sought, Step } from "#driving/steps/types";
+
+const doubt = "nothing commented is recognised there for certain. A password or a sign-in may be asked at its address, cookies never being kept: `protomatic check` measures the page its author has open";
 
 interface StepOptions {
   session?: string | undefined;
@@ -25,17 +29,31 @@ interface StepOptions {
 function writeOpened(
   id: string,
   { address, state }: Step,
-  reached: Reached,
+  seen: SeenPage,
+  sought: Sought,
 ): readonly string[] {
   const missing = `The state of ${id} is missing, kept by no version or cleared since`;
 
-  const page = comparePage(address, reached);
+  const page = comparePage(address, seen);
 
   if (page === "other") {
     return [
       ...(state ? [] : [missing]),
-      `The step of ${id}, at ${address}, reopens on another page: ${writePage(reached)}`,
+      `The step of ${id}, at ${address}, reopens on another page: ${writePage(seen)}`,
       "Cookies are never kept, one signing its author in included: the page its author has open can answer for the step",
+    ];
+  }
+
+  const rewritten = page === "rewritten"
+    ? [`The page then made its address ${writePage(seen)}`]
+    : [];
+
+  const isOwn = isRecognised(address, seen, { [id]: sought });
+
+  if (state && !isOwn) {
+    return [
+      `The page at ${address} may not be the step of ${id}: ${doubt}`,
+      ...rewritten,
     ];
   }
 
@@ -43,9 +61,8 @@ function writeOpened(
     state
       ? `On the step of ${id}, at ${address}`
       : `${missing}: its page is open at ${address} alone, on whatever step that shows`,
-    ...(page === "rewritten"
-      ? [`The page then made its address ${writePage(reached)}`]
-      : []),
+    ...(isOwn ? [] : [`It may not be its page either: ${doubt}`]),
+    ...rewritten,
   ];
 }
 
@@ -74,9 +91,14 @@ export async function openStep(
 
   const step = comment ? readStep(comment, file, kept, scope?.privacy) : null;
 
-  if (!step) {
+  if (!comment || !step) {
     throw new Error(`${folder} holds no comment ${id} with an address`);
   }
+
+  const {
+    comment: { element },
+    visit,
+  } = joinNote(comment, file, readComment);
 
   // @debt the option parser keeps the `=` of `-s=<session>`, the form the browser tool takes
   const name = session?.replace(/^=/u, "");
@@ -85,14 +107,17 @@ export async function openStep(
 
   const temporary = await mkdtemp(joinPath(tmpdir(), "protomatic-step-"));
 
-  let reached: Reached;
+  let seen: SeenPage;
 
   try {
     const script = joinPath(temporary, "step.js");
 
     await writeFile(
       script,
-      await composeCall("reopenStep", await composeStep(step)),
+      await composeCall("reopenStep", {
+        ...(await composeStep(step)),
+        measure: await composeMeasure({ [id]: element }, step.privacy),
+      }),
       { mode: 0o600 },
     );
 
@@ -104,11 +129,11 @@ export async function openStep(
       await runBrowser([...named, "--raw", "run-code", `--filename=${script}`]),
     );
 
-    if (!isReached(told)) {
+    if (!isSeenPage(told)) {
       throw new Error(`the page at ${step.address} told nothing`);
     }
 
-    reached = told;
+    seen = told;
   } finally {
     await rm(temporary, { recursive: true });
   }
@@ -120,7 +145,10 @@ export async function openStep(
   await print(
     join(
       [
-        ...writeOpened(id, step, reached),
+        ...writeOpened(id, step, seen, {
+          isWholePage: element === null,
+          title: visit.title,
+        }),
         ...(without === null
           ? []
           : [`It was kept ${without}: what needs it does not show`]),

@@ -1,16 +1,10 @@
+import type { Sought } from "#driving/steps";
+
 /**
  * An element as its comment saved it.
  */
-export interface CommentedElement {
+export interface CommentedElement extends Sought {
   name: string;
-  /**
-   * Whether the comment is on its whole page, telling of no element.
-   */
-  isWholePage: boolean;
-  /**
-   * The title of its page, empty when the comment does not tell.
-   */
-  title: string;
   /**
    * `null` when the comment holds none.
    */
