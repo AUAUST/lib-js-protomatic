@@ -5,8 +5,10 @@ import { expect, test } from "vitest";
 
 import { repeat } from "@auaust/toolkit/string";
 
-import { editor, outcome } from "#tests/constants.ts";
+import { editor, layer, outcome } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { logged } from "#tests/helpers/logged.ts";
 import { meaningNamed } from "#tests/helpers/meaningNamed.ts";
 import { said } from "#tests/helpers/said.ts";
@@ -14,7 +16,9 @@ import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
 
-const { openBar, comment, reload, open, readComments, answer } = shop;
+const { openBar, comment, reload, open, readComments, answer, send } = shop;
+
+const mark = `${layer}.shadowRoot.querySelector(".mark")`;
 
 test("an unsent comment that cannot be read stays in the page, others being sent", async () => {
   await open(shop.project.address);
@@ -306,3 +310,67 @@ test("a server not reached, silent or refusing is told apart, with what keeps th
 
   await expect.poll(() => shop.page.evaluate(outcome)).toContain("Sent at");
 });
+
+test.each([320, 393])(
+  "on a phone %i px wide, why a text is not saved reads in full above the buttons, which share a line",
+  async (width) => {
+    await open(shop.project.address);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await send();
+
+    const [{ id }] = await readComments();
+
+    await answer([id], "awaiting", "Which size?");
+
+    await expect
+      .poll(() => shop.page.evaluate(`${mark}.ariaLabel`))
+      .toContain("Which size?");
+
+    await shop.page.evaluate(
+      "window.fetch = async () => { throw new TypeError('refused'); }",
+    );
+
+    async function isFootRead(name: string): Promise<void> {
+      await expect
+        .poll(() => {
+          return shop.page.evaluate(`(() => {
+            const foot = ${editor}.querySelector('.saving');
+            const status = foot.querySelector('p');
+            const [another, submit] = [...foot.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+            return {
+              status: status.textContent,
+              isWide: status.clientWidth === foot.clientWidth,
+              isAbove: status.getBoundingClientRect().bottom <= submit.top,
+              isOneLine: another.top === submit.top && another.right <= submit.left,
+              submit: foot.lastElementChild.textContent,
+            };
+          })()`);
+        })
+        .toEqual({
+          status: "Not saved: the server was not reached. Kept in this browser until saved.",
+          isWide: true,
+          isAbove: true,
+          isOneLine: true,
+          submit: name,
+        });
+    }
+
+    await comment("document.querySelector('p')", "28px");
+
+    await holdPhone(shop.page, { width });
+
+    await isFootRead("Save");
+
+    await shop.page.press("Escape");
+
+    await shop.page.tap(mark);
+
+    await shop.page.tap(fieldNamed("Reply"));
+
+    await shop.page.call("Input.insertText", { text: "28px" });
+
+    await isFootRead("Reply");
+  },
+);

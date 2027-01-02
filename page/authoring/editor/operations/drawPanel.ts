@@ -120,11 +120,13 @@ const style = `
 .editor .saving {
   display: flex;
   flex: 1;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: var(--protomatic-gap) 6px;
   align-items: center;
+  justify-content: flex-end;
 }
 .editor p {
-  flex: 1;
+  flex: 1 1 auto;
   margin: 0;
   color: var(--protomatic-ink-soft);
 }
