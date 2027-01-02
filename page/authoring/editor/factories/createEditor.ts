@@ -98,7 +98,6 @@ export function createEditor<Kept extends Note>(
     id = comment.id;
     title.textContent = `⠿ ${titleOf(comment)}`;
     box.ariaLabel = labelOf(comment);
-    status.textContent = "Saves as you type";
 
     box.hidden = false;
     fill(comment, composing);

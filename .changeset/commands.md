@@ -2,7 +2,7 @@
 "@auaust/protomatic": patch
 ---
 
-- Add `--try` to `protomatic browser open` and `attach`, trying the variants, personas and actions a page declares on its author's server, without comments
+- Add `--try` to `protomatic browser open` and `attach`, trying the comments, variants, personas and actions of a page on its author's server, what is written staying in that page and never sent
 - Add `protomatic reload`, reloading every open page and waiting up to 10 s for each to be back
 - Add `--proof` to `protomatic answer --state done`, telling that an edit is a proof to write cleanly once kept, and `protomatic proofs`, listing those left and failing while there is any
 - Add `--code` to `protomatic answer --state passed-on`, telling that only text for the code is left, which ends no `wait --passed-on`

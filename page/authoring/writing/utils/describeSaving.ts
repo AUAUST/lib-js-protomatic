@@ -1,6 +1,7 @@
 import { some } from "@auaust/toolkit/array";
 
 import { describeUnsaved, type CommentBook } from "#page/authoring/comments";
+import { trialText } from "#page/authoring/writing/constants";
 import type { Note } from "#page/authoring/client";
 
 /**
@@ -11,6 +12,10 @@ export function describeSaving<Kept extends Note>(
   book: CommentBook<Kept>,
   id: string | null,
 ): string | null {
+  if (book.isTrial) {
+    return trialText;
+  }
+
   const failure = book.failure();
 
   const isSaved = (

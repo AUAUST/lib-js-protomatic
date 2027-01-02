@@ -1,17 +1,18 @@
 import { readLeftOpen } from "#page/authoring/writing/operations/readLeftOpen.ts";
 import type { Note, Submission } from "#page/authoring/client";
+import type { TextStore } from "#page/authoring/keeping";
 import type { Holding } from "#page/authoring/writing/apis";
 import type { LeftOpen, WriterOptions } from "#page/authoring/writing/types";
 
-export function createHolding<Kept extends Note>({
-  book,
-  key,
-  read,
-  isHere,
-}: Pick<
-  WriterOptions<Kept>,
-  "book" | "key" | "read" | "isHere"
->): Holding<Kept> {
+export function createHolding<Kept extends Note>(
+  {
+    book,
+    key,
+    read,
+    isHere,
+  }: Pick<WriterOptions<Kept>, "book" | "key" | "read" | "isHere">,
+  tab: TextStore,
+): Holding<Kept> {
   let started: Submission<Kept> | null = null;
 
   /**
@@ -22,7 +23,7 @@ export function createHolding<Kept extends Note>({
   function forget(): void {
     started = null;
     left = null;
-    sessionStorage.removeItem(key);
+    tab.removeItem(key);
   }
 
   function isWritten(id: string): boolean {
@@ -56,7 +57,7 @@ export function createHolding<Kept extends Note>({
     };
 
     try {
-      sessionStorage.setItem(key, JSON.stringify(leaving));
+      tab.setItem(key, JSON.stringify(leaving));
     } catch (error) {
       console.error("The panel open closes if the page reloads now", error);
     }
@@ -69,7 +70,7 @@ export function createHolding<Kept extends Note>({
   }
 
   function restore(): string | null {
-    const found = readLeftOpen(key, read);
+    const found = readLeftOpen(tab, key, read);
 
     if (!found || !isHere(found.submission.comment)) {
       return null;

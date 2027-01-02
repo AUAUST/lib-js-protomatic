@@ -28,14 +28,18 @@ function openElsewhere(
 }
 
 async function complete(
-  { writer, client }: Pick<CommentOpeningOptions, "writer" | "client">,
+  {
+    writer,
+    client,
+    tab,
+  }: Pick<CommentOpeningOptions, "writer" | "client" | "tab">,
   submission: Submission,
 ): Promise<void> {
   const {
     visit,
     session,
     facts,
-  } = await completeSubmission(submission, client.readVersion);
+  } = await completeSubmission(submission, client.readVersion, tab);
 
   const current = writer.submission(submission.comment.id);
 
@@ -57,6 +61,7 @@ export function createCommentOpening({
   writer,
   tracker,
   client,
+  tab,
   keeper,
   places,
   showVariant,
@@ -78,11 +83,16 @@ export function createCommentOpening({
     onOpen();
     writer.start(started);
 
-    const completed = complete({ writer, client }, started).catch(
-      (error: unknown) => {
-        console.error("protomatic: a comment is without its facts", error);
+    const completed = complete(
+      {
+        writer,
+        client,
+        tab,
       },
-    );
+      started,
+    ).catch((error: unknown) => {
+      console.error("protomatic: a comment is without its facts", error);
+    });
 
     completing = completing.then(() => completed);
 
@@ -111,7 +121,7 @@ export function createCommentOpening({
 
     const standing = places.standingOf(comment);
 
-    if (standing === "page") {
+    if (standing === "page" && !book.isTrial) {
       openElsewhere(writer, submission);
     } else if (standing === "variant" && comment.variant !== null) {
       void showVariant(comment.variant).then(() => {

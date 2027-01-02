@@ -7,6 +7,10 @@ import type { Failure, Note, Submission } from "#page/authoring/client";
  */
 export interface CommentBook<Kept extends Note> {
   /**
+   * Whether an agent tries the layer, the page alone holding what is written.
+   */
+  isTrial: boolean;
+  /**
    * Every comment of the project, unsaved ones included, in the order
    * they were written.
    */

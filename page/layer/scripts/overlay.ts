@@ -7,10 +7,12 @@ import { keepPrivate, readDeclared } from "#page/reading/privacy";
 const script = document.currentScript;
 
 if (script instanceof HTMLScriptElement && !isAttached()) {
-  if (!(drivenKey in globalThis)) {
+  const isTrial = tryingKey in globalThis;
+
+  if (isTrial || !(drivenKey in globalThis)) {
+    const start = isTrial ? startTrying : startLayer;
+
     keepPrivate(readDeclared(script));
-    startLayer(script.dataset.address ?? new URL(".", script.src).href);
-  } else if (tryingKey in globalThis) {
-    startTrying();
+    start(script.dataset.address ?? new URL(".", script.src).href);
   }
 }

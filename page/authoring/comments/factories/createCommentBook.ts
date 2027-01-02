@@ -26,6 +26,7 @@ import { isWaiting } from "#page/authoring/comments/utils/isWaiting.ts";
 import type { SavedNote } from "#notes";
 import type { CommentBook } from "#page/authoring/comments/apis";
 import type { UnsavedEntry } from "#page/authoring/comments/types";
+import type { Keeping } from "#page/authoring/keeping";
 
 const pause = 500;
 
@@ -35,10 +36,10 @@ const pause = 500;
 export function createCommentBook<Kept extends Note>(
   client: NoteClient<Kept>,
   readNote: (saved: SavedNote) => Kept,
-  address: string,
+  { address, keeping }: { address: string; keeping: Keeping },
   { onChange, onSave }: { onChange(): void; onSave?(): void },
 ): CommentBook<Kept> {
-  const unsaved = createUnsaved(address, readNote);
+  const unsaved = createUnsaved(address, readNote, keeping.browser);
 
   const versions = createVersions(unsaved);
 
@@ -161,6 +162,7 @@ export function createCommentBook<Kept extends Note>(
   });
 
   return {
+    isTrial: keeping.isTrial,
     all,
     answerTo: readAnswer,
     answeredUpTo: (comment) => answeredUpTo(comment, progress.answers),

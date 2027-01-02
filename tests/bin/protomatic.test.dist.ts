@@ -202,7 +202,7 @@ async function startTrying(session: string) {
   };
 }
 
-test("a session tries what a page declares, offered nothing that comments", async () => {
+test("a session tries what a page declares, its verdicts included", async () => {
   const { open, runScript } = await startTrying("try");
 
   await open();
@@ -224,7 +224,7 @@ test("a session tries what a page declares, offered nothing that comments", asyn
   expect(tried).toEqual({
     story: expect.stringContaining("Buys tea"),
     told: ["Vera load", "A", "filled", "Omar choice", "Omar restart", "B"],
-    offered: expect.not.stringMatching(/Keep B|Drop B|Pick|Send/u),
+    offered: expect.stringMatching(/Keep B.*Drop B/su),
   });
 });
 
@@ -282,6 +282,65 @@ test("a session trying a page beside its author changes none of their comments a
   expect(stdout).toMatch(
     /In the page its author has open:\n- .+: nothing changed/u,
   );
+});
+
+test("what a session tries to comment is held by its page alone, and never sent", async () => {
+  const { shop, open, runScript } = await startTrying("held");
+
+  await open();
+
+  const held = await runScript(`
+    page.setDefaultTimeout(3000);
+    const requests = [];
+    page.on("request", (request) => requests.push(request.method() + " " + request.url()));
+    await page.evaluate(() => {
+      localStorage.setItem("protomatic:left", "theirs");
+      const heard = window.heard = [];
+      new BroadcastChannel("protomatic:pages:" + new URL("@protomatic/", location.href).href)
+        .addEventListener("message", ({ data }) => heard.push(data));
+    });
+    await page.getByRole("button", { name: /^Protomatic/ }).tap();
+    await layer.getByRole("textbox", { name: /^A comment/ }).fill("Too bare");
+    await page.getByRole("menuitem", { name: "Pick", exact: true }).tap();
+    const title = await page.locator("h1").boundingBox();
+    await page.touchscreen.tap(title.x + 10, title.y + 10);
+    await layer.getByRole("menuitem", { name: "Pick this element" }).tap();
+    const panel = layer.locator(".editor");
+    await panel.waitFor();
+    const opening = await panel.innerText();
+    await page.keyboard.type(", and cold");
+    await page.waitForTimeout(1500);
+    const panels = [opening, await panel.innerText()];
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /^Protomatic/ }).tap();
+    await page.getByRole("menuitem", { name: "Send 1" }).tap();
+    const outcome = await layer.locator(".outcome").innerText();
+    const marks = await layer.locator(".mark").count();
+    const stored = await page.evaluate(() => [{ ...localStorage }, { ...sessionStorage }]);
+    const heard = await page.evaluate("window.heard");
+    await page.reload();
+    const left = await layer.locator(".mark").count();
+    return { requests: requests.filter((each) => /@protomatic\\/(?!overlay)/.test(each)), panels, outcome, marks, stored, heard, left };
+  `);
+
+  const trial = expect.stringMatching(
+    /^(?!.*(?:Saved|Saves as|Saving|Kept in)).*A trial: held by this page alone, never saved/su,
+  );
+
+  expect(held).toEqual({
+    requests: [],
+    panels: [trial, trial],
+    outcome: "Not sent: this is a trial, held by this page alone.",
+    marks: 1,
+    stored: [
+      { "protomatic:left": "theirs" },
+      { "protomatic:story-closed": "true" },
+    ],
+    heard: [],
+    left: 0,
+  });
+
+  await expect(readdir(shop.folder)).rejects.toThrow("ENOENT");
 });
 
 test("a session takes one of --try and --layer", async () => {

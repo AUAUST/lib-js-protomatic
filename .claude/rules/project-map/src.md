@@ -41,10 +41,11 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
 └─ page/  #page/…  reading < interface < authoring < features < layer  (global roles: constants.ts *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json)
    ├─ authoring/  #page/authoring/…  Hold what the author writes, and where it stands.
    │  ├─ attachments  State what can be attached to what the author writes, whichever attachments the layer is given.
-   │  ├─ client  Reach what is saved at the address the layer was given.
+   │  ├─ client  Reach what is saved at the address the layer was given, or hold it in the page while an agent tries the layer.
    │  ├─ comments  Hold what the author writes, in one store of the server each, losing nothing the server has not confirmed.
    │  ├─ editor  Let the author fill in what is attached to one note, beside the element it is on, if any.
    │  ├─ entries  Let the author write what they say of an element, one entry at a time under what they mean by it, over the log of what was said.
+   │  ├─ keeping  Tell where the texts of the author stay until the server has them: in their browser, or in the page alone while an agent tries the layer.
    │  ├─ reactions  Attach reactions to an element in a few presses: good or bad, on a subject, for a precise point.
    │  ├─ tags  Offer the names a comment or a reaction can take, those of the project after the default ones, and take a new one.
    │  ├─ tracking  Know where in the page each comment stands, as the page changes.

@@ -2,6 +2,7 @@ import { trim } from "@auaust/toolkit/string";
 
 import { build } from "#page/interface/dom";
 import { focusedWell, well } from "#page/interface/look/constants";
+import type { TextStore } from "#page/authoring/keeping";
 import type { Draft } from "#page/features/commenting/apis";
 import type { LayerHost } from "#page/reading/host";
 
@@ -28,17 +29,19 @@ const style = `
 const key = "protomatic:draft";
 
 /**
- * `onSubmit` is told the keys that pick what the text is on.
+ * `tab` keeps the text across a reload. `onSubmit` is told the keys that pick
+ * what the text is on.
  */
 export function createDraft(
   { root, onKey }: LayerHost,
+  tab: TextStore,
   onSubmit: () => void,
 ): Draft {
   const area = build("textarea", {
     rows: 1,
     ariaLabel: "A comment, before picking its element",
     placeholder: "Write, then pick",
-    value: sessionStorage.getItem(key) ?? "",
+    value: tab.getItem(key) ?? "",
   });
 
   function text(): string {
@@ -47,11 +50,11 @@ export function createDraft(
 
   function clear(): void {
     area.value = "";
-    sessionStorage.removeItem(key);
+    tab.removeItem(key);
   }
 
   area.addEventListener("input", () => {
-    sessionStorage.setItem(key, area.value);
+    tab.setItem(key, area.value);
   });
 
   onKey((event) => {

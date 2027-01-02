@@ -18,12 +18,12 @@ import type { LayerHost } from "#page/reading/host";
 
 export function createRemarks(
   host: LayerHost,
-  { bar, writing, address, readLayer, makeRoom }: RemarksOptions,
+  { bar, writing, address, keeping, readLayer, makeRoom }: RemarksOptions,
 ): Remarks {
   const book = createCommentBook(
     createNoteClient(address, readRemark),
     readRemark,
-    address,
+    { address, keeping },
     { onChange: refresh },
   );
 

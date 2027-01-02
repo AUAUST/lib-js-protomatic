@@ -1,5 +1,4 @@
 import { readComment } from "#notes";
-import { createCommentClient, type PageComment } from "#page/authoring/client";
 import { createCommentBook, type CommentBook } from "#page/authoring/comments";
 import { createEntries } from "#page/authoring/entries";
 import { createTracker } from "#page/authoring/tracking";
@@ -21,6 +20,8 @@ import { listOfferedTags } from "#page/features/commenting/utils/listOfferedTags
 import { summarizeComment } from "#page/features/commenting/utils/summarizeComment.ts";
 import { createCommentList } from "#page/features/list";
 import type { Attachment } from "#page/authoring/attachments";
+import type { CommentClient, PageComment } from "#page/authoring/client";
+import type { Keeping } from "#page/authoring/keeping";
 import type { Writer, Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 import type { Commenting } from "#page/features/commenting/apis";
@@ -31,10 +32,12 @@ interface CommentingOptions {
   bar: Bar;
   writing: Writing;
   pages: OpenPages;
+  client: CommentClient;
   /**
    * Where the server answers.
    */
   address: string;
+  keeping: Keeping;
   /**
    * Resolves once the page draws the variant of that name.
    */
@@ -74,19 +77,19 @@ function rereadQuietly(book: CommentBook<PageComment>): Promise<void> {
 
 export function createCommenting(
   host: LayerHost,
-  { bar, writing, pages, address, showVariant }: CommentingOptions,
+  { bar, writing, pages, showVariant, ...source }: CommentingOptions,
 ): Commenting {
-  const draft = createDraft(host, () => void picking.start());
+  const { client, keeping } = source;
+
+  const draft = createDraft(host, keeping.tab, () => void picking.start());
 
   const tracker = createTracker();
 
   const reread = () => rereadQuietly(book);
 
-  const client = createCommentClient(address);
-
   const keeper = createPageKeeper(client);
 
-  const book = createCommentBook(client, readComment, address, {
+  const book = createCommentBook(client, readComment, source, {
     onChange: refresh,
     onSave: pages.tellChange,
   });
@@ -113,6 +116,7 @@ export function createCommenting(
     writer,
     tracker,
     client,
+    tab: keeping.tab,
     keeper,
     places,
     showVariant,
@@ -181,7 +185,7 @@ export function createCommenting(
     }),
   );
 
-  answerMeasures(tracker, places, client);
+  answerMeasures(tracker, places, source);
 
   pages.join(
     createPageMember(host, {

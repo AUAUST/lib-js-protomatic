@@ -1,4 +1,5 @@
 import { createEditor } from "#page/authoring/editor";
+import { savingText, trialText } from "#page/authoring/writing/constants";
 import { createHolding } from "#page/authoring/writing/factories/createHolding.ts";
 import { createShownVersion } from "#page/authoring/writing/factories/createShownVersion.ts";
 import { changeSubmission } from "#page/authoring/writing/operations/changeSubmission.ts";
@@ -7,9 +8,16 @@ import { describeSaving } from "#page/authoring/writing/utils/describeSaving.ts"
 import { listSaid } from "#page/authoring/writing/utils/listSaid.ts";
 import type { Composing } from "#page/authoring/attachments";
 import type { Note, Submission } from "#page/authoring/client";
+import type { TextStore } from "#page/authoring/keeping";
 import type { Writer } from "#page/authoring/writing/apis";
 import type { WriterOptions } from "#page/authoring/writing/types";
 import type { LayerHost } from "#page/reading/host";
+
+interface WritingParts {
+  tab: TextStore;
+  makeRoom(): void;
+  onTake(id: string): void;
+}
 
 export function createWriter<Kept extends Note>(
   host: LayerHost,
@@ -21,11 +29,11 @@ export function createWriter<Kept extends Note>(
     onWrite,
     ...held
   }: WriterOptions<Kept>,
-  { makeRoom, onTake }: { makeRoom(): void; onTake(id: string): void },
+  { tab, makeRoom, onTake }: WritingParts,
 ): Writer<Kept> {
   const { book } = held;
 
-  const holding = createHolding(held);
+  const holding = createHolding(held, tab);
 
   const { submission, isWritten, forget } = holding;
 
@@ -104,6 +112,7 @@ export function createWriter<Kept extends Note>(
 
     version.show(opening.comment);
     editor.open(opening.comment, composing ?? holding.panelOf(id));
+    editor.showStatus(book.isTrial ? trialText : savingText);
     editor.showExchange(listSaid(book, editor.opened(), attachments));
     remember();
   }

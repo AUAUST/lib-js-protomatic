@@ -182,3 +182,14 @@ entries:
     why: The press falls on the text field or another meaning; growing upwards would hide the element judged
     want: A press lands where it was aimed, whatever arrives
     created: 2027-01-02T15:26:22Z
+  - id: BL-861847
+    title: A mouse pressing Pick on an emulated phone begins no pick
+    sites:
+      - page/interface/menus/operations/drawEntry.ts
+    why: The press changes the bar before the release, so the click lands on the layer itself; the bar showed Alt+C until then
+    want: A mouse press on a phone screen picks as a tap does
+    facts:
+      - "With --layer --mobile and --try --mobile alike, pointerdown targets the Pick button and click targets protomatic-layer: probe of the built command, 2027-01-02"
+    leads:
+      - The shortcut drawn in the button may hide on the press, moving the entries
+    created: 2027-01-02T15:44:10Z

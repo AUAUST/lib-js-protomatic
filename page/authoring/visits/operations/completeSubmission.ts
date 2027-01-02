@@ -8,6 +8,7 @@ import type {
   Submission,
   Visit,
 } from "#page/authoring/client";
+import type { TextStore } from "#page/authoring/keeping";
 
 interface Completed {
   visit: Visit;
@@ -20,11 +21,12 @@ interface Completed {
 
 /**
  * Adds the version of the code and the project's facts, sharing the visit and
- * session of an earlier comment left in the same state.
+ * session of an earlier comment of `tab` left in the same state.
  */
 export async function completeSubmission(
   { visit, session }: Submission,
   readVersion: () => Promise<CodeVersion | null>,
+  tab: TextStore,
 ): Promise<Completed> {
   const project = globalThis.protomatic;
 
@@ -41,14 +43,14 @@ export async function completeSubmission(
     }),
   ]);
 
-  const sharedSession = reuse("protomatic:session", {
+  const sharedSession = reuse(tab, "protomatic:session", {
     ...session,
     facts: sessionFacts,
   });
 
   return {
     session: sharedSession,
-    visit: reuse("protomatic:visit", {
+    visit: reuse(tab, "protomatic:visit", {
       ...visit,
       session: sharedSession.id,
       code,

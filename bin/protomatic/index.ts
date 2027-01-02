@@ -34,11 +34,11 @@ Agents at work at once each pass a name of their own, \`-s=<session>\`, to every
 Files go to \`.playwright-cli/\`, which git ignores.
 The comment layer stays out of each page opened; after \`attach\`, \`reload\` the page.
 
-To try what a page declares as its author does, its variants, personas and actions, \`open <url> --try\` keeps its bar and the persona's card for the whole session, on the author's own server: nothing is commented, saved or sent, and the page never answers \`check\`. Add \`--mobile\` to open the page on a phone, where the bar and the card behave differently; \`click\` still presses there as a mouse, not a finger.
+To try a page as its author does, its variants, personas and actions, picking and commenting included, \`open <url> --try\` keeps the bar and the persona's card for the whole session, on the author's own server. What you write stays in that page alone, forgotten once it reloads or is left: nothing is saved, \`Send\` is refused, the author's comments do not show, and the page never answers \`check\`. Add \`--mobile\` to open the page on a phone, where the bar and the card behave differently; \`click\` still presses there as a mouse, not a finger. While picking, the layer covers the page: press an element at its point, by \`mousemove <x> <y>\`, \`mousedown\` then \`mouseup\`. With \`--mobile\`, tap instead, \`click\` not beginning a pick: \`run-code "async (page) => { await page.getByRole('menuitem', { name: 'Pick' }).tap(); await page.touchscreen.tap(<x>, <y>); }"\`, then \`Pick\` again where the bar asks for it.
 
 Where the page declares variants, its address names the one it shows, with or without the layer: \`goto '<url>?${variantParameter}=<name>'\`.
 
-To try the comments themselves, \`open <url> --layer\` keeps the whole layer for the session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
+To try what is saved, sent or answered, \`open <url> --layer\` keeps the whole layer for the session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
 
 What may surprise:
 - \`screenshot --full-page\` draws sticky and fixed elements where the page was scrolled: scroll to its top first, or photograph the window or one element

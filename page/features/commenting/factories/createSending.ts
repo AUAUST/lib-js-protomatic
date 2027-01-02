@@ -100,6 +100,13 @@ export function createSending({
   }
 
   async function send(): Promise<BarOutcome> {
+    if (book.isTrial) {
+      return {
+        isGood: false,
+        text: "Not sent: this is a trial, held by this page alone.",
+      };
+    }
+
     state = "busy";
     onChange();
 

@@ -13,8 +13,8 @@ import {
 import type { InitFiles, SessionInit } from "#driving/driver/types";
 
 /**
- * The script marking a page as driven, `markTrying` letting in what it declares
- * to be tried by, `markDriven` nothing of the layer.
+ * The script marking a page as driven, `markTrying` letting the layer in with
+ * all that is written held by the page, `markDriven` nothing of it.
  */
 type PageMark = "markDriven" | "markTrying";
 

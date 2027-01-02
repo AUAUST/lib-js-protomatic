@@ -127,8 +127,8 @@ export const measurerKey = "protomaticMeasurer";
 export const drivenKey = "protomaticDriven";
 
 /**
- * The global it holds too when the agent tries what the page declares, which
- * lets in that part of the layer alone.
+ * The global it holds too when the agent tries the layer, which lets it in with
+ * all that is written held by the page.
  */
 export const tryingKey = "protomaticTrying";
 

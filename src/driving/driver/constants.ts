@@ -4,7 +4,7 @@
 export const layerOption = "--layer";
 
 /**
- * What asks for what the pages declare to be tried by, without comments, unknown
+ * What asks for the layer with all that is written held by the page, unknown
  * to the browser tool too.
  */
 export const tryOption = "--try";

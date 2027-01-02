@@ -1,86 +1,22 @@
 import { remarksAddress } from "#exchange/constants";
-import { addressIn, listenAnswers } from "#page/authoring/client";
-import { createWriting } from "#page/authoring/writing";
-import { createBar } from "#page/features/bar";
-import { createCommenting } from "#page/features/commenting";
-import { createPageControls } from "#page/features/controls";
-import { createRemarks } from "#page/features/remarks";
+import {
+  addressIn,
+  createCommentClient,
+  listenAnswers,
+} from "#page/authoring/client";
+import { createBrowserKeeping } from "#page/authoring/keeping";
 import { createOpenPages } from "#page/features/sharing";
-import { createTrying } from "#page/features/trying";
-import { putLook } from "#page/interface/look";
-import { createPageMovables } from "#page/interface/placing";
-import { offerRest } from "#page/layer/operations/offerRest.ts";
-import { watchPage } from "#page/reading/elements";
-import { createHost } from "#page/reading/host";
+import { composeLayer } from "#page/layer/operations/composeLayer.ts";
 
 export function startLayer(address: string): void {
-  const host = createHost();
-
-  putLook(host.root);
-
-  const pageMovables = createPageMovables();
-
-  const pages = createOpenPages(address);
-
-  const bar = createBar(host, {
-    onOpen: () => void pages.tell({ type: "call" }),
-  });
-
-  const writing = createWriting(host, (id) => {
-    pages.tell({ type: "open", id });
-  });
-
-  const commenting = createCommenting(host, {
-    bar,
-    writing,
-    pages,
+  const reread = composeLayer({
+    client: createCommentClient(address),
     address,
-    showVariant: (name) => trying.showVariant(name),
+    keeping: createBrowserKeeping(),
+    pages: createOpenPages(address),
+    remarksAddress: addressIn(address, remarksAddress),
   });
-
-  const trying = createTrying(host, bar, {
-    verdicts: commenting.verdicts,
-    onVariant: commenting.refresh,
-  });
-
-  const pageControls = createPageControls(bar);
-
-  const remarks = createRemarks(host, {
-    bar,
-    writing,
-    address: addressIn(address, remarksAddress),
-    readLayer: commenting.readLayer,
-    makeRoom: commenting.makeRoom,
-  });
-
-  offerRest(bar, host);
-
-  host.onTurn((isOn) => {
-    pageControls.take(isOn);
-
-    if (isOn) {
-      return;
-    }
-
-    commenting.makeRoom();
-    writing.close();
-  });
-
-  watchPage(() => {
-    pageMovables.refresh();
-    trying.refresh();
-    pageControls.refresh();
-    commenting.refresh();
-    remarks.refresh();
-  }, host.follow);
-
-  function reread(): void {
-    commenting.reread();
-    remarks.reread();
-  }
 
   window.addEventListener("focus", reread);
   listenAnswers(address, reread);
-
-  pageMovables.refresh();
 }

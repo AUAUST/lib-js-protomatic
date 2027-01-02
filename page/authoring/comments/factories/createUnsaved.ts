@@ -1,5 +1,4 @@
-import { every } from "@auaust/toolkit/array";
-import { keys } from "@auaust/toolkit/object";
+import { every, filter, from, map } from "@auaust/toolkit/array";
 import { startsWith } from "@auaust/toolkit/string";
 
 import {
@@ -13,6 +12,7 @@ import { versionOf } from "#page/authoring/comments/utils/versionOf.ts";
 import type { Note } from "#page/authoring/client";
 import type { Unsaved } from "#page/authoring/comments/apis";
 import type { UnsavedEntry } from "#page/authoring/comments/types";
+import type { TextStore } from "#page/authoring/keeping";
 
 function parse(text: string | null): unknown {
   try {
@@ -28,6 +28,7 @@ function parse(text: string | null): unknown {
 export function createUnsaved<Kept extends Note>(
   address: string,
   readNote: (saved: SavedNote) => Kept,
+  store: TextStore,
 ): Unsaved<Kept> {
   const prefix = `protomatic:${address}:`;
 
@@ -37,7 +38,7 @@ export function createUnsaved<Kept extends Note>(
    * What any window kept last, `null` when nothing readable is there.
    */
   function readStored(id: string): UnsavedEntry<Kept> | null {
-    const stored = parse(localStorage.getItem(`${prefix}${id}`));
+    const stored = parse(store.getItem(`${prefix}${id}`));
 
     if (isSubmission(stored)) {
       return readSubmission(stored, readNote);
@@ -52,11 +53,11 @@ export function createUnsaved<Kept extends Note>(
     return stored !== null && isOlder(versionOf(entry), versionOf(stored));
   }
 
-  for (const key of keys(localStorage)) {
-    if (!startsWith(key, prefix)) {
-      continue;
-    }
+  const keys = map(from({ length: store.length }), (_, index) => {
+    return store.key(index) ?? "";
+  });
 
+  for (const key of filter(keys, (each) => startsWith(each, prefix))) {
     const id = key.slice(prefix.length);
 
     const stored = readStored(id);
@@ -86,7 +87,7 @@ export function createUnsaved<Kept extends Note>(
     }
 
     try {
-      localStorage.setItem(`${prefix}${id}`, JSON.stringify(entry));
+      store.setItem(`${prefix}${id}`, JSON.stringify(entry));
     } catch (error) {
       console.error("What is written is lost if the page closes now", error);
     }
@@ -100,7 +101,7 @@ export function createUnsaved<Kept extends Note>(
     entries.delete(id);
 
     if (!isOutdated(id, entry)) {
-      localStorage.removeItem(`${prefix}${id}`);
+      store.removeItem(`${prefix}${id}`);
     }
   }
 

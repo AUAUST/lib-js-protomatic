@@ -1,4 +1,5 @@
 import type { LayerState } from "#notes";
+import type { Keeping } from "#page/authoring/keeping";
 import type { Writing } from "#page/authoring/writing";
 import type { Bar } from "#page/features/bar";
 
@@ -9,6 +10,7 @@ export interface RemarksOptions {
    * Where the server takes them.
    */
   address: string;
+  keeping: Keeping;
   /**
    * What the layer shows, its build aside.
    */
