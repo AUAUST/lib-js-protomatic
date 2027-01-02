@@ -160,10 +160,3 @@ entries:
     want: The exchange shows the words the answer was given to
     done: A reply changed between the report and the answer shows both versions
     created: 2027-01-01T20:23:46Z
-  - id: BL-f45820
-    title: createCommentOpening exceeds the lint limit on lines per function
-    sites:
-      - page/features/commenting/factories/createCommentOpening.ts:30
-    why: "The worktree gate fails on it at 03ddb6a: 130 lines, 125 allowed"
-    want: The function split, the gate passing
-    created: 2027-01-01T23:42:10Z

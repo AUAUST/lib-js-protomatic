@@ -15,6 +15,7 @@ taps:
   - {id: IL-ae3ec0, at: 2027-01-01T13:20:08Z, note: files read whole in batches before the next edit needed them}
   - {id: IL-adb1b1, at: 2027-01-01T14:39:37Z, note: "a scoped review printed README, skills and issues whole"}
   - {id: IL-adb1b1, at: 2027-01-01T23:41:27Z, note: "writer printed the recipe, skill files and pending list whole: six outputs past 10k characters"}
+  - {id: IL-fa8591, at: 2027-01-02T00:13:23Z, note: cd outside a subshell}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

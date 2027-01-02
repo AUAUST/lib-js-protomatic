@@ -115,7 +115,14 @@
       "pnpm metalbrain agents dispatch *"
     ],
     "network": {
-      "allowLocalBinding": true
+      "allowLocalBinding": true,
+      "allowedDomains": ["github.com", "api.github.com", "registry.npmjs.org"]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/pnpm/store",
+        "/private/tmp/pnpm-store-operation-locks-501"
+      ]
     }
   },
   "env": {

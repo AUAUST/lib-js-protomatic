@@ -206,8 +206,8 @@
     "postcss": "^8.5.35"
   },
   "devDependencies": {
-    "@auaust/engrenage": "^0.39.0",
-    "@auaust/metalbrain": "^0.6.6",
+    "@auaust/engrenage": "^0.40.0",
+    "@auaust/metalbrain": "^0.7.0",
     "@auaust/protomatic": "link:.",
     "@changesets/cli": "^3.0.0",
     "@medv/finder": "^4.0.2",
