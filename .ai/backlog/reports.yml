@@ -23,13 +23,6 @@ entries:
     why: The star marking the step name is also the multiplication sign, and generated style sheets write steps this way
     want: A form can hold a literal star
     created: 2026-12-30T00:16:24Z
-  - id: BL-6fa24c
-    title: A comment passed on for its Code text alone, its design settled, wakes the session
-    sites:
-      - src/records/comments/utils/listPassedOn.ts
-    why: Only a Code comment passed on at its Send is left out, not one answered so by an agent
-    want: wait --passed-on ends only for comments with something left to route
-    created: 2026-12-30T14:12:01Z
   - id: BL-87f149
     title: A comment deleted with its proof standing leaves the proof in the code, listed nowhere
     sites:
@@ -53,6 +46,14 @@ entries:
     want: The session learns that a Send is not being answered
     leads:
       - "Left open by the plan #48 on 2027-01-02, read in reportPassedOn and its tests, met in no round yet"
-    related:
-      - BL-6fa24c
     created: 2027-01-02T01:07:11Z
+  - id: BL-801ed7
+    title: A kept proof written cleanly stays listed once its comment is answered passed-on --code
+    sites:
+      - src/records/comments/operations/answerComments.ts
+      - src/records/comments/utils/listProofs.ts
+    why: passed-on records no edit, so proofs still lists the proof and the round cannot close; answering done drops the text for the code from comments
+    want: passed-on --code clears the proof as done does
+    related:
+      - BL-cea18a
+    created: 2027-01-02T03:45:51Z

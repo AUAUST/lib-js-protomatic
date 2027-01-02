@@ -11,7 +11,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 ## Waiting
 
 1. First take up the comments `pnpm protomatic comments <folder>` prints as reported and without a state: an agent before you may have begun their edits. With any, run `check` before editing, then read the lines it names and the code each edit would touch. Comparing their values with those the comment and its last note give, settle whether each edit is written, half written or not begun: a change told may be another comment's, and one from before the server last started may go untold. Make only what is missing, then answer.
-2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Told that the session holds the wait, act on the file it sends instead.
+2. Run `pnpm protomatic wait <folder>` in the background, the whole command, neither redirected nor piped, and end your turn: its end wakes you, its report being where that task keeps its output. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
 5. End your turn, as after step 1, reporting only what became of what the session sent.
@@ -24,7 +24,7 @@ A comment asks what its `Asked now` lines say, where it has any. Its exchange te
 
 For anything else, what the edit reaches decides, never the kind of the comment. State the change as one sentence with one result, taking an unsure text by its plain reading and a reaction without words as confident. A comment asking no change now is `done`, its texts for later left to the round's findings.
 
-A `code:` text is no point of its comment, but for the product's code, after the round: do nothing for it, and answer `passed-on` where you would answer `done`.
+A `code:` text is no point of its comment, but for the product's code, after the round: do nothing for it, and answer `passed-on --code` where you would answer `done` without `--proof`.
 
 Take each point of a comment by itself. Its one state is `passed-on` when any point is, otherwise `awaiting` when any asks, its note telling what is done, a proof included, and what is left.
 
@@ -47,7 +47,7 @@ Pass on, editing nothing for it, a point when any of these holds:
    | Follows them, and another step of the project's scale answers      | Change the shared rule, everywhere it applies                      |
    | Follows them, and no step answers, the nearest overshooting it too | None: answer `awaiting`, asking with the nearest steps in the note |
 
-2. Know what the rule you change reaches: where the report shortens or leaves it out, read `pnpm protomatic styles <folder> <id>` first.
+2. Know what the rule you change reaches: where the report shortens or leaves it out, read `pnpm protomatic styles <folder> <id>` first. Neither tells the widths another rule draws instead: read those in the source.
 3. On trial, where doing it right would rewrite a shared piece and adapt what depends on it, make a **proof** first: the quickest local override that looks right, beside what stood, the comment's id in a code comment. What existing pieces or steps combine into, write cleanly at once.
 4. Search the settled files, in one command, for the looks the edit changes, on every surface the rule reaches.
 5. Edit by `Rules` for looks, `Written` for words, `Scripts` for behavior, in as few saves as it takes. Of an element holding several texts, the words may stand at the place in parentheses; a count of places without a file names none: search for the text.
@@ -59,10 +59,10 @@ Pass on, editing nothing for it, a point when any of these holds:
 ## Answering
 
 ```sh
-pnpm protomatic answer <folder> <id>… --state <done|passed-on|awaiting> --note '<note>' [--proof]
+pnpm protomatic answer <folder> <id>… --state <done|passed-on|awaiting> --note '<note>' [--proof | --code]
 ```
 
 - One command answers all the comments sharing a state and a note.
 - `--proof` with each `done` leaving a proof of the comment in the code: `proofs` forgets it otherwise.
 - `awaiting` only where one answer from the person decides the edit: the note asks it.
-- The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows and what it takes away besides what was asked, the reading taken of an unsure text, or why it is passed on.
+- The note is one or two plain sentences to the person, naming no file: what changed, where else it now shows, the widths left as they were and what it takes away besides what was asked, the reading taken of an unsure text, or why it is passed on.

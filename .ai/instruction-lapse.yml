@@ -16,6 +16,8 @@ taps:
   - {id: IL-adb1b1, at: 2027-01-01T14:39:37Z, note: "a scoped review printed README, skills and issues whole"}
   - {id: IL-adb1b1, at: 2027-01-01T23:41:27Z, note: "writer printed the recipe, skill files and pending list whole: six outputs past 10k characters"}
   - {id: IL-fa8591, at: 2027-01-02T00:13:23Z, note: cd outside a subshell}
+  - {id: IL-adb1b1, at: 2027-01-02T03:45:39Z, note: "writer of the phone round printed the skill files, help and lapse list whole: four outputs past 10k"}
+  - {id: IL-e99082, at: 2027-01-02T03:45:40Z, note: writer chained cd before its first reads}
 entries:
   - id: IL-7a36cb
     subject: file path in a brief unchecked

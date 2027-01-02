@@ -641,3 +641,13 @@ entries:
     tried: engrenage tsdown during a background vitest:dist
     stopped: 11 tests failed on a missing dist module; rerun once the build was done
     created: 2027-01-02T02:22:48Z
+  - id: FR-872065
+    subject: ipconfig refused in the command sandbox
+    tried: ipconfig getifaddr en0 for the network address
+    stopped: unknown error 44c; os.networkInterfaces in Node answers
+    created: 2027-01-02T03:25:06Z
+  - id: FR-7645b1
+    subject: Chromium tests and renders fail in the command sandbox
+    tried: vitest:dist, then playwright-core with channel chrome
+    stopped: ProcessSingleton and kill EPERM; run outside the sandbox instead
+    created: 2027-01-02T03:41:34Z

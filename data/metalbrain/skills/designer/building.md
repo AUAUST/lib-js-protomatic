@@ -5,7 +5,7 @@
 - Open and check pages by the commands `pnpm protomatic --help` lists, never by `playwright-cli` or a browser of your own. `browser run-code` takes a script, to measure a page at several widths at once.
 - Run `pnpm protomatic` and local servers outside any command sandbox: inside one they fail.
 - A page declares its personas, variants and what serves trying it, as filling a cart, to Protomatic, drawing neither a switcher nor a label of its own: `node_modules/@auaust/protomatic/README.md` › Declaring personas, variants and actions. List variants in the order to try them. `pnpm protomatic browser open <url> --try`, with `--mobile` for a phone, opens them to press, leaving nothing in the user's comments: start no server apart for it.
-- A `code:` text is for the product's code, after the round: neither act on it nor copy it, and answer `passed-on` where you would answer `done`, a comment holding nothing else keeping its answer.
+- A `code:` text is for the product's code, after the round: neither act on it nor copy it, and answer `passed-on --code` where you would answer `done`.
 - Write nothing to a real service, an order, account or sign-in included, unless your brief allows that write.
 - Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
@@ -14,7 +14,7 @@
 
 ## Building
 
-- First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included. Read too what the comments and answers on the stage or prototype before approve or ask for, and return what became of each, and of what your brief adds.
+- First read `settled/everywhere`, the touched surfaces' settled files and, where a search finds it, their implementation in the project, texts included. Read too what the comments and answers on the stage or prototype before approve or ask for, and return what became of each, the widths an edit left as they were included, and of what your brief adds.
 - Use real data and computed figures, drawing the case with the least data from the first stage on. Search the project's own references for each fact the design rests on, what its marks stand for included; draw one they lack in brackets, and return it as a question.
 - Start a surface from the piece of the one already doing the same job.
 - On trial, where a comment's edit, done right, would rewrite a shared piece and adapt what depends on it, make a **proof** first: the quickest local override that looks right, beside what stood, the comment's id in a code comment. Return it as one. What existing pieces combine into, write cleanly at once.

@@ -22,9 +22,9 @@ comment-layer:
     - BL-0dac17
     - BL-7b3821
     - BL-ec99b7
-    - BL-70b550
     - BL-aefbae
     - BL-eaa7d4
+    - BL-10cf8f
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
@@ -43,10 +43,10 @@ reports:
     - BL-6068e4
     - BL-d843d4
     - BL-89667a
-    - BL-6fa24c
     - BL-87f149
     - BL-cea18a
     - BL-e4f1ad
+    - BL-801ed7
 tests:
   purpose: The test suites and the helpers and settings they run with.
   entries:

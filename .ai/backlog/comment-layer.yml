@@ -144,11 +144,6 @@ entries:
     why: Its shift is measured zoomed, then zoomed again as it is applied; read in code, not run
     done: Dragged under a zoom on html, it stays under the pointer
     created: 2026-12-30T23:04:06Z
-  - id: BL-70b550
-    title: "`step` tells a password page asked at its own address as the step"
-    why: It compares addresses alone; `check` now looks for a commented element
-    want: The same doubt told by `step`
-    created: 2027-01-01T13:53:19Z
   - id: BL-aefbae
     title: A step opened by `check` may sign its author out of a server holding one session
     why: Suspected in the round of 2026-12-29, where another browser made the server lose its session; `check` still opens the steps no open page shows
@@ -160,3 +155,14 @@ entries:
     want: The exchange shows the words the answer was given to
     done: A reply changed between the report and the answer shows both versions
     created: 2027-01-01T20:23:46Z
+  - id: BL-10cf8f
+    title: A step of a site behind a password cannot be seen by the agent, even once its user signed in
+    sites:
+      - src/driving/steps
+    why: step clears cookies and a comment keeps none, so each step opens on the password page
+    want: An option of step keeping the cookies of an agent browser the user signed in once, nothing stored on disk
+    leads:
+      - Recent Chrome may ask permission before a public page loads assets from a local network address, seen in the analysis of 2027-01-02, unverified
+    related:
+      - BL-aefbae
+    created: 2027-01-02T03:25:54Z

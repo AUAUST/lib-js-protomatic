@@ -525,3 +525,11 @@ One element compared in nine drawings on a product's own pages, in some ninety m
 - **Set in place**, each on trial: the standing agent tells when a Send with verdicts is answered whole, and the next stage is briefed only then; the session tells, in a message of its own, what the question names and nobody judged; only a turn with news ends on who acts next, any other without a word.
 - **Left to the tool**: a wait ending on the verdicts alone, before the rest of their Send. Done since: it ends once the Send is answered whole, or names what nobody took.
 - **Seen after it**, in the same round: a page was handed over with its declared actions unpressed, then pressed on a computer alone. The builder now presses each control a page declares, at each screen size judged.
+
+### A round judged on a phone
+
+- **What the round showed.**
+  - An edit judged in a window 390 px wide was recorded as holding at every width, while another rule drew the wide layout. It was released so, and its author could not find it on a computer. The tool had printed the window with the comment; nobody was told to keep it with the verdict.
+  - An agent sent the output of its `wait` to a file of its own: whoever read its background task saw nothing.
+  - Passing on a comment whose design was settled, for its text for the code alone, woke the session with nothing to do.
+- **Set in place**, untried in a round: an edit's answer tells the widths it left as they were; a verdict holds only at the widths reached and judged, the judge being told the others before the product's edits are committed; `wait` keeps its output in its own task; such a comment is passed on with `--code`, which ends no wait.
