@@ -1,9 +1,0 @@
-purpose: What the layer and a server of the project's own exchange
-entries:
-  - id: BL-3f8b3b
-    title: README › Saving to another server omits what the layer now sends and reads
-    sites:
-      - README.md
-    why: DELETE comments/<id> carries a body dating the deletion, and GET comments also answers what was told, both absent from the table
-    done: The table states both, and what a server ignoring them loses
-    created: 2027-01-02T14:35:01Z

@@ -48,10 +48,6 @@ reports:
     - BL-cea18a
     - BL-e4f1ad
     - BL-801ed7
-server-contract:
-  purpose: What the layer and a server of the project's own exchange
-  entries:
-    - BL-3f8b3b
 tests:
   purpose: The test suites and the helpers and settings they run with.
   entries:
