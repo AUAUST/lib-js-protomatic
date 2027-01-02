@@ -1,0 +1,26 @@
+---
+"@auaust/protomatic": patch
+---
+
+- Add the open pages of one server acting as one: picking starts and ends in all, Send first saves what each holds and names one that cannot, a comment saved in one shows in the others, and the bar or a comment opened in one closes elsewhere
+- Add an entry under "⋯" hiding the handle at rest, for all pages of the site in this browser, where the pointer is not touch alone
+- Add `Alt` with the right and left arrows, showing the next and previous variant
+- Change the look of the layer to a neutral glass the page shows through, opaque for who asks their system for less transparency or more contrast, the count of Send a badge on its button
+- Change the outline of a picked element from orange to a white and dark line, which shows on a page of any color
+- Change the buttons of the layer to two sizes, drawn slimmer by touch and still pressed over 44px of height
+- Add to the README how a phone on the same network opens a development server, to judge its pages there
+- Change the buttons of picking by touch to Pick, Cancel, `+` for the element inside, `−` for the one around, `←` and `→`, those leading nowhere disabled; on a phone, they float at the bottom in place of the handle
+- Add a dashed frame around the neighbours the arrows reach while picking, on a phone for each element selected, elsewhere once an arrow key moved the selection
+- Change picking an element on a phone to open the panel of its comment at once, in place of the menu, with the text written in the bar in its field
+- Change the field of the bar on a phone to open a sheet right above the keyboard once tapped, the page dimmed
+- Change a comment holding something, opened on a phone, to leave the keyboard closed
+- Change the card of a persona to close on a phone at the first press or scroll on the page, choosing a persona or showing the story opening it again
+- Fix a first tap picking an element at once, and the bar opening the keyboard, in browsers whose click does not tell a finger from a mouse
+- Fix a tap on an element left by an arrow picking the neighbour selected since
+- Fix the panel of a comment standing behind the keyboard of a phone
+- Fix the layer standing out of sight while the page is pinched
+- Fix the layer losing its place and size over a page zooming its root element
+- Fix the handle taking presses on the buttons of a panel laid over it
+- Fix the layer standing under a popover its page opens, of any kind, inside a component or opened again included: its panel, bar and menus show over it and take presses
+- Fix the bar wrapping when it grew while open
+- Fix the address saved with a comment or a Send naming a variant once its page declares none

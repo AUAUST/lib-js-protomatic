@@ -666,3 +666,13 @@ entries:
     tried: git commit with a log file, then piped to tail
     stopped: A plain git commit alone in its call signs
     created: 2027-01-02T15:02:21Z
+  - id: FR-982495
+    subject: synthesized scroll gestures of Chrome on the Linux runner
+    tried: Input.synthesizeScrollGesture on an element low in an emulated phone
+    stopped: nothing scrolls there, unseen on a Mac; touches dispatched one by one instead
+    created: 2027-01-02T15:25:50Z
+  - id: FR-59fad5
+    subject: index left stale after a commit by paths
+    tried: git commit -- <paths>, the gate formatting the files
+    stopped: the files showed staged and modified; reset their index entries
+    created: 2027-01-02T15:25:53Z

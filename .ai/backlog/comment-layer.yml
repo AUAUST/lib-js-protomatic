@@ -175,3 +175,10 @@ entries:
     facts:
       - "Unsaved comments are kept in localStorage and read back as the page loads: page/authoring/comments/factories/createUnsaved.ts"
     created: 2027-01-02T13:52:38Z
+  - id: BL-edbb08
+    title: An answer arriving as its author aims at a button under it moves that button
+    sites:
+      - page/authoring/editor/factories/createPlacement.ts
+    why: The press falls on the text field or another meaning; growing upwards would hide the element judged
+    want: A press lands where it was aimed, whatever arrives
+    created: 2027-01-02T15:26:22Z
