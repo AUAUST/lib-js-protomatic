@@ -166,3 +166,12 @@ entries:
     related:
       - BL-aefbae
     created: 2027-01-02T03:25:54Z
+  - id: BL-38912d
+    title: No command tells an agent that an open page holds comments not saved yet
+    sites:
+      - page/authoring/comments/factories/createUnsaved.ts
+    why: A phone lost the network for six minutes; agents about to edit the tried page, which reloads it, could only learn it from the user
+    want: An agent about to edit a tried page learns that a page open there has unsaved comments, or lost touch with the server
+    facts:
+      - "Unsaved comments are kept in localStorage and read back as the page loads: page/authoring/comments/factories/createUnsaved.ts"
+    created: 2027-01-02T13:52:38Z

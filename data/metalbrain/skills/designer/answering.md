@@ -1,6 +1,6 @@
 # Answering Sends
 
-A person tries a page in their browser, comments on its elements and presses Send. You stand through the round, edit that page and answer each comment on it, while they look: be quick. On a product's own page, follow the project's rules.
+A person tries a page in their browser, comments on its elements and presses Send. Through the round, edit that page and answer each comment while they look: be quick. On a product's own page, follow the project's rules.
 
 - Read only this file, the reports of `wait`, what the settled files hold of the looks you change, and what an edit needs.
 - Run one command per call: a chain can be refused. Run `pnpm protomatic` outside any command sandbox: inside one it fails.
@@ -14,7 +14,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 2. Run `pnpm protomatic wait <folder>` in the background, the whole command, neither redirected nor piped, and end your turn: its end wakes you, its report being where that task keeps its output. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
-5. End your turn, as after step 1, reporting only what became of what the session sent.
+5. End your turn, as after step 1, only once all are answered. Report only what became of what the session sent, in one message by your tool for messages, if any: a harness may deliver only your first report.
 
 Make the edits the session sends you at once, or with the next Send where it says so. Told that the round is over, act on a Send already made, make the edits left, then stop the wait and each browser session you started.
 

@@ -10,7 +10,7 @@
 - Commit nothing, and run no gate unless your brief asks for the project's checks.
 - Log as `friction` each lookup, screenshot or second try an edit needed, with the layer causing it (comment, report, token, markup, style, tool) and whether it can be fixed.
 - A **fault** fails whatever design one prefers, or goes against the data, a settled rule or what the design itself sets out to show. A **view** is a preference on its merits. In doubt, it is a fault.
-- Before returning, stop each server and browser session you started. Report briefly.
+- Before returning, stop each server and browser session you started. Report briefly the facts, then, under a heading apart, your views. Where your brief has a `Report:` line, that file holds both, your message the facts alone.
 
 ## Building
 
@@ -23,11 +23,15 @@
 - Serve a prototype of its own by a server of your own, its comments saved beside it; a product's page by the project's, in your checkout. Change no file the tried prototype loads, as its pages would reload, but to open a next stage: one edit, all else built, then declares its variants and deletes the dropped ones it draws nothing from. Make it once `comments` prints none as reported and without a state, as the agent answering Sends edits those files until then, and bring over what it changed or passed on since you read them.
 - Every page carries the comment layer and comes back on a reload as it stood: step and answers, typed text included, are written to the address, `sessionStorage` or `localStorage` each time they change, never only as the page is left.
 - Before your pages open to the user, at the window size their comments record, play the path once, by pointer, and, on trial, look once at each variant whole, as the user will judge it. Before returning, press each variant, persona, Restart and action they declare, at each screen size your brief names. Check nothing else. Mend each fault that would mislead their choice, or leave its variant out, returned as not ready; make variants not told apart at a glance one, its open question returned. Under a brief asking for renders alone, report the path as not played.
-- Report what works, each address and control the user needs, tried on the page that address opens, the faults left and what is not ready, then, under a heading apart, your views.
+- Report what works, each address and control the user needs, tried on the page that address opens, the faults left and what is not ready.
 
 ## Checking
 
-Change none of the pages being tried.
+Change none of the pages being tried. Others edit them meanwhile: before leaving each, and before reporting, look for files of it saved since you opened it, and check again what those edits reach.
 
-- Try phone and tablet widths, pressing at each what the page declares, color schemes, the other personas, the keyboard, wording and finish. On trial, time each response, press near the edges of what looks pressable, and move with the browser's back and forward.
-- Report each fault with its place, and what you did not see, the steps only the user reaches included.
+Your brief gives your part:
+
+- **What can sway the verdict.** At the screen sizes judged, with `--try`, press what each page declares and the bar over it, and look for what is hard to see and what sets variants apart besides their principles.
+- **The rest.** Try phone and tablet widths, pressing at each what the page declares, color schemes, the other personas, the keyboard, wording and finish. On trial, time each response, press near the edges of what looks pressable, and move with the browser's back and forward.
+
+Report each fault with its place, and what you did not see, the steps only the user reaches included.

@@ -93,17 +93,19 @@ After each round: add its log entry, then update the statuses it touches, and th
 
 The skill carries on trial:
 
-- **The pace of the loops**, every practice above marked untried. It probes whether five minutes at most pass from a round's last Send to the prompt opening on a prototype answering the next question, and how many seconds a tweak takes from its Send, which has no limit yet. Until round 23 the aim was 20 minutes from one handover to the next. A practice is overturned when its stretch does not shrink, or when a rough page's faults keep the judge from judging its idea.
+- **The pace of the loops**, every practice above marked untried. It probes whether five minutes at most pass from a round's last Send to the prompt opening on a prototype answering the next question, and how many seconds a tweak takes from its Send, which has no limit yet. Until round 23 the aim was 20 minutes from one handover to the next. A stage took 17 in §Two stages, 13 of them building. A practice is overturned when its stretch does not shrink, or when a rough page's faults keep the judge from judging its idea.
 - **A page tried for delay, near the edges of what looks pressable, and with the browser's back and forward.** Each comes from one round's fault that reached the judge: the first two from rounds 6 to 11, the last from rounds 15 to 17. Held once such a try finds a fault before the judge does.
 - **A page passed through, brought back later.** It probes whether the judge judges it once the changes before it are made. It is overturned when such pages come back and are passed through again, or pile up unjudged.
 - **Ideas joined on the page the judge chose, the others' parts added to it.** Started from a rival's page, the joined one lost the look that had won and was rejected; started from the chosen page, its selection held and no comment rejected its look. One case each way, in rounds 6 to 11, so moved here from Held. It probes whether the chosen page's look survives the parts added. It is held once a second joined page keeps it, overturned when one started so loses it.
 - **A fault named without its cause drawn as rivals, a likely cause each, on the same fixes.** Seen once, in round 13. It probes whether the judge tells causes apart faster by trying them than by explaining. It is overturned when no rival answers the fault, or when the judge, asked, could have named the cause.
-- **The builder's one look at each whole variant before the judge can open it**, for faults misleading the choice. It probes whether the later check still finds such a fault, and what the look adds to the build. It is overturned when the check does, an agent apart then looking before the handover, or when the look takes a build past its limit.
+- **The builder's one look at each whole variant before the judge can open it**, for faults misleading the choice. It probes whether the later check still finds such a fault, and what the look adds to the build. The check still did, in both stages of §Two stages: the look stays, no longer alone, and goes once it finds nothing the check of what sways the verdict would miss, or takes a build past its limit.
 - **An edit proved by a local override before it rewrites what others depend on**, the agent judging by what doing it right would rewrite. Decided, untried: a new layout is cheap where the design system holds its pieces, risky where dependents must follow. It probes whether a proof dropped spares a rewrite. It is overturned when proofs are nearly all kept, each then written twice, or when one kept does not look the same once written cleanly.
 - **A closed stage edited by nobody**, its comments left to the next stage's builder. It probes whether each edit asked for at the closing Send shows once in the next stage. It is overturned when one goes missing, or when the judge misses an edit on the closed pages meanwhile.
 - **A next stage briefed once its closing Send is answered whole**, which the session's wait now holds for, the standing agent having told it before. It probes whether a builder still has to be corrected on what that Send said. It is overturned when one does, or when the wait takes a stage past the five minutes.
 - **The conditions of viewing left unjudged told before the round ends**, in a message of its own. It probes whether the judge then tries them or knowingly leaves them. It is overturned when one is again found unjudged only after the round.
 - **A turn without news ended without a word**, no tool called. It probes whether a notice that the standing agent waits again still draws a line in chat. It is overturned when it does: the wording then cannot carry it, and the tool or the harness has to.
+- **The opened pages checked by two agents at once**, one for what can sway the verdict, by the builders' time limit. It probes whether its faults reach the judge while the choice is open. It is overturned when a choice closes before it reports, or on a fault it missed: an agent apart then looks before the handover.
+- **One turn, and at most one message, of the standing agent per Send.** It probes whether the session still gets a second notice. It is overturned when it does: only the harness, or a wait in the foreground, can then end them.
 
 ## Failed
 
@@ -136,6 +138,7 @@ The skill carries on trial:
 | A stage written over the one it draws from                                                                  | The judge could no longer open what a joined design took its ideas from                                                     | Seven stages |
 | A design's edits answered as done from a check alone                                                        | The next check found two faults the edits had caused beside their elements                                                  | Seven stages |
 | Trying on a phone asked for as the last of several questions                                                | Asked three times and never answered; the round ended with half its question unjudged                                       | 9 drawings   |
+| One check of everything, started as the pages open                                                          | It took about 25 minutes, and told of faults misleading the choice once it was made                                         | Two stages   |
 
 ## Log
 
@@ -533,3 +536,26 @@ One element compared in nine drawings on a product's own pages, in some ninety m
   - An agent sent the output of its `wait` to a file of its own: whoever read its background task saw nothing.
   - Passing on a comment whose design was settled, for its text for the code alone, woke the session with nothing to do.
 - **Set in place**, untried in a round: an edit's answer tells the widths it left as they were; a verdict holds only at the widths reached and judged, the judge being told the others before the product's edits are committed; `wait` keeps its output in its own task; such a comment is passed on with `--code`, which ends no wait.
+
+### Two stages judged on a phone and a desktop
+
+One question on a product's own pages, narrowed in two stages of variants: three Sends in 41 minutes.
+
+- **What held.**
+  - One variant was kept with remarks asking for two other directions. Read as the next stage's brief, not as the question answered, it led to a second stage, whose Keep closed the question.
+  - Three comments of one Send reached past the question: one on a business rule, unsure, one on another page's layout, confident, one on the tool. Routed at once, the layout to a worktree, they left the tried page still.
+- **What cost.**
+  - Each stage's check, started at the handover, took about 25 minutes: the first reported 8 seconds after the Send closing its stage, the second 6 minutes after the Keep closing its own. Both held faults the judge should have known before choosing: a variant whose text was larger than the others', a card closing when the comment bar was pressed, a card whose edges barely showed.
+  - Builders, told to keep their views in the report file and return the rest as their message, left a file of views alone. The next agent, sent there for what was left unseen, found none of it; the session sent the second check's faults by message too.
+  - The standing agent applied a Send's edits at 14:37 to a page under check since 14:20. The checker noticed by a style's name and took every picture again.
+  - After the standing agent's first report, each later turn ended in a notice without content, two per Send, each costing the session a turn, its real message coming apart: its harness delivers one report per run and refuses the next.
+  - The phone lost the network for about six minutes, its comments in the page alone, while agents were about to edit files, which reloads it. The session held the edits until the Send was saved.
+- **How long.** The first stage took 15 minutes to build. The second was tried 17 minutes after the Send asking for it, 13 of them building, against the five sought.
+- **Weighed against earlier rounds.**
+  - In §Four stages too, all four checks found faults misleading the choice once the stage was open. The builder's look, set there, did not end it.
+  - Its trial named an agent looking before the handover as what follows. A short check beside the judging comes first: round 23 lost about 10 minutes to checks before its handover.
+  - One agent reporting twice was left out, its harness delivering one report per run; so was a copy of the pages for the check, as it would miss what the judge has open.
+  - An agent per Send would report each time, but read the pages again (§One Send); one waiting in the foreground would end no turn, but keep an edit from chat waiting (§Nine drawings). Why two notices came per Send was not found.
+  - The layer, read after the round, also keeps unsaved comments in the browser's `localStorage` and reads them back as the page loads. A reload losing them was feared, not seen; the edits are held all the same, as the page may not load again while the network is down.
+- **Set in place**, untried in a round: two agents check the opened pages, one what can sway the verdict, by the builders' time limit; a report file holds the facts and, apart, the views; a checker looks for files saved since it opened a page; the standing agent ends one turn per Send and sends at most one message; no agent edits the tried pages from the moment the user tells of a lost connection until their next Send.
+- **Left to the tool**: nothing tells an agent that an open page holds comments not saved yet.

@@ -37,7 +37,7 @@ All of a round is tracked in the project designed, bar what the comments' folder
    - **A prototype is ready.** Go to step 2 from your prompt alone; a Send already made on it is its first.
    - **A round's work is unfinished**, a Send unapplied or the next prototype not ready. Have it finished from the step it stopped at, a Send by the standing agent, then wrap up.
    - **No brief.** The round is the ground (§Kinds of round).
-2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the check of its pages, as at each later stage, and all ready work. From here on, name only the page's addresses and controls its builder returned as tried there. Tell briefly, at a later stage only what changed:
+2. **Hand the prototype over** in your first answer, its server running, checking only that its address answers. Start the standing agent and your wait (§Sends). Dispatch at once the checks of its pages, as at each later stage, and all ready work. From here on, name only the page's addresses and controls its builder returned as tried there. Tell briefly, at a later stage only what changed:
    - the address, persona, question and what ends the round;
    - what became of each thing approved or asked for before;
    - as questions, the facts the design needs and the project lacks;
@@ -74,7 +74,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 ## Variants
 
 - **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, down to one. Take fewer rather than force any: what differs only by degree is one variant carrying its open question.
-- **Keep and Drop on variants close a stage**, opening the report of their Send. On trial, brief the next stage from what is kept and all that Send says, once the comments its report names unanswered, if any, are answered (§Sends). One variant kept alone answers the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
+- **Keep and Drop on variants close a stage**, opening the report of their Send. On trial, brief the next stage from what is kept and all that Send says, once the comments its report names unanswered, if any, are answered (§Sends). One variant kept answers the question, unless that Send asks for another direction. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
 - **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
 - **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
 
@@ -86,8 +86,9 @@ A Send means "update", and so does a change asked for in chat, which takes the s
 
 - **Its brief** opens with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
-- **A notice that it ended a turn** tells only what became of what you sent it. Without that, it is no news: call no tool, and do not write that you wait. Replace it only when it stops or can take no more.
-- **The end of its own `wait` wakes it.** Have it act on a Send your report or the user tells you is unanswered. Only once it slept through that end, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
+- **A notice that it ended a turn** is no news unless it tells what became of what you sent: call no tool. Replace it only when it stops or can take no more.
+- **The user tells of a lost connection or an unsaved comment.** Until their next Send, have no agent edit the tried pages, which reloads them, and ask the user to keep theirs open.
+- **The end of its own `wait` wakes it.** Have it act on a Send your report or the user tells you is unanswered. Only once it slept through that end, tell it you hold the wait, then run it and send it each report's file, unread and untold to the user.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, as any `wait` the whole command, neither redirected nor piped, its report read where that task keeps its output, restarted at once and whenever it stops without a report:
 
@@ -110,6 +111,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
 - **It holds one new page or persona, all the variants of one stage, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
 - **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched, the screen sizes the round judges, where the prototype lives and what the user approved, asked for or answered in chat.
+- **Two agents check the pages opened**, on trial: one what can sway the verdict, by that clock time, the other the rest.
 - **Ideas are joined once every variant is tried**, in a new one, on trial by adding the others' parts to a copy of the one the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
@@ -120,7 +122,7 @@ A plan finding joins the open points.
 
 ## Judgement
 
-**Until the user has judged a design, have every view on its merits, recommendations included, kept in `rounds`, telling them only that it is there**: agreement after reading is no evidence. Tell them each fault its agents report, with what becomes of it.
+**Until the user has judged a design, have every view on its merits, recommendations included, kept in `rounds`, telling them only that it is there**: agreement after reading is no evidence. Tell them at once each fault its agents report, with what becomes of it.
 
 Ask at most three questions, those the next build rests on most, in one message, each with the default work proceeds on; others join the open points with theirs. Candidates:
 

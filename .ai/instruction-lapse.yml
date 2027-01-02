@@ -140,3 +140,8 @@ entries:
     happened: told the user a suite passed from the wrapper command ending 0, while 11 tests failed
     expected: read the results before reporting them
     created: 2027-01-02T02:22:50Z
+  - id: IL-e2203f
+    subject: large command outputs printed whole
+    happened: a writer printed the recipe log and several files whole in one batch, twice past the output limit
+    expected: each output bounded to what is needed, long tables squeezed first
+    created: 2027-01-02T13:53:49Z

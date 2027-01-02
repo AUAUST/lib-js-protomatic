@@ -65,3 +65,9 @@ entries:
     why: Seen only in emulated Chrome
     owner: "shape session: phone round"
     created: 2027-01-01T21:40:25Z
+  - id: PD-3f0c98
+    subject: Fewer buttons to judge on a real phone
+    what: "With PD-6d4e0b: Safari on an iPhone, the bin where × stood, lines pressed without a pencil; then delete .ai/reports/phone-round"
+    why: Built in 014b87c and 1df47e8, seen in emulated Chrome alone
+    owner: "shape session: phone round costs"
+    created: 2027-01-02T04:22:18Z
