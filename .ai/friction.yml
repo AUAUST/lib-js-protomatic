@@ -619,3 +619,8 @@ entries:
     tried: reaching Page and Variant by getByRole button or exact text, hanging until the test limit
     stopped: getByRole menuitem, or a text by its start, the shortcut being in the same button
     created: 2027-01-02T00:48:12Z
+  - id: FR-0dfdb7
+    subject: TypeScript infers any for a value a loop feeds back into a variable it narrows (TS7022)
+    tried: annotating one of the two values, then the other
+    stopped: the error moves to the next unannotated value; each in the cycle needs its type
+    created: 2027-01-02T00:59:52Z

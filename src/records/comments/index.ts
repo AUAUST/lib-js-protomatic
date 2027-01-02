@@ -3,11 +3,16 @@ export { createPassedOnLog } from "#records/comments/factories/createPassedOnLog
 export { answerComments } from "#records/comments/operations/answerComments.ts";
 export { choicesOf } from "#records/comments/utils/choicesOf.ts";
 export { isKept } from "#records/comments/utils/isKept.ts";
+export { isOfSend } from "#records/comments/utils/isOfSend.ts";
+export { isOutsideSends } from "#records/comments/utils/isOutsideSends.ts";
 export { isReported } from "#records/comments/utils/isReported.ts";
+export { isTaken } from "#records/comments/utils/isTaken.ts";
 export { listOpen } from "#records/comments/utils/listOpen.ts";
 export { listPassedOn } from "#records/comments/utils/listPassedOn.ts";
 export { listProofs } from "#records/comments/utils/listProofs.ts";
+export { listUnanswered } from "#records/comments/utils/listUnanswered.ts";
 export { marksOf } from "#records/comments/utils/marksOf.ts";
 export type { CommentStore } from "#records/comments/apis/CommentStore.ts";
+export type { PassedOn } from "#records/comments/types/PassedOn.ts";
 export type { Reported } from "#records/comments/types/Reported.ts";
 export type { Sent } from "#records/comments/types/Sent.ts";

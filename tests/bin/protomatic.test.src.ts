@@ -122,6 +122,14 @@ async function startCommented() {
     });
   }
 
+  async function wait(...options: string[]): Promise<string> {
+    const {
+      output,
+    } = await captureProgram(protomatic, ["wait", project.folder, ...options]);
+
+    return output;
+  }
+
   return {
     folder: project.folder,
     /**
@@ -169,14 +177,33 @@ async function startCommented() {
 
       return isPlainObject(file) ? file.comments : null;
     },
-    async wait(...options: string[]): Promise<string> {
-      const { output } = await captureProgram(protomatic, [
-        "wait",
-        project.folder,
-        ...options,
-      ]);
+    wait,
+    /**
+     * Starts a wait for what is passed on, telling first that nothing ends it yet.
+     */
+    async hold(): Promise<{ report: Promise<string> }> {
+      let isEnded = false;
 
-      return output;
+      const waiting = wait("--passed-on").finally(() => {
+        isEnded = true;
+      });
+
+      await sleep(500);
+
+      expect(isEnded).toBe(false);
+
+      return { report: waiting };
+    },
+    async answer(id: string, state: string, note = ""): Promise<void> {
+      await captureProgram(protomatic, [
+        "answer",
+        project.folder,
+        id,
+        "--state",
+        state,
+        "--note",
+        note,
+      ]);
     },
   };
 }
@@ -224,7 +251,7 @@ test("a Send answers what needs no agent, and ends the wait only once one is nee
 });
 
 test("a comment for the code alone is passed on without waking anyone, found among the open ones, until told otherwise", async () => {
-  const { folder, send, wait, readAnswers } = await startCommented();
+  const { folder, send, wait, answer, readAnswers } = await startCommented();
 
   await send({
     alone: {
@@ -256,6 +283,8 @@ test("a comment for the code alone is passed on without waking anyone, found amo
   expect(report).toContain("code: Read the stock");
   expect(report).not.toMatch(/Id: (?:alone|praised)/u);
 
+  await answer("mixed", "awaiting", "Which green?");
+
   const passedOn = await wait("--passed-on");
 
   expect(passedOn).toContain("Id: moved");
@@ -269,15 +298,7 @@ test("a comment for the code alone is passed on without waking anyone, found amo
 
   expect(output).not.toContain("Not reported yet");
 
-  await captureProgram(protomatic, [
-    "answer",
-    folder,
-    "alone",
-    "--state",
-    "passed-on",
-    "--note",
-    "Yours after all",
-  ]);
+  await answer("alone", "passed-on", "Yours after all");
 
   expect(await wait("--passed-on")).toContain("Id: alone");
 });
@@ -490,37 +511,168 @@ test("a wait whose server is gone prints its report, then tells what alone was n
   );
 });
 
-test("a wait for what is passed on tells each once, passed on before it or while it runs", async () => {
-  const { folder, send, wait } = await startCommented();
+test("a Send ends one wait for what is passed on, once answered whole, with all it passed on", async () => {
+  const { send, wait, hold, answer } = await startCommented();
+
+  await send({
+    moved: { reactions: [floating] },
+    plain: { confident: "Larger" },
+    asked: { confident: "Bluer" },
+    settled: { confident: "Rounder" },
+  });
+
+  await wait();
+
+  await answer("plain", "taken");
+
+  await answer("asked", "awaiting", "Which blue?");
+
+  await answer("settled", "done");
+
+  const { report: first } = await hold();
+
+  await send({
+    next: { confident: "Wider" },
+    chosen: { reactions: [floating] },
+  });
+
+  await answer("plain", "passed-on", "Shared by every page");
+
+  const report = await first;
+
+  expect(report).toMatch(/^Passed on: 2 comments, yours to act on\.$/mu);
+  expect(report).toContain("Id: moved");
+  expect(report).toContain("Shared by every page");
+
+  const { report: second } = await hold();
+
+  await answer("next", "done");
+
+  const later = await second;
+
+  expect(later).toContain("Id: chosen");
+  expect(later).not.toMatch(/Id: (?:moved|plain|next)/u);
+});
+
+test("a wait for what is passed on no longer holds for a comment changed or deleted since its Send", async () => {
+  const { folder, send, hold, remove } = await startCommented();
+
+  await send({
+    moved: { reactions: [floating] },
+    changed: { confident: "Larger" },
+    deleted: { confident: "Bluer" },
+  });
+
+  const { report: waiting } = await hold();
+
+  await remove("deleted");
+
+  const file = join(folder, "comments.json");
+
+  const { comments, ...rest } = JSON.parse(await readFile(file, "utf-8"));
+
+  await writeFile(
+    file,
+    JSON.stringify({
+      ...rest,
+      comments: map(comments, (comment: { id: string }) => {
+        return comment.id === "changed"
+          ? { ...comment, changed: new Date().toISOString() }
+          : comment;
+      }),
+    }),
+  );
+
+  const report = await waiting;
+
+  expect(report).toContain("Id: moved");
+  expect(report).not.toMatch(/Id: (?:changed|deleted)|Nobody has taken/u);
+});
+
+test("a Send nobody took within a minute ends the wait for what is passed on, which names what is unanswered", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+
+  onTestFinished(() => void vi.useRealTimers());
+
+  const { send, wait, hold, answer } = await startCommented();
+
+  await send({
+    moved: {
+      reactions: [floating],
+    },
+    plain: {
+      confident: "Larger",
+      element: {
+        name: "button “Buy”",
+        tag: "button",
+        path: "main > button",
+      },
+    },
+  });
+
+  const { report: untaken } = await hold();
+
+  vi.setSystemTime(Date.now() + 60_000);
+
+  const report = await untaken;
+
+  expect(report).toContain("Id: moved");
+
+  expect(report).toMatch(
+    /Nobody has taken the rest of their Send of \S+, unanswered: plain \(button “Buy”\)\.$/mu,
+  );
+
+  await send({
+    again: { reactions: [floating] },
+  });
+
+  await wait();
+
+  vi.setSystemTime(Date.now() + 60_000);
+
+  const { report: taken } = await hold();
+
+  await answer("plain", "done");
+
+  expect(await taken).not.toContain("Nobody has taken");
+});
+
+test("a comment passed on outside any Send, or by a Send without dates, ends the wait at once", async () => {
+  const { folder, send, hold, wait, answer } = await startCommented();
 
   await send({
     moved: { reactions: [floating] },
     plain: { confident: "Larger" },
   });
 
-  const first = await wait("--passed-on");
+  const file = join(folder, "comments.json");
 
-  expect(first).toContain("Id: moved");
-  expect(first).not.toContain("Id: plain");
+  const saved = JSON.parse(await readFile(file, "utf-8"));
 
-  const waiting = wait("--passed-on");
+  await writeFile(
+    file,
+    JSON.stringify({
+      ...saved,
+      comments: [...saved.comments, { ...saved.comments[1], id: "unsent" }],
+    }),
+  );
 
-  await sleep(500);
+  const { report: waiting } = await hold();
 
-  await captureProgram(protomatic, [
-    "answer",
-    folder,
-    "plain",
-    "--state",
-    "passed-on",
-    "--note",
-    "Shared by every page",
-  ]);
+  await answer("unsent", "passed-on", "For the theme");
 
-  const second = await waiting;
+  const report = await waiting;
 
-  expect(second).toContain("Shared by every page");
-  expect(second).not.toContain("Id: moved");
+  expect(report).toContain("Id: unsent");
+  expect(report).not.toContain("Id: moved");
+
+  const sent = join(folder, "sent.json");
+
+  const { at } = JSON.parse(await readFile(sent, "utf-8"));
+
+  await writeFile(sent, JSON.stringify({ at }));
+
+  expect(await wait("--passed-on")).toContain("Id: moved");
 });
 
 test("a report of twenty comments tells the reach of each and is read at once", async () => {
@@ -608,34 +760,27 @@ test("a report of twenty comments tells the reach of each and is read at once", 
 });
 
 test("a wait for what is passed on ignores the answer of whoever it told, until the author writes again", async () => {
-  const { folder, send, wait } = await startCommented();
-
-  async function passOn(id: string, note: string): Promise<void> {
-    await captureProgram(protomatic, [
-      "answer",
-      folder,
-      id,
-      "--state",
-      "passed-on",
-      "--note",
-      note,
-    ]);
-  }
+  const { send, wait, answer } = await startCommented();
 
   await send({
     told: { confident: "Larger" },
+  });
+
+  await wait();
+
+  await answer("told", "passed-on", "Shared by every page");
+
+  expect(await wait("--passed-on")).toContain("Id: told");
+
+  await send({
     other: { confident: "Bluer" },
   });
 
   await wait();
 
-  await passOn("told", "Shared by every page");
+  await answer("told", "passed-on", "Kept for the code");
 
-  expect(await wait("--passed-on")).toContain("Id: told");
-
-  await passOn("told", "Kept for the code");
-
-  await passOn("other", "For the theme");
+  await answer("other", "passed-on", "For the theme");
 
   const second = await wait("--passed-on");
 
@@ -648,7 +793,7 @@ test("a wait for what is passed on ignores the answer of whoever it told, until 
 
   await wait();
 
-  await passOn("told", "Shared by every page");
+  await answer("told", "passed-on", "Shared by every page");
 
   expect(await wait("--passed-on")).toContain("Id: told");
 });

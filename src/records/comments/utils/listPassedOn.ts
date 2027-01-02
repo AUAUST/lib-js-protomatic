@@ -1,6 +1,7 @@
 import { filter } from "@auaust/toolkit/array";
 
 import { answerTo, type Answer, type Answers } from "#exchange";
+import { isSettled } from "#records/comments/utils/isSettled.ts";
 import { settleComment } from "#records/comments/utils/settleComment.ts";
 import type { NoteFile, SavedNote } from "#notes";
 import type { PassedOn } from "#records/comments/types";
@@ -9,14 +10,9 @@ import type { PassedOn } from "#records/comments/types";
  * Whether a comment was passed on as it was sent, for nobody to act on now, no
  * other answer given since.
  */
-function isLeft(comment: SavedNote, { state, note }: Answer): boolean {
-  const settled = settleComment(comment);
-
+function isLeft(comment: SavedNote, answer: Answer): boolean {
   return (
-    settled !== null &&
-    settled.isKept &&
-    settled.state === state &&
-    settled.note === note
+    isSettled(comment, answer) && (settleComment(comment)?.isKept ?? false)
   );
 }
 

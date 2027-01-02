@@ -123,7 +123,10 @@ Protomatic answers at the `Send`, in the page, what needs no agent to read it fi
 | Keep or Drop, given on a variant            | `passed-on` | Yes, told as passed on |
 
 - **A Send made before it starts** counts as the next one when no run has printed it. A run stopped before it printed loses nothing.
-- **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, those for the code left out unless an answer passes them on, and ends at once for those passed on before it started that no such run printed. One agent can then wait for each `Send`, another one for what the first passes on.
+- **`--passed-on`** waits for the comments passed on alone, at a `Send` or by `protomatic answer`, those for the code left out unless an answer passes them on. One agent can then wait for each `Send`, another one for what the first passes on.
+  - It ends once the `Send` they came in is answered whole, printing in one report all it passed on. It no longer waits for a comment answered with any state but `taken`, changed since or deleted, and a later `Send` never delays it.
+  - When no `wait` without the option printed that `Send` within a minute, it ends with what is passed on, naming the comments unanswered and saying nobody has taken them.
+  - A comment passed on outside any `Send` ends it at once.
 - **The verdicts on variants** come first: those kept, dropped and without any, each with its texts, those reported before included. One without a verdict is not dropped.
 - **Each comment** comes with its id, texts, reactions, page, window and facts.
 - **Its element, and the parent laying it out,** come with their box and the rules applying to them, each as the `file:line` of its first declaration, with its declarations as the source writes them, `:line` before each one on another line, then the value there of the custom properties they use. Resets, and rules every element matches, are left out.
