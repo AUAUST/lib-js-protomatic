@@ -76,6 +76,7 @@ export function createPlacement(
     box.style.top = `${y}px`;
   }
 
+  // @debt an answer shown while its author aims at a button under it moves that button down by its height: the press falls beside it, unless the panel grew upwards, over the element it is beside
   /**
    * Chooses the side once, so that nothing moves under the pointer as
    * the box grows.

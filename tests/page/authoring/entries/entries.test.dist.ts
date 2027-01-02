@@ -168,6 +168,14 @@ test("once answered, a text replies unless it is for later or for the code", asy
 
   await answer([id], "awaiting", "By how much?");
 
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(
+        `${layer}.shadowRoot.querySelector('.mark').ariaLabel`,
+      );
+    })
+    .toContain("By how much?");
+
   for (const [name, text] of [
     ["Later", "Try a serif"],
     ["Code", "Read it from the shop"],
@@ -191,6 +199,66 @@ test("once answered, a text replies unless it is for later or for the code", asy
           said("Code", "Read it from the shop"),
         ],
         replies: [said("Unsure", "Twice")],
+      },
+    ]);
+  });
+});
+
+test("a meaning chosen before the server tells of an answer, or of the words saved, is kept", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await send();
+
+  const [{ id }] = await readComments();
+
+  await shop.page.evaluate(`(() => {
+    const ask = window.fetch;
+    const held = new Promise((done) => { window.release = done; });
+    let isHolding = false;
+    window.fetch = async (url, options) => {
+      isHolding ||= options.method === "POST";
+      const answered = await ask(url, options);
+      if (isHolding) { window.isHeld = true; await held; }
+      return answered;
+    };
+  })()`);
+
+  await shop.page.click(`${layer}.shadowRoot.querySelector('.mark')`);
+
+  await shop.page.call("Input.insertText", { text: "Try a serif" });
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      { entries: [{}, said("Confident", "Try a serif")] },
+    ]);
+  });
+
+  await answer([id], "awaiting", "By how much?");
+
+  await shop.page.click(meaningNamed("Later"));
+
+  expect(await shop.page.evaluate("window.isHeld")).toBe(true);
+
+  await shop.page.evaluate("window.release()");
+
+  await expect
+    .poll(() => shop.page.evaluate(`${editor}.innerText`))
+    .toContain("By how much?");
+
+  expect(
+    await shop.page.evaluate(`${meaningNamed("Later")}.control.checked`),
+  ).toBe(true);
+
+  await shop.page.press("Escape");
+
+  await vi.waitFor(async () => {
+    expect(await readComments()).toMatchObject([
+      {
+        draft: false,
+        entries: [said("Confident", "Larger"), said("Later", "Try a serif")],
+        replies: [],
       },
     ]);
   });
