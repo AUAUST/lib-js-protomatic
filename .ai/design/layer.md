@@ -137,6 +137,6 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: its answer would otherwise never be seen. Where no variant is declared, comments stand as on any page.
 - **The persona's card shows from the start**, with the story and Restart. Its author can move it and close it, which a reload keeps.
   - Premise: a page judged as someone needs their story read first. With a mouse, provisional: no person has tried it on a page yet.
-- **On a phone, the first press or scroll on the page closes that card**, and reaches the page as if no card stood there. Choosing a persona, or showing the story from "⋯", opens it again until the next one; Restart is under "⋯" meanwhile.
+- **On a phone, the first press or scroll on the page closes that card**, and reaches the page as if no card stood there. One made while picking, or in a frame of the page, closes it too: to its author, it is a press on the page. Choosing a persona, or showing the story from "⋯", opens it again until the next one; Restart is under "⋯" meanwhile.
   - Premise: the card takes most of a phone's width, and hid the total a round asked its author to judge. The story is read before the page is used. At the top the card would hide the header instead, and a strip kept for Restart the bottom, where totals stand.
 - **Nothing shows of what is not declared.**

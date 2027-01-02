@@ -1,6 +1,8 @@
 import { includes } from "@auaust/toolkit/array";
 
 import { build, buildButton } from "#page/interface/dom";
+import { listenOutside } from "#page/interface/menus";
+import { isOnShield } from "#page/interface/picker";
 import {
   createMovable,
   isHandheld,
@@ -123,26 +125,31 @@ export function createStoryCard(
     show(shown);
   }
 
+  function isOwn(path: readonly EventTarget[]): boolean {
+    return includes(path, root.host) && !isOnShield(path);
+  }
+
   /**
    * On a phone, the card hides much of the page, which its author goes on with
    * once the story is read. A finger scrolls by a press too.
    */
-  function makeWay(event: Event): void {
-    if (
-      !card.hidden &&
-      isHandheld() &&
-      !includes(event.composedPath(), root.host)
-    ) {
+  function makeWay(): void {
+    if (!card.hidden && isHandheld()) {
       toggle(false);
     }
   }
 
-  for (const type of ["pointerdown", "wheel"]) {
-    globalThis.addEventListener(type, makeWay, {
-      capture: true,
-      passive: true,
-    });
-  }
+  listenOutside(isOwn, makeWay);
+
+  globalThis.addEventListener(
+    "wheel",
+    (event) => {
+      if (!isOwn(event.composedPath())) {
+        makeWay();
+      }
+    },
+    { capture: true, passive: true },
+  );
 
   return {
     show,

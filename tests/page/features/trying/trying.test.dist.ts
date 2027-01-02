@@ -373,6 +373,7 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
     page: `<!doctype html>
 <meta name="viewport" content="width=device-width"><title>Tea</title>
 <button>Buy</button>
+<iframe style="display: block"></iframe>
 <p style="height: 3000px">Tea</p>
 <script>
   window.bought = 0;
@@ -438,4 +439,36 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
     false,
     true,
   ]);
+
+  await shop.page.tap(handle);
+
+  await press("More");
+
+  await press("Persona: Omar");
+
+  await press("Vera");
+
+  await shop.page.tap(handle);
+
+  await press("Pick");
+
+  expect(await shop.page.evaluate(isShown)).toBe(true);
+
+  await shop.page.tap("document.querySelector('p')");
+
+  expect(await shop.page.evaluate(isShown)).toBe(false);
+
+  await reload();
+
+  await shop.page.tap(handle);
+
+  await press("More");
+
+  await press("Persona: Vera");
+
+  await press("Omar");
+
+  await shop.page.tap("document.querySelector('iframe')");
+
+  await expect.poll(() => shop.page.evaluate(isShown)).toBe(false);
 });
