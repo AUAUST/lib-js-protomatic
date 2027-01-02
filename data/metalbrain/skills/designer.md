@@ -87,7 +87,7 @@ A Send means "update", and so does a change asked for in chat, which takes the s
 - **Its brief** opens with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
 - **A notice that it ended a turn** tells only what became of what you sent it. Without that, it is no news: call no tool, and do not write that you wait. Replace it only when it stops or can take no more.
-- **The end of its own `wait` wakes it.** Have it act on a Send left unanswered, shown by your report naming its comments or, once the agent's own `wait` printed it, by the user's word alone. Only once it slept through one, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
+- **The end of its own `wait` wakes it.** Have it act on a Send your report or the user tells you is unanswered. Only once it slept through that end, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 

@@ -127,3 +127,8 @@ entries:
     happened: read the picker, marks and server modules to answer on phones and handled marks
     expected: a gatherer dispatched for that reading
     created: 2027-01-01T12:35:08Z
+  - id: IL-975c19
+    subject: instruction claiming a command reports a case it stays silent on
+    happened: the designer skill told a session its wait names every unanswered Send no agent took; one passing nothing on is never reported
+    expected: a rule on what a command tells is checked against the command, its silent cases included
+    created: 2027-01-02T01:09:54Z
