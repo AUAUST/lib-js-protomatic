@@ -10,7 +10,7 @@ import {
   type Answer,
 } from "#exchange";
 import {
-  isUnanswered,
+  readFailure,
   type Note,
   type NoteClient,
   type Saved,
@@ -95,7 +95,7 @@ export function createCommentBook<Kept extends Note>(
           failure = null;
         },
         (error: unknown) => {
-          failure = isUnanswered(error) ? "unanswered" : "refused";
+          failure = readFailure(error);
 
           throw error;
         },
@@ -176,9 +176,8 @@ export function createCommentBook<Kept extends Note>(
     submission,
     tags: () => progress.tags,
     isBehind: () => unsaved.all().size > 0,
-    unsaved: () => {
-      return filter(all(), ({ id }) => unsaved.all().has(id));
-    },
+    isStored: unsaved.isStored,
+    unsaved: () => filter(all(), ({ id }) => unsaved.all().has(id)),
     failure: () => failure,
     refresh,
     takeOver,

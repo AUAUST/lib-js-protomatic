@@ -1,3 +1,4 @@
+import { every } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 import { startsWith } from "@auaust/toolkit/string";
 
@@ -103,11 +104,20 @@ export function createUnsaved<Kept extends Note>(
     }
   }
 
+  function isStored(): boolean {
+    return every([...entries], ([id, entry]) => {
+      const stored = readStored(id);
+
+      return stored !== null && !isOlder(versionOf(stored), versionOf(entry));
+    });
+  }
+
   return {
     all: () => {
       return new Map(entries);
     },
     newest,
+    isStored,
     keep,
     settle,
   };

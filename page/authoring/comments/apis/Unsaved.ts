@@ -19,6 +19,11 @@ export interface Unsaved<Kept extends Note> {
    */
   keep(id: string, entry: UnsavedEntry<Kept>): void;
   /**
+   * Whether the browser keeps each of them once this window is closed, which it
+   * has no room for at times.
+   */
+  isStored(): boolean;
+  /**
    * Forgets an entry once saved, unless it changed since, here or in
    * another window.
    */

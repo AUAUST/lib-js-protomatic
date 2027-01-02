@@ -36,7 +36,6 @@ export function createRemarks(
     attachments: [text],
     titleOf: () => "On Protomatic",
     labelOf: () => "Remark on Protomatic",
-    refusal: "Not saved, kept in this page: the server did not take this remark on Protomatic.",
     elementOf: () => null,
     isHere: () => true,
   });

@@ -163,7 +163,7 @@ test("a remark the server does not take is told and kept until it does", async (
         `${editor}.querySelector('footer').textContent`,
       );
     })
-    .toContain("the server did not take this remark");
+    .toContain("the server refused");
 
   await shop.page.press("Escape");
 

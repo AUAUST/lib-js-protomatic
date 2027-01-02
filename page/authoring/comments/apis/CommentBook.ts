@@ -1,6 +1,6 @@
 import type { Answer, ExchangeEntry, Judging } from "#exchange";
 import type { Tag } from "#notes";
-import type { Note, Submission } from "#page/authoring/client";
+import type { Failure, Note, Submission } from "#page/authoring/client";
 
 /**
  * One store of the server, as the page and the server have it.
@@ -73,13 +73,17 @@ export interface CommentBook<Kept extends Note> {
    */
   isBehind(): boolean;
   /**
+   * Whether the browser keeps all of it once this page is closed.
+   */
+  isStored(): boolean;
+  /**
    * Those written here that the server lacks.
    */
   unsaved(): readonly Kept[];
   /**
    * How the server failed when last asked, `null` when it did not.
    */
-  failure(): "unanswered" | "refused" | null;
+  failure(): Failure | null;
   /**
    * Reads the server's comments again, those not saved yet winning over them.
    */

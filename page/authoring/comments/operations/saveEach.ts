@@ -1,4 +1,4 @@
-import { isUnanswered } from "#page/authoring/client";
+import { readFailure } from "#page/authoring/client";
 
 /**
  * Saves the others when the server refuses one, and none more once it
@@ -16,7 +16,7 @@ export async function saveEach<Entry>(
     try {
       await save(id, entry);
     } catch (error) {
-      if (isUnanswered(error)) {
+      if (readFailure(error) !== "refused") {
         throw error;
       }
 

@@ -27,7 +27,6 @@ export function createCommentWriter(
     read: readComment,
     titleOf: nameOf,
     labelOf: (comment) => `Comment on ${nameOf(comment)}`,
-    refusal: "Not saved, kept in this page: the server did not take it.",
     isHere: ({ page }) => page === location.pathname,
     onWrite(id) {
       bar.forgetOutcome();

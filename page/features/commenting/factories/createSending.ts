@@ -1,5 +1,7 @@
 import { filter, includes } from "@auaust/toolkit/array";
 
+import { readFailure } from "#page/authoring/client";
+import { describeFailure, describeUnsaved } from "#page/authoring/comments";
 import { readAddress } from "#page/authoring/visits";
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import type { BarOutcome } from "#page/features/bar";
@@ -32,11 +34,13 @@ export function createSending({
   function tellFailure(error: unknown): BarOutcome {
     console.error(error);
 
+    const failure = readFailure(error);
+
     return {
       isGood: false,
       text: book.isBehind()
-        ? "Not saved, not sent: the server did not take them. Your comments are kept in this page."
-        : "Not sent: the server did not answer. Your comments are saved.",
+        ? `Not saved, not sent: ${describeUnsaved(failure, book)}`
+        : `Not sent: ${describeFailure(failure)}. Your comments are saved.`,
     };
   }
 

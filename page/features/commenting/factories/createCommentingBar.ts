@@ -1,5 +1,6 @@
 import { filter, includes, join, map } from "@auaust/toolkit/array";
 
+import { describeFailure } from "#page/authoring/comments";
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import { countDue } from "#page/features/commenting/utils/countDue.ts";
 import type {
@@ -70,7 +71,9 @@ export function createCommentingBar({
 
     const unsaved = book.unsaved().length;
 
-    const isFailing = book.failure() !== null;
+    const failure = book.failure();
+
+    const isFailing = failure !== null;
 
     return {
       text: join(
@@ -82,7 +85,7 @@ export function createCommentingBar({
             handled > 0 && `${handled} to keep or drop`,
             away > 0 && `${away} not showing`,
             isFailing && unsaved > 0 && `${unsaved} not saved`,
-            isFailing && "server unreachable",
+            isFailing && describeFailure(failure),
           ],
           (part) => part !== false,
         ),

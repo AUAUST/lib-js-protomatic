@@ -17,7 +17,6 @@ export function createWriter<Kept extends Note>(
     attachments,
     titleOf,
     labelOf,
-    refusal,
     elementOf,
     onWrite,
     ...held
@@ -137,7 +136,7 @@ export function createWriter<Kept extends Note>(
     version.catchUp();
     editor.showExchange(listSaid(book, editor.opened(), attachments));
 
-    const saving = describeSaving(book, editor.opened(), refusal);
+    const saving = describeSaving(book, editor.opened());
 
     if (saving !== null) {
       editor.showStatus(saving);

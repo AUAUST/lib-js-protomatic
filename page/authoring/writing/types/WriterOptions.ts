@@ -17,10 +17,6 @@ export interface WriterOptions<Kept extends Note> {
   titleOf(comment: Kept): string;
   labelOf(comment: Kept): string;
   /**
-   * What its author reads when the server answers without saving.
-   */
-  refusal: string;
-  /**
    * Whether this page is one to open it in.
    */
   isHere(comment: Kept): boolean;

@@ -232,7 +232,9 @@ test("Send saves first, and refuses while the server does not", async () => {
   await shop.page.click(buttonNamed("Send 1"));
 
   await vi.waitFor(async () => {
-    expect(await shop.page.evaluate(outcome)).toContain("Not saved, not sent");
+    expect(await shop.page.evaluate(outcome)).toBe(
+      "Not saved, not sent: the server refused. Kept in this browser until saved.",
+    );
   });
 
   expect(await shop.page.evaluate(`${editor} === null`)).toBe(true);

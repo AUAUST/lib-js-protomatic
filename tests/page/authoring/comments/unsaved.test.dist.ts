@@ -258,3 +258,51 @@ test("a Send right after a comment waits for what the project adds to it", async
     },
   ]);
 });
+
+test("a server not reached, silent or refusing is told apart, with what keeps the words", async () => {
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`(() => {
+    const ask = window.fetch;
+    window.fetch = (...asked) => window.failing ? Promise.reject(window.failing) : ask(...asked);
+    window.failing = new TypeError("Load failed");
+  })()`);
+
+  await comment("document.querySelector('h1')", "Kept");
+
+  const saving = `${editor}.querySelector('footer').textContent`;
+
+  await expect
+    .poll(() => shop.page.evaluate(saving))
+    .toContain(
+      "Not saved: the server was not reached. Kept in this browser until saved.",
+    );
+
+  await openBar();
+
+  await shop.page.click(buttonNamed("Send 1"));
+
+  await expect
+    .poll(() => shop.page.evaluate(outcome))
+    .toBe(
+      "Not saved, not sent: the server was not reached. Kept in this browser until saved.",
+    );
+
+  await shop.page.evaluate(
+    "localStorage.clear(), window.failing = new DOMException('late', 'TimeoutError')",
+  );
+
+  await shop.page.click(buttonNamed("Send again 1"));
+
+  await expect
+    .poll(() => shop.page.evaluate(outcome))
+    .toBe(
+      "Not saved, not sent: the server did not answer. Kept in this page alone: leave it open until saved.",
+    );
+
+  await shop.page.evaluate("window.failing = null");
+
+  await shop.page.click(buttonNamed("Send again 1"));
+
+  await expect.poll(() => shop.page.evaluate(outcome)).toContain("Sent at");
+});
