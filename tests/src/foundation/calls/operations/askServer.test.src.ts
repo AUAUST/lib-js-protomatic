@@ -9,9 +9,11 @@ import { promisify } from "node:util";
 import { expect, onTestFinished, test } from "vitest";
 
 import { isNumber, isPlainObject } from "@auaust/toolkit";
+import { assign } from "@auaust/toolkit/object";
 
 import { routes } from "#exchange/constants";
 import { askServer } from "#foundation/calls";
+import { describeRefusal } from "#foundation/calls/utils/describeRefusal.ts";
 
 const run = promisify(execFile);
 
@@ -90,3 +92,19 @@ test("a server is told as absent only when nothing answers", async () => {
 
   await expect(ask(address, 5000)).rejects.toThrow("is it running?");
 });
+
+test.for([
+  ["EPERM", /forbids the connection to .+ sandbox/u],
+  ["EHOSTUNREACH", /changed networks .+ Restart the server/u],
+] as const)(
+  "a connection failing by %s is told with its cause and what to do",
+  ([code, told]) => {
+    const error = new TypeError("fetch failed", {
+      cause: assign(new Error(`connect ${code}`), { code }),
+    });
+
+    expect(describeRefusal(error, "https://172.20.10.2:5173/", 100)).toMatch(
+      told,
+    );
+  },
+);

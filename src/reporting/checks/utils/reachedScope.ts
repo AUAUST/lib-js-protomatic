@@ -12,7 +12,7 @@ export function reachedScope(folder: string, scope: SourceScope | null) {
 
   if (scope.server === null) {
     throw new Error(
-      `The server of the last Send in ${folder} told no address of its own, as one run inside another: it cannot be reached`,
+      `The server of ${folder} told no address of its own, as one run inside another: it cannot be reached`,
     );
   }
 

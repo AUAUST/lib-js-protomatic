@@ -9,6 +9,24 @@ const remedies: Readonly<Record<string, string>> = {
   ERR_TLS_CERT_ALTNAME_INVALID: "make one naming the host of this address",
 };
 
+/**
+ * The codes of a connection its own machine forbids.
+ */
+const forbidden = new Set(["EPERM", "EACCES"]);
+
+/**
+ * The codes of a host no answer comes from, as one of a network left since.
+ */
+const unreachable = new Set([
+  "EADDRNOTAVAIL",
+  "EHOSTDOWN",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ENOTFOUND",
+  "ETIMEDOUT",
+  "UND_ERR_CONNECT_TIMEOUT",
+]);
+
 const untrusted = "have this machine trust the authority that signed it, as `mkcert -install` does for its own and Node reads from 24.5 on, or name the file of that authority in NODE_EXTRA_CA_CERTS";
 
 /**
@@ -26,7 +44,15 @@ export function describeRefusal(
   }
 
   if (code === "ECONNREFUSED") {
-    return `No server answers at ${address}: is it running?`;
+    return `No server answers at ${address}: is it running? One running at another address is found once a page of it is open`;
+  }
+
+  if (forbidden.has(code)) {
+    return `This machine forbids the connection to ${address} (${code}), as the sandbox of an agent's commands does: run this command outside of it, or have it allow that address`;
+  }
+
+  if (unreachable.has(code)) {
+    return `Nothing is reached at ${address} (${code}): a machine that changed networks no longer has its former address. Restart the server on the current one, then open a page of it`;
   }
 
   return isError(error) && error.name === "TimeoutError"

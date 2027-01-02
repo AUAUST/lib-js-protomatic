@@ -33,9 +33,15 @@ export interface CommentStore {
    */
   readSent(): Promise<Sent | null>;
   /**
-   * Where the pages' files were at the last Send, `null` before the first.
+   * Where the pages' files were at the last Send, and the server to ask of them
+   * since, `null` before the first.
    */
   readScope(): Promise<SourceScope | null>;
+  /**
+   * Has `readScope` name `server`, the one whose pages the author is on since
+   * the last Send. Before the first, it does nothing.
+   */
+  followServer(server: string | null): Promise<void>;
   /**
    * What the last report held, `null` before the first.
    */

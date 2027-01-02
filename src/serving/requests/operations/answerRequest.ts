@@ -34,6 +34,10 @@ interface RequestContext {
   tags: TagStore;
   readVersion(): Promise<CodeVersion | null>;
   readScope(): SourceScope;
+  /**
+   * The address of this server, `null` when it listens on none.
+   */
+  readServer(): string | null;
   watch: EditWatch;
   stream: AnswerStream;
   /**
@@ -158,6 +162,7 @@ export async function answerRequest(
     tags,
     readVersion,
     readScope,
+    readServer,
     watch,
     stream,
     root,
@@ -200,6 +205,8 @@ export async function answerRequest(
   } else if (route === "readVersion") {
     reply(response, 200, await readVersion());
   } else if (route === "listen") {
+    await store.followServer(readServer());
+
     stream.open(response);
   } else if (route === "send") {
     const { comments } = await store.read();

@@ -306,7 +306,7 @@ Two kinds of page are measured:
 - A step opened at its own address where no commented element is recognised for certain is told as maybe not its page, a password being perhaps asked there: no element is told as missing from it. For a comment on the whole page, the title it had is looked for instead.
 - A comment whose state was not kept is measured at its address alone, and the result says so. An element that shows only after some answers is then told as not showing.
 
-A server restarted since the Send still measures, without the edits made before it started.
+A server restarted since the Send still measures, without the edits made before it started. One restarted at another address, as on the network for a phone, is found once a page of it is open. `check` and `reload` name what keeps them from a server: none running there, a network left since, or the sandbox of an agent's commands, to run them outside of.
 
 A server over HTTPS is asked with every certificate the machine trusts, one of `mkcert` included, from Node 24.5. One still refused is told as such, with what to do.
 

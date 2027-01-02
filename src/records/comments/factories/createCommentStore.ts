@@ -12,6 +12,7 @@ import { fromEntries, omit } from "@auaust/toolkit/object";
 import { createJsonFolder } from "#foundation/files";
 import { createPassedOnLog } from "#records/comments/factories/createPassedOnLog.ts";
 import { createRemovedLog } from "#records/comments/factories/createRemovedLog.ts";
+import { createScopeLog } from "#records/comments/factories/createScopeLog.ts";
 import { ignoreMachineFiles } from "#records/comments/operations/ignoreMachineFiles.ts";
 import { watchChanges } from "#records/comments/operations/watchChanges.ts";
 import { keepAnswered } from "#records/comments/utils/keepAnswered.ts";
@@ -118,6 +119,8 @@ export function createCommentStore(folder: string): CommentStore {
   const passedOnLog = createPassedOnLog(folder);
 
   const removedLog = createRemovedLog(folder);
+
+  const scopeLog = createScopeLog(folder);
 
   async function write(name: string, value: unknown): Promise<void> {
     await ignoreMachineFiles(folder);
@@ -231,7 +234,7 @@ export function createCommentStore(folder: string): CommentStore {
 
   function send(scope: SourceScope, address: string | null): Promise<void> {
     return enqueue(async () => {
-      await write("sources.json", scope);
+      await scopeLog.write(scope);
 
       const { comments } = await read();
 
@@ -260,7 +263,8 @@ export function createCommentStore(folder: string): CommentStore {
     remove,
     send,
     readSent: () => readEntry("sent.json"),
-    readScope: () => readEntry("sources.json"),
+    readScope: scopeLog.read,
+    followServer: (server) => enqueue(() => scopeLog.follow(server)),
     readReported,
     readAnswers,
     answer,

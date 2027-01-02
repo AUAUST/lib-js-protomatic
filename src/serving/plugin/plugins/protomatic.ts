@@ -143,6 +143,7 @@ export function protomatic({
             stream,
             root,
             readVersion: () => readCodeVersion(root, comments),
+            readServer,
             readScope: () => {
               return {
                 server: readServer(),
