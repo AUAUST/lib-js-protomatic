@@ -27,6 +27,31 @@ function openElsewhere(
   location.assign(`${pathname}${search}${hash}`);
 }
 
+async function complete(
+  { writer, client }: Pick<CommentOpeningOptions, "writer" | "client">,
+  submission: Submission,
+): Promise<void> {
+  const {
+    visit,
+    session,
+    facts,
+  } = await completeSubmission(submission, client.readVersion);
+
+  const current = writer.submission(submission.comment.id);
+
+  if (current) {
+    writer.complete({
+      visit,
+      session,
+      comment: {
+        ...current.comment,
+        visit: visit.id,
+        facts,
+      },
+    });
+  }
+}
+
 export function createCommentOpening({
   book,
   writer,
@@ -38,28 +63,6 @@ export function createCommentOpening({
   onOpen,
 }: CommentOpeningOptions): CommentOpening {
   let completing: Promise<void> = toPromise(undefined);
-
-  async function complete(submission: Submission): Promise<void> {
-    const {
-      visit,
-      session,
-      facts,
-    } = await completeSubmission(submission, client.readVersion);
-
-    const current = writer.submission(submission.comment.id);
-
-    if (current) {
-      writer.complete({
-        visit,
-        session,
-        comment: {
-          ...current.comment,
-          visit: visit.id,
-          facts,
-        },
-      });
-    }
-  }
 
   function start(element: Element | null): string {
     const started = startComment(element);
@@ -75,9 +78,11 @@ export function createCommentOpening({
     onOpen();
     writer.start(started);
 
-    const completed = complete(started).catch((error: unknown) => {
-      console.error("protomatic: a comment is without its facts", error);
-    });
+    const completed = complete({ writer, client }, started).catch(
+      (error: unknown) => {
+        console.error("protomatic: a comment is without its facts", error);
+      },
+    );
 
     completing = completing.then(() => completed);
 
