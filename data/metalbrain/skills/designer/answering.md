@@ -14,7 +14,7 @@ A person tries a page in their browser, comments on its elements and presses Sen
 2. Run `pnpm protomatic wait <folder>` in the background and end your turn: its end wakes you, its report being in the file its output went to. Told that the session holds the wait, act on the file it sends instead.
 3. Restart it before acting on the report, and whenever it stops without one. An error line after a report leaves it whole.
 4. Edit for each comment in the report's order, so that one can be undone alone, then check, look and answer once for all, as each save reloads the page. Leave those whose `State:` says passed on.
-5. End your turn, as after step 1, reporting only what became of the edits the session sent and, once `wait` or `comments` told verdicts on variants, that every comment told with them is answered.
+5. End your turn, as after step 1, reporting only what became of what the session sent.
 
 Make the edits the session sends you at once, or with the next Send where it says so. Told that the round is over, act on a Send already made, make the edits left, then stop the wait and each browser session you started.
 
@@ -52,7 +52,7 @@ Pass on, editing nothing for it, a point when any of these holds:
 4. Search the settled files, in one command, for the looks the edit changes, on every surface the rule reaches.
 5. Edit by `Rules` for looks, `Written` for words, `Scripts` for behavior, in as few saves as it takes. Of an element holding several texts, the words may stand at the place in parentheses; a count of places without a file names none: search for the text.
 6. Run `check` once, before opening any step: it first measures the pages the person has open, one behind a password included. The change, or the `now` value, told for the comment confirms the edit; `nothing changed` means it missed, unless parts were not compared. Those, an element not measured, not showing or told by its place alone, and a whole-page comment, prove nothing: read the changed elements, alone, on the step `step` reopens.
-7. Look at a screenshot of each edited page once, on a step of its comments, for what the edits broke around them. Where a comment tells of doing something, do it there.
+7. Look at a screenshot of each edited page once, on a step of its comments, for what the edits broke around them. Where a comment tells of doing something, do it there, or with `browser open <url> --try` for what the bar holds.
 8. Open no step only the person reaches. The note of an edit you did not see drawn says so.
 9. Mend once what fails or falls short; still so, undo this comment's edit alone and pass it on.
 

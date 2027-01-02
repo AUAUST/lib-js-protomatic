@@ -624,3 +624,8 @@ entries:
     tried: annotating one of the two values, then the other
     stopped: the error moves to the next unannotated value; each in the cycle needs its type
     created: 2027-01-02T00:59:52Z
+  - id: FR-1d3116
+    subject: TMPDIR shared between sandboxed sessions
+    tried: gate log at $TMPDIR/gate.log
+    stopped: a gate of another repository wrote the same file, its failures read as ours; rerun into the scratchpad
+    created: 2027-01-02T01:06:20Z

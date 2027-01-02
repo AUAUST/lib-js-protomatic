@@ -74,7 +74,7 @@ Once the findings are written, the open remarks printed by `remarks` and no agen
 ## Variants
 
 - **A round narrows to one design by stages**, each a set of variants judged together: around ten early on, about three of them picked and each explored again, down to one. Take fewer rather than force any: what differs only by degree is one variant carrying its open question.
-- **Keep and Drop on variants close a stage**, opening the report, which may come before the rest of their Send. On trial, brief the next stage only once a notice tells that Send answered whole (§Sends), from what is kept and all its reports say. One variant kept alone answers the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
+- **Keep and Drop on variants close a stage**, opening the report of their Send. On trial, brief the next stage from what is kept and all that Send says, once the comments its report names unanswered, if any, are answered (§Sends). One variant kept alone answers the question. Ask about one left without either, never inferring it from praise or silence; it stays meanwhile.
 - **Early ones are rough**, judged side by side at a glance, on trial; those picked are made whole and tried alone.
 - **They arrange the project's own pieces on its scale.** A new visual language is only ever a round's stated question, naming what it would replace everywhere.
 
@@ -86,8 +86,8 @@ A Send means "update", and so does a change asked for in chat, which takes the s
 
 - **Its brief** opens with a `Thoroughness:` line, here `standard`, then gives that file, the comments' folder, the files it may edit, the settled files, the steps only the user reaches and any write to a real service the user allowed.
 - **Edits you send it** are made at once, the user told that their page reloads, when they asked for them in chat or a fault misleads their judgement; tell it to keep any other for the next Send.
-- **A notice that it ended a turn** tells only what became of edits you sent, or that a Send closing a stage is answered whole. Without either, it is no news: call no tool, and do not write that you wait. Replace it only when it stops or can take no more.
-- **The end of its own `wait` wakes it.** Only once it slept through one, its Send left unanswered, have it act on that Send and tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
+- **A notice that it ended a turn** tells only what became of what you sent it. Without that, it is no news: call no tool, and do not write that you wait. Replace it only when it stops or can take no more.
+- **The end of its own `wait` wakes it.** Have it act on a Send left unanswered, shown by your report naming its comments or, once the agent's own `wait` printed it, by the user's word alone. Only once it slept through one, tell it that you hold the wait, then run it and send it each report's file, unread, telling the user nothing of it.
 
 **What it passes on** ends your own background `pnpm protomatic wait <folder> --passed-on`, on your prototype alone, restarted at once and whenever it stops without a report:
 
@@ -109,7 +109,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
   {{building}}
 
 - **It holds one new page or persona, all the variants of one stage, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
-- **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched, where the prototype lives and what the user approved, asked for or answered in chat.
+- **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched, the screen sizes the round judges, where the prototype lives and what the user approved, asked for or answered in chat.
 - **Ideas are joined once every variant is tried**, in a new one, on trial by adding the others' parts to a copy of the one the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
