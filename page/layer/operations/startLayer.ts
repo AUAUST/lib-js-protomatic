@@ -8,6 +8,7 @@ import { createRemarks } from "#page/features/remarks";
 import { createOpenPages } from "#page/features/sharing";
 import { createTrying } from "#page/features/trying";
 import { createPageMovables } from "#page/interface/placing";
+import { offerRest } from "#page/layer/operations/offerRest.ts";
 import { watchPage } from "#page/reading/elements";
 import { createHost } from "#page/reading/host";
 
@@ -34,12 +35,10 @@ export function startLayer(address: string): void {
     showVariant: (name) => trying.showVariant(name),
   });
 
-  const trying = createTrying(
-    host,
-    bar,
-    commenting.verdicts,
-    commenting.refresh,
-  );
+  const trying = createTrying(host, bar, {
+    verdicts: commenting.verdicts,
+    onVariant: commenting.refresh,
+  });
 
   const pageControls = createPageControls(bar);
 
@@ -51,19 +50,7 @@ export function startLayer(address: string): void {
     makeRoom: commenting.makeRoom,
   });
 
-  bar.extend({
-    actions: () => {
-      return [
-        ...bar.restActions(),
-        {
-          id: "off",
-          text: "Turn off",
-          title: "Hides Protomatic until Alt+Space or a reload",
-          run: host.turnOff,
-        },
-      ];
-    },
-  });
+  offerRest(bar, host);
 
   host.onTurn((isOn) => {
     pageControls.take(isOn);

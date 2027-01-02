@@ -84,6 +84,7 @@
     "#page/features/trying",
     "#page/features/trying/apis",
     "#page/features/trying/constants",
+    "#page/features/trying/types",
     "#page/interface/*",
     "#page/interface/dom",
     "#page/interface/menus",

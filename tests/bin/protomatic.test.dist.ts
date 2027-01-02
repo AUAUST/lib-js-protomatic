@@ -1,5 +1,12 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -130,6 +137,126 @@ test("a session holds the layer on request only, the request kept from the brows
   await expect(
     browser("-s=layer", "goto", project.address, "--layer"),
   ).rejects.toThrow("--layer goes with open or attach");
+});
+
+test("a session tries what a page declares beside its author, leaving no comment and never answering check", async () => {
+  const shop = await startProject({
+    page: `<!doctype html>
+<meta name="viewport" content="width=device-width"><title>Tea</title>
+<h1>Tea</h1>
+<script>
+  window.told = [];
+  window.protomatic = {
+    personas: [{ name: "Vera", story: "Buys tea" }, { name: "Omar", story: "Knows the shop" }],
+    applyPersona: ({ name }, cause) => told.push(name + " " + cause),
+    variants: [{ name: "A", principle: "One at a time" }, { name: "B", principle: "All at once" }],
+    applyVariant: ({ name }) => told.push(name),
+    actions: [{ label: "Fill", run: () => told.push("filled") }],
+  };
+</script>`,
+  });
+
+  onTestFinished(async () => {
+    await awaitAll([browser("-s=author", "close"), browser("-s=try", "close")]);
+
+    await shop.stop();
+  });
+
+  async function press(...names: readonly string[]): Promise<void> {
+    await browser(
+      "-s=try",
+      "--raw",
+      "run-code",
+      `async (page) => {
+        await page.getByRole("button", { name: /^Protomatic/ }).click();
+        for (const name of ${JSON.stringify(names)}) {
+          await page.locator("protomatic-layer .menu").getByText(new RegExp("^" + name)).click();
+        }
+      }`,
+    );
+  }
+
+  async function read(expression: string): Promise<unknown> {
+    const {
+      stdout,
+    } = await browser("-s=try", "--raw", "eval", `() => ${expression}`);
+
+    return JSON.parse(stdout);
+  }
+
+  await browser("-s=author", "open", shop.address, "--layer");
+
+  await browser(
+    "-s=author",
+    "--raw",
+    "run-code",
+    `async (page) => {
+      await page.getByRole("button", { name: /^Protomatic/ }).click();
+      await page.getByRole("menuitem", { name: "Pick" }).click();
+      await page.mouse.click(20, 40);
+      await page.getByText("Comment", { exact: true }).click();
+      await page.keyboard.type("Too bare");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: /^Protomatic/ }).click();
+      await page.getByRole("menuitem", { name: "Send 1" }).click();
+      await page.getByText("✓ Sent").waitFor();
+    }`,
+  );
+
+  await protomatic("wait", shop.folder);
+
+  const saved = join(shop.folder, "comments.json");
+
+  async function readSaved(): Promise<readonly unknown[]> {
+    return [await readdir(shop.folder), await readFile(saved, "utf-8")];
+  }
+
+  const before = await readSaved();
+
+  await browser("-s=try", "open", shop.address, "--try", "--mobile");
+
+  const root = "document.querySelector('protomatic-layer').shadowRoot";
+
+  expect(await read(`${root}.querySelector('.story').innerText`)).toContain(
+    "Buys tea",
+  );
+
+  await press("⋯", "Fill");
+
+  await press("⋯", "Persona: Vera", "Omar");
+
+  await press("⋯", "Persona: Omar", "Restart");
+
+  await press("Variant: A", "B: All at once");
+
+  expect(await read("window.told")).toEqual([
+    "Vera load",
+    "A",
+    "filled",
+    "Omar choice",
+    "Omar restart",
+    "B",
+  ]);
+
+  await press("Variant: B");
+
+  expect(
+    await read(`${root}.querySelector('.menu').parentNode.textContent`),
+  ).not.toMatch(/Keep B|Drop B|Pick|Send/u);
+
+  expect(await readSaved()).toEqual(before);
+
+  await read("document.querySelector('h1').style.color = 'red'");
+
+  const { stdout } = await protomatic("check", shop.folder);
+
+  expect(stdout).toMatch(
+    /In the page its author has open:\n- .+: nothing changed/u,
+  );
+
+  await expect(
+    browser("-s=both", "open", shop.address, "--try", "--layer"),
+  ).rejects.toThrow("--try and --layer exclude each other");
 });
 
 test("help leads to the browser", async () => {

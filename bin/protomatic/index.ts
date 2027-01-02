@@ -34,9 +34,11 @@ Agents at work at once each pass a name of their own, \`-s=<session>\`, to every
 Files go to \`.playwright-cli/\`, which git ignores.
 The comment layer stays out of each page opened; after \`attach\`, \`reload\` the page.
 
+To try what a page declares as its author does, its variants, personas and actions, \`open <url> --try\` keeps its bar and the persona's card for the whole session, on the author's own server: nothing is commented, saved or sent, and the page never answers \`check\`. Add \`--mobile\` to open the page on a phone, where the bar and the card behave differently.
+
 Where the page declares variants, its address names the one it shows, with or without the layer: \`goto '<url>?${variantParameter}=<name>'\`.
 
-To try the layer itself, \`open <url> --layer\` keeps it for the whole session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
+To try the comments themselves, \`open <url> --layer\` keeps the whole layer for the session. Its comments are saved in the folder the server of the page names, and the page answers \`check\` as its author's would: open it only on a server with a folder of its own, never on the author's.
 
 What may surprise:
 - \`screenshot --full-page\` draws sticky and fixed elements where the page was scrolled: scroll to its top first, or photograph the window or one element

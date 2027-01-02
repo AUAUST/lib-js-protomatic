@@ -6,8 +6,8 @@ import { entries } from "@auaust/toolkit/object";
 import { trim } from "@auaust/toolkit/string";
 
 import { createToolLoader } from "#driving/driver/operations/createToolLoader.ts";
-import { keepLayerOut } from "#driving/driver/operations/keepLayerOut.ts";
 import { loadBrowserTool } from "#driving/driver/operations/loadBrowserTool.ts";
+import { markPages } from "#driving/driver/operations/markPages.ts";
 import { readInitFiles } from "#driving/driver/operations/readInitFiles.ts";
 
 const run = promisify(execFile);
@@ -35,7 +35,7 @@ export async function runBrowser(
   const initFiles = await readInitFiles(loadBrowserTool(), parameters);
 
   if (initFiles) {
-    await keepLayerOut(initFiles);
+    await markPages(initFiles, "markDriven");
   }
 
   try {

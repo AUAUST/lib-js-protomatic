@@ -121,9 +121,16 @@ export const variantParameter = "protomatic-variant";
 export const measurerKey = "protomaticMeasurer";
 
 /**
- * The global a page holds when an agent drives it, which keeps the layer away.
+ * The global a page holds when an agent drives it, which keeps the layer away
+ * and the page from answering the server.
  */
 export const drivenKey = "protomaticDriven";
+
+/**
+ * The global it holds too when the agent tries what the page declares, which
+ * lets in that part of the layer alone.
+ */
+export const tryingKey = "protomaticTrying";
 
 /**
  * The module telling the layer what the server says, virtual in Vite.

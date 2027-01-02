@@ -97,9 +97,10 @@ pnpm protomatic browser screenshot
 pnpm protomatic browser close
 ```
 
-Whatever follows `browser`, `--layer` aside, reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin and how to open a page on one of its variants, `protomatic browser --help` lists every command.
+Whatever follows `browser`, `--try` and `--layer` aside, reaches [`playwright-cli`](https://github.com/microsoft/playwright-cli), its options included, which reads its configuration in `.playwright/cli.config.json`. `protomatic --help` tells an agent how to begin and how to open a page on one of its variants, `protomatic browser --help` lists every command.
 
-- **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`. `open <url> --layer` lets it in for the whole session, to try the layer itself: what is commented there is saved in the folder the server of the page names, and the page answers `check` as its author's would, so do it only on a server with a folder of its own.
+- **The comment layer** stays out of each page it opens, so the agent neither sees it nor leaves comments. A page already open when the agent runs `attach` keeps it until `reload`. `open <url> --layer` lets it in for the whole session, to try the comments themselves: what is commented there is saved in the folder the server of the page names, and the page answers `check` as its author's would, so do it only on a server with a folder of its own.
+- **What a page declares** is tried as its author does with `open <url> --try`, on the server they use: the bar and its handle stand in each page of the session, with the variants, the personas, their card and Restart, the actions and the buttons marked as tools. Nothing there is commented, saved, sent or told to the other pages, and the page never answers `check`. `--mobile` opens it as on a phone. `--try` and `--layer` exclude each other.
 - **Several agents at once** each pass a name of their own, `-s=<session>`, to every command.
 - **Its files** go to `.playwright-cli/`, which git ignores. One saved elsewhere with `--filename` counts as a change of the code in the visits.
 
@@ -468,7 +469,7 @@ Every key is optional, and what is not declared shows nowhere.
 - **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown, [questions to you](#calling-the-bar) aside. The list tells the variant of the others, and opening one shows its variant first. One left before any variant was declared shows on each.
 - **Once its variant is no longer declared**, others being so, a comment stays in the list, which tells so and opens its answer. A page declaring no variant shows them all, as the last one left becomes the page.
 - **`applyVariant` may answer a promise**, resolved once the variant is drawn: a comment opened from the list then opens on it.
-- **Without the layer**, as in the browser of `protomatic step` and `protomatic check`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.
+- **Without the layer**, as in the browser of `protomatic step`, `protomatic check`, and `protomatic browser` without `--try` or `--layer`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.
 - **Names** tell the entries of a list apart: give each its own.
 
 ### Drawing several variants at once

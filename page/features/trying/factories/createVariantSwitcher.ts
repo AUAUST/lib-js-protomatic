@@ -12,8 +12,8 @@ import { variantFor } from "#page/features/trying/operations/variantFor.ts";
 import { readShortcut } from "#page/reading/host";
 import type { Variant } from "#exchange";
 import type { BarAction, BarStatus } from "#page/features/bar";
-import type { Verdicts } from "#page/features/commenting";
 import type { VariantSwitcher } from "#page/features/trying/apis";
+import type { TryingOptions } from "#page/features/trying/types";
 
 function addressOf(name: string): string {
   const address = new URL(location.href);
@@ -27,10 +27,10 @@ function nameInAddress(name: string): void {
   history.replaceState(history.state, "", addressOf(name));
 }
 
-export function createVariantSwitcher(
-  verdicts: Verdicts,
-  onShow: () => void,
-): VariantSwitcher {
+export function createVariantSwitcher({
+  verdicts,
+  onVariant,
+}: TryingOptions): VariantSwitcher {
   let told: string | null = null;
 
   const scroll = createScrollKeeper();
@@ -71,7 +71,7 @@ export function createVariantSwitcher(
     const before = told;
 
     told = shown?.name ?? null;
-    onShow();
+    onVariant?.();
 
     if (!shown) {
       return;
@@ -92,7 +92,7 @@ export function createVariantSwitcher(
           scroll.restore();
         }
 
-        onShow();
+        onVariant?.();
       });
 
     drawn = drawing;
@@ -135,7 +135,7 @@ export function createVariantSwitcher(
 
   function listLinks(): readonly BarAction[] {
     return map(listVariants(), ({ name, principle }, index) => {
-      const verdict = verdicts.on(name);
+      const verdict = verdicts?.on(name);
 
       return {
         id: name,
@@ -166,7 +166,10 @@ export function createVariantSwitcher(
               isPrimary: true,
               ...(listVariants().length > 1 && { shortcut: "← →" }),
               actions: () => {
-                return [...listLinks(), ...listVerdicts(verdicts, shown.name)];
+                return [
+                  ...listLinks(),
+                  ...(verdicts ? listVerdicts(verdicts, shown.name) : []),
+                ];
               },
             },
           ]

@@ -117,6 +117,7 @@
     "#page/features/trying": "./page/features/trying/index.ts",
     "#page/features/trying/apis": "./page/features/trying/apis/index.ts",
     "#page/features/trying/constants": "./page/features/trying/constants.ts",
+    "#page/features/trying/types": "./page/features/trying/types/index.ts",
     "#page/interface/*": "./page/interface/*",
     "#page/interface/dom": "./page/interface/dom/index.ts",
     "#page/interface/menus": "./page/interface/menus/index.ts",

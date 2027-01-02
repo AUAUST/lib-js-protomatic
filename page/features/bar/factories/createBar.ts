@@ -47,7 +47,7 @@ function middleOf({ x, y, width, height }: DOMRect): Point {
   return { x: x + width / 2, y: y + height / 2 };
 }
 
-export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
+export function createBar(host: LayerHost, { onOpen }: BarOptions = {}): Bar {
   const { root, onKey } = host;
 
   const extensions: BarExtension[] = [];
@@ -64,7 +64,7 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions): Bar {
     extensions,
     around: [handle.element, outcome.element],
     beside: bounds,
-    onOpen,
+    onOpen: () => void onOpen?.(),
     onMove: outcome.place,
     onTell: outcome.tell,
   });

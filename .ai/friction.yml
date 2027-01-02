@@ -614,3 +614,8 @@ entries:
     tried: pnpm install --offline --frozen-lockfile
     stopped: the prepare script rewrites .git/hooks, which the sandbox denies; installed with --ignore-scripts, the hooks being in place already
     created: 2027-01-02T00:33:33Z
+  - id: FR-68b941
+    subject: Actions of the bar are menu items, not buttons, for a browser test
+    tried: reaching Page and Variant by getByRole button or exact text, hanging until the test limit
+    stopped: getByRole menuitem, or a text by its start, the shortcut being in the same button
+    created: 2027-01-02T00:48:12Z

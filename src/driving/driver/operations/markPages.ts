@@ -13,14 +13,20 @@ import {
 import type { InitFiles, SessionInit } from "#driving/driver/types";
 
 /**
+ * The script marking a page as driven, `markTrying` letting in what it declares
+ * to be tried by, `markDriven` nothing of the layer.
+ */
+type PageMark = "markDriven" | "markTrying";
+
+/**
  * Has the session about to start mark its pages as driven, in every context. The
  * files the environment names replace the project's own, so these join the mark,
  * in files outliving the call: the session reads them later.
  */
-export async function keepLayerOut({
-  scripts,
-  pages,
-}: InitFiles): Promise<void> {
+export async function markPages(
+  { scripts, pages }: InitFiles,
+  name: PageMark,
+): Promise<void> {
   const texts = await awaitAll(map(scripts, (path) => readFile(path, "utf-8")));
 
   const folder = await mkdtemp(join(tmpdir(), "protomatic-driver-"));
@@ -31,7 +37,7 @@ export async function keepLayerOut({
 
   const init: SessionInit = { script, pages };
 
-  const mark = await readInjected("markDriven");
+  const mark = await readInjected(name);
 
   await writeFile(script, joinTexts(map([mark, ...texts], composeScope), ""));
 
