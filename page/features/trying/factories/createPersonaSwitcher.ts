@@ -3,6 +3,7 @@ import { map } from "@auaust/toolkit/array";
 import { readPersona } from "#page/authoring/visits";
 import { personaKey } from "#page/authoring/visits/constants";
 import { createStoryCard } from "#page/features/trying/factories/createStoryCard.ts";
+import { isHandheld } from "#page/interface/placing";
 import type { PersonaCause } from "#exchange";
 import type { BarAction } from "#page/features/bar";
 import type { Switcher } from "#page/features/trying/apis";
@@ -36,6 +37,10 @@ export function createPersonaSwitcher(root: ShadowRoot): Switcher {
 
     if (name !== told) {
       tell("choice");
+    }
+
+    if (isHandheld()) {
+      card.toggle(true);
     }
   }
 

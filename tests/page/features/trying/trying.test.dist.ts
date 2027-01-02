@@ -9,6 +9,7 @@ import { awaitAll } from "@auaust/toolkit/async";
 import { bar, handle, layer } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { said } from "#tests/helpers/said.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
@@ -365,4 +366,76 @@ test("a comment and a Send save an address naming the variant shown, none once t
   await send();
 
   expect(await readAddresses()).toEqual([address, address]);
+});
+
+test("on a phone, the card of a persona leaves the page at its first press or scroll, until asked for again", async () => {
+  await shop.restart({
+    page: `<!doctype html>
+<meta name="viewport" content="width=device-width"><title>Tea</title>
+<button>Buy</button>
+<p style="height: 3000px">Tea</p>
+<script>
+  window.bought = 0;
+  document.querySelector("button").onclick = () => { window.bought += 1; };
+  window.protomatic = {
+    personas: [{ name: "Vera", story: "Buys tea. ".repeat(200) }, { name: "Omar", story: "Knows the shop" }],
+  };
+</script>`,
+  });
+
+  await holdPhone(shop.page);
+
+  const card = `${layer}.shadowRoot.querySelector('.story:not([hidden])')`;
+
+  const isShown = `${card} !== null`;
+
+  async function swipe(expression: string): Promise<void> {
+    await shop.page.call("Input.synthesizeScrollGesture", {
+      ...(await shop.page.centerOf(expression)),
+      yDistance: -100,
+      gestureSourceType: "touch",
+    });
+  }
+
+  async function press(name: string): Promise<void> {
+    await shop.page.tap(buttonNamed(name));
+  }
+
+  await open(shop.project.address);
+
+  await shop.page.tap(`${card}.querySelector("h2")`);
+
+  await swipe(`${card}.querySelector("p").parentElement`);
+
+  expect(
+    await shop.page.evaluate(`[${isShown}, ${card}.scrollTop > 0, scrollY]`),
+  ).toEqual([true, true, 0]);
+
+  await shop.page.tap("document.querySelector('button')");
+
+  expect(await shop.page.evaluate(`[${isShown}, window.bought]`)).toEqual([
+    false,
+    1,
+  ]);
+
+  await reload();
+
+  expect(await shop.page.evaluate(isShown)).toBe(false);
+
+  await shop.page.tap(handle);
+
+  await press("More");
+
+  await press("Persona: Vera");
+
+  await press("Omar");
+
+  expect(await shop.page.evaluate(`${card}.innerText`)).toContain("Omar");
+
+  await swipe("document.querySelector('button')");
+
+  expect(await shop.page.evaluate(`[${isShown}, scrollY > 0]`)).toEqual([
+    false,
+    true,
+  ]);
 });

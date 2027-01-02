@@ -1,7 +1,8 @@
 import type { Persona } from "#exchange";
 
 /**
- * The card telling the author who they play.
+ * The card telling the author who they play, which a press or a scroll on the
+ * page closes on a phone.
  */
 export interface StoryCard {
   /**

@@ -1,5 +1,11 @@
+import { includes } from "@auaust/toolkit/array";
+
 import { build, buildButton } from "#page/interface/dom";
-import { createMovable, type Movable } from "#page/interface/placing";
+import {
+  createMovable,
+  isHandheld,
+  type Movable,
+} from "#page/interface/placing";
 import type { Persona } from "#exchange";
 import type { StoryCard } from "#page/features/trying/apis";
 
@@ -115,6 +121,27 @@ export function createStoryCard(
     }
 
     show(shown);
+  }
+
+  /**
+   * On a phone, the card hides much of the page, which its author goes on with
+   * once the story is read. A finger scrolls by a press too.
+   */
+  function makeWay(event: Event): void {
+    if (
+      !card.hidden &&
+      isHandheld() &&
+      !includes(event.composedPath(), root.host)
+    ) {
+      toggle(false);
+    }
+  }
+
+  for (const type of ["pointerdown", "wheel"]) {
+    globalThis.addEventListener(type, makeWay, {
+      capture: true,
+      passive: true,
+    });
   }
 
   return {
