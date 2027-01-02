@@ -1,5 +1,5 @@
 import { buildButton } from "#page/interface/dom";
-import { glass } from "#page/interface/look/constants";
+import { bareButton, glass } from "#page/interface/look/constants";
 import {
   createMovable,
   createPressReader,
@@ -11,15 +11,14 @@ import type { HandleOptions } from "#page/features/bar/types";
 
 const style = `
 .handle {
+  ${bareButton}
   position: fixed;
-  z-index: 2;
+  z-index: 1;
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   width: 22px;
-  min-width: 0;
   height: 22px;
-  min-height: 0;
   padding: 0;
   border-radius: 50%;
   ${glass}
@@ -37,8 +36,7 @@ const style = `
 }
 .handle.due::after {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  inset: -5px -5px auto auto;
   width: 9px;
   height: 9px;
   border-radius: 50%;

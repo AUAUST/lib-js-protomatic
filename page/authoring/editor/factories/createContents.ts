@@ -10,8 +10,10 @@ export function createContents<Kept extends Note>(
 ): Contents<Kept> {
   const written = find(attachments, (each) => each.composing !== undefined);
 
+  const naming = find(attachments, (each) => each.submitName !== undefined);
+
   function nameSubmit(): void {
-    submit.textContent = written?.submitName?.() ?? "Save";
+    submit.textContent = naming?.submitName?.() ?? "Close";
   }
 
   function fill(comment: Kept, composing?: Composing | null): void {

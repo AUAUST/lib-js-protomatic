@@ -5,7 +5,7 @@ import { buildEntry } from "#page/features/list/operations/buildEntry.ts";
 import { turnOf } from "#page/features/list/utils/turnOf.ts";
 import { signStyle } from "#page/features/marks/constants";
 import { build, buildButton } from "#page/interface/dom";
-import { readGlass } from "#page/interface/look/constants";
+import { bareButton, readGlass } from "#page/interface/look/constants";
 import { listenOutside } from "#page/interface/menus";
 import { createMovable, placeBeside } from "#page/interface/placing";
 import type { PageComment } from "#page/authoring/client";
@@ -32,16 +32,11 @@ const style = `
   display: flex;
   gap: 6px;
   align-items: center;
-  padding: 6px 6px 6px 16px;
+  padding: 8px 8px 8px 16px;
   font-weight: 650;
 }
 .list header > span {
   flex: 1;
-}
-.list .close {
-  min-width: 32px;
-  padding: 0;
-  font-size: 18px;
 }
 .list .entries {
   min-height: 0;
@@ -72,12 +67,11 @@ const style = `
   margin: 8px;
 }
 .list .entry {
-  position: relative;
+  ${bareButton}
   display: block;
   width: 100%;
   padding: 6px 8px 6px 38px;
   border-radius: 9px;
-  background: none;
   font-weight: 650;
   text-align: start;
   overflow-wrap: anywhere;
@@ -107,10 +101,7 @@ const style = `
   font-size: 12px;
 }
 @media (any-pointer: coarse) {
-  .list .close {
-    min-width: 44px;
-  }
-  .list summary {
+  .list :is(.entry, summary) {
     min-height: 44px;
   }
 }
@@ -142,7 +133,7 @@ export function createCommentList(
     {},
     title,
     buildButton("×", () => void toggle(false), {
-      className: "close",
+      className: "icon",
       ariaLabel: "Close",
     }),
   );

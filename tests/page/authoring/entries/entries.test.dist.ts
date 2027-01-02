@@ -98,9 +98,11 @@ test("a meaning is chosen a level at a time, by keys too, and an entry changed f
 
   await comment("document.querySelector('h1')", "");
 
-  await shop.page.click(
-    buttonNamed("Change Bad › Spacing › Too close › Top Too near"),
+  await shop.page.evaluate(
+    `${buttonNamed("Change Bad › Spacing › Too close › Top Too near")}.focus()`,
   );
+
+  await shop.page.press("Enter", { text: "\r" });
 
   expect(await shop.page.evaluate(`${fieldNamed("Top")}.value`)).toBe(
     "Too near",
@@ -229,7 +231,7 @@ test("on a phone, the last answer stays readable over the reply as the keyboard 
 
   await shop.page.tap(fieldNamed("Reply"));
 
-  await setKeyboard(336);
+  await setKeyboard(380);
 
   const isOffered = `${meaningNamed("Unsure")}.checkVisibility()`;
 

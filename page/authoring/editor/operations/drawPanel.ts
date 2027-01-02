@@ -10,7 +10,7 @@ import type { Removal } from "#page/authoring/editor/apis";
 const style = `
 .editor {
   position: fixed;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -34,7 +34,7 @@ const style = `
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  padding: 6px 6px 6px 12px;
+  padding: 8px 8px 8px 12px;
 }
 .editor header :is(h2, strong) {
   flex: 1 1 0;
@@ -45,22 +45,16 @@ const style = `
   flex-basis: 100%;
   font-size: 12px;
 }
-.editor .asked {
-  min-width: 70px;
+.editor .bin {
+  box-shadow: none;
+  color: var(--protomatic-ink-soft);
+}
+.editor .bin:not(:hover) {
+  background: none;
 }
 .editor .confirm {
-  background: #b3261e;
-  color: #fff;
-}
-.editor .close {
-  min-width: 32px;
-  padding: 0;
-  font-size: 18px;
-}
-@media (any-pointer: coarse) {
-  .editor .close {
-    min-width: 44px;
-  }
+  background: var(--protomatic-fill-bad);
+  color: var(--protomatic-ink-bad);
 }
 .editor .middle {
   display: flex;
@@ -68,7 +62,7 @@ const style = `
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 2px 12px;
+  padding: 0 12px;
 }
 .editor .middle > * {
   flex: none;
@@ -105,7 +99,7 @@ const style = `
   width: 100%;
   min-height: 38px;
   max-height: 24vh;
-  margin-top: 3px;
+  margin-top: 6px;
   padding: 7px;
   border-radius: 9px;
   ${well}
@@ -119,9 +113,9 @@ const style = `
 .editor footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 6px;
+  gap: 14px 6px;
   align-items: center;
-  padding: 0 12px 10px;
+  padding: 8px 12px 12px;
 }
 .editor .saving {
   display: flex;
@@ -155,7 +149,7 @@ interface DrawnPanel {
 
 /**
  * Adds the panel to the layer, closed, the fields of its attachments scrolling
- * between what closes it and what ends it.
+ * between its title and what ends it.
  */
 export function drawPanel<Kept extends Note>(
   root: ShadowRoot,
@@ -169,7 +163,7 @@ export function drawPanel<Kept extends Note>(
 
   const status = build("p", { role: "status" });
 
-  const submit = buildButton("Save", onClose, {
+  const submit = buildButton("Close", onClose, {
     title: "Escape, Ctrl+Enter or ⌘+Enter",
   });
 
@@ -185,18 +179,7 @@ export function drawPanel<Kept extends Note>(
   const box = build(
     "section",
     { className: "editor", hidden: true },
-    build(
-      "header",
-      {},
-      title,
-      ...removal.question,
-      ...removal.buttons,
-      buildButton("×", onClose, {
-        className: "close",
-        ariaLabel: "Close",
-        title: "Escape",
-      }),
-    ),
+    build("header", {}, title, ...removal.question, ...removal.buttons),
     build("div", { className: "middle" }, exchange, ...listElements(false)),
     build(
       "footer",

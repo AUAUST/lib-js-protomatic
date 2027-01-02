@@ -19,26 +19,23 @@ export function createLog(onChange: (at: EntryPlace) => void): Log {
   let end = "";
 
   function draw({ meaning, text, at }: LogLine): HTMLElement {
-    const line = build(
-      "div",
-      { className: at ? "line changeable" : "line" },
-      build(
-        "span",
-        {},
-        ...(meaning === "" ? [] : [build("b", {}, meaning)]),
-        text,
-      ),
+    const said = build(
+      "span",
+      {},
+      ...(meaning === "" ? [] : [build("b", {}, meaning)]),
+      text,
     );
 
-    if (at) {
-      line.append(
-        buildButton("✎", () => {}, {
-          ariaLabel: `Change ${trim(join([meaning, text], " "))}`,
-        }),
-      );
-
-      line.addEventListener("click", () => void onChange(at));
+    if (!at) {
+      return build("div", { className: "line" }, said);
     }
+
+    const line = buildButton("", () => void onChange(at), {
+      className: "line",
+      ariaLabel: `Change ${trim(join([meaning, text], " "))}`,
+    });
+
+    line.append(said);
 
     return line;
   }

@@ -18,6 +18,8 @@ export const style = `
   --protomatic-due: #ffd60a;
   --protomatic-fill: light-dark(#0000000d, #ffffff1a);
   --protomatic-fill-strong: light-dark(#0000001f, #ffffff33);
+  --protomatic-fill-good: light-dark(#d9f0dc, #1d4726);
+  --protomatic-fill-bad: light-dark(#fbdcd2, #5e2410);
   --protomatic-well: light-dark(#ffffff66, #00000040);
   --protomatic-well-strong: light-dark(#ffffffa6, #0000006b);
   --protomatic-hair: light-dark(#0000001a, #ffffff26);
@@ -42,27 +44,65 @@ export const style = `
     --protomatic-hair: light-dark(#00000080, #ffffff80);
   }
 }
-button {
-  min-height: 32px;
-  padding: 0 12px;
+button,
+.button {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 30px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--protomatic-fill);
+  box-shadow: var(--protomatic-rim);
   color: inherit;
-  font: inherit;
+  font: 500 13px/1.3 system-ui, sans-serif;
   cursor: pointer;
 }
-button:where(:hover:enabled) {
+button:where(:hover:enabled),
+.button:where(:hover) {
   background: var(--protomatic-fill-strong);
 }
 button:focus-visible {
   outline: 2px solid var(--protomatic-focus);
   outline-offset: 1px;
 }
+.icon {
+  --protomatic-room: -7px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1;
+}
+.joined {
+  display: flex;
+  border-radius: 9px;
+  box-shadow: var(--protomatic-rim);
+}
+.joined > button {
+  border-radius: 0;
+  box-shadow: none;
+}
+.joined > button:first-child {
+  border-start-start-radius: 9px;
+  border-end-start-radius: 9px;
+}
+.joined > button:last-child {
+  border-start-end-radius: 9px;
+  border-end-end-radius: 9px;
+}
+.joined > button + button {
+  border-inline-start: 1px solid var(--protomatic-hair);
+}
 @media (any-pointer: coarse) {
-  button {
-    min-width: 44px;
-    min-height: 44px;
+  :is(button, .button)::after {
+    position: absolute;
+    inset: var(--protomatic-room, -7px 0);
+    content: "";
   }
 }
 kbd {
@@ -75,6 +115,29 @@ kbd {
   color: var(--protomatic-ink-soft);
   opacity: 1;
 }
+`;
+
+/**
+ * The declarations of a button of the bar, the other size there is. The room is
+ * what a finger presses beyond what is drawn, 44px high in all.
+ */
+export const barButton = `
+  --protomatic-room: -5px 0;
+  min-height: 34px;
+  border-radius: 11px;
+`;
+
+/**
+ * The declarations of a button drawn as no button, such as a row of a list, which
+ * is pressed where it is drawn alone.
+ */
+export const bareButton = `
+  --protomatic-room: 0;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
 `;
 
 /**

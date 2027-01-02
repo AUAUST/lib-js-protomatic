@@ -121,6 +121,14 @@ export function createEntries(
     });
   }
 
+  function submitName(): string {
+    if (isBlank({ tag: meanings.tag(), text: area.value })) {
+      return "Close";
+    }
+
+    return composition.isReplying() ? "Reply" : "Save";
+  }
+
   return [
     {
       element: log.element,
@@ -148,9 +156,7 @@ export function createEntries(
       },
       read: composition.read,
       composing: composition.composing,
-      submitName: () => {
-        return composition.isReplying() ? "Reply" : "Save";
-      },
+      submitName,
       isBlank: isSilent,
       summarize: ({ entries }) => summarizeEntries(entries),
     },

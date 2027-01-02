@@ -1,4 +1,6 @@
 import {
+  barButton,
+  bareButton,
   focusedWell,
   glass,
   readGlass,
@@ -51,6 +53,7 @@ export const style = `
   outline: 2px solid var(--protomatic-focus);
 }
 .menu :is(a, button) {
+  ${bareButton}
   display: flex;
   flex: none;
   gap: 14px;
@@ -59,7 +62,6 @@ export const style = `
   min-height: 25px;
   padding: 0 11px;
   border-radius: 7px;
-  background: none;
   text-align: start;
   white-space: nowrap;
 }
@@ -99,9 +101,7 @@ export const style = `
   ${focusedWell}
 }
 .menu.row button {
-  position: relative;
-  min-height: 32px;
-  border-radius: 10px;
+  ${barButton}
 }
 .menu button:has(> .count) {
   background: var(--protomatic-fill);
@@ -140,10 +140,10 @@ export const style = `
   font-weight: 700;
 }
 .menu .good button[aria-checked="true"]:enabled {
-  background: light-dark(#d9f0dc, #1d4726);
+  background: var(--protomatic-fill-good);
 }
 .menu .bad button[aria-checked="true"]:enabled {
-  background: light-dark(#fbdcd2, #5e2410);
+  background: var(--protomatic-fill-bad);
 }
 .menu :is(a, button):focus-visible {
   outline-offset: -2px;
@@ -156,16 +156,20 @@ export const style = `
   opacity: .4;
 }
 @media (any-pointer: coarse) {
-  .menu :is(a, button),
-  .menu.row button {
-    min-height: 44px;
-    justify-content: center;
+  .menu :is(a, button) {
+    min-width: 44px;
   }
   .menu:not(.row) :is(a, button) {
-    justify-content: space-between;
+    min-height: 44px;
   }
-  .menu .aside {
-    min-width: 44px;
+  .menu.row {
+    row-gap: 10px;
+  }
+  .menu.row:not(.sheet) > :not(.item) {
+    margin-top: -6px;
+  }
+  .menu.row button {
+    justify-content: center;
   }
   .menu input {
     min-height: 44px;
@@ -261,22 +265,8 @@ export const style = `
   clip-path: inset(-24px -24px -24px 0);
 }
 @media ${handheldQuery} {
-  .menu.row {
-    row-gap: 10px;
-  }
-  .menu.row:not(.sheet) > :not(.item) {
-    margin-top: -6px;
-  }
   .menu.row kbd {
     display: none;
-  }
-  .menu.row button {
-    min-height: 34px;
-  }
-  .menu.row button::after {
-    position: absolute;
-    inset: -5px 0;
-    content: "";
   }
 }
 `;

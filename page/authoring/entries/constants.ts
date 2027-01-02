@@ -1,3 +1,5 @@
+import { bareButton } from "#page/interface/look/constants";
+
 export const style = `
 .editor .middle > .log {
   display: flex;
@@ -12,9 +14,10 @@ export const style = `
 }
 .editor .line {
   display: flex;
-  gap: 6px;
-  align-items: start;
-  padding: 5px 0;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 7px 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -29,8 +32,15 @@ export const style = `
   display: block;
   font-weight: 650;
 }
-.editor .changeable {
-  cursor: pointer;
+.editor button.line {
+  ${bareButton}
+  min-height: 44px;
+  width: 100%;
+  border-radius: 0;
+  text-align: start;
+}
+.editor button.line:focus-visible {
+  outline-offset: -2px;
 }
 .editor .composer {
   flex: 1 0 100%;
@@ -40,13 +50,16 @@ export const style = `
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 24px;
+  min-height: 18px;
 }
 .editor .composer .said > :last-child {
   margin-left: auto;
 }
 .editor .composer label {
   margin: 0;
+}
+.editor .said:has(button:not([hidden])) ~ textarea {
+  margin-top: 8px;
 }
 .editor .composer textarea {
   max-height: 16vh;
@@ -55,27 +68,22 @@ export const style = `
 .editor .meanings {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 14px 6px;
+  box-sizing: border-box;
   overflow: auto;
   overscroll-behavior: contain;
-  max-height: 72px;
-  margin-top: 6px;
+  max-height: 88px;
+  margin: 1px -1px -7px;
+  padding: 7px 1px;
+  scroll-padding-block: 7px;
 }
 .editor .folded .meanings {
   display: none;
 }
-.editor .meanings :is(label, button, .other) {
-  position: relative;
+.editor .meanings label {
   display: flex;
   align-items: center;
-  box-sizing: border-box;
-  min-height: 28px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--protomatic-fill);
-  color: inherit;
-  cursor: pointer;
+  margin: 0;
 }
 .editor .meanings .other {
   width: 130px;
@@ -102,13 +110,5 @@ export const style = `
 .editor .meanings label:has(:focus-visible) {
   outline: 2px solid var(--protomatic-focus);
   outline-offset: -3px;
-}
-@media (any-pointer: coarse) {
-  .editor .meanings {
-    max-height: 104px;
-  }
-  .editor .meanings :is(label, button, .other) {
-    min-height: 44px;
-  }
 }
 `;

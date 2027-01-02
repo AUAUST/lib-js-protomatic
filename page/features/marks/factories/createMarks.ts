@@ -20,6 +20,7 @@ const size = 22;
 
 const style = `
 .mark {
+  --protomatic-room: 0;
   position: fixed;
   top: 0;
   left: 0;

@@ -68,7 +68,7 @@ export function createStoryCard(
       () => {
         return void toggle(false);
       },
-      { ariaLabel: "Close the story" },
+      { className: "icon", ariaLabel: "Close the story" },
     ),
   );
 

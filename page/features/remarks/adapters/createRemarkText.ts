@@ -8,14 +8,15 @@ import type { RemarkText } from "#page/features/remarks/apis";
 const style = `
 .remark nav {
   display: grid;
-  gap: 4px;
+  gap: 14px;
   margin-top: 12px;
+  padding-bottom: 7px;
 }
 .remark nav[hidden] {
   display: none;
 }
 .remark nav button {
-  overflow: hidden;
+  overflow-x: clip;
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -67,6 +68,9 @@ export function createRemarkText(onOpen: (id: string) => void): RemarkText {
     },
     read: () => {
       return { text: area.value };
+    },
+    submitName: () => {
+      return trim(area.value) === "" ? "Close" : "Save";
     },
     isBlank: ({ text }) => trim(text) === "",
     summarize: ({ text }) => text,

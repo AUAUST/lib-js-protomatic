@@ -35,6 +35,7 @@ Protomatic is invisible until called, and one gesture away when called: a person
 - **The text of the list is neutral, and only a sign is colored, the one its mark bears on the page.**
   - Premise: red everywhere read as discarded, and list and page then say one thing one way.
 - **The list closes by its ×, or a press outside the layer.**
+  - Premise: as the card of a persona, it has no foot to close by.
 - **While the page is pinched, the layer stands in the part of it seen**, enlarged with the page, and goes back to its place once the pinch ends. A page zooming its root element leaves the layer at its usual size.
   - Premise: scaled back, the layer would have other coordinates than the page it points at.
 - **Turning off hides everything, handle and marks included**, until `Alt+Space` or a reload of the page.
@@ -64,7 +65,11 @@ Tuned by the user on a live trial page on 2027-01-02, towards [liquidglassdesign
   - Premise: orange vanished on orange artwork, and one of both tones shows on any.
 - **A field written in has a stronger fill and no focus ring.**
   - Premise: the field of the bar is focused as it opens, so the ring stood there permanently.
-- **The bar keeps 5px at its edge and between buttons, 4px between buttons and field**; on a phone, wrapped rows of buttons keep more, for targets of 44px.
+- **Buttons have two sizes, by role, for touch and mouse alike**: 34px high in the bar, 30px everywhere else, the meanings included, with one text size, padding, fill and rim. A row of a list, nested menus and the log included, is no button and keeps its own.
+  - Premise: the eye needs less than the finger. Decided by the user: "Fewer buttons. Build it in: smaller buttons, one Save/Close, a bin, no pencils, Keep and Drop joined", answering "Which look should I build into the layer: Fewer buttons, Same buttons slimmer, or Fewer with changes?"
+- **By touch, a button is pressed over 44px of height, beyond what is drawn**, no two areas overlapping: rows of buttons keep the room between them.
+  - Premise: the finger needs the room, the eye does not.
+- **The bar keeps 5px at its edge and between buttons, 4px between buttons and field**; by touch, wrapped rows of buttons keep more, for the area pressed.
   - Premise: the rim of the glass visually takes space. The 4px is provisional: the user has not seen it.
 - **Who asks their system for less transparency or more contrast gets opaque surfaces.**
 
@@ -74,13 +79,13 @@ Tuned by the user on a live trial page on 2027-01-02, towards [liquidglassdesign
 - **A menu opens and switches on hover without delay**; only a mouse moving across, towards the open menu, keeps it, for about 120 ms. Moving along a menu chooses in it.
 - **What a click opened stays once the mouse left, until a press outside, Escape, or another entry of its menu hovered**; what hovering opened closes shortly after the mouse leaves.
   - Premise: the trial the user approved switches on hover whatever opened the menu.
-- **Every entry can be clicked, and reached by the arrows, Enter and Escape**; touch gets targets of 44 px. Nested menus are denser than the two rows.
+- **Every entry can be clicked, and reached by the arrows, Enter and Escape**; by touch, the rows of nested menus are 44px high. By mouse, nested menus are denser than the two rows.
 
 ## Element menu
 
 - **Picking an element opens Comment, Good and Bad, Comment under the pointer.** Choosing depth while picking stays as it is: arrows, or Alt and the wheel.
 - **On a phone, picking opens the panel at once, in place of the menu**, its meanings unfolded and a new text ready, the one written in the bar already in it as Confident. The keyboard opens only where nothing is said yet.
-  - Premise: every meaning is then chosen in one place, where nested menus cover one another and placing a text in them takes double taps. A reaction without words costs a tap more. With the text written, only a meaning or Save remains, which a keyboard would crowd.
+  - Premise: every meaning is then chosen in one place, where nested menus cover one another and placing a text in them takes double taps. A reaction without words costs a tap more. With the text written, only a meaning or the foot remains, which a keyboard would crowd.
 - **An element already commented on opens the same menu**, acting on its comment; its mark opens the comment itself.
   - Premise: one gesture gives one result, and adding a reaction to it stays as quick.
 - **Comment** opens the panel, and has no children.
@@ -101,17 +106,24 @@ Tuned by the user on a live trial page on 2027-01-02, towards [liquidglassdesign
   - Premise: a field per meaning fills the screen of a phone, and the aim is only to attach a meaning to a text.
 - **The meanings are one row of options under the field, one level at a time**, the way back first, each level ending in "Other…", and scrolling past two lines. Any level is a complete meaning, Confident unless another is chosen; a reaction without words counts.
   - Premise: the height then holds at any depth. A press opens the next level, where the arrows only choose, `Enter` opening it.
-- **A press on an entry of the log puts it back in the field**, what stood there being kept first; it keeps its place, and Remove takes it out. An answered reply is fixed.
+- **A press on an entry of the log puts it back in the field**, what stood there being kept first; it keeps its place, and Remove takes it out. An answered reply is fixed. No pencil tells it: the line itself is the button, for keys and screen readers too.
+  - Premise: a pencil on each line only repeated what the line does. Those of Good and Bad stay, opening a text a press on their entry does not.
 - **Once answered, the field and its button read Reply, right under the last message**, the meanings staying its options; Later and Code stay entries of the comment.
   - Premise: Reply tells what a text responds to, a meaning what it says; listed together, they mix two questions.
-- **The title, with Delete and ×, and the foot, with the field, then Keep, Drop and Save on one row, stay; only the log scrolls**, its end staying in view as its height changes.
+- **The title, with Delete, and the foot, with the field, then Keep, Drop and the button closing the panel on one row, stay; only the log scrolls**, its end staying in view as its height changes.
   - Premise: closing, judging and ending are then reachable whatever the length, and the last message shows with the keyboard open.
 - **Where the keyboard leaves the last message too little room, the meanings fold while typing** into the one chosen, beside the name of the field; a press on it opens them until the next letter.
   - Premise: at 393×695 they take half of the foot, and what is answered must stay readable.
-- **Keep or Drop on what was done closes the panel, as Save does, the words in the field going with it**; the one that stands, pressed again from the list, is taken back, the panel staying.
+- **Keep and Drop are one joined pill, the one standing in full ink.**
+  - Premise: they are the two answers to one question.
+- **Keep or Drop on what was done closes the panel, as the foot does, the words in the field going with it**; the one that stands, pressed again from the list, is taken back, the panel staying.
   - Premise: a choice ends what there was to do in the panel, where taking one back leaves the comment to judge.
-- **× closes as Escape and Save do, and never discards.**
-  - Premise: peeking must cost no decision.
+- **One button, at the foot, closes the panel, as Escape does, and never discards**: Close while nothing is written, then Save, or Reply once answered.
+  - Premise: × and Save did the same, and peeking must cost no decision.
+- **The panel stands over the handle.**
+  - Premise: the handle took presses on the one button closing it.
+- **Delete is a quiet bin, its name read out**, and its confirmation has the tones of Bad.
+  - Premise: it is rare, and stands where the eye starts.
 - **Delete asks once more, for every pointer, Cancel standing where the first press was**, and tells when answers go too and when a proof stays in the code. Escape then only cancels.
   - Premise: comments were lost to a fast second tap, and deletion is rare, so a mouse loses nothing noticeable.
 - **On a phone, a comment holding something opens without the keyboard**, its meanings folded, unless one of its entries was chosen, or written in before a reload.

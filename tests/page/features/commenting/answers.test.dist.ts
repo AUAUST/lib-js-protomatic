@@ -9,6 +9,7 @@ import { endsWith, raw } from "@auaust/toolkit/string";
 
 import {
   editor,
+  foot,
   handle,
   layer,
   longLimit,
@@ -38,6 +39,13 @@ const {
   waitForSend,
   printOpen,
 } = shop;
+
+interface Box {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
 
 test("a comment done frees its element, and comes back as new only once amended", async () => {
   const title = "document.querySelector('h1')";
@@ -368,7 +376,7 @@ test(
       expect.stringMatching(/^You, .+: Too large$/u),
     );
 
-    await shop.page.click(`${editor}.querySelector(".line:last-child button")`);
+    await shop.page.click(`${editor}.querySelector("button.line:last-child")`);
 
     await shop.page.call("Input.insertText", { text: " still" });
 
@@ -824,7 +832,7 @@ test("on a phone, what awaits its author is reviewed from the bar, read without 
   const isDue = `${handle}.classList.contains('due')`;
 
   const box = (name: string) => {
-    return `JSON.stringify(${buttonNamed(name)}.getBoundingClientRect())`;
+    return `${buttonNamed(name)}.getBoundingClientRect().toJSON()`;
   };
 
   await open(shop.project.address);
@@ -865,11 +873,19 @@ test("on a phone, what awaits its author is reviewed from the bar, read without 
     ),
   ).toBe(false);
 
-  const pressed = await shop.page.evaluate(box("Delete"));
+  const pressed = await shop.page.evaluate<Box>(box("Delete"));
 
   await shop.page.tap(buttonNamed("Delete"));
 
-  expect(await shop.page.evaluate(box("Cancel deleting"))).toBe(pressed);
+  const cancelling = await shop.page.evaluate<Box>(box("Cancel deleting"));
+
+  expect(cancelling.left).toBeLessThan(pressed.left);
+
+  expect(cancelling).toMatchObject({
+    top: pressed.top,
+    right: pressed.right,
+    bottom: pressed.bottom,
+  });
 
   expect(await shop.page.evaluate(`${editor}.textContent`)).toContain(
     "What was answered goes too.",
@@ -877,7 +893,7 @@ test("on a phone, what awaits its author is reviewed from the bar, read without 
 
   await shop.page.tap(buttonNamed("Cancel deleting"));
 
-  await shop.page.tap(`${editor}.querySelector('button[aria-label="Close"]')`);
+  await shop.page.tap(foot);
 
   expect(await shop.page.evaluate(editor)).toBeNull();
 

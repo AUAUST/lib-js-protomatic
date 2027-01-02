@@ -651,3 +651,8 @@ entries:
     tried: vitest:dist, then playwright-core with channel chrome
     stopped: ProcessSingleton and kill EPERM; run outside the sandbox instead
     created: 2027-01-02T03:41:34Z
+  - id: FR-1e8a8c
+    subject: Browser tests time out when the whole suite runs
+    tried: vitest:dist whole, then tests/page whole
+    stopped: Four tests stopped at 4 s or 30 s, another set each run; passed when their files ran alone
+    created: 2027-01-02T04:17:17Z

@@ -34,7 +34,7 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   composing?(): Composing;
   /**
-   * What the button ending the panel does, missing when it only saves.
+   * What the button ending the panel does now, missing where another tells it.
    */
   submitName?(): string;
   /**

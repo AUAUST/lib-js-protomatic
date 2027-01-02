@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 
-import { draft, editor, handle, layer } from "#tests/constants.ts";
+import { draft, foot, handle, layer } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { holdPhone } from "#tests/helpers/holdPhone.ts";
@@ -93,7 +93,9 @@ test("on a phone, a pick without a text offers every meaning in the panel, and l
 
   await setKeyboard(0);
 
-  await shop.page.tap(`${editor}.querySelector('button[aria-label="Close"]')`);
+  expect(await shop.page.evaluate(`${foot}.textContent`)).toBe("Close");
+
+  await shop.page.tap(foot);
 
   await pickByTouch("document.querySelector('a')");
 

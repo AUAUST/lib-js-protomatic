@@ -50,6 +50,22 @@ function listOffered(level: Tag, known: readonly Tag[]): readonly Tag[] {
       });
 }
 
+function buildOption(
+  name: string,
+  checked: boolean,
+): { radio: HTMLInputElement; option: HTMLElement } {
+  const radio = build("input", {
+    type: "radio",
+    name: "meaning",
+    checked,
+  });
+
+  return {
+    radio,
+    option: build("label", { className: "button" }, radio, name),
+  };
+}
+
 /**
  * Pressing a reaction opens what makes it more precise, where keys only choose
  * it until Enter. `onNamed` is told once the typing of a name ends by a key.
@@ -96,15 +112,12 @@ export function createMeanings(
   }
 
   function drawOption(tag: Tag): HTMLElement {
-    const radio = build("input", {
-      type: "radio",
-      name: "meaning",
-      checked: isTagUnder(tag, chosen),
-    });
+    const {
+      radio,
+      option,
+    } = buildOption(last(tag) ?? "", isTagUnder(tag, chosen));
 
     radio.addEventListener("change", () => void choose(tag, false));
-
-    const option = build("label", {}, radio, last(tag) ?? "");
 
     option.addEventListener("click", (event) => {
       if (event.target === radio) {
@@ -122,7 +135,7 @@ export function createMeanings(
   function ask(other: HTMLElement, names: readonly string[]): void {
     const typing = build("input", {
       type: "text",
-      className: "other",
+      className: "button other",
       ariaLabel: "Another name",
     });
 

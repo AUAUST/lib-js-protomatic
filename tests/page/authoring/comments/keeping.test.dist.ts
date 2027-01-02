@@ -287,7 +287,7 @@ test("a comment emptied then opened again from its mark is gone, rather than wri
 
   await shop.page.click(mark);
 
-  await shop.page.click(`${editor}.querySelector(".line button")`);
+  await shop.page.click(`${editor}.querySelector("button.line")`);
 
   await shop.page.click(buttonNamed("Remove"));
 

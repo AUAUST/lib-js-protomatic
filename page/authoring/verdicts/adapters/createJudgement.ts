@@ -8,12 +8,9 @@ import type { PageComment } from "#page/authoring/client";
 import type { CommentBook } from "#page/authoring/comments";
 
 const style = `
-.editor .judgement {
-  display: flex;
-  gap: 6px;
-}
 .editor .judgement [aria-pressed="true"] {
-  outline: 2px solid currentColor;
+  background: var(--protomatic-ink);
+  color: var(--protomatic-ink-reversed);
 }
 `;
 
@@ -48,7 +45,7 @@ export function createJudgement(
   const element = build(
     "div",
     {
-      className: "judgement",
+      className: "judgement joined",
       hidden: true,
       role: "group",
     },

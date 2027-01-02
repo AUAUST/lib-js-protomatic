@@ -391,7 +391,7 @@ Press a text in the log to change it: it goes back to the field, what stood ther
 
 ## Saving and sending
 
-The panel saves as you type; `Escape`, ×, or **Save**, named **Reply** once answered, closes it, and closing it empty removes it. **Delete** asks once more, telling when answers go too and when a proof stays in the code. On a phone, a comment holding something opens with the keyboard closed.
+The panel saves as you type; `Escape` or the button at its foot, **Close** while nothing is written, then **Save**, or **Reply** once answered, closes it, and closing it empty removes it. The bin, **Delete**, asks once more, telling when answers go too and when a proof stays in the code. On a phone, a comment holding something opens with the keyboard closed.
 
 - **What the server has not confirmed** stays in the page's `localStorage` and is saved again when the page loads, gains focus or sends.
 - **An open panel** opens again after a reload, at the same place, its author in the same text and at the same caret, even with nothing written yet.

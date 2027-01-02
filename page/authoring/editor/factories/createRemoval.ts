@@ -1,5 +1,10 @@
-import { build, buildButton } from "#page/interface/dom";
+import { build, buildButton, buildDrawing } from "#page/interface/dom";
 import type { Removal } from "#page/authoring/editor/apis";
+
+/**
+ * A bin, its lid, its handle and its two slots.
+ */
+const bin = "M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4";
 
 interface RemovalOptions {
   /**
@@ -31,12 +36,15 @@ export function createRemoval(
     ariaLabel: "Delete for good",
   });
 
-  const ask = buildButton("Delete", () => void show(true), {
-    className: "asked",
+  const ask = buildButton("", () => void show(true), {
+    className: "icon bin",
+    ariaLabel: "Delete",
+    title: "Delete",
   });
 
+  ask.append(buildDrawing(bin));
+
   const cancel = buildButton("Cancel", () => void show(false), {
-    className: "asked",
     hidden: true,
     ariaLabel: "Cancel deleting",
   });

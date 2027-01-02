@@ -125,6 +125,8 @@ export function createEditor<Kept extends Note>(
     if (id !== null) {
       onWrite(id, readAttached(attachments));
     }
+
+    nameSubmit();
   });
 
   box.addEventListener("change", () => {

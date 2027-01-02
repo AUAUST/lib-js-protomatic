@@ -403,7 +403,7 @@ test("a comment opened in another page closes in the first, its last words going
 
   await expectOn(first, `${editor} === null`).toBe(true);
 
-  await second.click(`${editor}.querySelector(".line button")`);
+  await second.click(`${editor}.querySelector("button.line")`);
 
   expect(await second.evaluate(written)).toBe("Larger still");
 
@@ -425,7 +425,7 @@ test("words of both pages are saved once the server answers again, the older one
 
   await expectOn(first, `${editor} === null`).toBe(true);
 
-  await second.click(`${editor}.querySelector(".line button")`);
+  await second.click(`${editor}.querySelector("button.line")`);
 
   await second.call("Input.insertText", { text: " and bold" });
 
@@ -516,7 +516,7 @@ test("a save ending late leaves the newer words another page could not save", as
 
   await second.click(mark);
 
-  await second.click(`${editor}.querySelector(".line button")`);
+  await second.click(`${editor}.querySelector("button.line")`);
 
   await second.call("Input.insertText", { text: " and bold" });
 
@@ -548,7 +548,7 @@ test("a comment open in a page that stopped opens in another at once, with its u
 
   expect(await second.evaluate(logged)).toEqual(["Confident: Larger still"]);
 
-  await second.click(`${editor}.querySelector(".line button")`);
+  await second.click(`${editor}.querySelector("button.line")`);
 
   await goOn(first);
 
