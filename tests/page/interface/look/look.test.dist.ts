@@ -51,7 +51,7 @@ test("by touch, every button of the bar, the panel, the list and the card is pre
   });
 
   const reached = async (part: string) => {
-    expect(await shop.page.evaluate(unreached(part))).toEqual([]);
+    await expect.poll(() => shop.page.evaluate(unreached(part))).toEqual([]);
   };
 
   const shown = (part: string) => {

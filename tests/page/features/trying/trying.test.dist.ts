@@ -408,9 +408,11 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
 
   await swipe(`${card}.querySelector("p").parentElement`);
 
-  expect(
-    await shop.page.evaluate(`[${isShown}, ${card}.scrollTop > 0, scrollY]`),
-  ).toEqual([true, true, 0]);
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(`[${isShown}, ${card}.scrollTop > 0, scrollY]`);
+    })
+    .toEqual([true, true, 0]);
 
   await shop.page.tap("document.querySelector('button')");
 
@@ -435,10 +437,9 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
 
   await swipe("document.querySelector('button')");
 
-  expect(await shop.page.evaluate(`[${isShown}, scrollY > 0]`)).toEqual([
-    false,
-    true,
-  ]);
+  await expect
+    .poll(() => shop.page.evaluate(`[${isShown}, scrollY > 0]`))
+    .toEqual([false, true]);
 
   await shop.page.tap(handle);
 

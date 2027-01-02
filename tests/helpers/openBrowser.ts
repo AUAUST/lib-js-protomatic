@@ -1,21 +1,28 @@
 import { createRequire } from "node:module";
 
-import { map } from "@auaust/toolkit/array";
+import { first, map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 
 import { launchLimit } from "#tests/constants.ts";
 import { takeStep } from "#tests/helpers/takeStep.ts";
 
 interface Session {
+  send(
+    method: "Target.getTargetInfo",
+    params: object,
+  ): Promise<{ targetInfo: { browserContextId: string } }>;
   send(method: string, params: object): Promise<unknown>;
 }
 
 interface Context {
-  pages(): readonly { url(): string }[];
+  pages(): readonly Page[];
   newPage(): Promise<Page>;
+  waitForEvent(name: "page"): Promise<Page>;
   newCDPSession(page: Page): Promise<Session>;
 }
 
 interface Page {
+  url(): string;
   context(): Context;
   evaluate<Result>(expression: string): Promise<Result>;
   close(): Promise<void>;
@@ -156,6 +163,33 @@ async function control(page: Page) {
 }
 
 /**
+ * Opens each page in a window of its own, as Chrome on Linux draws a tab behind
+ * another once a second only, each gesture there waiting for frames.
+ */
+async function openWindow(context: Context): Promise<Page> {
+  const beside = first(context.pages());
+
+  if (beside === undefined) {
+    return context.newPage();
+  }
+
+  const session = await context.newCDPSession(beside);
+
+  const { targetInfo } = await session.send("Target.getTargetInfo", {});
+
+  const [page] = await awaitAll([
+    context.waitForEvent("page"),
+    session.send("Target.createTarget", {
+      url: "about:blank",
+      browserContextId: targetInfo.browserContextId,
+      newWindow: true,
+    }),
+  ]);
+
+  return page;
+}
+
+/**
  * Opens Chrome and reaches it, leaving none running when either is stuck.
  */
 async function launch() {
@@ -198,7 +232,7 @@ export async function openBrowser() {
   const { server, context } = await launch().catch(launch);
 
   return {
-    openPage: async () => control(await context.newPage()),
+    openPage: async () => control(await openWindow(context)),
     addresses: () => map(context.pages(), (page) => page.url()),
     /**
      * Killed, as Chrome takes about 5 s to close by itself.
