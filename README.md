@@ -474,7 +474,14 @@ Every key is optional, and what is not declared shows nowhere.
 - **It shows on that variant alone**, one on the whole page included: the marks, the counts and **Page** follow the variant shown, [questions to you](#calling-the-bar) aside. The list tells the variant of the others, and opening one shows its variant first. One left before any variant was declared shows on each.
 - **Once its variant is no longer declared**, others being so, a comment stays in the list, which tells so and opens its answer. A page declaring no variant shows them all, as the last one left becomes the page.
 - **`applyVariant` may answer a promise**, resolved once the variant is drawn: a comment opened from the list then opens on it.
-- **Without the layer**, as in the browser of `protomatic step`, `protomatic check`, and `protomatic browser` without `--try` or `--layer`, nothing is told. The page then draws the variant its address names, and restores the persona from what it keeps in its own storage.
+- **Without the layer**, as in the browser of `protomatic step`, `protomatic check`, and `protomatic browser` without `--try` or `--layer`, nothing is told and `applyVariant` is never called. The page itself then draws the variant its address names, and restores the persona from what it keeps in its own storage:
+
+  ```ts
+  drawLayout(
+    new URLSearchParams(location.search).get("protomatic-variant") ?? "A",
+  );
+  ```
+
 - **Names** tell the entries of a list apart: give each its own.
 
 ### Drawing several variants at once
