@@ -1,3 +1,5 @@
+import { includes } from "@auaust/toolkit/array";
+
 /**
  * The element itself, inside a component of the page too.
  */
@@ -10,8 +12,9 @@ function originOf(event: FocusEvent): Element | null {
 /**
  * Keeps from the page that its focus went to the layer, so that what closes on
  * losing it stays: told only once another element of the page takes the focus.
+ * Gives what does so for the focus moving within a window or a shadow root.
  */
-export function keepFocusLoss(layer: Element): void {
+export function keepFocusLoss(layer: Element): (within: EventTarget) => void {
   let left: Element | null = null;
 
   function takeLoss(event: FocusEvent): void {
@@ -28,7 +31,7 @@ export function keepFocusLoss(layer: Element): void {
   function takeGain(event: FocusEvent): void {
     const gained = originOf(event);
 
-    if (!left || event.target === layer || !gained) {
+    if (!left || includes(event.composedPath(), layer) || !gained) {
       return;
     }
 
@@ -54,11 +57,17 @@ export function keepFocusLoss(layer: Element): void {
     }
   }
 
-  for (const type of ["blur", "focusout"] as const) {
-    globalThis.addEventListener(type, takeLoss, { capture: true });
-  }
+  return (within) => {
+    for (const type of ["blur", "focusout"] as const) {
+      within.addEventListener(type, takeLoss as EventListener, {
+        capture: true,
+      });
+    }
 
-  for (const type of ["focus", "focusin"] as const) {
-    globalThis.addEventListener(type, takeGain, { capture: true });
-  }
+    for (const type of ["focus", "focusin"] as const) {
+      within.addEventListener(type, takeGain as EventListener, {
+        capture: true,
+      });
+    }
+  };
 }

@@ -71,3 +71,15 @@ entries:
     why: Built in 014b87c and 1df47e8, seen in emulated Chrome alone
     owner: "shape session: phone round costs"
     created: 2027-01-02T04:22:18Z
+  - id: PD-65c5a3
+    subject: CI build red since 521b58d
+    what: "Debugger after the comment layer fixes: tests of several windows time out on GitHub runners, the phone persona card test differs; log: .ai/reports/comment-layer-fixes/ci-05822df.log"
+    why: Release is skipped while Build fails; last green 3a672bd
+    owner: "shape session: comment layer release"
+    created: 2027-01-02T14:23:26Z
+  - id: PD-8baf9f
+    subject: Changesets told against the last release
+    what: "Before the release: apply analyser-changesets.md, in .ai/reports/comment-layer-fixes/, with the lines of the fixes landed since; then ask consent for the changeset rule, owned by engrenage, to require it"
+    why: The user wants them checked first; rule has no such line (IL-4b2da0)
+    owner: "shape session: comment layer release"
+    created: 2027-01-02T14:29:57Z

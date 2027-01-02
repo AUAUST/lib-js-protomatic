@@ -26,6 +26,7 @@ comment-layer:
     - BL-eaa7d4
     - BL-10cf8f
     - BL-38912d
+    - BL-b2a9b9
 designer:
   purpose: What the designer skill makes its session do, and its log.
   entries:
@@ -48,6 +49,10 @@ reports:
     - BL-cea18a
     - BL-e4f1ad
     - BL-801ed7
+server-contract:
+  purpose: What the layer and a server of the project's own exchange
+  entries:
+    - BL-3f8b3b
 tests:
   purpose: The test suites and the helpers and settings they run with.
   entries:

@@ -47,86 +47,92 @@ interface Box {
   left: number;
 }
 
-test("a comment done frees its element, and comes back as new only once amended", async () => {
-  const title = "document.querySelector('h1')";
+test(
+  "a comment done frees its element, and comes back as new only once amended",
+  { timeout: longLimit },
+  async () => {
+    const title = "document.querySelector('h1')";
 
-  await open(shop.project.address);
+    await open(shop.project.address);
 
-  await comment(title, "Larger");
+    await comment(title, "Larger");
 
-  await send();
+    await send();
 
-  const first = await waitForSend();
+    const first = await waitForSend();
 
-  const [{ id }] = await readComments();
+    const [{ id }] = await readComments();
 
-  expect(first.stdout).toContain(`Id: ${id}\n`);
+    expect(first.stdout).toContain(`Id: ${id}\n`);
 
-  expect(first.stdout).toContain(
-    `pnpm protomatic answer ${shop.project.folder} <id>… --state done\n`,
-  );
-
-  await expect(answer([id, "nowhere"])).rejects.toMatchObject({
-    stderr: expect.stringContaining("nowhere"),
-  });
-
-  await answer([id]);
-
-  await reload();
-
-  await vi.waitFor(async () => {
-    expect(await shop.page.evaluate(status)).toBe(
-      "0 comments, 1 to keep or drop",
+    expect(first.stdout).toContain(
+      `pnpm protomatic answer ${shop.project.folder} <id>… --state done\n`,
     );
-  });
 
-  await comment(title, "Now bolder");
+    await expect(answer([id, "nowhere"])).rejects.toMatchObject({
+      stderr: expect.stringContaining("nowhere"),
+    });
 
-  await send();
+    await answer([id]);
 
-  const { stdout } = await waitForSend();
+    await reload();
 
-  expect(stdout).toContain("1 written or changed, 1 other unchanged");
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(status)).toBe(
+        "0 comments, 1 to keep or drop",
+      );
+    });
 
-  expect(stdout).toContain("confident: Now bolder");
+    await comment(title, "Now bolder");
 
-  expect(await readComments()).toMatchObject([
-    { entries: [said("Confident", "Larger")] },
-    { entries: [said("Confident", "Now bolder")] },
-  ]);
+    await send();
 
-  await rm(join(shop.project.folder, "reported.json"));
+    const { stdout } = await waitForSend();
 
-  expect((await waitForSend()).stdout).not.toContain("Larger");
+    expect(stdout).toContain("1 written or changed, 1 other unchanged");
 
-  const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('For you')).nextElementSibling`;
+    expect(stdout).toContain("confident: Now bolder");
 
-  await toggleList();
+    expect(await readComments()).toMatchObject([
+      { entries: [said("Confident", "Larger")] },
+      { entries: [said("Confident", "Now bolder")] },
+    ]);
 
-  await shop.page.click(listed);
+    await rm(join(shop.project.folder, "reported.json"));
 
-  expect(await shop.page.evaluate(logged)).toContain("Confident: Larger");
+    expect((await waitForSend()).stdout).not.toContain("Larger");
 
-  await shop.page.press("Escape");
+    const listed = `[...${layer}.shadowRoot.querySelectorAll('.list h2')].find((title) => title.textContent.startsWith('For you')).nextElementSibling`;
 
-  expect(await shop.page.evaluate(status)).toBe("1 comment, 1 to keep or drop");
+    await toggleList();
 
-  await toggleList();
+    await shop.page.click(listed);
 
-  await shop.page.click(listed);
+    expect(await shop.page.evaluate(logged)).toContain("Confident: Larger");
 
-  await shop.page.call("Input.insertText", { text: "Still " });
+    await shop.page.press("Escape");
 
-  expect(await shop.page.evaluate(status)).toBe("2 comments");
+    expect(await shop.page.evaluate(status)).toBe(
+      "1 comment, 1 to keep or drop",
+    );
 
-  await send();
+    await toggleList();
 
-  const amended = (await waitForSend()).stdout;
+    await shop.page.click(listed);
 
-  expect(amended).toContain("Still");
+    await shop.page.call("Input.insertText", { text: "Still " });
 
-  expect(amended).not.toContain("Now bolder");
-});
+    expect(await shop.page.evaluate(status)).toBe("2 comments");
+
+    await send();
+
+    const amended = (await waitForSend()).stdout;
+
+    expect(amended).toContain("Still");
+
+    expect(amended).not.toContain("Now bolder");
+  },
+);
 
 test("praise sent alone is answered in its page", async () => {
   await open(shop.project.address);

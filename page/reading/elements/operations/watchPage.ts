@@ -5,10 +5,13 @@ import { listRoots } from "#page/reading/elements/utils/listRoots.ts";
 const pause = 150;
 
 /**
- * Tells when the content of the page may have changed, inside its open
- * shadow roots included.
+ * Tells when the content of the page may have changed, inside its open shadow
+ * roots included, and hands over those it holds, now and then.
  */
-export function watchPage(onChange: () => void): void {
+export function watchPage(
+  onChange: () => void,
+  onRoots: (roots: readonly (Document | ShadowRoot)[]) => void,
+): void {
   const watched = new WeakSet<Node>();
 
   let timer: number | null = null;
@@ -22,7 +25,11 @@ export function watchPage(onChange: () => void): void {
   });
 
   function watch(): void {
-    for (const root of listRoots()) {
+    const roots = listRoots();
+
+    onRoots(roots);
+
+    for (const root of roots) {
       if (!addIfAbsent(watched, root)) {
         continue;
       }

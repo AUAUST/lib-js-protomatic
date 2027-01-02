@@ -656,3 +656,8 @@ entries:
     tried: vitest:dist whole, then tests/page whole
     stopped: Four tests stopped at 4 s or 30 s, another set each run; passed when their files ran alone
     created: 2027-01-02T04:17:17Z
+  - id: FR-eb3cd4
+    subject: Chrome does not start in the command sandbox
+    tried: pnpm build, whose built tests drive Chrome
+    stopped: "Chrome cannot lock its profile, nor playwright-cli write its cache: run vitest:dist outside the sandbox, whose TMPDIR differs"
+    created: 2027-01-02T14:42:47Z

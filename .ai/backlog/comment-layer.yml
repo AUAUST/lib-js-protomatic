@@ -175,3 +175,10 @@ entries:
     facts:
       - "Unsaved comments are kept in localStorage and read back as the page loads: page/authoring/comments/factories/createUnsaved.ts"
     created: 2027-01-02T13:52:38Z
+  - id: BL-b2a9b9
+    title: The touch test of the look fails at times with "No button shown" on the story card
+    sites:
+      - tests/page/interface/look/look.test.dist.ts:81
+    why: Failed 1 run in 8 at 05822df and as often after the popover fix; it reads the card at once after the page becomes a phone
+    want: The test waits for the card to stand where it is pressed
+    created: 2027-01-02T14:42:45Z

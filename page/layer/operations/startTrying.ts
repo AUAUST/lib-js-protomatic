@@ -31,7 +31,7 @@ export function startTrying(): void {
     pageMovables.refresh();
     trying.refresh();
     pageControls.refresh();
-  });
+  }, host.follow);
 
   pageMovables.refresh();
 }

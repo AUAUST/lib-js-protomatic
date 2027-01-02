@@ -72,7 +72,7 @@ export function startLayer(address: string): void {
     pageControls.refresh();
     commenting.refresh();
     remarks.refresh();
-  });
+  }, host.follow);
 
   function reread(): void {
     commenting.reread();

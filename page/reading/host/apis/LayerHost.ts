@@ -1,10 +1,11 @@
 import type { Build } from "#notes";
+import type { Standing } from "#page/reading/host/apis/Standing.ts";
 import type { KeyHandler } from "#page/reading/host/types";
 
 /**
  * Where the layer is drawn, apart from the styles and events of the page.
  */
-export interface LayerHost {
+export interface LayerHost extends Standing {
   /**
    * What the layer was built from.
    */

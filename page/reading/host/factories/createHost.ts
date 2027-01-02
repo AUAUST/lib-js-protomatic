@@ -1,17 +1,11 @@
-import { filter, includes, last, some } from "@auaust/toolkit/array";
+import { includes, some } from "@auaust/toolkit/array";
 
-import { hostName } from "#page/reading/host/constants";
-import { keepFocusLoss } from "#page/reading/host/operations/keepFocusLoss.ts";
+import { hostName, zoomName } from "#page/reading/host/constants";
+import { createStanding } from "#page/reading/host/factories/createStanding.ts";
 import { readAltKey } from "#page/reading/host/utils/readAltKey.ts";
 import type { Build } from "#notes";
 import type { LayerHost } from "#page/reading/host/apis";
 import type { KeyHandler } from "#page/reading/host/types";
-
-/**
- * What undoes the zoom the page has where the layer stands, its places being
- * measured once zoomed.
- */
-const zoomName = "--protomatic-zoom";
 
 const style = `
 :host {
@@ -35,8 +29,6 @@ const style = `
   app-region: no-drag;
 }
 `;
-
-const holders = "dialog:modal, [popover]:not([popover=manual]):popover-open";
 
 // @debt a page listening in the capture phase still sees these events, on the layer's host
 const heldEvents = [
@@ -91,41 +83,6 @@ export function createHost(): LayerHost {
 
   const kept = new Set<string>();
 
-  let opened: readonly Element[] = [];
-
-  function undoZoom(): void {
-    const {
-      currentCSSZoom,
-    } = element.parentElement ?? document.documentElement;
-
-    element.style.setProperty(zoomName, String(1 / currentCSSZoom));
-  }
-
-  function place(): void {
-    const open = [...document.querySelectorAll(holders)];
-
-    opened = [
-      ...filter(opened, (holder) => includes(open, holder)),
-      ...filter(open, (holder) => !includes(opened, holder)),
-    ];
-
-    const parent = last(opened) ?? document.documentElement;
-
-    if (element.parentElement === parent) {
-      return;
-    }
-
-    const focused = root.activeElement;
-
-    parent.append(element);
-    undoZoom();
-    element.showPopover();
-
-    if (focused instanceof HTMLElement) {
-      focused.focus({ preventScroll: true });
-    }
-  }
-
   function turn(on: boolean): void {
     isOn = on;
     element.toggleAttribute("data-off", !on);
@@ -177,30 +134,17 @@ export function createHost(): LayerHost {
     element.addEventListener(type, (event) => void event.stopPropagation());
   }
 
-  keepFocusLoss(element);
+  const standing = createStanding(element, root);
 
   globalThis.addEventListener("keydown", takeKeyDown, { capture: true });
   globalThis.addEventListener("keyup", takeKeyUp, { capture: true });
-  document.addEventListener("toggle", place, { capture: true });
-
-  new MutationObserver(place).observe(document, {
-    attributeFilter: ["open"],
-    childList: true,
-    subtree: true,
-  });
-
-  window.addEventListener("resize", undoZoom);
-
-  new ResizeObserver(() => void requestAnimationFrame(undoZoom)).observe(
-    element,
-  );
-
-  place();
+  standing.follow([document]);
 
   return {
     build: protomaticBuild,
     element,
     root,
+    follow: standing.follow,
     onKey,
     turnOff: () => void turn(false),
     onTurn(handler) {

@@ -10,14 +10,17 @@ import { max } from "@auaust/toolkit/math";
 import {
   bar,
   editor,
+  foot,
   handle,
   isPicking,
   layer,
   nested,
   outline,
+  panel,
   status,
 } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
+import { holdPhone } from "#tests/helpers/holdPhone.ts";
 import { useShop } from "#tests/helpers/useShop.ts";
 
 const shop = useShop();
@@ -77,6 +80,95 @@ test("the layer outlives a replaced body and works inside a modal dialog", async
   expect(await shop.page.evaluate(`${layer}.parentElement.localName`)).toBe(
     "html",
   );
+});
+
+test.each([
+  ["manual", "document.body"],
+  ["auto", "document.body"],
+  ["hint", "document.body"],
+  ["manual", "document.querySelector('price-tag').shadowRoot"],
+  ["auto", "document.querySelector('price-tag').shadowRoot"],
+])(
+  "the layer stays over the %s popover opened in %s, which stays open and is commented",
+  async (kind, within) => {
+    const isOpen = `window.card.matches(":popover-open")`;
+
+    await open(shop.project.address);
+
+    await shop.page.evaluate(`{
+    const querySelector = document.querySelector.bind(document);
+    const tag = querySelector("price-tag").shadowRoot;
+    document.querySelector = (selector) => querySelector(selector) ?? tag.querySelector(selector);
+    window.card = document.createElement("div");
+    card.popover = "${kind}";
+    card.style = "width: 100vw; height: 100vh; border: 0";
+    card.innerHTML = "<p>Card</p>";
+  }`);
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await shop.page.evaluate(`{
+    window.area = ${layer}.shadowRoot.activeElement;
+    area.setSelectionRange(2, 2);
+    ${within}.append(card);
+    card.showPopover();
+  }`);
+
+    const isAbove = `(() => {
+    const { x, y } = (${foot}).getBoundingClientRect();
+    let element = document.elementFromPoint(x + 5, y + 5);
+    while (element.shadowRoot && element !== ${layer}) element = element.shadowRoot.elementFromPoint(x + 5, y + 5);
+    return element === ${layer};
+  })()`;
+
+    await expect.poll(() => shop.page.evaluate(isAbove)).toBe(true);
+
+    await shop.page.call("Input.insertText", { text: "X" });
+
+    expect(await shop.page.evaluate("window.area.value")).toBe("LaXrger");
+
+    await shop.page.evaluate("card.hidePopover(), card.showPopover()");
+
+    await expect.poll(() => shop.page.evaluate(isAbove)).toBe(true);
+
+    await shop.page.click(foot);
+
+    expect(await shop.page.evaluate(isOpen)).toBe(true);
+
+    await comment("card.firstChild", "Narrower");
+
+    expect(await shop.page.evaluate(panel)).toContain("Card");
+
+    expect(await shop.page.evaluate(isOpen)).toBe(true);
+  },
+);
+
+test("a page showing its popover again at each one shown leaves the menus of the layer to a phone", async () => {
+  await holdPhone(shop.page);
+
+  await open(shop.project.address);
+
+  await shop.page.evaluate(`{
+    document.body.insertAdjacentHTML("beforeend", "<div popover=manual style='width: 100vw; height: 100vh'>Card</div>");
+    window.raised = 0;
+    const card = document.querySelector("[popover=manual]");
+    document.addEventListener("toggle", ({ target }) => {
+      if (target !== card) {
+        raised++;
+        card.hidePopover();
+        card.showPopover();
+      }
+    }, { capture: true });
+    card.showPopover();
+  }`);
+
+  await shop.page.tap(handle);
+
+  await shop.page.tap(buttonNamed("Page"));
+
+  await expect.poll(() => shop.page.evaluate(`${editor} !== null`)).toBe(true);
+
+  expect(await shop.page.evaluate("window.raised")).toBe(0);
 });
 
 test("a page from another origin loads the layer with Vite's client", async () => {

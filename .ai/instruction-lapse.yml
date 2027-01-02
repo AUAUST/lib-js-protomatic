@@ -146,3 +146,13 @@ entries:
     happened: a writer printed the recipe log and several files whole in one batch, twice past the output limit
     expected: each output bounded to what is needed, long tables squeezed first
     created: 2027-01-02T13:53:49Z
+  - id: IL-282f75
+    subject: npm run in place of pnpm
+    happened: shape session read the published version with npm view, refused by the hook
+    expected: pnpm view
+    created: 2027-01-02T14:21:37Z
+  - id: IL-4b2da0
+    subject: changesets describing a change to another unreleased changeset
+    happened: several of the 19 unreleased changesets change or fix what only another of them adds, as the user noted
+    expected: each tells the difference from the last release, an unreleased one being corrected
+    created: 2027-01-02T14:29:43Z
