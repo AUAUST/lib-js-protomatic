@@ -1,5 +1,6 @@
 import { filter, includes } from "@auaust/toolkit/array";
 
+import { readAddress } from "#page/authoring/visits";
 import { countComments } from "#page/features/commenting/utils/countComments.ts";
 import type { BarOutcome } from "#page/features/bar";
 import type { Sending } from "#page/features/commenting/apis";
@@ -74,7 +75,7 @@ export function createSending({
         }),
       );
 
-      await client.send();
+      await client.send(readAddress());
 
       pages.tellChange();
 

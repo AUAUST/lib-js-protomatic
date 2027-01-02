@@ -15,9 +15,9 @@ export interface CommentClient extends NoteClient<PageComment> {
    */
   readVersion(): Promise<CodeVersion | null>;
   /**
-   * Tells the agent the author is done, and the address they are on.
+   * Tells the agent the author is done, and the address of the page they are on.
    */
-  send(): Promise<void>;
+  send(page: string): Promise<void>;
   /**
    * Answers the server's request of this id with what the page shows.
    */

@@ -27,9 +27,9 @@ export function createCommentClient(address: string): CommentClient {
     return version;
   }
 
-  async function send(): Promise<void> {
+  async function send(page: string): Promise<void> {
     await askServer(address, routes.send, {
-      body: { address: location.href },
+      body: { address: page },
     });
   }
 

@@ -3,6 +3,9 @@ import { join } from "node:path";
 
 import { expect, test, vi } from "vitest";
 
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { bar, handle, layer } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
@@ -326,4 +329,40 @@ test("a variant is shown by its place from a closed bar, or as a link in the bar
   await openBar();
 
   expect(await shop.page.evaluate(`${bar}.innerText`)).not.toContain("Variant");
+});
+
+test("a comment and a Send save an address naming the variant shown, none once the page declares none", async () => {
+  const address = `${shop.project.address}?protomatic-variant=B&step=2`;
+
+  async function readAddresses(): Promise<unknown> {
+    const [comments, sent] = await awaitAll(
+      map(["comments.json", "sent.json"], async (name) => {
+        return JSON.parse(
+          await readFile(join(shop.project.folder, name), "utf-8"),
+        );
+      }),
+    );
+
+    return [comments.visits.at(-1).address, sent.address];
+  }
+
+  await open(address);
+
+  await comment("document.querySelector('h1')", "One");
+
+  await send();
+
+  const plain = `${shop.project.address}?step=2`;
+
+  expect(await readAddresses()).toEqual([plain, plain]);
+
+  await shop.page.evaluate(
+    "window.protomatic = { variants: [{ name: 'B', principle: 'All at once' }] }",
+  );
+
+  await comment("document.querySelector('a')", "Two");
+
+  await send();
+
+  expect(await readAddresses()).toEqual([address, address]);
 });
