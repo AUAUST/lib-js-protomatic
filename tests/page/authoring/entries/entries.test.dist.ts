@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, vi } from "vitest";
 
-import { editor, layer } from "#tests/constants.ts";
+import { editor, foot, layer } from "#tests/constants.ts";
 import { buttonNamed } from "#tests/helpers/buttonNamed.ts";
 import { fieldNamed } from "#tests/helpers/fieldNamed.ts";
 import { holdPhone } from "#tests/helpers/holdPhone.ts";
@@ -264,4 +264,46 @@ test("on a phone, the last answer stays readable over the reply as the keyboard 
   await vi.waitFor(async () => {
     expect(await shop.page.evaluate(isOffered)).toBe(true);
   });
+});
+
+test("on a phone, one comment after another is written in the panel staying open", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await holdPhone(shop.page, { width: 393, height: 695 });
+
+  const another = buttonNamed("Add another");
+
+  const isBesideFoot = `(() => {
+    const [next, end] = [${another}, ${foot}].map((button) => button.getBoundingClientRect());
+    return Math.abs(next.top - end.top) < 1 && next.right <= end.left && end.right <= innerWidth && next.height < 50;
+  })()`;
+
+  expect(await shop.page.evaluate(isBesideFoot)).toBe(true);
+
+  await shop.page.tap(another);
+
+  const field = fieldNamed("Comment");
+
+  await expect
+    .poll(() => {
+      return shop.page.evaluate(
+        `[${field}.value, ${layer}.shadowRoot.activeElement === ${field}, ${another}.checkVisibility(), ${foot}.textContent]`,
+      );
+    })
+    .toEqual(["", true, false, "Close"]);
+
+  expect(await shop.page.evaluate(logged)).toEqual(["Confident: Larger"]);
+
+  await shop.page.call("Input.insertText", { text: "Bolder" });
+
+  await shop.page.tap(foot);
+
+  await expect.poll(readComments).toMatchObject([
+    {
+      draft: false,
+      entries: [said("Confident", "Larger"), said("Confident", "Bolder")],
+    },
+  ]);
 });

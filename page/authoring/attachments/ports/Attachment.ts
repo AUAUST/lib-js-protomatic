@@ -38,6 +38,10 @@ export interface Attachment<Kept extends Note = PageComment> {
    */
   submitName?(): string;
   /**
+   * A button beside the one ending the panel, which it shows when it has a use.
+   */
+  aside?: HTMLElement;
+  /**
    * What its fields hold now, under the keys it owns in a note.
    */
   read(): Partial<Kept>;

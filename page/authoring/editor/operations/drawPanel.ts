@@ -176,6 +176,11 @@ export function drawPanel<Kept extends Note>(
     );
   }
 
+  const asides = filter(
+    map(attachments, ({ aside }) => aside),
+    (aside) => aside !== undefined,
+  );
+
   const box = build(
     "section",
     { className: "editor", hidden: true },
@@ -185,7 +190,7 @@ export function drawPanel<Kept extends Note>(
       "footer",
       {},
       ...listElements(true),
-      build("div", { className: "saving" }, status, submit),
+      build("div", { className: "saving" }, status, ...asides, submit),
     ),
   );
 

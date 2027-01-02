@@ -7,6 +7,7 @@ import { createComposition } from "#page/authoring/entries/factories/createCompo
 import { createFold } from "#page/authoring/entries/factories/createFold.ts";
 import { createLog } from "#page/authoring/entries/factories/createLog.ts";
 import { createMeanings } from "#page/authoring/entries/factories/createMeanings.ts";
+import { keepFocus } from "#page/authoring/entries/utils/keepFocus.ts";
 import { listLog } from "#page/authoring/entries/utils/listLog.ts";
 import { summarizeEntries } from "#page/authoring/entries/utils/summarizeEntries.ts";
 import { build, buildButton } from "#page/interface/dom";
@@ -45,6 +46,17 @@ export function createEntries(
     takeUp();
   });
 
+  const another = buildButton(
+    "Add another",
+    () => {
+      composition.clear();
+      takeUp();
+    },
+    { title: "Saves this one and begins the next" },
+  );
+
+  keepFocus(another);
+
   const fold = createFold(() => field, area, meanings, log);
 
   const field: HTMLElement = build(
@@ -54,6 +66,10 @@ export function createEntries(
     area,
     meanings.element,
   );
+
+  function isEmpty(): boolean {
+    return isBlank({ tag: meanings.tag(), text: area.value });
+  }
 
   function draw(): void {
     const comment = composition.comment();
@@ -67,6 +83,7 @@ export function createEntries(
     }
 
     remove.hidden = at === null;
+    another.hidden = isEmpty();
 
     if (composition.isReplying()) {
       name.textContent = "Reply";
@@ -92,13 +109,12 @@ export function createEntries(
    * Has the change kept, unless there is nothing to keep nor to take out.
    */
   function tell(): void {
-    const isSaying = !isBlank({ tag: meanings.tag(), text: area.value });
-
-    if (isSaying || composition.composing().at) {
+    if (!isEmpty() || composition.composing().at) {
       dispatch("input");
     }
 
     remove.hidden = composition.composing().at === null;
+    another.hidden = isEmpty();
     fold.refresh();
     dispatch("change");
   }
@@ -122,7 +138,7 @@ export function createEntries(
   }
 
   function submitName(): string {
-    if (isBlank({ tag: meanings.tag(), text: area.value })) {
+    if (isEmpty()) {
       return "Close";
     }
 
@@ -157,6 +173,7 @@ export function createEntries(
       read: composition.read,
       composing: composition.composing,
       submitName,
+      aside: another,
       isBlank: isSilent,
       summarize: ({ entries }) => summarizeEntries(entries),
     },

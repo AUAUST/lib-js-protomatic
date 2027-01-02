@@ -661,3 +661,8 @@ entries:
     tried: pnpm build, whose built tests drive Chrome
     stopped: "Chrome cannot lock its profile, nor playwright-cli write its cache: run vitest:dist outside the sandbox, whose TMPDIR differs"
     created: 2027-01-02T14:42:47Z
+  - id: FR-bcc26d
+    subject: Commits refused or unsigned in the sandbox when redirected or piped
+    tried: git commit with a log file, then piped to tail
+    stopped: A plain git commit alone in its call signs
+    created: 2027-01-02T15:02:21Z

@@ -107,7 +107,7 @@ export const editor = `${layer}.shadowRoot.querySelector('.editor:not([hidden])'
 /**
  * What ends the open editor, in its foot.
  */
-export const foot = `${editor}.querySelector('.saving button')`;
+export const foot = `${editor}.querySelector('.saving button:last-child')`;
 
 export const panel = `${editor}?.querySelector('h2').textContent`;
 
