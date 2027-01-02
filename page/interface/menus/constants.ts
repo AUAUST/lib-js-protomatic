@@ -33,7 +33,7 @@ export const style = `
 .menu.row {
   --gap: 5px;
   flex-flow: row wrap;
-  gap: 4px var(--gap);
+  gap: var(--protomatic-bar-gap) var(--gap);
   overflow: visible;
   border-radius: 15px;
   background: var(--protomatic-glass);
@@ -42,6 +42,9 @@ export const style = `
   flex: 0 0 100%;
   contain: inline-size;
   margin-inline-end: calc(-1 * var(--gap));
+}
+.menu.row:not(.sheet) > :not(.item) {
+  margin-top: calc(4px - var(--protomatic-bar-gap));
 }
 .menu a {
   color: inherit;
@@ -59,7 +62,7 @@ export const style = `
   gap: 14px;
   align-items: center;
   justify-content: space-between;
-  min-height: 25px;
+  min-height: max(25px, var(--protomatic-row));
   padding: 0 11px;
   border-radius: 7px;
   text-align: start;
@@ -90,7 +93,7 @@ export const style = `
 .menu input {
   box-sizing: border-box;
   width: 160px;
-  min-height: 25px;
+  min-height: max(25px, var(--protomatic-row));
   margin: 0;
   padding: 0 10px;
   border-radius: 6px;
@@ -159,20 +162,10 @@ export const style = `
   .menu :is(a, button) {
     min-width: 44px;
   }
-  .menu:not(.row) :is(a, button) {
-    min-height: 44px;
-  }
-  .menu.row {
-    row-gap: 10px;
-  }
-  .menu.row:not(.sheet) > :not(.item) {
-    margin-top: -6px;
-  }
   .menu.row button {
     justify-content: center;
   }
   .menu input {
-    min-height: 44px;
     font-size: 16px;
   }
 }

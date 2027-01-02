@@ -113,7 +113,7 @@ const style = `
 .editor footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 6px;
+  gap: var(--protomatic-gap) 6px;
   align-items: center;
   padding: 8px 12px 12px;
 }

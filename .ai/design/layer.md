@@ -67,8 +67,8 @@ Tuned by the user on a live trial page on 2027-01-02, towards [liquidglassdesign
   - Premise: the field of the bar is focused as it opens, so the ring stood there permanently.
 - **Buttons have two sizes, by role, for touch and mouse alike**: 34px high in the bar, 30px everywhere else, the meanings included, with one text size, padding, fill and rim. A row of a list, nested menus and the log included, is no button and keeps its own.
   - Premise: the eye needs less than the finger. Decided by the user: "Fewer buttons. Build it in: smaller buttons, one Save/Close, a bin, no pencils, Keep and Drop joined", answering "Which look should I build into the layer: Fewer buttons, Same buttons slimmer, or Fewer with changes?"
-- **By touch, a button is pressed over 44px of height, beyond what is drawn**, no two areas overlapping: rows of buttons keep the room between them.
-  - Premise: the finger needs the room, the eye does not.
+- **By touch, a button is pressed over 44px of height, beyond what is drawn**, no two areas overlapping: where a screen can be touched, rows of buttons keep 14px between them and a row pressed is 44px high; elsewhere they stand 6px apart.
+  - Premise: the finger needs the room, the eye does not, and by mouse it only lengthens the panel.
 - **The bar keeps 5px at its edge and between buttons, 4px between buttons and field**; by touch, wrapped rows of buttons keep more, for the area pressed.
   - Premise: the rim of the glass visually takes space. The 4px is provisional: the user has not seen it.
 - **Who asks their system for less transparency or more contrast gets opaque surfaces.**

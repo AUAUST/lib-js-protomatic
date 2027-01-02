@@ -1,6 +1,8 @@
 /**
  * What every part is drawn with. The properties bear a prefix, as those a page
- * sets on all its elements reach the layer's host.
+ * sets on all its elements reach the layer's host. `gap`, `bar-gap` and `row`
+ * are the room between rows of buttons, between those of the bar, and the least
+ * height of a row pressed: a finger needs more of each.
  */
 export const style = `
 :host {
@@ -30,6 +32,9 @@ export const style = `
     inset -1px -1px 1px -.5px light-dark(#ffffffcc, #ffffff59),
     0 0 0 .5px light-dark(#0000001f, #00000066);
   --protomatic-lift: 0 8px 28px light-dark(#0000001f, #00000052);
+  --protomatic-gap: 6px;
+  --protomatic-bar-gap: 4px;
+  --protomatic-row: 0px;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :host {
@@ -99,6 +104,11 @@ button:focus-visible {
   border-inline-start: 1px solid var(--protomatic-hair);
 }
 @media (any-pointer: coarse) {
+  :host {
+    --protomatic-gap: 14px;
+    --protomatic-bar-gap: 10px;
+    --protomatic-row: 44px;
+  }
   :is(button, .button)::after {
     position: absolute;
     inset: var(--protomatic-room, -7px 0);

@@ -8,7 +8,7 @@ import type { RemarkText } from "#page/features/remarks/apis";
 const style = `
 .remark nav {
   display: grid;
-  gap: 14px;
+  gap: var(--protomatic-gap);
   margin-top: 12px;
   padding-bottom: 7px;
 }

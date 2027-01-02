@@ -100,10 +100,8 @@ const style = `
   font-weight: 400;
   font-size: 12px;
 }
-@media (any-pointer: coarse) {
-  .list :is(.entry, summary) {
-    min-height: 44px;
-  }
+.list :is(.entry, summary) {
+  min-height: var(--protomatic-row);
 }
 `;
 

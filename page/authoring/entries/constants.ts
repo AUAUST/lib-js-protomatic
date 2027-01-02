@@ -16,7 +16,7 @@ export const style = `
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--protomatic-row);
   padding: 7px 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -34,7 +34,7 @@ export const style = `
 }
 .editor button.line {
   ${bareButton}
-  min-height: 44px;
+  min-height: var(--protomatic-row);
   width: 100%;
   border-radius: 0;
   text-align: start;
@@ -68,11 +68,11 @@ export const style = `
 .editor .meanings {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 6px;
+  gap: var(--protomatic-gap) 6px;
   box-sizing: border-box;
   overflow: auto;
   overscroll-behavior: contain;
-  max-height: 88px;
+  max-height: calc(74px + var(--protomatic-gap));
   margin: 1px -1px -7px;
   padding: 7px 1px;
   scroll-padding-block: 7px;
