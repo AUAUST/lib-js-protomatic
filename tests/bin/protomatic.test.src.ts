@@ -194,8 +194,13 @@ async function startCommented() {
 
       return { report: waiting };
     },
-    async answer(id: string, state: string, note = ""): Promise<void> {
-      await captureProgram(protomatic, [
+    async answer(
+      id: string,
+      state: string,
+      note = "",
+      ...options: string[]
+    ): Promise<string> {
+      const { output } = await captureProgram(protomatic, [
         "answer",
         project.folder,
         id,
@@ -203,7 +208,10 @@ async function startCommented() {
         state,
         "--note",
         note,
+        ...options,
       ]);
+
+      return output;
     },
   };
 }
@@ -757,6 +765,30 @@ test("a report of twenty comments tells the reach of each and is read at once", 
   expect(report.match(/^Other button .+: 5$/gmu)).toHaveLength(20);
 
   expect(report.length).toBeLessThan(room * 1.2);
+});
+
+test("a comment passed on for its text for the code alone wakes nobody and stays listed", async () => {
+  const { folder, send, wait, answer } = await startCommented();
+
+  await send({
+    mixed: { confident: "Larger", code: "Load it later" },
+    shared: { confident: "Bluer" },
+  });
+
+  await wait();
+
+  await answer("mixed", "passed-on", "Larger", "--code");
+
+  await answer("shared", "passed-on", "For the theme");
+
+  const report = await wait("--passed-on");
+
+  expect(report).toContain("Id: shared");
+  expect(report).not.toContain("Id: mixed");
+
+  const { output } = await captureProgram(protomatic, ["comments", folder]);
+
+  expect(output).toContain("Id: mixed");
 });
 
 test("a wait for what is passed on ignores the answer of whoever it told, until the author writes again", async () => {

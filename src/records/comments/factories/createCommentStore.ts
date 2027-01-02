@@ -159,7 +159,7 @@ export function createCommentStore(folder: string): CommentStore {
   // @debt two processes answering comments at the same instant may lose one's answers, no lock being held across them
   function answer(
     ids: readonly string[],
-    given: Pick<Answer, "state" | "note" | "edit">,
+    given: Pick<Answer, "state" | "note" | "edit" | "isForCode">,
   ): Promise<Answered> {
     return enqueue(async () => {
       const [{ comments }, reported, passedOn, answers] = await awaitAll([

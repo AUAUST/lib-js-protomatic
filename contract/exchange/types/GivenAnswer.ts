@@ -23,4 +23,8 @@ export interface GivenAnswer {
    * when not done, answered without an agent, or answered by an earlier version.
    */
   edit?: EditKind;
+  /**
+   * Whether only text for the code is left to act on, missing where it is not.
+   */
+  isForCode?: true;
 }

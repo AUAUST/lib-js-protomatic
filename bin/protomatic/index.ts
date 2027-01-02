@@ -58,10 +58,10 @@ const wait = command({
   description: "Wait for the author's next Send asking something, print it with the files and lines to edit, then end.",
   annotations: [
     helpNotes({
-      consider: "Run in the background, whenever the author may comment.",
+      consider: "Run in the background, whenever the author may comment. Leave its output to that task, neither redirected nor piped.",
       after: `A Send no run printed yet counts as the next. For a report already printed, run \`comments\`.
 A Send of praise without a word, or of texts for later or for the code alone, ends nothing, with \`--passed-on\` too: Protomatic answers it. A "Floating" reaction is printed as already passed on.
-With \`--passed-on\`, it holds for the Send its comments came in, whichever follows, and ends once each of them is answered with another state than \`taken\`, changed or deleted, printing all that Send passed on, at the Send or by \`answer\`; a Send passing nothing on never ends it. When no run without it printed the Send within a minute, it ends with what is passed on and names the comments unanswered. What is passed on outside any Send ends it at once. Both kinds of run can wait at once, one of each.
+With \`--passed-on\`, it holds for the Send its comments came in, whichever follows, and ends once each of them is answered with another state than \`taken\`, changed or deleted, printing all that Send passed on, at the Send or by \`answer\` without \`--code\`; a Send passing nothing on never ends it. When no run without it printed the Send within a minute, it ends with what is passed on and names the comments unanswered. What is passed on outside any Send ends it at once. Both kinds of run can wait at once, one of each.
 Its last line tells how many remarks on Protomatic itself are open, if any.`,
     }),
   ],
@@ -251,6 +251,8 @@ const answer = command({
 
 With \`--proof\`, the edit looks right by the quickest means, a local override beside what stood: write the id of its comment in it, as a code comment, for any agent to find it. Once kept it is written cleanly, and \`proofs\` lists it until then.
 
+With \`--code\`, only its text for the code is left: \`wait --passed-on\` does not end for it, and \`comments\` keeps listing it.
+
 Each answer replaces the one before. The element of a comment passed on or awaiting its author takes a new one too.
 A comment its author changed since it was printed stays open, and \`wait\` prints it again.
 For remarks on Protomatic, the folder is \`<folder>/tool\`, with the ids \`remarks\` prints.`,
@@ -282,6 +284,11 @@ For remarks on Protomatic, the folder is \`<folder>/tool\`, with the ids \`remar
       name: "proof",
       type: "boolean",
       description: "with `done`, the edit is a proof, to write cleanly once kept",
+    }),
+    option({
+      name: "code",
+      type: "boolean",
+      description: "with `passed-on`, only text for the code is left",
     }),
   ],
   async action() {

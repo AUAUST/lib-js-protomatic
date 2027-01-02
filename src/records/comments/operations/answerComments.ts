@@ -13,22 +13,32 @@ interface AnswerOptions {
    * Whether the edit is a proof, to write cleanly once kept.
    */
   proof: boolean | undefined;
+  /**
+   * Whether only text for the code is left to whoever it is passed on to.
+   */
+  code: boolean | undefined;
 }
 
 /**
  * Tells the author where comments stand, then prints which were answered, and
  * which stay open as their author wrote since.
  *
- * @throws {Error} When the folder does not hold one of them, or a proof is not
- * done, none being answered.
+ * @throws {Error} When the folder does not hold one of them, a proof is not done,
+ * or what is left for the code is not passed on, none being answered.
  */
 export async function answerComments(
   folder: string,
   ids: readonly string[],
-  { state, note, proof = false }: AnswerOptions,
+  { state, note, proof = false, code = false }: AnswerOptions,
 ): Promise<void> {
   if (proof && state !== "done") {
     throw new Error("Only an edit that is done is a proof: none was answered");
+  }
+
+  if (code && state !== "passed-on") {
+    throw new Error(
+      "Only a comment passed on is left for the code: none was answered",
+    );
   }
 
   const { unknown, reopened } = await createCommentStore(
@@ -37,6 +47,7 @@ export async function answerComments(
     state,
     note,
     ...(state === "done" && { edit: proof ? "proof" : "whole" }),
+    ...(code && { isForCode: true }),
   });
 
   if (unknown.length > 0) {
@@ -46,7 +57,7 @@ export async function answerComments(
   }
 
   await print(
-    `Answered as ${state}${proof ? ", as a proof" : ""}: ${join(ids, ", ")}\n`,
+    `Answered as ${state}${proof ? ", as a proof" : ""}${code ? ", for the code alone" : ""}: ${join(ids, ", ")}\n`,
   );
 
   if (reopened.length > 0) {

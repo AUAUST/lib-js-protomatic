@@ -7,12 +7,13 @@ import type { NoteFile, SavedNote } from "#notes";
 import type { PassedOn } from "#records/comments/types";
 
 /**
- * Whether a comment was passed on as it was sent, for nobody to act on now, no
- * other answer given since.
+ * Whether nobody is to act on a comment now: passed on for the code alone, or as
+ * it was sent, no other answer given since.
  */
 function isLeft(comment: SavedNote, answer: Answer): boolean {
   return (
-    isSettled(comment, answer) && (settleComment(comment)?.isKept ?? false)
+    answer.isForCode === true ||
+    (isSettled(comment, answer) && (settleComment(comment)?.isKept ?? false))
   );
 }
 
