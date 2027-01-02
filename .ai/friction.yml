@@ -37,6 +37,7 @@ taps:
   - {id: FR-c243cb, at: 2027-01-01T13:53:34Z, note: late second page reload after an edit}
   - {id: FR-cd6752, at: 2027-01-01T19:58:47Z, note: a page test near its 5 s limit times out when every page file runs}
   - {id: FR-cd6752, at: 2027-01-01T20:24:08Z, note: Browser tests time out in the full built suite}
+  - {id: FR-580a34, at: 2027-01-02T00:33:41Z, note: browser tests cannot start Chrome in the sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -608,3 +609,8 @@ entries:
     tried: the whole built-output suite, then each failing test alone
     stopped: '"a comment done frees its element" 5.8 s and "open comments are printed again at will" 5.4 s, both 3.4 s alone'
     created: 2027-01-01T21:24:07Z
+  - id: FR-a963e0
+    subject: pnpm install fails in a sandboxed worktree
+    tried: pnpm install --offline --frozen-lockfile
+    stopped: the prepare script rewrites .git/hooks, which the sandbox denies; installed with --ignore-scripts, the hooks being in place already
+    created: 2027-01-02T00:33:33Z

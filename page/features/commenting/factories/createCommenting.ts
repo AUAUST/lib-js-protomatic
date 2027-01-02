@@ -57,7 +57,13 @@ function createAttachments(
       listTags: () => listOfferedTags(book),
     }),
     createJudgement(book, (id, judgement) => {
-      getWriter().write(id, { judgement });
+      const writer = getWriter();
+
+      writer.write(id, { judgement });
+
+      if (judgement.choice !== null) {
+        writer.close();
+      }
     }),
   ];
 }

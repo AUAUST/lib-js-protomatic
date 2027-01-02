@@ -84,6 +84,8 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: closing, judging and ending are then reachable whatever the length, and the last message shows with the keyboard open.
 - **Where the keyboard leaves the last message too little room, the meanings fold while typing** into the one chosen, beside the name of the field; a press on it opens them until the next letter.
   - Premise: at 393×695 they take half of the foot, and what is answered must stay readable.
+- **Keep or Drop on what was done closes the panel, as Save does, the words in the field going with it**; the one that stands, pressed again from the list, is taken back, the panel staying.
+  - Premise: a choice ends what there was to do in the panel, where taking one back leaves the comment to judge.
 - **× closes as Escape and Save do, and never discards.**
   - Premise: peeking must cost no decision.
 - **Delete asks once more, for every pointer, Cancel standing where the first press was**, and tells when answers go too and when a proof stays in the code. Escape then only cancels.

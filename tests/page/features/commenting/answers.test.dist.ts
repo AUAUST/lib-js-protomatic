@@ -542,6 +542,8 @@ test(
   async () => {
     const mark = `${layer}.shadowRoot.querySelector('.mark')`;
 
+    const entry = `${layer}.shadowRoot.querySelector('.list .entry')`;
+
     const judging = `${editor}.querySelector('.judgement')`;
 
     await open(shop.project.address);
@@ -582,11 +584,19 @@ test(
 
     await shop.page.click(buttonNamed("Keep"));
 
+    expect(await shop.page.evaluate(editor)).toBeNull();
+
     await vi.waitFor(async () => {
       expect(await shop.page.evaluate(mark)).toBeNull();
     });
 
+    await toggleList();
+
+    await shop.page.click(entry);
+
     await shop.page.click(buttonNamed("Keep"));
+
+    expect(await shop.page.evaluate(editor)).not.toBeNull();
 
     await vi.waitFor(async () => {
       expect(await shop.page.evaluate(status)).toBe(
@@ -600,15 +610,13 @@ test(
 
     expect((await printOpen()).stdout).toContain("No comment is open");
 
-    await shop.page.click(buttonNamed("Drop"));
-
     await shop.page.click(fieldNamed("Reply"));
 
     await shop.page.call("Input.insertText", { text: "Too heavy" });
 
-    expect(await shop.page.evaluate(`${buttonNamed("Drop")}.ariaPressed`)).toBe(
-      "true",
-    );
+    await shop.page.click(buttonNamed("Drop"));
+
+    expect(await shop.page.evaluate(editor)).toBeNull();
 
     expect(await shop.page.evaluate(mark)).toBeNull();
 
@@ -618,9 +626,17 @@ test(
       await shop.page.evaluate(
         `${layer}.shadowRoot.querySelector('.list').textContent`,
       ),
-    ).toMatch(/To send · 1.*Dropped.*Too heavy/u);
+    ).toMatch(/To send · 1.*Dropped/u);
 
-    await toggleList();
+    await shop.page.click(entry);
+
+    expect(await shop.page.evaluate(`${buttonNamed("Drop")}.ariaPressed`)).toBe(
+      "true",
+    );
+
+    expect(await shop.page.evaluate(`${editor}.textContent`)).toContain(
+      "Too heavy",
+    );
 
     await send();
 
@@ -631,7 +647,7 @@ test(
     expect(stdout).toContain("1 kept or dropped");
 
     expect(stdout).toMatch(
-      /Asked now, .*Take out the proof.*\nAsked now, .*: Too heavy\n/u,
+      /Asked now, .*: Too heavy\nAsked now, .*Drop: .*Take out the proof/u,
     );
 
     await expect(
@@ -660,7 +676,7 @@ test(
 
     await shop.page.click(`${layer}.shadowRoot.querySelector('.list summary')`);
 
-    await shop.page.click(`${layer}.shadowRoot.querySelector('.list .entry')`);
+    await shop.page.click(entry);
 
     expect(await shop.page.evaluate(`${judging}.hidden`)).toBe(true);
   },
