@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { expect, test, vi } from "vitest";
+import { expect, onTestFailed, test, vi } from "vitest";
 
 import { map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
@@ -390,14 +390,6 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
 
   const isShown = `${card} !== null`;
 
-  async function swipe(expression: string): Promise<void> {
-    await shop.page.call("Input.synthesizeScrollGesture", {
-      ...(await shop.page.centerOf(expression)),
-      yDistance: -100,
-      gestureSourceType: "touch",
-    });
-  }
-
   async function press(name: string): Promise<void> {
     await shop.page.tap(buttonNamed(name));
   }
@@ -406,10 +398,27 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
 
   await shop.page.tap(`${card}.querySelector("h2")`);
 
-  await swipe(`${card}.querySelector("p").parentElement`);
+  let heard: unknown;
+
+  onTestFailed(() => void console.error("The card heard", heard));
+
+  await shop.page.evaluate(`(() => {
+    window.heard = [];
+    for (const type of ["pointerdown", "pointercancel", "touchstart", "touchmove", "touchend", "scroll"]) {
+      ${card}.addEventListener(type, ({ cancelable, touches }) => {
+        window.heard.push([type, cancelable, touches?.[0]?.clientY]);
+      }, { passive: true });
+    }
+  })()`);
+
+  await shop.page.swipe(card, 100);
 
   await expect
-    .poll(() => {
+    .poll(async () => {
+      heard = await shop.page.evaluate(
+        `JSON.stringify({ heard: window.heard, card: ${card}?.getBoundingClientRect(), content: ${card}?.scrollHeight, view: [innerWidth, innerHeight, devicePixelRatio], isVisible: document.visibilityState, hasFocus: document.hasFocus() })`,
+      );
+
       return shop.page.evaluate(`[${isShown}, ${card}.scrollTop > 0, scrollY]`);
     })
     .toEqual([true, true, 0]);
@@ -435,7 +444,7 @@ test("on a phone, the card of a persona leaves the page at its first press or sc
 
   expect(await shop.page.evaluate(`${card}.innerText`)).toContain("Omar");
 
-  await swipe("document.querySelector('button')");
+  await shop.page.swipe("document.querySelector('button')", 100);
 
   await expect
     .poll(() => shop.page.evaluate(`[${isShown}, scrollY > 0]`))

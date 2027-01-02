@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { setTimeout as wait } from "node:timers/promises";
 
 import { first, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
@@ -133,6 +134,30 @@ async function control(page: Page) {
     });
   }
 
+  /**
+   * Moves a finger up, nothing scrolling on once it leaves. Chrome's own scroll
+   * goes through its window on Linux, which may be too small for that place.
+   */
+  async function swipe(expression: string, distance: number): Promise<void> {
+    const { x, y } = await centerOf(expression);
+
+    const steps = 5;
+
+    for (let step = 0; step <= steps; step += 1) {
+      await call("Input.dispatchTouchEvent", {
+        type: step === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x, y: y - (distance * step) / steps }],
+      });
+    }
+
+    await wait(100);
+
+    await call("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+
   async function press(
     code: string,
     { key = code, alt = false, ctrl = false, text = "" }: PressOptions = {},
@@ -157,6 +182,7 @@ async function control(page: Page) {
     drag,
     centerOf,
     tap,
+    swipe,
     press,
     close: () => takeStep("closing the page", page.close()),
   };
