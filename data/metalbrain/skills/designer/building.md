@@ -31,7 +31,7 @@ Change none of the pages being tried. Others edit them meanwhile: before leaving
 
 Your brief gives your part:
 
-- **What can sway the verdict.** At the screen sizes judged, with `--try`, press what each page declares and the bar over it, and look for what is hard to see and what sets variants apart besides their principles.
+- **What can sway the verdict.** At the screen sizes judged, with `--try`, press what each page declares and the bar over it, and look for what is wrong or hard to see and what sets variants apart besides their principles.
 - **The rest.** Try phone and tablet widths, pressing at each what the page declares, color schemes, the other personas, the keyboard, wording and finish. On trial, time each response, press near the edges of what looks pressable, and move with the browser's back and forward.
 
 Report each fault with its place, and what you did not see, the steps only the user reaches included.

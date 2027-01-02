@@ -111,7 +111,7 @@ Dispatch by these files, the hold branch being `<agent>/designer-<topic>`, and K
 
 - **It holds one new page or persona, all the variants of one stage, or a shared piece**, and the clock time, inside the five minutes, at which to stop and return what there is.
 - **It says what the reader should understand or manage**, never the user's words as a label, the surfaces touched, the screen sizes the round judges, where the prototype lives and what the user approved, asked for or answered in chat.
-- **Two agents check the pages opened**, on trial: one what can sway the verdict, by that clock time, the other the rest.
+- **Two agents check the pages opened**, on trial: one what can sway the verdict, within five minutes of their opening, the other the rest, with no clock time.
 - **Ideas are joined once every variant is tried**, in a new one, on trial by adding the others' parts to a copy of the one the user chose.
 
 Review a diff of instructions by this file; an agent reviews one of the product's code by it:
