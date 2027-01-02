@@ -16,12 +16,6 @@ entries:
     leads:
       - wait said "Not found in <page address>" for variants own style rules, trial of 2026-12-29; perhaps written in the page template, unchecked
     created: 2026-12-29T22:12:14Z
-  - id: BL-4f6192
-    title: A session is woken once per comment passed on, not once per Send
-    why: It starts on the first comment and must send the next to an agent already building
-    leads:
-      - "round of 2026-12-29: woken twice for one Send"
-    created: 2026-12-29T23:43:22Z
   - id: BL-89667a
     title: A scale cannot declare a step written inside a calculation, such as calc(var(--spacing) * 16)
     sites:
@@ -53,3 +47,12 @@ entries:
     related:
       - BL-87f149
     created: 2027-01-01T14:39:40Z
+  - id: BL-e4f1ad
+    title: wait --passed-on stays silent on a Send abandoned, or untaken with nothing passed on
+    why: "Only the user then notices: the one-minute grace ends the wait only for a Send nobody took that passed something on"
+    want: The session learns that a Send is not being answered
+    leads:
+      - "Left open by the plan #48 on 2027-01-02, read in reportPassedOn and its tests, met in no round yet"
+    related:
+      - BL-6fa24c
+    created: 2027-01-02T01:07:11Z

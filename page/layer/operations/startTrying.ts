@@ -1,6 +1,7 @@
 import { createBar } from "#page/features/bar";
 import { createPageControls } from "#page/features/controls";
 import { createTrying } from "#page/features/trying";
+import { putLook } from "#page/interface/look";
 import { createPageMovables } from "#page/interface/placing";
 import { offerRest } from "#page/layer/operations/offerRest.ts";
 import { watchPage } from "#page/reading/elements";
@@ -12,6 +13,8 @@ import { createHost } from "#page/reading/host";
  */
 export function startTrying(): void {
   const host = createHost();
+
+  putLook(host.root);
 
   const pageMovables = createPageMovables();
 

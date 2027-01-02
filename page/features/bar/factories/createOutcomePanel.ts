@@ -2,6 +2,7 @@ import { map } from "@auaust/toolkit/array";
 import { max, min } from "@auaust/toolkit/math";
 
 import { build } from "#page/interface/dom";
+import { readGlass } from "#page/interface/look/constants";
 import { keepInView, placeBeside, readView } from "#page/interface/placing";
 import type { OutcomePanel } from "#page/features/bar/apis";
 
@@ -13,16 +14,15 @@ const style = `
   width: max-content;
   max-width: min(320px, 100% - 16px);
   margin: 0;
-  padding: 7px 11px;
-  border-radius: 8px;
-  background: light-dark(#fbdcd2, #5e2410);
-  box-shadow: 0 6px 24px #0003;
-  color: light-dark(#222, #eee);
+  padding: 9px 14px;
+  border-radius: 12px;
+  ${readGlass}
+  color: var(--protomatic-ink-bad);
   font: 500 13px/1.3 system-ui, sans-serif;
   pointer-events: auto;
 }
 .outcome.good {
-  background: light-dark(#d9f0dc, #1d4726);
+  color: var(--protomatic-ink-good);
 }
 .outcome[hidden] {
   display: none;

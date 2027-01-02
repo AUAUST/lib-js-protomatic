@@ -1,14 +1,11 @@
 import { trim } from "@auaust/toolkit/string";
 
 import { build } from "#page/interface/dom";
+import { focusedWell, well } from "#page/interface/look/constants";
 import type { Draft } from "#page/features/commenting/apis";
 import type { LayerHost } from "#page/reading/host";
 
 const style = `
-.draft {
-  flex: 1 0 100%;
-  contain: inline-size;
-}
 .draft textarea {
   display: block;
   box-sizing: border-box;
@@ -16,18 +13,15 @@ const style = `
   min-height: 34px;
   max-height: 24vh;
   margin: 0;
-  padding: 5px 9px;
-  border: 1px solid light-dark(#0004, #fff6);
-  border-radius: 6px;
-  background: light-dark(#fff, #111);
-  color: inherit;
+  padding: 5px 12px;
+  border-radius: 10px;
+  ${well}
   font: 400 16px/1.4 system-ui, sans-serif;
   field-sizing: content;
   resize: none;
 }
 .draft textarea:focus-visible {
-  outline: 2px solid light-dark(#c43d0a, #ff7a47);
-  outline-offset: -1px;
+  ${focusedWell}
 }
 `;
 

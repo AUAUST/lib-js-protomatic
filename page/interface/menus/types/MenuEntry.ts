@@ -8,6 +8,15 @@ export interface MenuEntry {
   id: string;
   text: string;
   /**
+   * How many it concerns, drawn as a badge beside its text and announced after
+   * it, nothing telling of none.
+   */
+  count?: number;
+  /**
+   * Whether what it counts awaits the author.
+   */
+  isDue?: boolean;
+  /**
    * Whether its text is a sign, drawn larger than words.
    */
   isSign?: boolean;

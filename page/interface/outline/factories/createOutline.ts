@@ -1,9 +1,15 @@
 import { max, min } from "@auaust/toolkit/math";
 
 import { build } from "#page/interface/dom";
+import { labelGlass } from "#page/interface/look/constants";
 import { readView } from "#page/interface/placing";
 import { boundsOf, readName } from "#page/reading/elements";
 import type { Outline } from "#page/interface/outline/apis";
+
+/**
+ * The width of its border, which its label is placed from.
+ */
+const border = 1.5;
 
 const style = `
 .outline {
@@ -11,9 +17,10 @@ const style = `
   top: 0;
   left: 0;
   box-sizing: border-box;
-  border: 2px solid #e8480c;
-  border-radius: 3px;
-  background: #e8480c1a;
+  border: ${border}px solid #fff;
+  border-radius: 6px;
+  background: #ffffff14;
+  box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0006;
 }
 .outline[hidden] {
   display: none;
@@ -21,6 +28,7 @@ const style = `
 .outline.placed {
   border-color: transparent;
   background: none;
+  box-shadow: none;
   animation: placed 1.5s ease-in forwards;
 }
 @keyframes placed {
@@ -35,21 +43,19 @@ const style = `
   position: absolute;
   display: flex;
   overflow: hidden;
-  border-radius: 3px;
-  color: #fff;
+  border-radius: 8px;
   font: 500 12px/1.4 system-ui, sans-serif;
   white-space: nowrap;
 }
 .outline span {
   max-width: 320px;
   overflow: hidden;
-  padding: 2px 6px;
-  background: #b83505;
+  padding: 3px 8px;
+  ${labelGlass}
   text-overflow: ellipsis;
 }
 .outline .words {
   max-width: 200px;
-  background: #1c1c1c;
 }
 .outline .words:empty {
   display: none;
@@ -103,8 +109,8 @@ export function createOutline(root: ShadowRoot): Outline {
     box.style.width = `${width}px`;
     box.style.height = `${height}px`;
 
-    label.style.left = `${max(labelLeft, view.left) - left - 2}px`;
-    label.style.top = `${labelTop - top - 2}px`;
+    label.style.left = `${max(labelLeft, view.left) - left - border}px`;
+    label.style.top = `${labelTop - top - border}px`;
 
     frame = requestAnimationFrame(follow);
   }

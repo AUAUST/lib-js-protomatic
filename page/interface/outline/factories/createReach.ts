@@ -14,13 +14,14 @@ const style = `
   top: 0;
   left: 0;
   box-sizing: border-box;
-  border: 1px solid #e8480c66;
+  border: 1px solid #fff9;
   border-radius: 3px;
+  box-shadow: 0 0 0 1px #0005;
 }
 .reach .frame {
-  border: 2px dashed #e8480c80;
+  border: 2px dashed #fffc;
   border-radius: 6px;
-  background: #e8480c0d;
+  background: #ffffff0d;
 }
 `;
 

@@ -17,10 +17,10 @@ export const signs: Readonly<Record<"open" | AnswerState, string>> = {
 export const signStyle = `
 .sign {
   box-sizing: border-box;
-  border: 2px solid #fff;
+  border: 1.5px solid #fff;
   background: #b83505;
   color: #fff;
-  font: 700 12px/18px system-ui, sans-serif;
+  font: 700 12px/19px system-ui, sans-serif;
   text-align: center;
 }
 .sign[data-state="taken"] {
@@ -30,7 +30,8 @@ export const signStyle = `
   background: #6a3fa0;
 }
 .sign[data-state="awaiting"] {
-  background: #8a5a00;
+  background: var(--protomatic-due);
+  color: #1c1400;
 }
 .sign[data-state="done"] {
   border-color: #2c6e49;

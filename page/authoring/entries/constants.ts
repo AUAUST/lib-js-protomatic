@@ -19,7 +19,7 @@ export const style = `
   white-space: pre-wrap;
 }
 .editor .line + .line {
-  border-top: 1px solid light-dark(#0002, #fff3);
+  border-top: 1px solid var(--protomatic-hair);
 }
 .editor .line span {
   flex: 1;
@@ -71,9 +71,9 @@ export const style = `
   box-sizing: border-box;
   min-height: 28px;
   padding: 0 9px;
-  border: 1px solid light-dark(#0003, #fff4);
-  border-radius: 6px;
-  background: none;
+  border: 0;
+  border-radius: 9px;
+  background: var(--protomatic-fill);
   color: inherit;
   cursor: pointer;
 }
@@ -81,8 +81,11 @@ export const style = `
   width: 130px;
   font: 400 16px/1 system-ui, sans-serif;
 }
+.editor .meanings .other:focus-visible {
+  outline: 0;
+  background: var(--protomatic-fill-strong);
+}
 .editor .meanings .back {
-  border-color: transparent;
   font-weight: 650;
 }
 .editor .meanings [type="radio"] {
@@ -93,12 +96,11 @@ export const style = `
   pointer-events: none;
 }
 .editor .meanings label:has(:checked) {
-  border-color: currentColor;
-  background: light-dark(#222, #eee);
-  color: light-dark(#fff, #111);
+  background: var(--protomatic-ink);
+  color: var(--protomatic-ink-reversed);
 }
 .editor .meanings label:has(:focus-visible) {
-  outline: 2px solid light-dark(#c43d0a, #ff7a47);
+  outline: 2px solid var(--protomatic-focus);
   outline-offset: -3px;
 }
 @media (any-pointer: coarse) {

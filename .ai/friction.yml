@@ -38,6 +38,8 @@ taps:
   - {id: FR-cd6752, at: 2027-01-01T19:58:47Z, note: a page test near its 5 s limit times out when every page file runs}
   - {id: FR-cd6752, at: 2027-01-01T20:24:08Z, note: Browser tests time out in the full built suite}
   - {id: FR-580a34, at: 2027-01-02T00:33:41Z, note: browser tests cannot start Chrome in the sandbox}
+  - {id: FR-57e8d5, at: 2027-01-02T00:28:41Z, note: planning issue commands fail in the sandbox with ENOTFOUND api.github.com}
+  - {id: FR-580a34, at: 2027-01-02T02:16:23Z, note: Chrome tests and screenshots of the layer look run outside the sandbox}
 entries:
   - id: FR-a168ec
     subject: engrenage init on a new library
@@ -629,3 +631,13 @@ entries:
     tried: gate log at $TMPDIR/gate.log
     stopped: a gate of another repository wrote the same file, its failures read as ours; rerun into the scratchpad
     created: 2027-01-02T01:06:20Z
+  - id: FR-42f781
+    subject: Vite started in the sandbox sees no file change
+    tried: edited a module of a served trial page, which stayed served as before
+    stopped: server.watch.usePolling
+    created: 2027-01-02T01:34:51Z
+  - id: FR-196b9f
+    subject: Rebuilding dist while its tests run fails them
+    tried: engrenage tsdown during a background vitest:dist
+    stopped: 11 tests failed on a missing dist module; rerun once the build was done
+    created: 2027-01-02T02:22:48Z

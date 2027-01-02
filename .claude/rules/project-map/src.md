@@ -62,6 +62,7 @@ src  contract < *  [isolated]  The package: what page and server agree on, what 
    │  └─ trying  Let the author try the page as the personas, in the variants and by the actions its project declares.
    ├─ interface/  #page/interface/…  Draw parts that know no comment.
    │  ├─ dom  Build the elements the layer is drawn with.
+   │  ├─ look  Hold the look the parts of the layer share, its glass, inks, fields and buttons, and lay it in the layer.
    │  ├─ menus  Offer entries in a row whose nested menus open at once, by mouse, touch or keys.
    │  ├─ outline  Outline elements of the page and follow them as they move.
    │  ├─ picker  Let the author choose an element of the page by pointer, keys or touch, without the page reacting.

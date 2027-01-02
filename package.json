@@ -120,6 +120,8 @@
     "#page/features/trying/types": "./page/features/trying/types/index.ts",
     "#page/interface/*": "./page/interface/*",
     "#page/interface/dom": "./page/interface/dom/index.ts",
+    "#page/interface/look": "./page/interface/look/index.ts",
+    "#page/interface/look/constants": "./page/interface/look/constants.ts",
     "#page/interface/menus": "./page/interface/menus/index.ts",
     "#page/interface/menus/apis": "./page/interface/menus/apis/index.ts",
     "#page/interface/menus/constants": "./page/interface/menus/constants.ts",

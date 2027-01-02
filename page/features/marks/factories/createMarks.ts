@@ -5,6 +5,7 @@ import { nameOf } from "#page/authoring/client";
 import { describeAnswer } from "#page/authoring/comments";
 import { signs, signStyle } from "#page/features/marks/constants";
 import { build, buildButton } from "#page/interface/dom";
+import { labelGlass } from "#page/interface/look/constants";
 import { readView } from "#page/interface/placing";
 import {
   boundsOf,
@@ -53,9 +54,8 @@ const style = `
   width: max-content;
   max-width: 240px;
   padding: 6px 8px;
-  border-radius: 6px;
-  background: #1c1c1c;
-  color: #fff;
+  border-radius: 10px;
+  ${labelGlass}
   box-shadow: 0 2px 8px #0006;
   font-weight: 500;
   line-height: 1.35;

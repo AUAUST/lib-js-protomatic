@@ -105,8 +105,6 @@ export function createCommentingBar({
 
     const due = questions + handled;
 
-    const sendingText = sendingTexts[state];
-
     return [
       {
         id: "pick",
@@ -125,7 +123,8 @@ export function createCommentingBar({
       },
       {
         id: "send",
-        text: waiting > 0 ? `${sendingText} ${waiting}` : sendingText,
+        text: sendingTexts[state],
+        count: waiting,
         isDisabled: state === "busy" || (state === "idle" && waiting === 0),
         isPrimary: true,
         run: sending.send,
@@ -134,7 +133,9 @@ export function createCommentingBar({
         ? [
             {
               id: "review",
-              text: `Review ${due}`,
+              text: "Review",
+              count: due,
+              isDue: true,
               title: "List what awaits you",
               isPrimary: true,
               run: () => void list.toggle(true),

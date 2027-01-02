@@ -1,4 +1,5 @@
 import { buildButton } from "#page/interface/dom";
+import { glass } from "#page/interface/look/constants";
 import {
   createMovable,
   createPressReader,
@@ -20,30 +21,18 @@ const style = `
   height: 22px;
   min-height: 0;
   padding: 0;
-  border: 1px solid light-dark(#0004, #fff6);
   border-radius: 50%;
-  background: light-dark(#fff, #222);
-  color: light-dark(#222, #eee);
+  ${glass}
   font: 650 12px/1 system-ui, sans-serif;
-  opacity: .55;
   pointer-events: auto;
 }
 .handle.hidden,
 .handle[data-covered] {
   visibility: hidden;
 }
-.handle.signed,
-.handle.due,
-.handle:hover,
-.handle:focus-visible,
 .handle.alert,
 .handle.busy {
-  opacity: 1;
-}
-.handle.alert,
-.handle.busy {
-  border-color: #fff;
-  background: #b83505;
+  background: var(--protomatic-glass-alert);
   color: #fff;
 }
 .handle.due::after {
@@ -52,9 +41,9 @@ const style = `
   right: -5px;
   width: 9px;
   height: 9px;
-  border: 1.5px solid #fff;
   border-radius: 50%;
-  background: #8a5a00;
+  background: var(--protomatic-due);
+  box-shadow: var(--protomatic-rim);
   content: "";
 }
 @media (any-pointer: coarse) {
@@ -107,7 +96,6 @@ export function createHandle({ onPress, onDrag }: HandleOptions): Handle {
       const shown = (state === "resting" && sign) || signs[state];
 
       element.className = `handle ${state}`;
-      element.classList.toggle("signed", shown === sign);
       element.classList.toggle("due", isDue);
       element.classList.toggle("hidden", state !== "alert" && isHidden);
       element.title = title;

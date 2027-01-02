@@ -1,6 +1,7 @@
 import { filter, join, map } from "@auaust/toolkit/array";
 
 import { build, buildButton } from "#page/interface/dom";
+import { focusedWell, readGlass, well } from "#page/interface/look/constants";
 import { handheldQuery } from "#page/interface/placing/constants";
 import type { Attachment } from "#page/authoring/attachments";
 import type { Note } from "#page/authoring/client";
@@ -14,11 +15,8 @@ const style = `
   flex-direction: column;
   box-sizing: border-box;
   width: min(320px, 100% - 16px);
-  border: 1px solid light-dark(#0003, #fff4);
-  border-radius: 8px;
-  background: light-dark(#fff, #1c1c1c);
-  box-shadow: 0 6px 24px #0004;
-  color: light-dark(#222, #eee);
+  border-radius: 15px;
+  ${readGlass}
   font: 500 13px/1.3 system-ui, sans-serif;
   pointer-events: auto;
 }
@@ -89,8 +87,8 @@ const style = `
   box-sizing: border-box;
   margin-top: 4px;
   padding: 7px;
-  border-radius: 5px;
-  background: light-dark(#f1f1f1, #2c2c2c);
+  border-radius: 9px;
+  background: var(--protomatic-fill);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -109,17 +107,14 @@ const style = `
   max-height: 24vh;
   margin-top: 3px;
   padding: 7px;
-  border: 1px solid light-dark(#8a8a8a, #777);
-  border-radius: 5px;
-  background: light-dark(#fff, #111);
-  color: inherit;
+  border-radius: 9px;
+  ${well}
   font: 400 16px/1.4 system-ui, sans-serif;
   field-sizing: content;
   resize: vertical;
 }
 .editor textarea:focus-visible {
-  outline: 2px solid light-dark(#c43d0a, #ff7a47);
-  outline-offset: 1px;
+  ${focusedWell}
 }
 .editor footer {
   display: flex;
@@ -137,7 +132,7 @@ const style = `
 .editor p {
   flex: 1;
   margin: 0;
-  color: light-dark(#555, #bbb);
+  color: var(--protomatic-ink-soft);
 }
 `;
 

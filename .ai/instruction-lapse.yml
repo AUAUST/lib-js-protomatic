@@ -132,3 +132,8 @@ entries:
     happened: the designer skill told a session its wait names every unanswered Send no agent took; one passing nothing on is never reported
     expected: a rule on what a command tells is checked against the command, its silent cases included
     created: 2027-01-02T01:09:54Z
+  - id: IL-5b5822
+    subject: Result announced from an exit code not its own
+    happened: told the user a suite passed from the wrapper command ending 0, while 11 tests failed
+    expected: read the results before reporting them
+    created: 2027-01-02T02:22:50Z

@@ -514,3 +514,117 @@ test("on a phone, what is typed stays above the keyboard, in the bar and in a co
     expect(top + height).toBeLessThanOrEqual(260);
   });
 });
+
+test(
+  "the count of Send is a badge on the corner of its button, whole on a phone too, gone with what it counts",
+  { timeout: longLimit },
+  async () => {
+    const counted = buttonNamed("Send 1");
+
+    /**
+     * How far the badge stands from the corner, and whether its top and
+     * right ends are seen.
+     */
+    const badge = `(() => {
+      const button = ${counted};
+      const badge = button.querySelector(".count");
+      const corner = button.getBoundingClientRect();
+      const { x, y, width, height, top, right } = badge.getBoundingClientRect();
+      const { shadowRoot } = ${layer};
+      const seen = [[x + width / 2, top + 1], [right - 1, y + height / 2]];
+      return {
+        name: button.firstChild.data,
+        count: badge.textContent,
+        off: Math.max(Math.abs(x + width / 2 - corner.right), Math.abs(y + height / 2 - corner.top)),
+        isWhole: seen.every((place) => shadowRoot.elementFromPoint(...place) === badge),
+      };
+    })()`;
+
+    const whole = {
+      name: "Send",
+      count: "1",
+      isWhole: true,
+      off: expect.closeTo(2.5, 0),
+    };
+
+    await open(shop.project.address);
+
+    await openBar();
+
+    expect(
+      await shop.page.evaluate(
+        `${buttonNamed("Send")}.querySelector(".count")`,
+      ),
+    ).toBeNull();
+
+    await shop.page.press("Escape");
+
+    await comment("document.querySelector('h1')", "Larger");
+
+    await shop.page.press("Escape");
+
+    await openBar();
+
+    await vi.waitFor(async () => {
+      expect(await shop.page.evaluate(badge)).toEqual(whole);
+    });
+
+    await shop.page.press("Escape");
+
+    await holdPhone(shop.page);
+
+    await shop.page.tap(handle);
+
+    expect(await shop.page.evaluate(badge)).toEqual(whole);
+
+    await shop.page.tap(draft);
+
+    await vi.waitFor(async () => {
+      expect(
+        await shop.page.evaluate(`${bar}.classList.contains("sheet")`),
+      ).toBe(true);
+    });
+
+    expect(await shop.page.evaluate(badge)).toEqual(whole);
+  },
+);
+
+test("the bar is as wide as its buttons, the field under them adding nothing", async () => {
+  await open(shop.project.address);
+
+  await openBar();
+
+  const {
+    left,
+    right,
+  } = await shop.page.evaluate<Record<"left" | "right", number>>(`(() => {
+    const row = ${bar}.getBoundingClientRect();
+    const items = [...${bar}.querySelectorAll(".item")].map((item) => item.getBoundingClientRect());
+    return { left: items.at(0).left - row.left, right: row.right - items.at(-1).right };
+  })()`);
+
+  expect(right).toBeCloseTo(left, 0);
+});
+
+test("the layer is opaque for who asks for more contrast", async () => {
+  await open(shop.project.address);
+
+  await comment("document.querySelector('h1')", "Larger");
+
+  await shop.page.press("Escape");
+
+  await openBar();
+
+  const seeThrough = `[${handle}, ${bar}, ${bar}.querySelector(".count")]
+    .filter((part) => /rgba|\\//.test(getComputedStyle(part).backgroundColor)).length`;
+
+  expect(await shop.page.evaluate(seeThrough)).toBe(3);
+
+  await shop.page.call("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-contrast", value: "more" }],
+  });
+
+  expect(await shop.page.evaluate(seeThrough)).toBe(0);
+
+  await shop.page.call("Emulation.setEmulatedMedia", { features: [] });
+});

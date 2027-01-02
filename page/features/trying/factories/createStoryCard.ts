@@ -1,6 +1,7 @@
 import { includes } from "@auaust/toolkit/array";
 
 import { build, buildButton } from "#page/interface/dom";
+import { readGlass } from "#page/interface/look/constants";
 import { listenOutside } from "#page/interface/menus";
 import { isOnShield } from "#page/interface/picker";
 import {
@@ -21,11 +22,8 @@ const style = `
   max-height: min(320px, 100% - 24px);
   overflow: auto;
   padding: 10px 12px;
-  border: 1px solid light-dark(#0003, #fff4);
-  border-radius: 8px;
-  background: light-dark(#fff, #1c1c1c);
-  box-shadow: 0 6px 24px #0004;
-  color: light-dark(#222, #eee);
+  border-radius: 15px;
+  ${readGlass}
   font: 500 13px/1.35 system-ui, sans-serif;
   pointer-events: auto;
 }

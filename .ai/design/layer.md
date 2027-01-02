@@ -44,6 +44,30 @@ Protomatic is invisible until called, and one gesture away when called: a person
   - Premise: a finger has neither hover, wheel nor arrow keys to choose depth by.
 - **The outcome of a Send is told beside the bar**, which stays open until it is read.
 
+## Look
+
+Tuned by the user on a live trial page on 2027-01-02, towards [liquidglassdesign.com](https://liquidglassdesign.com). `page/interface/look` holds its values.
+
+- **Every surface is neutral glass the page shows through**, denser where it is read than where it is acted on, both clear enough to tell what lies behind and blurred enough to read on.
+  - Premise: the layer must recede over any page, whatever its colors. The user liked the feel of the clearest glass tried, and read better on the most frosted.
+- **The glass follows the color scheme of the system, never what lies behind it**; its words, colored ones included, are dark or light enough to read over a page of the opposite tone.
+  - Premise: seen light over a dark section and dark over a light one, text stays readable, the glass only greyer.
+- **Buttons joined in one pill, as in the row shown while picking by touch, share one rim around it**, only a hairline between them.
+  - Premise: without the rim, the user saw these pills fall out of the look.
+- **The edge of the glass does not bend the page behind it.**
+  - Premise: only Chromium can draw it, and the author judges in Safari.
+- **A count is a badge of its own, in glass, centred on the top right corner of its button**, which has a faint fill, and is read out after the button's name.
+  - Premise: a number in the label reads as part of its name; a solid badge clashed with the glass, and needs a corner to sit on.
+- **What awaits the author is yellow, never brown**: the badge of Review, the dot of the handle, the sign of a question. The badge is pale yellow in light; in dark, only its digit and rim are yellow.
+  - Premise: clear yellow glass turns brown over dark, so the pale one is dense and the dark one neutral.
+- **An element being picked is drawn by a white and dark double line.**
+  - Premise: orange vanished on orange artwork, and one of both tones shows on any.
+- **A field written in has a stronger fill and no focus ring.**
+  - Premise: the field of the bar is focused as it opens, so the ring stood there permanently.
+- **The bar keeps 5px at its edge and between buttons, 4px between buttons and field**; on a phone, wrapped rows of buttons keep more, for targets of 44px.
+  - Premise: the rim of the glass visually takes space. The 4px is provisional: the user has not seen it.
+- **Who asks their system for less transparency or more contrast gets opaque surfaces.**
+
 ## Menus
 
 - **One menu component serves the bar and the element**, each a row whose entries open nested menus. No mark tells an entry has children: hovering shows it at once.

@@ -104,7 +104,7 @@ export function createGestures(
     await openBar();
 
     await getPage().click(
-      `[...${bar}.querySelectorAll("button")].find((button) => button.textContent.startsWith("Send "))`,
+      `[...${bar}.querySelectorAll("button")].find((button) => button.ariaLabel?.startsWith("Send "))`,
     );
 
     await vi.waitFor(async () => {

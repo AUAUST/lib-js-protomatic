@@ -28,6 +28,7 @@ export function drawEntry(
     item,
     button,
     words,
+    count: build("span", { className: "count" }),
   };
 
   const sourceOf = createPressReader(item);

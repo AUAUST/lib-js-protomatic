@@ -5,6 +5,7 @@ import { buildEntry } from "#page/features/list/operations/buildEntry.ts";
 import { turnOf } from "#page/features/list/utils/turnOf.ts";
 import { signStyle } from "#page/features/marks/constants";
 import { build, buildButton } from "#page/interface/dom";
+import { readGlass } from "#page/interface/look/constants";
 import { listenOutside } from "#page/interface/menus";
 import { createMovable, placeBeside } from "#page/interface/placing";
 import type { PageComment } from "#page/authoring/client";
@@ -19,11 +20,8 @@ const style = `
   box-sizing: border-box;
   width: min(340px, 100% - 24px);
   max-height: min(480px, 100% - 90px);
-  border: 1px solid light-dark(#0003, #fff4);
-  border-radius: 8px;
-  background: light-dark(#fff, #1c1c1c);
-  box-shadow: 0 6px 24px #0004;
-  color: light-dark(#222, #eee);
+  border-radius: 15px;
+  ${readGlass}
   font: 500 13px/1.35 system-ui, sans-serif;
   pointer-events: auto;
 }
@@ -54,7 +52,7 @@ const style = `
 .list h2 {
   margin: 8px 8px 4px;
   font: inherit;
-  color: light-dark(#555, #bbb);
+  color: var(--protomatic-ink-soft);
 }
 .list summary {
   display: flex;
@@ -78,13 +76,14 @@ const style = `
   display: block;
   width: 100%;
   padding: 6px 8px 6px 38px;
+  border-radius: 9px;
   background: none;
   font-weight: 650;
   text-align: start;
   overflow-wrap: anywhere;
 }
 .list .entry:hover {
-  background: light-dark(#f0f0f0, #333);
+  background: var(--protomatic-fill);
 }
 .list .sign {
   position: absolute;
@@ -103,7 +102,7 @@ const style = `
 }
 .list small {
   display: block;
-  color: light-dark(#555, #bbb);
+  color: var(--protomatic-ink-soft);
   font-weight: 400;
   font-size: 12px;
 }

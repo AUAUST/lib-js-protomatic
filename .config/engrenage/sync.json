@@ -87,6 +87,8 @@
     "#page/features/trying/types",
     "#page/interface/*",
     "#page/interface/dom",
+    "#page/interface/look",
+    "#page/interface/look/constants",
     "#page/interface/menus",
     "#page/interface/menus/apis",
     "#page/interface/menus/constants",

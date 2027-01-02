@@ -14,35 +14,6 @@ import type { Bar } from "#page/features/bar/apis";
 import type { BarExtension } from "#page/features/bar/ports";
 import type { BarMode, BarOptions } from "#page/features/bar/types";
 
-const style = `
-button {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 5px;
-  background: light-dark(#ececec, #333);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-button:focus-visible {
-  outline: 2px solid light-dark(#c43d0a, #ff7a47);
-  outline-offset: 1px;
-}
-@media (any-pointer: coarse) {
-  button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-}
-kbd {
-  margin-inline-start: 6px;
-  color: inherit;
-  font: 400 11px/1 system-ui, sans-serif;
-  opacity: .7;
-}
-`;
-
 function middleOf({ x, y, width, height }: DOMRect): Point {
   return { x: x + width / 2, y: y + height / 2 };
 }
@@ -164,7 +135,7 @@ export function createBar(host: LayerHost, { onOpen }: BarOptions = {}): Bar {
 
   root.append(
     build("style", {
-      textContent: join([style, handle.style, outcome.style], ""),
+      textContent: `${handle.style}${outcome.style}`,
     }),
     handle.element,
     outcome.element,

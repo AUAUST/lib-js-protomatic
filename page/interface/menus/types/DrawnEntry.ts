@@ -14,4 +14,8 @@ export interface DrawnEntry {
    */
   button: HTMLAnchorElement | HTMLButtonElement;
   words: Text;
+  /**
+   * In its button only while it counts something.
+   */
+  count: HTMLElement;
 }

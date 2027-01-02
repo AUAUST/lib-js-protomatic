@@ -847,6 +847,12 @@ test("on a phone, what awaits its author is reviewed from the bar, read without 
 
   await holdPhone(shop.page);
 
+  expect(
+    await shop.page.evaluate(
+      `${buttonNamed("Review 1")}?.querySelector(".count.due")?.textContent`,
+    ),
+  ).toBe("1");
+
   await shop.page.tap(buttonNamed("Review 1"));
 
   await shop.page.tap(

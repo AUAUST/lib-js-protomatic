@@ -35,7 +35,7 @@ function buttonNamed(name: string): string {
   return `[...${layer}.shadowRoot.querySelectorAll('button')].find((button) => (button.ariaLabel ?? button.firstChild.data) === '${name}')`;
 }
 
-const sendButton = `[...(${bar}?.querySelectorAll('button') ?? [])].find((button) => button.textContent.startsWith('Send '))`;
+const sendButton = `[...(${bar}?.querySelectorAll('button') ?? [])].find((button) => button.ariaLabel?.startsWith('Send '))`;
 
 let keys: string;
 
